@@ -37,3 +37,12 @@ test('world map is opt-in and covers all eight original chapter slots', () => {
   assert.equal(visibleLevel(8,false).image,undefined);
   assert.equal(visibleLevel(8,true).name,'Heven');
 });
+
+test('regional layout separates tutorial slots and nearby Kirchende markers',()=>{
+  const {worldMapPositions:p}=require(path.join(root,'level-gallery.js'));
+  assert.ok(p[8][0]<p[3][0]&&p[8][1]<p[3][1],'Witten-Heven lies northwest of Kirchende');
+  assert.ok(p[3][1]<p[6][1]&&p[4][1]<p[6][1],'Kirchende area north of Herdecke');
+  assert.ok(p[6][0]<p[5][0]&&p[5][0]<p[7][0],'Hohensyburg east of Herdecke; Westhofen farther east');
+  assert.ok(p[1][1]>p[6][1]&&p[2][1]>p[6][1],'fictional tutorial slots stay separate');
+  assert.notDeepEqual(p[3],p[4]);
+});
