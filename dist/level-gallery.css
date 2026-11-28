@@ -32,3 +32,17 @@
 #campaignMenu .world-map .level-gallery-symbol{font-size:clamp(20px,7vw,36px)}
 #campaignMenu .world-map .map-card:focus-visible .level-gallery-visual{outline:2px solid #9ce9ee;outline-offset:3px}
 #campaignMenu .level-gallery-pages[hidden]{display:none!important}
+
+/* Regional preview and explicit start confirmation; scoped to opt-in world map. */
+#campaignMenu .world-map-detail{display:grid;grid-template-columns: minmax(0,1fr);gap:8px;margin:12px auto 0;padding:12px;width:100%;max-width:680px;box-sizing:border-box;border:1px solid #ad8d58;border-radius:10px;background:#111b20;color:#f1dfbd}
+#campaignMenu .world-map-detail[hidden]{display:none!important}
+#campaignMenu .world-map-detail img{width:100%;max-height:160px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid #a68b56}
+#campaignMenu .world-map-detail h3{margin:0;font:700 19px/1.2 Georgia,serif;color:#f6d69a}
+#campaignMenu .world-map-detail p{margin:0;font:14px/1.4 system-ui}
+#campaignMenu .world-map-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#campaignMenu .world-map-detail-actions button{min-height:48px;padding:8px;border:1px solid #b3945c;border-radius:6px;color:#f3dfb7;background:#243333;font:600 14px system-ui}
+#campaignMenu .world-map-detail-actions button:last-child{background:linear-gradient(135deg,#815a2d,#b38a4a);color:#fff3dc}
+#campaignMenu .world-map-detail-actions button:focus-visible{outline:2px solid #9ce9ee;outline-offset:2px}
+#campaignMenu .map-card-list.level-gallery.world-map{min-height:420px;aspect-ratio: 3/4}
+#campaignMenu .world-map .map-card{width:23%}
+#campaignMenu .world-map .level-gallery-visual{width:clamp(44px,12vw,80px)}
