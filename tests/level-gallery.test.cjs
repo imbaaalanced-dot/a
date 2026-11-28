@@ -37,3 +37,58 @@ test('world map is opt-in and covers all eight original chapter slots', () => {
   assert.equal(visibleLevel(8,false).image,undefined);
   assert.equal(visibleLevel(8,true).name,'Heven');
 });
+
+test('regional layout separates tutorial slots and nearby Kirchende markers',()=>{
+  const {worldMapPositions:p}=require(path.join(root,'level-gallery.js'));
+  assert.ok(p[8][0]<p[3][0]&&p[8][1]<p[3][1],'Witten-Heven lies northwest of Kirchende');
+  assert.ok(p[3][1]<p[6][1]&&p[4][1]<p[6][1],'Kirchende area north of Herdecke');
+  assert.ok(p[6][0]<p[5][0]&&p[5][0]<p[7][0],'Hohensyburg east of Herdecke; Westhofen farther east');
+  assert.ok(p[1][1]>p[6][1]&&p[2][1]>p[6][1],'fictional tutorial slots stay separate');
+  assert.notDeepEqual(p[3],p[4]);
+});
+
+test('opt-in level preview starts only on confirmation and preserves locked chapters',()=>{
+  const {mount}=require(path.join(root,'level-gallery.js'));
+  const all=[], observers=[];
+  class Node {
+    constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.style={setProperty(){}};this.attrs=new Map();this.listeners=new Map();this.classes=new Set();this.classList={add:c=>this.classes.add(c),toggle:(c,on)=>on?this.classes.add(c):this.classes.delete(c)};this.hidden=false;this.disabled=false;all.push(this);}
+    setAttribute(k,v){this.attrs.set(k,v);}
+    removeAttribute(k){this.attrs.delete(k);if(k==='src')delete this.src;}
+    append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node);}}
+    replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+    before(node){node.parent=this.parent;}
+    after(node){node.parent=this.parent;}
+    addEventListener(type,fn){this.listeners.set(type,fn);}
+    focus(){doc.activeElement=this;}
+    querySelector(){return null;}
+    closest(selector){return selector==='button[data-gallery-id]'&&this.tag==='button'?this:null;}
+    click(){if(this.disabled)return;let stopped=false;const event={target:this,preventDefault(){},stopImmediatePropagation(){stopped=true;}};
+      if(this.parent===list)list.listeners.get('click')?.(event);
+      if(!stopped){this.listeners.get('click')?.(event);this.onclick?.();}
+    }
+  }
+  const list=new Node(),campaign=new Node('section'),buttons=Array.from({length:8},(_,i)=>{const b=new Node('button');b.disabled=i>0;return b;});
+  let starts=0;buttons[0].onclick=()=>starts++;
+  campaign.append(list);list.append(...buttons);
+  const doc={defaultView:{location:{search:'?td2WorldMap=1'}},querySelector:()=>list,
+    getElementById(id){if(id==='campaignMenu')return campaign;if(id==='startBtn')return buttons[0];return buttons[Number(id.match(/level(\d+)Btn/)?.[1])-1];},
+    createElement:tag=>new Node(tag),activeElement:null};
+  const old=global.MutationObserver;
+  global.MutationObserver=class{constructor(fn){this.fn=fn;observers.push(this);}observe(){}};
+  try{
+    mount(doc);
+    const detail=all.find(n=>n.className==='world-map-detail');
+    const play=all.find(n=>n.textContent==='Level starten');
+    const back=all.find(n=>n.textContent==='Zur Karte');
+    assert.ok(detail.hidden);
+    buttons[1].click();assert.ok(detail.hidden);
+    buttons[0].click();assert.equal(starts,0);assert.equal(detail.hidden,false);assert.equal(doc.activeElement,play);
+    assert.ok(detail.children[0].src.includes('level-01-einleitung.webp'));
+    back.click();assert.equal(starts,0);assert.ok(detail.hidden);assert.equal(doc.activeElement,buttons[0]);
+    buttons[0].click();buttons[0].disabled=true;
+    observers.at(-1).fn([{attributeName:'disabled'}]);
+    assert.ok(detail.hidden);play.click();assert.equal(starts,0);
+    buttons[0].disabled=false;observers.at(-1).fn([{attributeName:'disabled'}]);
+    buttons[0].click();play.click();assert.equal(starts,1);assert.ok(detail.hidden);
+  }finally{if(old===undefined)delete global.MutationObserver;else global.MutationObserver=old;}
+});

@@ -17,10 +17,11 @@
     {id:7, city:'Schwerte', name:'Westhofen', image:'level-07-westhofen.webp'},
     {id:8, city:'Witten', name:'Heven', image:'level-08-witten-heven.webp'}
   ];
-  // Prototype only: layout slots, not geographic coordinates. Chapter order and unlocks stay in game.js.
+  // Regional schematic, north up. Kirchende's two nearby landmarks are separated for touch targets.
+  // Tutorial and labyrinth are fictional staging slots, not geographic sites.
   const worldMapPositions=Object.freeze({
-    1:[23,83],2:[73,83],3:[36,23],4:[65,39],
-    5:[79,58],6:[46,59],7:[83,16],8:[16,46]
+    1:[23,86],2:[73,86],3:[40,38],4:[60,30],
+    5:[73,63],6:[42,63],7:[85,38],8:[16,16]
   });
   function worldMapEnabled(search='') {
     return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')==='1';
@@ -43,7 +44,7 @@
     if(worldMap){
       list.classList.add('world-map');
       list.setAttribute('role','group');list.setAttribute('aria-label','Schematische Weltkarte mit acht Kampagnenkapiteln');
-      const note=doc.createElement('p');note.className='world-map-note';note.textContent='Weltkarte · schematische Vorschau';list.before(note);
+      const note=doc.createElement('p');note.className='world-map-note';note.textContent='Ruhrtal und Ardey · schematische Karte · Norden ↑';list.before(note);
     }
     const pager = doc.createElement('nav');
     pager.className = 'level-gallery-pages';pager.setAttribute('aria-label','Levelseiten');
@@ -60,6 +61,48 @@
       if(worldMap){const [x,y]=worldMapPositions[index+1];button.style.setProperty('--wm-x',x+'%');button.style.setProperty('--wm-y',y+'%');}
       return {button,visual,title};
     });
+    let selected=null, forwarding=false, refreshDetails=()=>{};
+    if(worldMap){
+      const detail=doc.createElement('section');detail.className='world-map-detail';detail.hidden=true;
+      detail.setAttribute('aria-label','Levelvorschau');
+      const heading=doc.createElement('h3'), info=doc.createElement('p'), picture=doc.createElement('img');
+      picture.alt='';picture.loading='lazy';picture.decoding='async';
+      const actions=doc.createElement('div');actions.className='world-map-detail-actions';
+      const play=doc.createElement('button'),back=doc.createElement('button');
+      play.type=back.type='button';play.textContent='Level starten';back.textContent='Zur Karte';
+      actions.append(back,play);detail.append(picture,heading,info,actions);list.after(detail);
+      function close(restore=false){
+        const previous=selected;selected=null;detail.hidden=true;picture.removeAttribute('src');
+        if(restore&&previous&&!previous.disabled)previous.focus();
+      }
+      function show(button){
+        const data=visibleLevel(Number(button.dataset.galleryId),!button.disabled);
+        if(!data||data.locked)return;
+        selected=button;heading.textContent='Level '+data.id+' · '+data.name;
+        const copy=button.querySelector('.map-copy');
+        const description=copy?Array.from(copy.querySelectorAll(':scope > span')).map(n=>n.textContent).join(' · '):'';
+        info.textContent=[data.city,description].filter(Boolean).join(' · ');
+        picture.src=prefix+data.image+'?v=menu-v4a2';detail.hidden=false;
+        play.disabled=false;play.focus();detail.scrollIntoView?.({block:'nearest'});
+      }
+      list.addEventListener('click',event=>{
+        if(forwarding)return;
+        const button=event.target.closest?.('button[data-gallery-id]');
+        if(!buttons.includes(button)||button.disabled)return;
+        event.preventDefault();event.stopImmediatePropagation();show(button);
+      },true);
+      play.addEventListener('click',()=>{
+        const button=selected;
+        if(!button||button.disabled){close();return;}
+        close();forwarding=true;
+        try{button.click();}finally{forwarding=false;}
+      });
+      back.addEventListener('click',()=>close(true));
+      detail.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close(true);}});
+      refreshDetails=()=>{if(selected?.disabled)close();};
+      const campaign=doc.getElementById('campaignMenu');
+      if(campaign)new MutationObserver(()=>{if(campaign.hidden)close();}).observe(campaign,{attributes:true,attributeFilter:['hidden']});
+    }
     function render(){
       visuals.forEach(({button,visual,title},i)=>{
         const data=visibleLevel(i+1,!button.disabled);
@@ -76,6 +119,7 @@
           visual.dataset.image=String(image);
         }
       });
+      refreshDetails();
       label.textContent=`${page+1} / ${pages}`;previous.disabled=page===0;next.disabled=page===pages-1;
     }
     function setPage(value){page=Math.max(0,Math.min(pages-1,value));render();}
