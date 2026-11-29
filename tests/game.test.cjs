@@ -173,10 +173,17 @@ check('Mobile combat strip reflects current hero, monument, essence and wave',()
   assert.equal(element('compactHud').classList.contains('hidden'),false);
 });
 check('Compact HUD reports enemies, capacity and dodge recovery',()=>{
+ t.update(.15);
+ const counter=element('compactEnemies');
+ assert.equal(counter.textContent,`NÄCHSTE WELLE · ${t.game.waveTotal} FEINDE`);
+ t.launchWave();
+ assert.equal(counter.textContent,`${t.game.waveTotal} FEINDE`);
  t.game.waveTotal=20;t.game.waveKilled=7;t.game.hero.dodgeCd=2;t.update(.15);
  assert.equal(element('compactEnemies').textContent,'13 FEINDE');
  assert.equal(element('compactTowers').textContent,`${t.game.towers.length} / ${t.game.maxTowers} TÜRME`);
  assert.equal(element('compactDodge').textContent,'1.9s');
+ t.game.waveKilled=19;t.update(.15);
+ assert.equal(counter.textContent,'1 FEIND');
  t.game.hero.dodgeCd=0;t.game.waveKilled=25;t.update(.15);
  assert.equal(element('compactEnemies').textContent,'0 FEINDE');
  assert.equal(element('compactDodge').textContent,'BEREIT');
@@ -205,6 +212,18 @@ check('Level 1 uses fixed build pads and rejects occupied or off-pad placement',
 check('Pause freezes simulation and clears held movement',()=>{listeners.keydown({code:'KeyD'});t.pauseGame();const x=t.game.hero.x;t.update(10);assert.equal(t.game.elapsed,0);assert.equal(t.game.hero.x,x);t.resumeGame();t.update(.01);assert.equal(t.game.hero.x,x);});
 check('Movement and dodge work; repeat cannot spend twice',()=>{const x=t.game.hero.x;listeners.keydown({code:'ArrowRight',preventDefault(){}});t.update(.02);assert.ok(t.game.hero.x>x);listeners.keyup({code:'ArrowRight'});t.dodge();const x2=t.game.hero.x;t.update(.02);assert.ok(t.game.hero.x>x2);const cd=t.game.hero.dodgeCd;t.dodge();assert.equal(t.game.hero.dodgeCd,cd);});
 check('Lost focus pauses',()=>{listeners.blur();assert.equal(t.state,'paused');});
+check('Tower upgrade toast disappears when perks open and can reappear',()=>{
+  const slot=sandbox.DenkmalLevels.levels[1].slots[0];
+  t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};t.game.essence=200;
+  t.selectTower('bow');t.buildTower();t.upgradeTower();t.upgradeTower();
+  const toast=element('toast');
+  assert.equal(toast.textContent,'TURM AUF STUFE 3');
+  assert.ok(toast.classList.contains('show'));
+  t.endWave();
+  assert.equal(t.state,'perk');assert.equal(toast.hidden,true);assert.equal(toast.classList.contains('show'),false);
+  t.selectPerk({name:'Test',apply(){}});t.upgradeTower(t.game.towers[0]);
+  assert.equal(toast.hidden,false);assert.ok(toast.classList.contains('show'));
+});
 check('Wave loot and perk apply once',()=>{t.game.loot=[{},{}];t.endWave();t.endWave();assert.equal(t.game.essence,98);let n=0;const perk={name:'Test',apply(){n++;}};t.selectPerk(perk);t.selectPerk(perk);assert.equal(t.game.wave,2);assert.equal(n,1);assert.equal(t.game.loot.length,0);});
 check('Dead enemies cannot award duplicate kills or soul charge',()=>{const e={x:0,y:0,hp:1};t.game.enemies=[e];t.game.hero.soul=0;t.hurtEnemy(e,5);t.hurtEnemy(e,5);assert.equal(t.game.kills,1);assert.equal(t.game.hero.soul,8);assert.equal(t.nearest({x:0,y:0},100),null);});
 check('Enemy attacks start a cosmetic cue and kills leave a short-lived corpse effect',()=>{
