@@ -162,6 +162,13 @@ check('Prologue freezes combat and resumes exactly once',()=>{t.startGame();asse
 check('Start resources and clean restart',()=>{assert.equal(t.game.essence,90);assert.equal(t.game.wave,1);assert.equal(t.state,'playing');assert.equal(t.game.hero.soul,100);assert.equal(t.game.maxTowers,6,'level 1 fields six towers');});
 check('Sell refunds 80 percent of the tower investment',()=>{const slot=sandbox.DenkmalLevels.levels[1].slots[0];t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};t.game.essence=200;const before=t.game.essence;t.selectTower('bow');t.buildTower();assert.equal(t.game.towers.length,1);const spent=before-t.game.essence;t.sellTower();assert.equal(t.game.towers.length,0);assert.equal(t.game.essence,before-spent+Math.floor(spent*.8),'campaign sells refund 80 percent');});
 check('Mage slow deepens with tower level',()=>{const src=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.ok(src.includes("slow:t.kind==='mage'?t.slow:spec.slow"),'tower-fired mage projectiles use their applied tier profile');});
+check('Expired frost does not retain the stronger slow factor',()=>{
+ const enemy={x:300,y:300,hp:10000,maxHp:10000,r:12,type:'wraith',armor:0,hit:0,dead:false,slow:.01,slowFactor:.44,speed:0,damage:0,attackCd:1000,gateIndex:0,waypoint:1};
+ t.game.enemies=[enemy];t.game.intermission=100;t.game.hero.fireCd=100;
+ t.update(.15);
+ assert.equal(enemy.slow,0);
+ assert.equal(enemy.slowFactor,1,'a later weaker frost hit must not inherit the expired effect');
+});
 check('Mobile combat strip reflects current hero, monument, essence and wave',()=>{
   t.game.hero.hp=66;t.game.monument.hp=420;t.game.essence=77;t.game.wave=3;
   t.update(.15);
