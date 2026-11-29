@@ -16,7 +16,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   ['dist/goethestrasse-art.js',['assets/elemental/goethestrasse-memorial-style2.webp']],
   ['dist/westhofen-art.js',['assets/westhofen/westhofen-memorial-style2-v4.webp']],
   ['dist/level-gallery.js',['level-07-westhofen.webp','level-08-witten-heven.webp']],
-  ['dist/witten-heven-art.js',['monument-heven-style2.webp','boss-pfeilerwaechter-v1.webp','gedenkwand-neutral.webp','mauer-gebogen-links.webp','mauer-efeu-bogen.webp','treppe.webp','baum1-herbst.webp','busch-efeu.webp','platte1.webp','mauer-felsen.webp','rest-felsen-gross.webp']]
+  ['dist/witten-heven-art.js',['monument-heven-style2.webp','boss-pfeilerwaechter-v1.webp','gedenkwand-neutral.webp','mauer-gebogen-mitte','rest-bank-stein','rest-kranz','baum1-herbst.webp','busch-efeu.webp','platte1.webp','mauer-felsen.webp','rest-felsen-gross.webp']]
  ];
  const files=[
   'dist/assets/monument-level1-style2.webp',

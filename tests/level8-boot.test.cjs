@@ -1,8 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
-/* Level 8 boot regression: with the 20-wave planner loaded (as on the live
-   page), DenkmalCampaign20.chapter(8) is null. startGame(8) must fall back to
-   the level definition instead of throwing inside reset() (the "level 8
-   freezes" bug). Run: node tests/level8-boot.test.cjs */
+/* Level 8 production boot and full campaign progression with the planner loaded.
+   Run: node tests/level8-boot.test.cjs */
 const root=path.join(__dirname,'../dist'),elements=new Map(),listeners={},draws=[];
 const context=new Proxy({drawImage(...args){draws.push(args);},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})}, {get:(obj,key)=>obj[key]||(()=>{})});
 function element(id){
@@ -25,7 +23,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
 for(const s of scripts)vm.runInContext(fs.readFileSync(path.join(root,s),'utf8'),sandbox,{filename:s});
 assert.ok(sandbox.DenkmalCampaign20,'20-wave planner is loaded on the live page');
-assert.equal(sandbox.DenkmalCampaign20.chapter(8),null,'planner has no chapter 8 (this is what used to throw)');
+const chapter=sandbox.DenkmalCampaign20.chapter(8);assert.equal(chapter.firstWave,141);assert.equal(chapter.lastWave,160);
 assert.ok(sandbox.DenkmalWittenHeven&&sandbox.DenkmalWittenHevenArt,'level 8 modules loaded');
 let source=fs.readFileSync(path.join(root,'game.js'),'utf8');source=source.replace(/\}\)\(\);\s*$/,`globalThis.test={startGame,mainMenu,update,draw,endWave,selectPerk,getPerks,spawnEnemy,launchWave,get game(){return game},get state(){return state}};})();`);
 vm.runInContext(source,sandbox);const t=sandbox.test;
@@ -33,14 +31,15 @@ if(!process.env.TEST_PREVIEW)sandbox.DenkmalLevels.completeLevel7();
 t.startGame(8,'campaign');
 assert.equal(t.game.level,8,'level 8 starts instead of throwing');
 assert.equal(t.state,'playing');
-assert.equal(t.game.wave,29,'falls back to the level definition firstWave (chapter(8) is null)');
-assert.equal(t.game.waveTotal,40,'wave 29 opening count from DenkmalWittenHeven');
+assert.equal(t.game.wave,141,'chapter 8 uses the global 20-wave planner');
+assert.equal(t.game.waveTotal,sandbox.DenkmalCampaign20.describe(8,141).count);
 assert.equal(t.game.essence,360);
+assert.equal(sandbox.DenkmalLevels.levels[8].slots.length,17,'campaign loads the courtyard pads');
 for(let i=0;i<120;i++){t.update(1/60);if(i%4===0)t.draw();}
 assert.equal(t.state,'playing','update/draw pump survives level 8');
-// Drive the four campaign waves to completion (deterministic: spawn directly,
+// Drive all twenty campaign waves to completion (deterministic: spawn directly,
 // clear the field, then end the wave instead of waiting for combat resolution).
-for(let w=29;w<=32;w++){
+for(let w=141;w<=160;w++){
   let guard=0;
   while(t.state==='playing'&&t.game.wave===w&&guard++<200){
     t.game.hero.hp=t.game.hero.maxHp=1e9;t.game.monument.hp=t.game.monument.maxHp=1e9;
@@ -52,15 +51,19 @@ for(let w=29;w<=32;w++){
   if(t.state==='perk')t.selectPerk(t.getPerks()[0]);
   if(t.state==='levelcomplete')break;
 }
-assert.equal(t.state,'levelcomplete','wave 32 completes level 8');
-assert.equal(t.game.wave,32);
+assert.equal(t.state,'levelcomplete','wave 160 completes level 8');
+assert.equal(t.game.wave,160);
+assert.match(element('levelCompleteInfo').textContent,/Kampagne abgeschlossen/);
+element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'perk');t.selectPerk({name:'Test',apply(){}});assert.equal(t.game.wave,33,'continued Heven endless retains legacy numbering');
+assert.equal(sandbox.DenkmalLevels.levels[8].slots.length,17,'continuing retains the built map');
+t.startGame(8,'endless');assert.equal(sandbox.DenkmalLevels.levels[8].slots.length,13,'fresh endless restores legacy pads');
 // Boss wave renders without throwing.
-t.startGame(8,'campaign');t.game.wave=32;t.game.waveTotal=60;t.spawnEnemy('boss');
+t.startGame(8,'campaign');t.game.wave=160;t.game.waveTotal=sandbox.DenkmalCampaign20.describe(8,160).count;t.spawnEnemy('boss');
 for(let i=0;i<120;i++){t.game.hero.hp=1e9;t.game.monument.hp=1e9;t.update(1/60);t.draw();}
 const boss=t.game.enemies.find(e=>e.type==='boss');
-assert.ok(boss,'boss spawns on wave 32');
+assert.ok(boss,'boss spawns on wave 160');
 assert.ok(boss.maxHp>0);
-console.log('Level 8 boot: startGame(8) works with the 20-wave planner loaded, waves 29-32 complete, boss renders');
+console.log('Level 8 boot: startGame(8) works with the 20-wave planner loaded, waves 141-160 complete, boss renders');
 
 // The primary completion action must lead from Westhofen into Witten.
 if(!process.env.TEST_PREVIEW){
@@ -72,7 +75,7 @@ if(!process.env.TEST_PREVIEW){
  element('nextLevelBtn').onclick();
  assert.equal(t.game.level,8);
  assert.equal(t.game.mode,'campaign');
- assert.equal(t.game.wave,29);
+ assert.equal(t.game.wave,141);
 }else{
  t.startGame(7,'campaign');
  t.game.wave=sandbox.DenkmalCampaign20.chapter(7).lastWave;

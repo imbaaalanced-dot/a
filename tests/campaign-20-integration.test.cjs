@@ -24,7 +24,7 @@ const checks=String.raw`
 const T=sandbox.test, P=sandbox.DenkmalCampaign20;
 assert.ok(P);
 const bosses=[];
-for(let level=1;level<=7;level++){
+for(let level=1;level<=8;level++){
   T.startGame(1);
   T.resetGame(level,'campaign');
   const g=T.game, chapter=P.chapter(level);
@@ -51,7 +51,7 @@ for(let level=1;level<=7;level++){
   T.endWave();
   assert.equal(T.state,'levelcomplete','only wave 20 completes chapter');
 }
-assert.equal(bosses.length,7);
+assert.equal(bosses.length,8);
 T.startGame(1);
 T.resetGame(2,'endless');
 assert.equal(T.game.wave,6,'endless start wave remains legacy');
@@ -59,6 +59,6 @@ assert.equal(T.waveSize(6),23,'endless spawn count remains legacy');
 T.resetGame(1,'campaign-pilot');
 assert.equal(T.game.wave,1,'pilot remains legacy');
 assert.equal(T.waveSize(1),9,'pilot wave count remains legacy');
-console.log('TD2 integrated campaign: 7 chapters, real boss spawns, wave-20 unlock, endless and pilot isolation passed');
+console.log('TD2 integrated campaign: 8 chapters, real boss spawns, wave-20 unlock, endless and pilot isolation passed');
 `;
 vm.runInNewContext(setup+checks,{require,process,console,__dirname,setTimeout,clearTimeout},{filename:'campaign-20-integration.test.cjs',timeout:20000});
