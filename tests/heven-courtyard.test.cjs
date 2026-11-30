@@ -18,23 +18,12 @@ function run(){
  box.DenkmalLevels.configureHeven('campaign');
  art.drawGround(ctx,level);
  const water=ops.filter(o=>o.type==='fill'&&o.color==='#244f51');
- check(water.length===2,'two recessed water basins must be painted in the rebuilt courtyard');
- for(const basin of water){
-  const [,x,y,rx,ry]=basin.shape[0];
-  check(level.paths.every(p=>box.DenkmalLevels.pathDistance({x,y},p)>Math.max(rx,ry)+61),'water must stay clear of enemy lanes');
-  check(level.slots.every(s=>Math.hypot(s.x-x,s.y-y)>Math.max(rx,ry)+25),'water must stay clear of tower pads');
- }
- const cascades=ops.filter(o=>o.type==='rect'&&o.color==='#82c7c34d');
- check(cascades.length===2,'each water basin receives a static waterfall highlight');
- for(const item of cascades){
-  const [x,y,w,h]=item.rect;
-  check(water.some(b=>{const [,bx,by,rx,ry]=b.shape[0];return Math.abs(x+w/2-bx)<rx&&Math.abs(y+h/2-by)<ry;}),'cascade stays inside a basin');
- }
- const markings=ops.filter(o=>o.type==='stroke'&&o.color==='#c3ae795e');
- check(markings.length===level.paths.length,'all three actual roads have lane markings');
- const roads=ops.filter(o=>o.type==='stroke'&&o.color==='#55564e');
- check(roads.length===level.paths.length,'each actual enemy lane gets one continuous road surface');
- for(let i=0;i<roads.length;i++)check(JSON.stringify(roads[i].shape)===JSON.stringify(level.paths[i].map((p,j)=>[j?'L':'M',p.x,p.y])),'road must follow actual lane coordinates');
+ check(water.length===0,'forest clearing contains no artificial water basins');
+ const platform=ops.filter(o=>o.type==='rect'&&o.color==='#5f6055');
+ check(platform.length===1&&platform[0].rect[2]===640&&platform[0].rect[3]===456,'one compact 640×456 stone platform anchors the memorial');
+ const roads=ops.filter(o=>o.type==='stroke'&&o.color==='#6b6048');
+ check(roads.length===level.paths.length,'each enemy lane is painted as an earthy forest track');
+ for(let i=0;i<roads.length;i++)check(JSON.stringify(roads[i].shape)===JSON.stringify(level.paths[i].map((p,j)=>[j?'L':'M',p.x,p.y])),'forest tracks must follow actual lane coordinates');
  check(![...requested].some(u=>u.includes('/treppe.webp')),'stairs are integrated into ground, never a floating sprite over the road');
  const count=ops.length;art.drawGround(ctx,level);
  check(canvases===1&&ops.length===count,'static courtyard is baked once, not redrawn each frame');
