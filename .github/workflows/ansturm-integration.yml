@@ -1,9 +1,5 @@
 name: TD2 Ansturm integration preview
 on:
-  push:
-    branches: [feature/td2-ansturm-integration-20261023]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
