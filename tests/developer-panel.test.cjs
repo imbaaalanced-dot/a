@@ -6,6 +6,7 @@ const make=require('./helpers/game.cjs');
 
 const normal=make({developerMode:false});
 assert.equal(normal.box.DenkmalTestHooks.developerAction('essence'),false);
+assert.equal(normal.box.DenkmalTestHooks.developerAction('drops'),false);
 
 const {box,t,element}=make({developerMode:true});
 const hooks=box.DenkmalTestHooks;
@@ -42,8 +43,32 @@ assert.equal(g.waveKilled,0);
 assert.equal(g.waveTotal,t.waveSize(g.wave));
 t.resumeGame();
 assert.equal(hooks.developerAction('heal'),false);
+assert.equal(hooks.developerAction('drops'),false);
+assert.equal(g.developerDrops,false);
+assert.equal(g.developerLoot,null);
+const originalSave=box.localStorage.getItem(box.DenkmalLoot.KEY);
+t.pauseGame();
+assert.equal(hooks.developerAction('drops'),true);
+assert.equal(element('developerDropsBtn').textContent,'ITEMDROPS: AN');
+assert.equal(hooks.developerAction('boss'),true);
+t.resumeGame();
+t.hurtEnemy(g.enemies[0],1e9,{fixedDamage:true});
+const drops=()=>g.developerLoot.view().all.filter(i=>i.id.startsWith('boss-')||i.id.startsWith('enemy-'));
+assert.equal(drops().length,1);
+assert.equal(box.localStorage.getItem(box.DenkmalLoot.KEY),originalSave);
+t.pauseGame();
+assert.match(element('developerLootStatus').textContent,/Testbeute: 1/);
+assert.equal(hooks.developerAction('drops'),true);
+assert.equal(element('developerDropsBtn').textContent,'ITEMDROPS: AUS');
+assert.equal(hooks.developerAction('boss'),true);
+t.resumeGame();
+t.hurtEnemy(g.enemies[g.enemies.length-1],1e9,{fixedDamage:true});
+assert.equal(drops().length,1);
+assert.equal(box.localStorage.getItem(box.DenkmalLoot.KEY),originalSave);
 
 t.startGame(2,'endless');
+assert.equal(t.game.developerDrops,false);
+assert.equal(t.game.developerLoot,null);
 t.pauseGame();
 assert.equal(hooks.developerAction('jump',2),false);
 t.resumeGame();
@@ -52,7 +77,7 @@ assert.equal(box.localStorage.getItem('td2.endless.level2.record'),null);
 
 const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
 assert.match(html,/<details id="developerPanel" hidden/);
-for(const id of ['developerEssenceBtn','developerHealBtn','developerSoulBtn','developerBossBtn','developerJumpBtn','developerWave']){
+for(const id of ['developerEssenceBtn','developerHealBtn','developerSoulBtn','developerBossBtn','developerJumpBtn','developerWave','developerDropsBtn','developerLootStatus']){
   assert.ok(html.includes('id="'+id+'"'),id);
 }
 console.log('developer-panel: passed');

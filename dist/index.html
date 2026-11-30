@@ -297,9 +297,12 @@
         <button id="developerHealBtn" class="icon-btn" type="button" style="min-height:44px">HEILEN</button>
         <button id="developerSoulBtn" class="icon-btn" type="button" style="min-height:44px">SEELENRUF 100 %</button>
         <button id="developerBossBtn" class="icon-btn" type="button" style="min-height:44px">BOSS ERZEUGEN</button>
+        <button id="developerDropsBtn" class="icon-btn" type="button" aria-pressed="false" style="min-height:44px;grid-column:1/-1">ITEMDROPS: AUS</button>
         <label for="developerWave">Kapitelwelle <input id="developerWave" type="number" min="1" max="20" step="1" inputmode="numeric" style="width:100%;min-height:44px;box-sizing:border-box"></label>
         <button id="developerJumpBtn" class="icon-btn" type="button" style="min-height:44px">WELLE STARTEN</button>
       </div>
+      <p id="developerLootStatus" role="status">Testbeute: 0 · Noch keine Gegenstände</p>
+      <small>Itemdrops verwenden die reguläre Dropchance. Testbeute ist nur in diesem Menü sichtbar und wird nicht gespeichert.</small>
       <small>Wellensprung entfernt aktuelle Gegner und Projektile. Nur Testlauf; keine regulären Rekorde.</small>
     </details><button id="pauseMenuBtn" class="icon-btn">HAUPTMENÜ · LAUF BEENDEN</button><small>Esc oder P zum Fortsetzen</small></section>
     <section id="levelComplete" class="modal hidden perk-screen" role="dialog" aria-modal="true" aria-labelledby="levelCompleteTitle">
@@ -371,7 +374,7 @@
   <script src="touch-context-hud.js?v=v5hud2a1"></script>
   <script src="barracks.js?v=militia-corridor-20261123"></script>
   <script src="level-intro.js?v=levelintro2"></script>
-  <script src="game.js?v=dev-panel-20261130"></script>
+  <script src="game.js?v=dev-drops-20261130"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
   <script src="level-gallery.js?v=worldmap-preview2-20261128"></script>
 <script id="td2-version-label">
