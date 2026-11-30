@@ -12,7 +12,7 @@
 - Der Import ist nur über die editierbare Hauptmenü-Rüstkammer vorgesehen, bestätigungspflichtig und additiv. Vorhandene Kapitel-Freischaltungen bleiben per logischem ODER erhalten.
 - Beute, Loot-Sicherungsformate, laufende Ausrüstung und DEV-Einstellungen werden weder exportiert noch importiert oder ersetzt.
 - Ungültige/inkompatible Dateien, beschädigte oder neuere Speicherstände, Quota-/Schreibfehler und veraltete Tabs werden abgelehnt. Ein Schreibfehler verändert auch den sichtbaren Sitzungsfortschritt nicht.
-- Cache-Schlüssel für `levels.js` und `loot-ui.js` wurden angehoben. Die Pflicht-CI enthält die neue Persistenz-/UI-Regression und einen echten Chromium-Transfer ohne zusätzlichen Statusjob.
+- Cache-Schlüssel für `levels.js` und `loot-ui.js` wurden angehoben. Die neuen Regressionen sind als Testdateien auf diesem Branch enthalten und lokal bestanden. Die geplanten zusätzlichen Schritte in `.github/workflows/test.yml` sind dagegen nicht remote integriert: Die Repository-Verbindung darf Workflow-Dateien ohne die erforderliche `workflow`-Berechtigung nicht verändern (HTTP 403). Die unveränderte PR-CI prüft diese neuen Kapiteltransfer-Schritte daher nicht automatisch.
 
 Der Branch-/PR-Bestand und jede Integrationsentscheidung stehen in [BRANCH-AUDIT.md](BRANCH-AUDIT.md). Der parallel geöffnete Draft-PR #483 bleibt eine getrennte v0.95-QA-Vorarbeit und ist nicht Bestandteil dieses Integrationsstands.
 
@@ -43,7 +43,7 @@ PR #478 wurde historisch trotz damals fehlgeschlagener PR-Checks und einer über
 ## Release-Blocker
 
 1. **Aktuelle GitLab-Parität fehlt.** Der historische Bericht vom 30.11.2026 ist kein aktueller Vollständigkeitsnachweis. Git-Zugriff verlangt Authentifizierung; die Projekt-API antwortet ohne Berechtigung mit 404. Ein vollständiger lesbarer Stand oder Export einschließlich Branches und MR-Refs ist erforderlich. Keine Tokens im Chat oder Repository.
-2. **PR-CI des Integrationsstands ausstehend.** Lokale Tests ersetzen die entfernte Pflicht-CI nicht.
+2. **PR-CI ausstehend und CI-Erweiterung blockiert.** Die vorhandene PR-CI läuft ohne die geplanten neuen Kapiteltransfer-Schritte, solange `.github/workflows/test.yml` unverändert bleibt. Für deren Remote-Übertragung fehlt der Verbindung die `workflow`-Berechtigung (HTTP 403). Lokale Tests ersetzen die entfernte Pflicht-CI nicht.
 3. **Manuelle Vollregression ausstehend.** Der Workflow `Full regression suite` läuft nur über `workflow_dispatch`; ein früherer `skipped`-Zustand ist kein bestandener Test.
 4. **Veröffentlichung des neuen Stands ausstehend.** Nach einem etwaigen Merge müssen Pages-Lauf und die tatsächlich veröffentlichte HTTPS-Version geprüft werden.
 5. **Erweiterte Spielabnahme offen.** Alle acht Level im Browser, Kampagnennavigation über den vollständigen Verlauf, Turmbau/Upgrades und Heldensteuerung in jedem relevanten Level, Live-Cloudinary/CDN und lokale Fallbacks sowie Langzeitläufe sind noch nicht vollständig für diesen Stand abgenommen.

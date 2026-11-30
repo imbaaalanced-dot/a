@@ -16,7 +16,7 @@ Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versi
 ### Geändert
 
 - Die Rüstkammer unterscheidet sichtbar zwischen vollständiger Loot-Sicherung und reinem Kapiteltransfer. Beute und DEV-Einstellungen bleiben vom Kapiteltransfer unberührt.
-- Der bestehende PR-Testjob prüft nun zusätzlich Persistenz, Kapiteltransfer, Inventar und Cache-Schlüssel; der bestehende Browserjob prüft zusätzlich den echten Kapiteltransfer.
+- Die neuen Persistenz-, Kapiteltransfer- und Chromium-Prüfungen sind als Testdateien enthalten und lokal bestanden. Ihre Aufnahme in `.github/workflows/test.yml` ist nur lokal vorbereitet; der Remote-Commit ist wegen fehlender `workflow`-Berechtigung (HTTP 403) blockiert. Die unveränderte PR-CI führt diese neuen Schritte nicht aus.
 - Cache-Schlüssel für `levels.js` und `loot-ui.js` aktualisiert.
 - Fahrplan um den abschließenden offiziellen Release v1.00 und den aktuellen v0.90-Prüfstatus präzisiert.
 
