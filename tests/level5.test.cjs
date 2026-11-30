@@ -138,9 +138,9 @@ assert.ok(Math.abs(v2Draw[1]+v2Draw[3]/2-center.x)<.01,'V2 objective center unch
 const html=fs.readFileSync('dist/index.html','utf8'),game=fs.readFileSync('dist/game.js','utf8');
 for(const id of ['level5Btn','endless5Btn'])assert.ok(html.includes('id="'+id+'"'));
 assert.ok(html.includes('hohensyburg.js?v=syburg-balance2'));
-assert.ok(html.includes('levels.js?v=heven-courtyard-20261129'));
+assert.ok(html.includes('levels.js?v=chapter-transfer-20261201'));
 assert.ok(html.includes('hohensyburg-art.js?v=lesbarkeit-20261125'));
-assert.match(game,/campaign.completeLevel5\(\)/);
+assert.match(game,/campaign\.completeLevel5\(\)/);
 assert.ok(game.includes('game.level===5&&game.wave===20'));
 assert.ok(game.includes('DenkmalHohensyburgArt?.drawGround'));
 console.log('Hohensyburg map, 3 lanes, air route, tower safety, waves, saves and cached art passed');
