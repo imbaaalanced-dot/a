@@ -9,6 +9,10 @@ const required=['monument-heven-style2.webp','boss-pfeilerwaechter-v1.webp'];
 const map=fs.readFileSync(path.join(root,'cdn-asset-map.js'),'utf8');
 const mapped=[...map.matchAll(/'assets\/witten-heven\/([^']+\.webp)':\{version:/g)].map(m=>m[1]);
 assert.equal(mapped.length,19,'reviewed Heven asset map');
+const art=fs.readFileSync(path.join(root,'witten-heven-art.js'),'utf8');
+// The CDN map retains optional legacy assets; assert only current renderer sprites.
+const activeMapped=mapped.filter(name=>art.includes(name));
+assert.ok(activeMapped.length>0,'current Heven renderer references mapped sprites');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.mp3':'audio/mpeg','.mp4':'video/mp4'};
 const server=http.createServer((req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
@@ -53,14 +57,14 @@ const server=http.createServer((req,res)=>{
     const boss=g.enemies.find(e=>e.type==='boss');if(!boss)throw Error('boss fixture missing');
     boss.x=g.monument.x+80;boss.y=g.monument.y+100;boss.speed=0;
    });
-   await page.waitForFunction(names=>names.every(name=>hevenImageDraws.has(name)),mapped,{timeout:60000});
+   await page.waitForFunction(names=>names.every(name=>hevenImageDraws.has(name)),activeMapped,{timeout:60000});
    const draws=await page.evaluate(()=>{
     const ctx=document.querySelector('#game').getContext('2d');
     ctx.getImageData(0,0,1,1); // Throws if any source taints the real game canvas.
     return [...hevenImageDraws.values()];
    });
    for(const name of required)assert.ok(draws.some(d=>d.name===name),'game draws '+name);
-   for(const name of mapped)assert.ok(draws.some(d=>d.name===name),'mapped sprite drawn in game: '+name);
+   for(const name of activeMapped)assert.ok(draws.some(d=>d.name===name),'active mapped sprite drawn in game: '+name);
    for(const d of draws.filter(d=>mapped.includes(d.name))){
     const cloud=new URL(d.src).hostname==='res.cloudinary.com';
     assert.equal(cloud,!blocked,'game draw source for '+d.name);
