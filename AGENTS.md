@@ -41,7 +41,7 @@ python3 tests/assets.test.py
 1. **Kleinste wirksame Änderung.** Nur betroffene Dateien und direkte Abhängigkeiten anfassen. Keine Voll-Audits, kein Re-Launch von Refactorings ohne Auftrag.
 2. **Nur Belegtes behaupten.** Keine erfundenen Testergebnisse, FPS-, RAM- oder Integrationsaussagen. Offen heißt offen.
 3. **Vorhandenes wiederverwenden.** Bestehende Tests, Assets, Dokumente und Ergebnisse nutzen, bevor Neues entsteht.
-4. **Ohne Rückfragen handeln, wenn das Risiko gering ist.** Bei hohem Risiko oder Schutzzonen (Abschnitt 8) vorher fragen.
+4. **Selbstständig handeln.** Den beauftragten Umfang eigenständig von der Bestandsaufnahme bis zur überprüften Veröffentlichung bearbeiten. Routineentscheidungen treffen und keine menschliche Grafikabnahme oder zusätzliche Freigabe als Arbeitsschritt einplanen. Nur nachfragen, wenn ein unverzichtbares Ziel oder eine notwendige Information nicht aus Auftrag und Projekt ableitbar ist oder eine technische Berechtigung fehlt.
 5. **Datenintegrität bewahren.** Spielstände, Freischaltungen und historische Referenzen dürfen nie verloren gehen oder stillschweigend geändert werden.
 
 ## 4. Arbeitszyklus
@@ -53,8 +53,8 @@ Stand prüfen → Branch → umsetzen → testen → PR → Merge → Release ve
 1. **Branch:** Von aktuell verifiziertem `main` einen thematischen Branch erstellen (`feature/…`, `fix/…`, `assets/…`). Nie direkt auf `main` arbeiten.
 2. **Umsetzen:** Änderung implementieren, klein und testbar halten.
 3. **Testen:** Betroffene Tests aus Abschnitt 2 ausführen; fehlgeschlagene Pflichtchecks beheben, nicht ignorieren. CI (test.yml) muss grün sein.
-4. **PR:** Commit + Pull Request mit knapper, fachlicher Beschreibung. Unvollständige Arbeit als Draft-PR.
-5. **Merge/Release:** Nach grüner CI ohne weitere Freigabe mergen (Schutzzonen in Abschnitt 8 bleiben unangetastet). Nach Merge die veröffentlichte HTTPS-Vorschau unabhängig verifizieren – ein Merge beweist keine Veröffentlichung.
+4. **PR:** Commit + Pull Request mit knapper, fachlicher Beschreibung. Unvollständige Arbeit als Draft-PR; nach erfolgreicher Prüfung selbstständig zur Prüfung bereitstellen.
+5. **Merge/Release:** Wenn die beauftragte Arbeit einen Merge und eine Veröffentlichung umfasst, nach bestandenen relevanten Prüfungen und grüner Pflicht-CI selbstständig mergen und veröffentlichen. Keine zusätzliche manuelle Freigabe oder Grafikabnahme einholen. Eine ausdrückliche abweichende Vorgabe des Nutzers hat Vorrang. Danach die veröffentlichte HTTPS-Version unabhängig verifizieren – ein Merge beweist keine Veröffentlichung.
 
 Bei „Weiter": die letzte sichere, offene Aufgabe fortführen.
 
@@ -64,7 +64,7 @@ Bei „Weiter": die letzte sichere, offene Aufgabe fortführen.
 - Vor jeder Neugenerierung prüfen, ob bereits eine brauchbare Animation/Asset existiert.
 - Konsistenz sichern über: Perspektive, Alpha, Auflösung, Pivot, Insets, Framefolge, Atlas, Ladepfade, Speicherbedarf.
 - Nur loader-unterstützte, optimierte Runtime-Assets integrieren; doppelte oder unbenutzte Dateien nicht blind löschen.
-- Asset-Statuskette: **Generiert → Technisch geprüft → Integriert → Im Spiel geprüft.** „Integriert" erst nach nachgewiesenem Runtime-Laden und visueller Prüfung im Spiel behaupten.
+- Asset-Statuskette: **Generiert → Technisch geprüft → Integriert → Im Spiel geprüft.** Ladepfade, technische Eigenschaften und Darstellung eigenständig prüfen, soweit die Umgebung es zulässt. Keine menschliche Grafikabnahme voraussetzen; nicht ausgeführte Prüfungen im Bericht benennen und nicht als bestanden darstellen.
 - Ansturm-Regeln: Denkmal zentral, Gegner von Kartenrändern; keine Spawnportale, keine spielbaren Helden im Ansturm.
 
 ## 6. Teststufen und Abnahme
@@ -73,10 +73,10 @@ Bei „Weiter": die letzte sichere, offene Aufgabe fortführen.
 | --- | --- | --- |
 | 1 | Node-/Python-Tests (`node tests/game.test.cjs` etc.) | Logik und Assets – **keine** Browser-/Android-Abnahme |
 | 2 | Chromium-Smoke-Test (Desktop) | UI/Runtime-Grundfunktion |
-| 3 | Mobile-Emulation (`TEST_MOBILE=1`) | Layout/Touch-Indikatoren |
+| 3 | Mobile Tests (`TEST_MOBILE=1`) und Chromium-Touch-Emulation | Logik bzw. Layout und Touch im emulierten Browser |
 | 4 | Physisches Android-Gerät (optional, keine Pflicht) | Zusatzprüfung bei Bedarf; Stufe 1–3 genügen als Nachweis |
 
-Jede Stufe getrennt ausweisen. Ohne physisches Gerät sind Stufe 1–3 der Nachweis; Stufe 4 ist optional und keine Abnahmepflicht mehr. Änderungen an Spielständen, Kernarchitektur oder großen Gameplay-Systemen weiterhin beim Nutzer abnehmen lassen.
+Jede Stufe getrennt ausweisen. Ein physisches Gerät und eine menschliche Grafikabnahme sind keine pauschalen Voraussetzungen. Bei Änderungen an Spielständen, Kernarchitektur oder großen Gameplay-Systemen eigenständig passende zusätzliche Regressionen und Datenintegritätsprüfungen ausführen; nicht verfügbare Tests und ihre Auswirkungen konkret benennen.
 
 ## 7. Performance-Regeln
 
@@ -85,14 +85,13 @@ Jede Stufe getrennt ausweisen. Ohne physisches Gerät sind Stufe 1–3 der Nachw
 - Worst-Case-Szenarien (viele Gegner, viele Projektile) bei Balancing-Änderungen immer mitdenken.
 - Kampagne: maximal 2× Geschwindigkeit; den Developer-Modus nicht erneut einführen.
 
-## 8. Schutzzonen – nur mit ausdrücklicher Freigabe
+## 8. Schutzzonen und Datenintegrität
 
-- Löschen von Branches, PRs, Assets oder Original-Referenzen.
-- Irreversible Datenänderungen (inkl. Spielstände/Migrationsformate).
-- Änderungen an bestehenden PRs anderer (hier: des Nutzers).
-- Umgehung von Branch-Schutz oder CI-Pflichtchecks.
+- Branches, PRs, Assets und Original-Referenzen nicht ungefragt löschen; bestehende fremde Arbeit nicht ohne entsprechenden Auftrag ändern.
+- Spielstände und Migrationsformate erhalten; irreversible Datenänderungen nicht aus einer allgemeinen Entwicklungsaufgabe ableiten.
+- Branch-Schutz und CI-Pflichtchecks nicht umgehen. Fehlende Berechtigungen oder nicht bestandene Prüfungen als Blocker melden.
 
-Alles andere im beauftragten Arbeitsumfeld (lokale Befehle, Tests, Diagnose, Sandbox-Berechtigungen) ohne zusätzliche Einzelfreigabe — einschließlich Merge grüner PRs nach Abschnitt 4 und dem Verzicht auf die physische Geräte-Abnahme (Stufe 4 optional, Abschnitt 6).
+Innerhalb des beauftragten Umfangs selbstständig arbeiten, einschließlich Diagnose, Tests, Merge und Veröffentlichung nach Abschnitt 4. Technische Berechtigungsgrenzen und ausdrückliche Anweisungen des Nutzers gelten weiterhin.
 
 ## 9. Berichtsformat
 
