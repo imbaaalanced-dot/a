@@ -43,7 +43,7 @@
 #campaignMenu .world-map-detail-actions button{min-height:48px;padding:8px;border:1px solid #b3945c;border-radius:6px;color:#f3dfb7;background:#243333;font:600 14px system-ui}
 #campaignMenu .world-map-detail-actions button:last-child{background:linear-gradient(135deg,#815a2d,#b38a4a);color:#fff3dc}
 #campaignMenu .world-map-detail-actions button:focus-visible{outline:2px solid #9ce9ee;outline-offset:2px}
-#campaignMenu .map-card-list.level-gallery.world-map{min-height:420px;aspect-ratio: 3/4}
+#campaignMenu .map-card-list.level-gallery.world-map{min-height:500px;aspect-ratio: 3/4}
 #campaignMenu .world-map .map-card{width:23%}
 #campaignMenu .world-map .level-gallery-visual{width:clamp(44px,12vw,80px)}
 
