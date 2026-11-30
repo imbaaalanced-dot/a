@@ -24,6 +24,7 @@ Der Branch-/PR-Bestand und jede Integrationsentscheidung stehen in [BRANCH-AUDIT
 | `node tests/persisted-state.test.cjs` | Bestanden | Versionierung, Migration, ungültige Daten und veraltete Tabs. |
 | `node tests/loot-ui.test.cjs` | Bestanden | Bestehende Inventar-, Helden-, Bestätigungs- und Schreibschutzabläufe. |
 | `node tests/cache-busting.test.cjs` | Bestanden | 75 geprüfte statische JS-/CSS-Cache-Referenzen. |
+| `node tests/touch-build.test.cjs` | Bestanden | Touch-Build-Guards, stabile Bedienelemente, Rüstkammer-Kontrast und aktuelle Cache-Schlüssel. |
 | `node tests/game.test.cjs` | Bestanden, 104 Gameplay-Checks | Spielmechanik und lokale Assets; kein vollständiger Browser-Durchlauf aller Level. |
 | `TEST_MOBILE=1 node tests/game.test.cjs` | Bestanden, 104 Gameplay-Checks | Mobile Logik-/Renderbedingungen; kein physisches Gerät. |
 | `node tests/level5.test.cjs` | Bestanden | Hohensyburg-Karte, Laufwege, Turmsicherheit, Wellen, Spielstände und aktualisierter Cache-Schlüssel. |
@@ -34,17 +35,24 @@ Der Branch-/PR-Bestand und jede Integrationsentscheidung stehen in [BRANCH-AUDIT
 | `node tools/verify-chapter-transfer-browser.cjs` | Bestanden, 2 Szenarien | Chromium Desktop und Touch: echter Download, Datei-Import, Bestätigung, Persistenz, Menüaktualisierung, Screenshots, keine JS-Fehler oder lokalen Ladeausfälle. |
 | Sichtprüfung der neuen UI | Bestanden im emulierten Desktop/Touch | Getrennte Bedienelemente lesbar und erreichbar; kein horizontaler Seitenüberlauf. Keine physische Geräteabnahme. |
 
+## PR-CI und bestätigte Korrektur
+
+- Im ersten Lauf auf `05a2463a` schlugen `Five-tower build shop and desktop/touch HUD` und der `browser`-Job aus `TD2 HUD 2.0 Chromium QA` bereits in ihren statischen Schritten fehl. Die exakten Workflow-Kommandos reproduzierten lokal die veralteten Assertions in `tests/touch-build.test.cjs`: Der Test verlangte noch die alten Cache-Schlüssel für `levels.js` und `loot-ui.js`.
+- Commit `8ff1e8fbd076be4a5c52475356895cabaf4ae2e7` gleicht ausschließlich diese beiden Assertions an `chapter-transfer-v090-20261201` an. Alle sechs betroffenen statischen Prüfungen bestanden danach lokal.
+- Auf diesem reparierten Codekopf sind alle 20 gemeldeten PR-Checks abgeschlossen: **19 erfolgreich, 0 fehlgeschlagen, 1 übersprungen**. Die beiden zuvor fehlgeschlagenen Jobs sind nun einschließlich ihrer Chromium-/Touch-Schritte erfolgreich (Runs `46532247215` und `46532247264`). Der übersprungene Job ist ausschließlich die manuelle `Full regression suite` und kein bestandener Test.
+- Diese vorhandene PR-CI enthält weiterhin nicht die neuen Kapiteltransfer-Schritte aus der nur lokal vorbereiteten Workflow-Erweiterung. Deren Node- und Chromium-Ergebnisse bleiben daher als lokale Nachweise gekennzeichnet.
+
 ## Bereits verifizierter Hauptbranch vor diesem Integrationsbranch
 
-Auf `main` = `3a7b3ffc` waren `publish`, `Browser startup`, `Mobile baseline`, `Static asset references`, `test` sowie CodeQL für JavaScript/TypeScript, Python und Actions erfolgreich. Relevante Run-IDs: `46504670662` (Publish), `46504670663` (CodeQL) und `46505282545` (Pages-Build auf `gh-pages`). Diese Ergebnisse belegen nicht die neuen Branch-Änderungen; deren PR-CI bleibt separat abzuwarten.
+Auf `main` = `3a7b3ffc` waren `publish`, `Browser startup`, `Mobile baseline`, `Static asset references`, `test` sowie CodeQL für JavaScript/TypeScript, Python und Actions erfolgreich. Relevante Run-IDs: `46504670662` (Publish), `46504670663` (CodeQL) und `46505282545` (Pages-Build auf `gh-pages`). Diese Ergebnisse belegen nicht die neuen Branch-Änderungen; deren PR-CI wird separat ausgewiesen.
 
 PR #478 wurde historisch trotz damals fehlgeschlagener PR-Checks und einer übersprungenen manuellen Vollsuite gemergt. Der aktuelle `main` wurde danach separat grün geprüft. Der Vorgang bleibt ein Prozessbefund; detaillierte Pflichtcheck- und Auto-Merge-Konfiguration konnte ohne ausreichende Verwaltungsberechtigung nicht ausgelesen werden.
 
 ## Release-Blocker
 
 1. **Aktuelle GitLab-Parität fehlt.** Der historische Bericht vom 30.11.2026 ist kein aktueller Vollständigkeitsnachweis. Git-Zugriff verlangt Authentifizierung; die Projekt-API antwortet ohne Berechtigung mit 404. Ein vollständiger lesbarer Stand oder Export einschließlich Branches und MR-Refs ist erforderlich. Keine Tokens im Chat oder Repository.
-2. **PR-CI ausstehend und CI-Erweiterung blockiert.** Die vorhandene PR-CI läuft ohne die geplanten neuen Kapiteltransfer-Schritte, solange `.github/workflows/test.yml` unverändert bleibt. Für deren Remote-Übertragung fehlt der Verbindung die `workflow`-Berechtigung (HTTP 403). Lokale Tests ersetzen die entfernte Pflicht-CI nicht.
-3. **Manuelle Vollregression ausstehend.** Der Workflow `Full regression suite` läuft nur über `workflow_dispatch`; ein früherer `skipped`-Zustand ist kein bestandener Test.
+2. **Erweiterte Kapiteltransfer-CI blockiert.** Die vorhandene PR-CI für den reparierten Codekopf ist erfolgreich, führt aber die geplanten neuen Kapiteltransfer-Schritte nicht aus, solange `.github/workflows/test.yml` unverändert bleibt. Für deren Remote-Übertragung fehlt der Verbindung die `workflow`-Berechtigung (HTTP 403). Lokale Tests ersetzen die entfernte Pflicht-CI nicht.
+3. **Manuelle Vollregression ausstehend.** Der Workflow `Full regression suite` läuft nur über `workflow_dispatch`; der dokumentierte `skipped`-Zustand ist kein bestandener Test.
 4. **Veröffentlichung des neuen Stands ausstehend.** Nach einem etwaigen Merge müssen Pages-Lauf und die tatsächlich veröffentlichte HTTPS-Version geprüft werden.
 5. **Erweiterte Spielabnahme offen.** Alle acht Level im Browser, Kampagnennavigation über den vollständigen Verlauf, Turmbau/Upgrades und Heldensteuerung in jedem relevanten Level, Live-Cloudinary/CDN und lokale Fallbacks sowie Langzeitläufe sind noch nicht vollständig für diesen Stand abgenommen.
 6. **Physisches Android mit 4 GB RAM nicht getestet.** Desktop-/Touch-Emulation und Mobile-Node-Tests werden ausdrücklich nicht als physische RAM-, FPS- oder Langzeitmessung ausgegeben.

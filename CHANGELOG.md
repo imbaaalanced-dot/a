@@ -20,8 +20,12 @@ Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versi
 - Cache-Schlüssel für `levels.js` und `loot-ui.js` aktualisiert.
 - Fahrplan um den abschließenden offiziellen Release v1.00 und den aktuellen v0.90-Prüfstatus präzisiert.
 
+### Korrigiert
+
+- Zwei veraltete Cache-Assertions in `tests/touch-build.test.cjs` an die aktuellen Schlüssel für `levels.js` und `loot-ui.js` angeglichen. Die beiden dadurch zunächst fehlgeschlagenen PR-Jobs sind auf dem reparierten Codekopf `8ff1e8f` einschließlich ihrer Chromium-/Touch-Schritte erfolgreich.
+
 ### Noch nicht abgeschlossen
 
-- Kein Release-GO: aktuelle GitLab-Vollständigkeitsprüfung, entfernte PR-CI, manuelle Vollregression und Veröffentlichung des neuen Stands stehen noch aus.
+- Kein Release-GO: aktuelle GitLab-Vollständigkeitsprüfung, manuelle Vollregression und Veröffentlichung des neuen Stands stehen noch aus. Die Integration der neuen Kapiteltransfer-Schritte in die entfernte CI bleibt wegen fehlender `workflow`-Berechtigung blockiert.
 - Kein physischer Android-4-GB-Test, keine vollständige Alle-Level-Browserabnahme und keine Live-CDN-/Langzeitabnahme für diesen Integrationsstand.
 - GitLab wurde nicht archiviert.
