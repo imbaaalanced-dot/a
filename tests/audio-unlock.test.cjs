@@ -13,7 +13,7 @@ assert.ok(game.includes("document.addEventListener('keydown',()=>{fx.unlock();fx
 assert.ok(fx.includes('function unlock()'), 'combat-fx must expose the unlock routine');
 assert.ok(fx.includes('const AC = globalThis.AudioContext || globalThis.webkitAudioContext;'),
   'unlock must create the AudioContext lazily inside the user gesture');
-const unlockBody=fx.match(/function unlock\(\) \{[\s\S]*?\n  }/)?.[0]||'';
+const unlockBody=fx.match(/function unlock\(\) \{[\s\S]*?\n  \}/)?.[0]||'';
 assert.ok(unlockBody.includes('audio = new AC();'),
   'AudioContext must be created only inside unlock(), never at module load');
 assert.ok(fx.includes('getContext,getMaster'), 'gate relies on getContext/getMaster exposure');
@@ -22,7 +22,5 @@ assert.ok(html.includes('id="menuSoundBtn"') && html.includes('TON: AN'),
   'menu must expose the sound button with a readable label');
 assert.ok(game.includes("if(ac.state==='suspended')void ac.resume();"),
   'menu tone must resume a suspended context');
-const ansturm=fs.readFileSync(path.join(root,'ansturm/app.js'),'utf8');
-assert.ok(ansturm.includes("if(!audioCtx)audioCtx=new Audio();") && ansturm.includes("if(audioCtx.state==='suspended')audioCtx.resume()"),
-  'Ansturm must lazily create and resume its AudioContext inside tone()');
-console.log('Audio unlock wiring pinned: pointerdown/keydown, lazy AudioContext, mute toggle, Ansturm tone');
+assert.ok(!fs.existsSync(path.join(root,'ansturm/app.js')),'legacy Ansturm runtime is removed from the TD build');
+console.log('Audio unlock wiring pinned: pointerdown/keydown, lazy AudioContext, mute toggle');
