@@ -1480,9 +1480,9 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     return state==='paused'&&!!game?.developerRun&&['campaign','endless'].includes(game.mode);
   }
   function developerWaveRange(){
-    const definition=campaign.levels[game.level],chapterPlan=campaign20?.chapter(game.level);
+    const definition=campaign.levels[game.level],chapterPlan=game.mode==='campaign'?campaign20?.chapter(game.level):null;
     const first=chapterPlan?.firstWave??definition.firstWave;
-    const last=chapterPlan?.lastWave??definition.lastWave;
+    const last=chapterPlan?.lastWave??definition.lastWave??(game.level===1?5:8);
     return {first,last,count:last-first+1};
   }
   function syncDeveloperPanel(){

@@ -15,6 +15,8 @@ assert.equal(hooks.developerAction('essence'),false);
 t.pauseGame();
 assert.equal(hooks.developerToolsAvailable(),true);
 assert.equal(element('developerPanel').hidden,false);
+assert.ok(Number(element('developerWave').max)>=3);
+assert.ok(Number.isFinite(Number(element('developerWave').max)));
 const g=t.game,initial=g.essence,first=g.wave;
 assert.equal(hooks.developerAction('essence'),true);
 assert.equal(g.essence,initial+500);

@@ -155,6 +155,10 @@ jobs:
           node tests/barracks-campaign-runs.test.cjs
       - name: Mobile gameplay regression suite
         run: TEST_MOBILE=1 node tests/game.test.cjs
+      - name: Developer panel regression (desktop and mobile)
+        run: |
+          node tests/developer-panel.test.cjs
+          TEST_MOBILE=1 node tests/developer-panel.test.cjs
       - name: Combat FX regression suite
         run: node tests/combat-fx.test.cjs
       - name: V4 alpha.4 + alpha.5 and churchyard regression
