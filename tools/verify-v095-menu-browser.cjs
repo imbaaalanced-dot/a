@@ -1,6 +1,7 @@
 /* Real menu navigation, save isolation and responsive UI; no simulated device claim. */
 'use strict';
 const {chromium}=require('playwright');
+const {captureScreenshot}=require('./browser-screenshot.cjs');
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(process.env.TD2_MENU_ROOT||path.join(__dirname,'../dist'));
 const baseline=process.env.TD2_MENU_BASELINE_ROOT&&path.resolve(process.env.TD2_MENU_BASELINE_ROOT);
@@ -16,10 +17,11 @@ const server=http.createServer((req,res)=>{
 (async()=>{
  fs.mkdirSync(out,{recursive:true});if(!remote)await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const url=remote||`http://127.0.0.1:${server.address().port}/index.html`,origin=new URL(url).origin;
- const browser=await chromium.launch({headless:true,executablePath:process.env.TD2_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader']});
- const results=[];
+ let browser=null;
+ const launch=()=>chromium.launch({headless:true,executablePath:process.env.TD2_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader']});
+ const results=[],captures=[];
  async function ready(page){await page.waitForFunction(()=>window.DenkmalTestHooks&&!document.getElementById('td2Loading'),null,{timeout:45000});}
- async function capture(page,name){await page.screenshot({path:path.join(out,name+'.png'),timeout:15000});}
+ async function capture(page,name){captures.push(await captureScreenshot(page,path.join(out,name+'.png')));}
  async function swipe(page,dx,dy){await page.locator('.level-gallery').evaluate((list,{dx,dy})=>{
   const touch=new Touch({identifier:1,target:list,clientX:240,clientY:120});
   list.dispatchEvent(new TouchEvent('touchstart',{touches:[touch],changedTouches:[touch],bubbles:true}));
@@ -28,6 +30,8 @@ const server=http.createServer((req,res)=>{
  },{dx,dy});}
  try{
   for(const width of [320,360,412,480,1280]){
+   // Use a fresh Chromium/GPU process per viewport to bound reuse across captures.
+   browser=await launch();
    const mobile=width<700,height=mobile?800:900;
    const context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce'});
    await context.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:'/* Exercise app fallback fonts. */'}));
@@ -92,8 +96,11 @@ const server=http.createServer((req,res)=>{
    await page.locator('#pauseMenuBtn').click();
    if(isolated)assert.deepEqual(await page.evaluate(()=>{const s=window.__v095NativeStorage;return Array.from({length:s.length},(_,i)=>s.key(i)).filter(k=>!k.startsWith('td2-preview-v095:')).sort().map(k=>[k,s.getItem(k)]);}),rawProfile,'preview preserves live data');
    assert.deepEqual(errors,[],`${width}: no JavaScript errors`);assert.deepEqual(failed,[],`${width}: no missing local assets`);
-   results.push({width,touchEmulation:mobile,isolatedStorage:isolated,layout,nodes,errors,failed});await context.close();
+   results.push({width,touchEmulation:mobile,isolatedStorage:isolated,layout,nodes,errors,failed});
+   console.log('MENU_VIEWPORT_PASS '+width);await context.close();await browser.close();browser=null;
+   fs.writeFileSync(path.join(out,'progress.json'),JSON.stringify({results,captures},null,2));
   }
+  browser=await launch();
   // Deliberately missing gallery artwork must leave confirmation and back usable.
   const context=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   await context.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));
@@ -102,7 +109,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('.level-detail-art-status').filter({hasText:'Vorschau nicht verfügbar'}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Level starten',exact:true}).isEnabled(),true);
   await capture(page,'360-art-failure');await page.getByRole('button',{name:'Zur Karte',exact:true}).click();await context.close();
-  const result={chromium:browser.version(),physicalAndroidTested:false,remoteUrl:remote||null,results,missingArtworkFallback:true};
+  const result={chromium:browser.version(),physicalAndroidTested:false,remoteUrl:remote||null,results,captures,missingArtworkFallback:true};
   fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
- }finally{await browser.close();}
+ }finally{await browser?.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());

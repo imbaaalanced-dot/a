@@ -7,6 +7,8 @@ on:
       - 'tests/campaign-navigation.test.cjs'
       - 'tests/v095-preview-storage.test.cjs'
       - 'tools/*v095*'
+      - 'tools/browser-screenshot.cjs'
+      - 'tests/browser-screenshot.test.cjs'
       - '.github/workflows/td2-v095-menu-preview.yml'
 permissions:
   contents: read
@@ -15,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   menu:
-    if: github.head_ref == 'feature/td2-v095-campaign-navigation-20261130' && github.event.pull_request.head.repo.full_name == github.repository
+    if: (github.head_ref == 'feature/td2-v095-campaign-navigation-20261130' || github.head_ref == 'fix/td2-v095-preview-verification-20261130') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -32,7 +34,7 @@ jobs:
       - name: Menu, inventory, saves and developer isolation
         run: |
           set -euo pipefail
-          node --test tests/campaign-navigation.test.cjs tests/level-gallery.test.cjs tests/v095-preview-storage.test.cjs
+          node --test tests/campaign-navigation.test.cjs tests/level-gallery.test.cjs tests/v095-preview-storage.test.cjs tests/browser-screenshot.test.cjs
           node tests/menu-navigation.test.cjs
           TEST_MOBILE=1 node tests/menu-navigation.test.cjs
           node tests/loot-ui.test.cjs
