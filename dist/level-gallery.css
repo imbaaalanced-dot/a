@@ -73,3 +73,7 @@
 #campaignMenu .level-gallery.world-map .map-card>.level-gallery-state{display:none!important}
 /* Later home layout rules must not override the native hidden submenu state. */
 #startScreen #menuHomeActions[hidden]{display:none!important}
+/* Compact map labels retain whole city names at 320px. */
+#campaignMenu .campaign-view-switch button{font-size:13px;letter-spacing:0}
+#campaignMenu .level-gallery.world-map .level-gallery-title{letter-spacing:0;word-break:normal;overflow-wrap:normal;font:600 11px/1.25 system-ui}
+#campaignMenu .level-gallery.world-map .map-card>.level-gallery-city{letter-spacing:0}
