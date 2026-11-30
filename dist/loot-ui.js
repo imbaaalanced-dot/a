@@ -217,7 +217,7 @@
       const worn=Object.values(p.equipped).includes(i.id),slot=worn?Object.keys(p.equipped).find(k=>p.equipped[k]===i.id):i.slot.startsWith('ring')?ringTarget:i.slot;
       const usedBy=Object.entries(p.loadouts).filter(([,slots])=>Object.values(slots).includes(i.id)).map(([hero])=>hero==='kim'?'Kim':'Marcel');
       const old=p.items.find(x=>x.id===p.equipped[slot]);detail.style.setProperty('--rarity',L.rarities[i.rarity].color);
-      const header=el('div','loot-detail-header');header.append(el('p','eyebrow','GEGENSTAND VERGLEICHEN'));
+      const header=el('header','loot-detail-header');header.append(el('p','eyebrow','GEGENSTAND VERGLEICHEN'));
       const close=button('SCHLIESSEN',closeDetail,false,'loot-action loot-detail-close');close.id='lootDetailClose';header.append(close);detail.append(header);
       detail.append(el('p','loot-rarity',`${L.rarities[i.rarity].label} · ${L.slots[slot]} · STUFE ${i.level}`));
       const comparison=el('div','loot-comparison');
