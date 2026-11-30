@@ -10,11 +10,11 @@ const managerSource=fs.readFileSync(path.join(root,'asset-manager.js'),'utf8');
 function isCloudinary(url){try{return new URL(url).hostname==='res.cloudinary.com';}catch{return false;}}
 
 function create(search,mode='success'){
-  const requests=[];
+  const requests=[],corsRequests=[];
   class ImageMock{
-    constructor(){this.complete=false;this.naturalWidth=0;this.decoding='';}
+    constructor(){this.complete=false;this.naturalWidth=0;this.decoding='';this.crossOrigin=null;}
     set src(value){
-      this._src=value;requests.push(value);
+      this._src=value;requests.push(value);corsRequests.push({url:value,cors:this.crossOrigin});
       queueMicrotask(()=>{
         this.complete=true;
         if(isCloudinary(value)&&mode==='network'){
@@ -33,7 +33,7 @@ function create(search,mode='success'){
   const box={Image:ImageMock,Promise,Map,Set,Date,URLSearchParams,queueMicrotask,location:{search}};
   box.globalThis=box;vm.createContext(box);
   vm.runInContext(mapSource,box);vm.runInContext(managerSource,box);
-  return {box,requests};
+  return {box,requests,corsRequests};
 }
 async function run(){
   const asset='assets/loading/kim-marcel-loading-v8.webp';
@@ -76,6 +76,16 @@ async function run(){
   assert.deepEqual(env.requests,[mapped.url,asset],'decode failure also retries exactly once from local file');
   assert.equal(image.src,asset);
   assert.equal(env.box.DenkmalAssets.status(asset),'ready');
+  const heven='assets/witten-heven/rest-kranz.webp?v=witten-heven-env1';
+  env=create('?td2Cdn=1&td2HevenCompact=1');
+  image=await env.box.DenkmalAssets.load(heven);
+  assert.equal(env.corsRequests[0].cors,'anonymous','CORS is set before CDN src');
+  assert.match(image.src,/c_limit,w_320/);
+  env=create('?td2Cdn=1&td2HevenCompact=1','network');
+  image=await env.box.DenkmalAssets.load(heven);
+  assert.equal(image.src,heven);assert.equal(env.corsRequests.length,2);
+  env=create('');await env.box.DenkmalAssets.load(heven);
+  assert.equal(env.corsRequests[0].cors,null,'local default remains unchanged');
   console.log('CDN asset map: opt-in, immutable URL, local default, network and decode fallback passed');
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

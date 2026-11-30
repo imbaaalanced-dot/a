@@ -44,7 +44,8 @@ assert.equal(h.enterPortal(),true);
 assert.equal(h.getPortalRun().section,3);
 assert.equal(t.game.level,3,'Abschnitt 3 nutzt die Kirchende-Karte');
 assert.equal(sandbox.document.getElementById('subtitleText').textContent,sandbox.HeroSaga.lines.portal3,'chronicle line portal3 shown at section 3');
-t.spawnEnemy();assert.ok(t.game.enemies[0].gateIndex<levels[3].paths.length);
+t.spawnEnemy();assert.ok(Number.isFinite(t.game.enemies[0].hp));
+assert.ok(t.game.enemies[0].gateIndex<levels[3].paths.length);
 
 // Bosswelle des letzten Abschnitts loest die portalBoss-Chronik aus
 h.launchWave();assert.equal(h.getPortalRun().phase,'combat');clearWave();
@@ -66,7 +67,7 @@ assert.ok(Math.abs(dmgApply-100)<1e-9,'the hit that applies slow gets no combo b
 
 // --- 3) Cache-Keys ---
 const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
-assert.match(html,/game\.js\?v=tower-specializations-20261127/,'game.js cache key bumped for B-Pass');
+assert.match(html,/game\.js\?v=dev-drops-20261130/,'game.js cache key bumped for B-Pass');
 assert.match(html,/hero-saga\.js\?v=voice-chronik-b-20261123/,'hero-saga.js cache key bumped for chronicle voice');
 
 console.log('B-Pass: Portal-Karten je Abschnitt, Chronik-Stimme (portal1..3/portalBoss) und Frost-Kombo (+25% auf verlangsamte Ziele) gepinnt');

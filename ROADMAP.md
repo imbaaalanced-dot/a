@@ -1,26 +1,50 @@
-# Denkmal TD2 – Roadmap
+# Denkmal TD2 – Verbindlicher Release-Fahrplan v0.90 bis v1.00 Beta
 
-Diese Übersicht enthält **Arbeitsfelder**, keine verbindlichen Release-Termine.
-Verbindliche Ergebnisse stehen in Pull Requests und Test-/Abnahmeprotokollen.
+Festgelegt durch den Projektinhaber am 30.11.2026. Diese Roadmap ist die verbindliche Planung bis zur öffentlichen Beta. Versionsziele sind verbindlich, Termine werden nicht vorgetäuscht. Sie ersetzt die unverbindliche Arbeitsfelder-Roadmap; deren Inhalt bleibt im [Archiv](docs/ROADMAP_PRE_V090.md) erhalten.
 
-## Kurzfristig
+## Entwicklungsplattform
 
-- [ ] Einheitliche Style-2-Grafiken für Helden, Türme und Gegner visuell abnehmen
-- [ ] HUD und Hauptmenü auf kleinen Hochformat-Displays prüfen
-- [ ] Lauf-/Angriffsanimationen von Kim und Marcel mit den Referenzen abgleichen
-- [ ] Grafik-Caching sowie FPS/RAM bei großen Gegnerwellen auf einem echten Android-Gerät mit 4 GB RAM testen
-- [ ] README mit echtem Gameplay-Screenshot ergänzen
+- GitHub `imbaaalanced-dot/a` ist die einzige aktive Entwicklungsplattform. Der einmalige Abgleich mit GitLab gehört zu v0.90; GitLab danach nur als historisches Archiv, ohne parallele Entwicklung oder Löschung von Altbeständen.
+- Ansturm bleibt ein eigenständiges Projekt außerhalb dieses Fahrplans. Separat beauftragte Wartungsarbeiten bleiben zulässig.
+- Issues, Pull Requests und CI sind die Belege für Umsetzungs- und Freigabestatus. Ein Eintrag oder Merge beweist keine Veröffentlichung.
 
-## Danach
+## Versionen und Abnahmekriterien
 
-- [ ] Kampagnen- und Bosswellen auf Balance, Touch und Freischaltung prüfen
-- [ ] Westhofen und weitere Level anhand von Quellen und Android-Tests verbessern
-- [ ] Automatisierte Regressionstests und Contributor-Dokumentation ausbauen
+| Version | Verbindlicher Schwerpunkt | Abnahmekriterien | Planungsstatus |
+| --- | --- | --- | --- |
+| v0.90 | Konsolidierung GitHub/GitLab | Quellstände, offene Patches und Assets vergleichen; verlustfrei integrieren oder Abweichungen dokumentieren; GitHub als einzige aktive Quelle festlegen; CI und veröffentlichten Build verifizieren. | Abgleich/Release-Nachweis offen |
+| v0.91 | Leveldesign und Entwicklermodus | Heven/Level 8, Kartenreferenzen, Laufwege, Bauplätze, Kollisionen und Touch prüfen. Developer-Panel mit Wellenauswahl, Boss, Ressourcen, Heilung, Seelenruf und optionalen isolierten Itemdrops; keine Änderung normaler Spielstände. | In Arbeit; #469 und #470 nachprüfen |
+| v0.92 | Helden und Animationen | Marcel mit Zauberstab, Kim mit Bogen; Lauf-, Angriffs- und Trefferanimationen, Perspektive, Alpha, Pivots, Ausrüstung und Runtime-Ladepfade abnehmen. | Geplant |
+| v0.93 | Türme und Gameplay-Balance | Fünf aktive Türme (Bogen, Kanone, Magie/Frost, Riftlanze, Kaserne) mit je drei Stufen; Kosten, Reichweite, Schaden, Angriffstempo, Spezialeffekte, Frost-Kombos und Ressourcenökonomie mit reproduzierbaren Simulationen prüfen. | Geplant |
+| v0.94 | Gegner und Bosskämpfe | Gegnerarten, Animationen, Laufwege, Angriffe, Bossphasen, Trefferfeedback und reguläre Drop-Logik regressionsprüfen. | Geplant |
+| v0.95 | Hauptmenü und Benutzeroberfläche | Hauptmenü, Ladebildschirm, HUD, Inventar und Touch im Hochformat konsistent und verständlich; echte Gameplay-Screenshots und README aktualisieren. | Geplant |
+| v0.96 | Grafikoptimierung und Cloudinary | Asset-Manifest, CDN, WebP, Duplikate, Transparenz, Atlanten, Lazy Loading, Cache, lokale Fallbacks und Offlineverhalten prüfen; Originale erhalten; Vorher/Nachher messen. | Geplant |
+| v0.97 | Android-Performance | FPS/Framezeiten, JS-Heap soweit verfügbar, Ladezeiten, Touch und Langzeit-/Stressszenarien prüfen. Physisches Android-Gerät mit 4 GB RAM als ausdrückliches Prüfziel; keine Geräteabnahme ohne Messung behaupten. | Geplant |
+| v0.98 | Kampagne und Spielfortschritt | Acht Kapitel mit je 20 Wellen; Schwierigkeitskurve, Bosswellen, 1×/2×-Tempo, Freischaltungen, Spielstände und Migration regressionsprüfen. | Geplant |
+| v0.99 | Fehlerbehebung und Qualitätssicherung | Release Candidate: keine offenen P0/P1-Releaseblocker, vollständige relevante Regressionen, Browser-/Mobile-QA, Dokumentation und Rückfallplan; bekannte Restfehler offen dokumentieren. | Geplant |
+| v1.00 Beta | Öffentliche Beta | Vorgängerversionen abgenommen, CI grün, veröffentlichter HTTPS-Build verifiziert, Release Notes und nachvollziehbare Versionskennung; bei Blockern NO-GO. | Geplant |
 
-## Transparente Freigaben
+Status ist eine Bestandsaufnahme zur Festlegung, keine Behauptung über bestandene Tests. Aktuelle PRs, CI und Release-Tags bei jedem Arbeitsbeginn verifizieren. Bereits integrierte Änderungen werden nicht erneut implementiert.
 
-Ein erfolgreicher Node-Test bedeutet **keine** bestandene Browser- oder
-Android-Abnahme. Neue Grafik- oder Gameplay-Änderungen werden erst nach
-geeigneten Tests und Review freigegeben.
+## Verbindlicher Entwicklungsprozess
 
-Details: [CONTRIBUTING.md](CONTRIBUTING.md), [Style-2-Qualitätsbericht](docs/STYLE2_V5_QUALITY_REVIEW_20261109.md).
+1. GitHub-Stand, offene PRs, aktuelle Version und Abhängigkeiten prüfen.
+2. Aufgabe einem Versionsziel zuordnen und Akzeptanzkriterien definieren. Neue Ideen in den Backlog; laufende Version nicht unnötig erweitern. Sicherheits- und kritische Fehler dürfen versionsübergreifend behoben werden, mit dokumentierter Begründung.
+3. Pro unabhängiger Aufgabe einen thematischen Branch und einen PR verwenden; bestehende passende PRs weiterführen. Superpowers für Plan, TDD, Debugging und Verifikation verwenden; Codex für Umsetzung; GitHub Actions für CI.
+4. Betroffene Node-/Python-Regressionen, Chromium-Smoke-Test und Mobile-/Touch-Tests nach AGENTS.md ausführen; Grafikarbeiten technisch und im Spiel prüfen. Geräteabnahmen separat ausweisen. Keine Tests abschwächen, um CI grün zu bekommen.
+5. Nach grünen Pflichtchecks und erfüllten Abnahmekriterien gemäß AGENTS.md integrieren. Branch-Schutz nicht umgehen.
+6. Version erst nach Abschluss aller Releaseblocker als fertig markieren. Release Notes, eindeutige Versionskennung und öffentliches HTTPS-Spiel prüfen. Bei nicht erreichbarer Testumgebung Status offen lassen.
+7. Nächste Version erst nach abgeschlossener Freigabe der vorherigen beginnen; begründete vorbereitende Arbeiten auf separaten Branches sind erlaubt. Keine parallelen Änderungen derselben Dateien ohne Koordination.
+8. Jede Aufgabe mit PR/Commit, Testnachweisen, verbleibenden Blockern und nächstem Schritt dokumentieren.
+
+## GO / NO-GO
+
+GO nur bei erfüllten versionsspezifischen Kriterien, grüner Pflicht-CI, geeigneter Browser-/Mobile-Prüfung, erhaltenen Spielständen und ohne offene P0/P1-Releaseblocker. NO-GO bei fehlenden Pflichtnachweisen, kritischen Regressionen, Datenverlust, unvollständiger Integration oder nicht verifizierter Veröffentlichung. P0/P1-Releaseblocker dürfen nicht in spätere Versionen verschoben werden, um eine Freigabe zu erzwingen.
+
+Die öffentliche Beta wird erst als v1.00 Beta veröffentlicht. Technische Git-Tags dürfen eine kompatible Form wie `v1.0.0-beta` verwenden; der sichtbare Produktname bleibt v1.00 Beta. Keine neue Release-Version aus diesem Dokumentations-PR allein erzeugen.
+
+## Pflege
+
+ROADMAP.md ist die zentrale verbindliche Quelle. Änderungen an der Versionsreihenfolge oder am Schwerpunkt bedürfen der ausdrücklichen Entscheidung des Projektinhabers. Status und Prüfnachweise werden im Rahmen der normalen autonomen Arbeit aktualisiert.
+
+Siehe [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [Style-2-Qualitätsbericht](docs/STYLE2_V5_QUALITY_REVIEW_20261109.md).

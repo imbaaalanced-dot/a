@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#080b0c" />
   <title>Denkmal TD2 · Bewahre die Erinnerung</title>
-  <meta name="description" content="Verteidige historische Denkmäler mit Marcel oder Kim. Baue Türme, überstehe Gegnerwellen und entdecke sieben Schauplätze in der Kampagne." />
+  <meta name="description" content="Verteidige historische Denkmäler mit Marcel oder Kim. Baue Türme, überstehe Gegnerwellen und entdecke acht Schauplätze in der Kampagne." />
   <link rel="stylesheet" href="styles.css?v=lesbarkeit-20261125" />
   <link rel="stylesheet" href="hero.css?v=v400a4merge1" />
   <link rel="stylesheet" href="polish.css?v=portrait-v7-20261122" />
@@ -29,8 +29,8 @@
 <body>
   <div id="td2Loading" role="status" aria-live="polite" aria-label="Spielgrafiken werden geladen"><img id="td2LoadArt" class="td2-load-image" data-td2-asset="assets/loading/kim-marcel-loading-v8.webp" alt="" /><div class="td2-load-panel"><h2 class="td2-load-fallback-title">DENKMAL TD</h2><div id="td2LoadTrack" class="td2-load-track" role="progressbar" aria-label="Ladefortschritt der Startgrafiken" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="td2LoadBar"></div></div><div class="td2-load-caption"><span id="td2LoadStatus">Spielgrafiken werden geladen …</span><strong id="td2LoadPercent">0%</strong></div><small id="td2LoadVersion" class="td2-load-version"></small></div></div>
   <script src="canonical-hero-art-v5.js?v=portrait-v7-wand-20261122"></script>
-  <script src="cdn-asset-map.js?v=preloader-v8-20261127"></script>
-  <script src="asset-manager.js?v=cdn-pilot-20261123"></script>
+  <script src="cdn-asset-map.js?v=heven-cdn-20261129"></script>
+  <script src="asset-manager.js?v=heven-cors-20261129"></script>
   <script src="preloader.js?v=preloader-v8-art-20261127"></script>
   <main id="app">
     <canvas id="game" tabindex="0" aria-label="Spielbereich Denkmal TD2. Bewegen mit WASD oder Pfeiltasten, ausweichen mit Leertaste, Turm bauen mit E, pausieren mit Escape."></canvas>
@@ -122,9 +122,9 @@
         <div class="menu-content">
           <figure class="menu-hero-figure" aria-label="Die beiden Denkmalwächter Marcel und Kim"><img id="menuHeroBanner" class="hero-menu-banner" src="assets/menu/v6/marcel-wand-menu-portrait-20261117-refined.webp?v=wand-menu-refined-20261117" width="384" height="576" alt="Marcel · Der Beschützer" fetchpriority="high" /><img id="menuHeroCompanion" class="hero-menu-companion" src="assets/menu/v5-avatars/kim-marksman-v6.webp?v=portrait-v6-clean-20261117" width="661" height="1050" alt="Kim · Die Treffsichere" fetchpriority="high" /><figcaption id="menuHeroCaption">Marcel · Der Beschützer</figcaption></figure>
           <div class="menu-heading"><img class="menu-crest" data-td2-asset="assets/menu/crest-v4.webp?v=menu-v4a1" width="92" height="92" alt="Denkmal-TD-Wappen" /><div><p class="menu-kicker">DIE ERINNERUNG BRAUCHT EINEN HÜTER</p><h1 id="startTitle">Deine Wacht.<br><em>Dein Vermächtnis.</em></h1></div></div>
-          <p class="menu-intro">Sieben historische Schauplätze. Eine Aufgabe: Bewahre die Erinnerung.</p>
+          <p class="menu-intro">Acht historische Schauplätze. Eine Aufgabe: Bewahre die Erinnerung.</p>
           <nav id="menuHomeActions" class="menu-home-actions menu-primary-actions" aria-label="Hauptmenü">
-            <button id="menuCampaignBtn" class="menu-command menu-command-primary" type="button" aria-controls="campaignMenu"><span class="menu-command-mark" aria-hidden="true">Ⅰ</span><span><strong>Kampagne</strong><small>Sieben Schauplätze · 20 Wellen je Kapitel</small></span><span class="menu-command-arrow" aria-hidden="true">›</span></button>
+            <button id="menuCampaignBtn" class="menu-command menu-command-primary" type="button" aria-controls="campaignMenu"><span class="menu-command-mark" aria-hidden="true">Ⅰ</span><span><strong>Kampagne</strong><small>Acht Schauplätze · 20 Wellen je Kapitel</small></span><span class="menu-command-arrow" aria-hidden="true">›</span></button>
             <button id="menuCharacterBtn" class="menu-command" type="button" aria-controls="heroMenu"><span class="menu-command-mark" aria-hidden="true">♜</span><span><strong>Helden &amp; Ausrüstung</strong><small>Marcel oder Kim wählen und Beute verwalten</small></span><span class="menu-command-arrow" aria-hidden="true">›</span></button>
             <button id="menuOptionsBtn" class="menu-command menu-command-quiet" type="button" aria-controls="optionsMenu"><span class="menu-command-mark" aria-hidden="true">⚙</span><span><strong>Optionen</strong><small>Ton, Grafik und Spielstand</small></span><span class="menu-command-arrow" aria-hidden="true">›</span></button>
           </nav>
@@ -132,7 +132,7 @@
           <button id="menuBackBtn" class="menu-back" type="button" hidden>‹ Zurück zum Hauptmenü</button>
           <div class="menu-actions" aria-label="Spielmodi">
             <section class="menu-section campaign-menu" id="campaignMenu" hidden aria-labelledby="campaignTitle">
-              <div class="menu-section-heading"><div><p class="menu-kicker">DEIN WEG DURCH DIE KAMPAGNE</p><h2 id="campaignTitle">KAMPAGNE</h2></div><span class="menu-section-mark" aria-hidden="true">I–VII</span></div>
+              <div class="menu-section-heading"><div><p class="menu-kicker">DEIN WEG DURCH DIE KAMPAGNE</p><h2 id="campaignTitle">KAMPAGNE</h2></div><span class="menu-section-mark" aria-hidden="true">I–VIII</span></div>
               <button id="menuArcadeBtn" class="campaign-endless-link" type="button" aria-controls="endlessMenu">Freigeschaltete Karten endlos spielen <span aria-hidden="true">∞ ›</span></button>
               <div class="map-card-list">
                 <button id="startBtn" class="map-card map-card-primary" type="button">
@@ -157,7 +157,7 @@
                   <span class="map-number">07</span><span class="map-copy"><small>KAPITEL VII · LEVEL 7</small><strong>KRIEGERDENKMAL WESTHOFEN</strong><span>Geflügelter Helm · Zwei Straßen und Luftangriffe · 20 Wellen</span><span>Wird nach Goethestraße freigeschaltet</span></span><span class="map-status" data-map-status>GESPERRT</span>
                 </button>
                 <button id="level8Btn" class="map-card map-card-kirchende" type="button" disabled>
-                  <span class="map-number">08</span><span class="map-copy"><small>KAPITEL VIII · LEVEL 8</small><strong>KRIEGERDENKMAL WIT-TEN-HEVEN</strong><span>Vier Pfeiler · Waldwege und Treppenzugang · Luft aus dem Norden</span><span>Wird nach Westhofen freigeschaltet</span></span><span class="map-status" data-map-status>GESPERRT</span>
+                  <span class="map-number">08</span><span class="map-copy"><small>KAPITEL VIII · LEVEL 8</small><strong>KRIEGERDENKMAL WIT-TEN-HEVEN</strong><span>Vier Pfeiler · Waldwege und Treppenzugang · 20 Wellen · Luft aus dem Norden</span><span>Wird nach Westhofen freigeschaltet</span></span><span class="map-status" data-map-status>GESPERRT</span>
                 </button>
               </div>
             </section>
@@ -289,7 +289,22 @@
       <button id="restartBtn" class="primary">ERNEUT VERTEIDIGEN</button>
       <button id="gameoverMenuBtn" class="icon-btn">HAUPTMENÜ</button><small>oder R drücken</small>
     </section>
-    <section class="modal hidden pause-screen" id="pauseScreen" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><p class="eyebrow">EIN MOMENT DER RUHE</p><h2 id="pauseTitle">DIE WACHT RUHT</h2><p>Deine Beute bleibt gespeichert. Der laufende Kampf bleibt erhalten, solange diese Seite geöffnet ist.</p><button id="resumeBtn" class="primary">WEITER VERTEIDIGEN</button><button id="pauseMenuBtn" class="icon-btn">HAUPTMENÜ · LAUF BEENDEN</button><small>Esc oder P zum Fortsetzen</small></section>
+    <section class="modal hidden pause-screen" id="pauseScreen" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><p class="eyebrow">EIN MOMENT DER RUHE</p><h2 id="pauseTitle">DIE WACHT RUHT</h2><p>Deine Beute bleibt gespeichert. Der laufende Kampf bleibt erhalten, solange diese Seite geöffnet ist.</p><button id="resumeBtn" class="primary">WEITER VERTEIDIGEN</button><details id="developerPanel" hidden style="max-width:100%;width:min(100%,360px);max-height:42vh;overflow:auto;text-align:left">
+      <summary>DEV · TESTWERKZEUGE</summary>
+      <p id="developerRunStatus" role="status"></p>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <button id="developerEssenceBtn" class="icon-btn" type="button" style="min-height:44px">+500 ESSENZ</button>
+        <button id="developerHealBtn" class="icon-btn" type="button" style="min-height:44px">HEILEN</button>
+        <button id="developerSoulBtn" class="icon-btn" type="button" style="min-height:44px">SEELENRUF 100 %</button>
+        <button id="developerBossBtn" class="icon-btn" type="button" style="min-height:44px">BOSS ERZEUGEN</button>
+        <button id="developerDropsBtn" class="icon-btn" type="button" aria-pressed="false" style="min-height:44px;grid-column:1/-1">ITEMDROPS: AUS</button>
+        <label for="developerWave">Kapitelwelle <input id="developerWave" type="number" min="1" max="20" step="1" inputmode="numeric" style="width:100%;min-height:44px;box-sizing:border-box"></label>
+        <button id="developerJumpBtn" class="icon-btn" type="button" style="min-height:44px">WELLE STARTEN</button>
+      </div>
+      <p id="developerLootStatus" role="status">Testbeute: 0 · Noch keine Gegenstände</p>
+      <small>Itemdrops verwenden die reguläre Dropchance. Testbeute ist nur in diesem Menü sichtbar und wird nicht gespeichert.</small>
+      <small>Wellensprung entfernt aktuelle Gegner und Projektile. Nur Testlauf; keine regulären Rekorde.</small>
+    </details><button id="pauseMenuBtn" class="icon-btn">HAUPTMENÜ · LAUF BEENDEN</button><small>Esc oder P zum Fortsetzen</small></section>
     <section id="levelComplete" class="modal hidden perk-screen" role="dialog" aria-modal="true" aria-labelledby="levelCompleteTitle">
       <p class="eyebrow">KAPITEL ABGESCHLOSSEN</p><h2 id="levelCompleteTitle">DAS LABYRINTH IST OFFEN</h2>
       <p id="levelSaveNote"></p><p id="levelCompleteInfo">Das nächste Kapitel ist freigeschaltet. Baue deine Verteidigung auf den markierten Plätzen entlang des Weges aus.</p>
@@ -309,8 +324,8 @@
     </section>
   </main>
   <script src="persisted-state.js?v=save1"></script>
-  <script src="campaign-20-wave-plan.js?v=campaign20-runtime1"></script>
-  <script src="levels.js?v=witten-heven-level8-20261127"></script>
+  <script src="campaign-20-wave-plan.js?v=heven-campaign-20261129"></script>
+  <script src="levels.js?v=heven-courtyard-20261129"></script>
   <script src="visuals.js?v=expansion2"></script>
   <script src="equipment-catalog.js?v=witten-heven-20261127"></script>
   <script src="loot.js?v=setboni-20261126"></script>
@@ -349,7 +364,7 @@
   <script src="westhofen.js?v=westhofen2"></script>
   <script src="westhofen-art.js?v=lesbarkeit-20261125"></script>
   <script src="witten-heven.js?v=witten-heven-20261127"></script>
-  <script src="witten-heven-art.js?v=tower-specializations-20261127"></script>
+  <script src="witten-heven-art.js?v=v0.91-forest-clearing-20261130"></script>
   <script src="hohensyburg.js?v=syburg-balance2"></script>
   <script src="hohensyburg-art.js?v=lesbarkeit-20261125"></script>
   <script src="campaign-balance.js?v=portal1"></script>
@@ -359,9 +374,9 @@
   <script src="touch-context-hud.js?v=v5hud2a1"></script>
   <script src="barracks.js?v=militia-corridor-20261123"></script>
   <script src="level-intro.js?v=levelintro2"></script>
-  <script src="game.js?v=tower-specializations-20261127"></script>
+  <script src="game.js?v=dev-drops-20261130"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
-  <script src="level-gallery.js?v=worldmap-preview2-20261128"></script>
+  <script src="level-gallery.js?v=heven-menu-art-20261130"></script>
 <script id="td2-version-label">
 (function(){
   const version=document.querySelector('meta[name="application-version"]')?.content;

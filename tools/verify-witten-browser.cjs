@@ -21,9 +21,9 @@ const {chromium}=require('playwright');
     const t=DenkmalTestHooks,g=t.getGame();
     g.hero.hp=g.hero.maxHp=g.monument.hp=g.monument.maxHp=1e9;
     const result={level:g.level,wave:g.wave,mode:g.mode};
-    g.wave=32;t.spawnEnemy('boss');return result;
+    g.wave=DenkmalCampaign20.chapter(8).lastWave;t.spawnEnemy();return result;
    });
-   assert.deepEqual(result,{level:8,wave:29,mode:'campaign'});
+   assert.deepEqual(result,{level:8,wave:141,mode:'campaign'});
    await page.waitForFunction(()=>DenkmalAssets.status('assets/witten-heven/boss-pfeilerwaechter-v1.webp?v=witten-heven-boss1')==='ready');
    // Capture Canvas directly to avoid headless compositor stalls.
    const png=await page.evaluate(()=>document.querySelector('#game').toDataURL().split(',')[1]);

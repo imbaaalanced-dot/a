@@ -33,7 +33,7 @@ function takeFunction(name){
   assert.equal(sandbox.readEndlessRecord(3),0,'ohne Rekord 0');
 }
 {
-  assert.match(source,/if\(game\.mode==='endless'\)\{const reached=\(campaign20Plan\(game\.wave\)\?campaignWaveLabel\(game\.wave\)-1:game\.wave-1\),prev=readEndlessRecord\(game\.level\)/,'GameOver schreibt/liest den Rekord nur im Endlosmodus');
+  assert.match(source,/if\(game\.mode==='endless'(&&!game\.developerRun)?\)\{const reached=\(campaign20Plan\(game\.wave\)\?campaignWaveLabel\(game\.wave\)-1:game\.wave-1\),prev=readEndlessRecord\(game\.level\)/,'GameOver schreibt/liest den Rekord nur im Endlosmodus');
   assert.match(source,/td2\.endless\.level'\+game\.level\+'\.record/,'Rekord-Schluessel pro Level');
   assert.match(source,/ENDLOS-REKORD: WELLE \$\{reached\} \(NEU\)/,'neuer Rekord wird markiert');
   assert.match(source,/'ENDLOS · REKORD WELLE '\+endlessRecord/,'Level-Label zeigt den Rekord');
@@ -45,7 +45,7 @@ function takeFunction(name){
   assert.match(source,/campaign20Plan\(game\.wave\)\?bossAhead\(game\.wave\):/,'Baupause: Boss-Distanz im 20er-Feld');
   assert.match(source,/campaign20Plan\(game\.wave\+1\)\?bossAhead\(game\.wave\+1\):''/,'Kampf: Boss-Distanz auf die Folgewelle');
 }
-assert.match(fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8'),/game\.js\?v=tower-specializations-20261127/,'game.js cache key gebumpt');
+assert.match(fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8'),/game\.js\?v=dev-drops-20261130/,'game.js cache key gebumpt');
 console.log('Gameplay A-Pass: Kampf-Vorschau, Boss-Distanz und Endlos-Rekord gepinnt');
 /* B-Anschluss: Portal-Rekord (tiefster erreichter Abschnitt, analog zum Endlos-Rekord). */
 {

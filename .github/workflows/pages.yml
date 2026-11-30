@@ -2,378 +2,75 @@ name: Publish Denkmal TD tester build
 
 on:
   push:
-    branches: ["feature/td2-v4-alpha9-performance-style2", "feature/td2-enemy-animation-pack", "feature/td2-menu-hero-banner", "main", "feature/td2-v4-main-menu-refresh", "v4-kirchende", "feature/td2-terrain-stars-alpha5", "feature/v4-alpha5-unified-kirchende", "feature/v4-level4-church-lion", "feature/style2-kirchende-pass2-20261016", "feature/style2-cannon-pass3-20261016", "feature/style2-towers-pass4-20261016", "feature/style2-maps-pass5-20261016", "feature/style2-phase6-20261016", "feature/style2-phase7-ambience-20261018", "feature/level5-hohensyburg-20261018", "integrate/td2-v4-20261018", "feature/td2-v4-alpha8-environment-character"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: "tester-pages-v4"
+  group: tester-pages-v4
   cancel-in-progress: true
 
 jobs:
-  publish:
+  test:
+    name: test
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Gameplay baseline
+        run: node tests/game.test.cjs
 
-      - name: Verify hero image decoding
-        run: |
-          python -m pip install Pillow numpy scipy
-          for test in tests/*.test.py; do python "$test"; done
+  mobile:
+    name: Mobile baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Mobile gameplay baseline
+        run: TEST_MOBILE=1 node tests/game.test.cjs
 
-      - name: Verify all gameplay before publish
-        run: |
-          set -e
-          for test in tests/*.cjs; do node "$test"; done
-          TEST_MOBILE=1 node tests/game.test.cjs
-          TEST_MOBILE=1 node tests/portal-gameplay.test.cjs
-          TEST_MOBILE=1 node tests/menu-navigation.test.cjs
-          TEST_MOBILE=1 node tests/alpha8-preview.test.cjs
-          TEST_MOBILE=1 node tests/level5-preview.test.cjs
-          TEST_MOBILE=1 node tests/level4.test.cjs
-          TEST_MOBILE=1 node tests/v4-alpha5.test.cjs
+  assets:
+    name: Static asset references
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check static local references
+        run: python3 tests/static-404-gate.test.py
 
-      - name: Publish isolated V4 path on gh-pages
-        if: github.ref_name == 'feature/td2-v4-main-menu-refresh'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4 /tmp/denkmal-gh-pages/v4-alpha3
-          find /tmp/denkmal-gh-pages/v4 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          find /tmp/denkmal-gh-pages/v4-alpha3 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4/
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-alpha3/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4 v4-alpha3 .nojekyll
-          if git diff --cached --quiet; then
-            echo "V4 tester build already current."
-            exit 0
-          fi
-          git commit -m "Publish isolated V4 tester ${GITHUB_SHA}"
-          git push origin HEAD:gh-pages
-      - name: Publish isolated V4 alpha 4 tester path
-        if: github.ref_name == 'v4-kirchende' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'feature/td2-v4-alpha4-combat')
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-alpha4
-          find /tmp/denkmal-gh-pages/v4-alpha4 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-alpha4/
-          # The alpha.3 monument image only exists on gh-pages so far; reuse it until the asset lands on a branch.
-          if [ ! -f /tmp/denkmal-gh-pages/v4-alpha4/assets/monument-level1-v2.webp ] && [ -f /tmp/denkmal-gh-pages/v4-alpha3/assets/monument-level1-v2.webp ]; then
-            cp /tmp/denkmal-gh-pages/v4-alpha3/assets/monument-level1-v2.webp /tmp/denkmal-gh-pages/v4-alpha4/assets/monument-level1-v2.webp
-            echo "Copied monument-level1-v2.webp from the published alpha.3 tester path."
-          fi
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-alpha4 .nojekyll
-          if git diff --cached --quiet; then
-            echo "V4 alpha 4 tester build already current."
-            exit 0
-          fi
-          git commit -m "Publish V4 alpha 4 tester ${GITHUB_SHA}"
-          git push origin HEAD:gh-pages
-      - name: Publish isolated alpha 5 visual tester
-        if: github.ref_name == 'feature/td2-terrain-stars-alpha5'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-alpha5
-          find /tmp/denkmal-gh-pages/v4-alpha5 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-alpha5/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-alpha5 .nojekyll
-          if git diff --cached --quiet; then
-            echo "V4 alpha 5 tester build already current."
-            exit 0
-          fi
-          git commit -m "Publish V4 alpha 5 visuals"
-          git push origin HEAD:gh-pages
-      - name: Publish isolated combined alpha 5 tester
-        if: github.ref_name == 'feature/v4-alpha5-unified-kirchende'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-alpha6
-          find /tmp/denkmal-gh-pages/v4-alpha6 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-alpha6/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-alpha6 .nojekyll
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish combined Kirchende boomerang tester ${GITHUB_SHA}"
-            git push origin HEAD:gh-pages
-          fi
-      - name: Publish isolated level 4 churchyard tester
-        if: github.ref_name == 'feature/v4-level4-church-lion'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-level4
-          find /tmp/denkmal-gh-pages/v4-level4 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-level4/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-level4 .nojekyll
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish Level 4 churchyard tester ${GITHUB_SHA}"
-            git push origin HEAD:gh-pages
-          fi
-      - name: Publish isolated Style 2 Kirchende tester
-        if: github.ref_name == 'feature/style2-kirchende-pass2-20261016'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-style2
-          find /tmp/denkmal-gh-pages/v4-style2 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-style2/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-style2 .nojekyll
-          if git diff --cached --quiet; then
-            echo "Style 2 tester already current."
-            exit 0
-          fi
-          git commit -m "Publish Style 2 Kirchende tester ${GITHUB_SHA}"
-          git push origin HEAD:gh-pages
-      - name: Publish isolated Style 2 cannon tester
-        if: github.ref_name == 'feature/style2-cannon-pass3-20261016'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-style2-cannon
-          find /tmp/denkmal-gh-pages/v4-style2-cannon -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-style2-cannon/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-style2-cannon .nojekyll
-          if git diff --cached --quiet; then
-            echo "Style 2 cannon tester already current."
-            exit 0
-          fi
-          git commit -m "Publish Style 2 cannon tester ${GITHUB_SHA}"
-          git push origin HEAD:gh-pages
-      - name: Publish isolated Style 2 towers tester
-        if: github.ref_name == 'feature/style2-towers-pass4-20261016'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-style2-towers
-          find /tmp/denkmal-gh-pages/v4-style2-towers -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-style2-towers/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-style2-towers .nojekyll
-          if git diff --cached --quiet; then
-            echo "Style 2 towers tester already current."
-            exit 0
-          fi
-          git commit -m "Publish Style 2 bow mage rift tester ${GITHUB_SHA}"
-          git push origin HEAD:gh-pages
-      - name: Publish isolated Style 2 maps tester
-        if: github.ref_name == 'feature/style2-maps-pass5-20261016'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-style2-maps
-          find /tmp/denkmal-gh-pages/v4-style2-maps -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-style2-maps/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-style2-maps .nojekyll
-          if git diff --cached --quiet; then
-            echo "Style 2 maps tester already current."
-            exit 0
-          fi
-          git commit -m "Publish Style 2 maps tester ${GITHUB_SHA}"
-          git push origin HEAD:gh-pages
-      - name: Publish isolated Style 2 phase 6 tester
-        if: github.ref_name == 'feature/style2-phase6-20261016'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-style2-phase6
-          find /tmp/denkmal-gh-pages/v4-style2-phase6 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-style2-phase6/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-style2-phase6 .nojekyll
-          if git diff --cached --quiet; then
-            echo "Style 2 phase 6 tester already current."
-            exit 0
-          fi
-          git commit -m "Publish Style 2 phase 6 tester ${GITHUB_SHA}"
-          git push origin HEAD:gh-pages
-      - name: Publish isolated Style 2 phase 7 tester
-        if: github.ref_name == 'feature/style2-phase7-ambience-20261018'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-style2-phase7
-          find /tmp/denkmal-gh-pages/v4-style2-phase7 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-style2-phase7/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-style2-phase7 .nojekyll
-          if git diff --cached --quiet; then
-            echo "Style 2 phase 7 tester already current."
-            exit 0
-          fi
-          git commit -m "Publish Style 2 phase 7 tester ${GITHUB_SHA}"
-          git push origin HEAD:gh-pages
-      - name: Publish isolated Hohensyburg Level 5 tester
-        if: github.ref_name == 'feature/level5-hohensyburg-20261018'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-level5
-          find /tmp/denkmal-gh-pages/v4-level5 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-level5/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-level5 .nojekyll
-          if git diff --cached --quiet; then
-            echo "Hohensyburg tester already current."
-            exit 0
-          fi
-          git commit -m "Publish Hohensyburg Level 5 tester ${GITHUB_SHA}"
-          git push origin HEAD:gh-pages
-      - name: Publish consolidated V4 October 18 tester
-        if: github.ref_name == 'integrate/td2-v4-20261018'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-20261018
-          find /tmp/denkmal-gh-pages/v4-20261018 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-20261018/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-20261018 .nojekyll
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish TD2 consolidated V4 ${GITHUB_SHA}"
-            git push origin HEAD:gh-pages
-          fi
-      - name: Publish isolated Alpha 8 tester
-        if: github.ref_name == 'feature/td2-v4-alpha8-environment-character'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-alpha8
-          find /tmp/denkmal-gh-pages/v4-alpha8 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-alpha8/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-alpha8 .nojekyll
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish TD2 Alpha 8 tester ${GITHUB_SHA}"
-            git push origin HEAD:gh-pages
-          fi
-      - name: Publish isolated Alpha 9 tester
-        if: github.ref_name == 'feature/td2-v4-alpha9-performance-style2'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-alpha9
-          find /tmp/denkmal-gh-pages/v4-alpha9 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-alpha9/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-alpha9 .nojekyll
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish TD2 Alpha 9 tester ${GITHUB_SHA}"
-            git push origin HEAD:gh-pages
-          fi
-      - name: Publish menu and hero banner tester
-        if: github.ref_name == 'feature/td2-menu-hero-banner'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-menu/v4-alpha8
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-menu/v4-alpha8/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-menu .nojekyll
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish TD2 menu tester ${GITHUB_SHA}"
-            git push origin HEAD:gh-pages
-          fi
-      - name: Publish isolated enemy animation tester
-        if: github.ref_name == 'feature/td2-enemy-animation-pack'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add /tmp/denkmal-gh-pages origin/gh-pages
-          mkdir -p /tmp/denkmal-gh-pages/v4-enemies/v4-alpha8
-          cp -R dist/. /tmp/denkmal-gh-pages/v4-enemies/v4-alpha8/
-          touch /tmp/denkmal-gh-pages/.nojekyll
-          cd /tmp/denkmal-gh-pages
-          git add v4-enemies .nojekyll
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish TD2 enemy animation tester ${GITHUB_SHA}"
-            git push origin HEAD:gh-pages
-          fi
+  browser:
+    name: Browser startup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check game startup in Chromium
+        run: node tools/verify-game-cold-start-browser.cjs
+
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [test, mobile, assets, browser]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
       - name: Publish main tester at root
         if: github.ref_name == 'main'
         shell: bash

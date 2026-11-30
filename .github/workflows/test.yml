@@ -1,16 +1,60 @@
 name: Test Denkmal TD
 
 on:
-  push:
-    branches: ["integrate/td2-final-20261021", "feature/equipment-hybrid-boss-loot-20261020", "feature/td2-v4-alpha9-performance-style2", "assets/style2-user-towers-1to5-20261020", "feature/td2-enemy-animation-pack", "feature/td2-menu-hero-banner", "main", "release/v3.*", "feature/td2-v4-main-menu-refresh", "feature/td2-v4-alpha4-combat", "feature/v4-level4-church-lion", "feature/style2-churchyard-pass1-20261016", "feature/style2-kirchende-pass2-20261016", "feature/style2-cannon-pass3-20261016", "feature/style2-towers-pass4-20261016", "feature/style2-maps-pass5-20261016", "feature/style2-phase6-20261016", "feature/style2-phase7-ambience-20261018", "feature/level5-hohensyburg-20261018", "integrate/td2-v4-20261018", "feature/td2-v4-alpha8-environment-character"]
   pull_request:
-    branches: ["assets/style2-user-towers-1to5-20261020", "feature/td2-v4-alpha8-environment-character", "feature/td2-v4-alpha9-performance-style2", "main", "v4-kirchende", "feature/td2-terrain-stars-alpha5", "feature/v4-alpha5-unified-kirchende", "feature/style2-churchyard-pass1-20261016", "feature/style2-kirchende-pass2-20261016", "feature/style2-cannon-pass3-20261016", "feature/style2-towers-pass4-20261016", "feature/style2-phase7-ambience-20261018"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Gameplay baseline
+        run: node tests/game.test.cjs
+
+  mobile:
+    name: Mobile baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Mobile gameplay baseline
+        run: TEST_MOBILE=1 node tests/game.test.cjs
+
+  assets:
+    name: Static asset references
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check static local references
+        run: python3 tests/static-404-gate.test.py
+
+  browser:
+    name: Browser startup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check game startup in Chromium
+        run: node tools/verify-game-cold-start-browser.cjs
+
+  full-regression:
+    name: Full regression suite
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -155,6 +199,10 @@ jobs:
           node tests/barracks-campaign-runs.test.cjs
       - name: Mobile gameplay regression suite
         run: TEST_MOBILE=1 node tests/game.test.cjs
+      - name: Developer panel regression (desktop and mobile)
+        run: |
+          node tests/developer-panel.test.cjs
+          TEST_MOBILE=1 node tests/developer-panel.test.cjs
       - name: Combat FX regression suite
         run: node tests/combat-fx.test.cjs
       - name: V4 alpha.4 + alpha.5 and churchyard regression

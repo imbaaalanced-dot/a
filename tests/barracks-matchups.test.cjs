@@ -25,8 +25,8 @@ for(const tier of [1,2,3])for(const type of Object.keys(T.enemySpecs)){
  const retaliates=!e.flying&&!e.focusMonument&&!['sapper','uprooted'].includes(type);
  assert.equal(u.hp<allyHP,retaliates,'enemy response: '+tier+'/'+type);matchups++;
 }
-// Real chapter-local boss waves: 7 maps × 2 boss waves × all 3 tiers.
-for(let level=1;level<=7;level++)for(const localWave of [10,20])for(const tier of [1,2,3]){
+// Real chapter-local boss waves: 8 maps × 2 boss waves × all 3 tiers.
+for(let level=1;level<=8;level++)for(const localWave of [10,20])for(const tier of [1,2,3]){
  const wave=P.chapter(level).firstWave+localWave-1,{g,u}=fixture(level,wave,tier);
  T.spawnEnemy();const e=g.enemies[0];assert.equal(e.type,level===3?'uprooted':'boss');
  e.x=205;e.y=200;e.speed=0;const hp=e.hp;T.update(1/60);
@@ -37,7 +37,7 @@ for(let level=1;level<=7;level++)for(const localWave of [10,20])for(const tier o
 }
 // Every campaign wave can coexist with recruits; no completed-run claim.
 let waveCases=0;
-for(let level=1;level<=7;level++)for(let localWave=1;localWave<=20;localWave++){
+for(let level=1;level<=8;level++)for(let localWave=1;localWave<=20;localWave++){
  const wave=P.chapter(level).firstWave+localWave-1,{g,u}=fixture(level,wave,3);
  T.spawnEnemy();const e=g.enemies[0];assert.ok(e&&e.type);T.update(1/60);
  assert.equal(T.state,'playing');assert.ok(g.militia.includes(u));waveCases++;

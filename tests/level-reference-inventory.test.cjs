@@ -16,7 +16,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   ['dist/goethestrasse-art.js',['assets/elemental/goethestrasse-memorial-style2.webp']],
   ['dist/westhofen-art.js',['assets/westhofen/westhofen-memorial-style2-v4.webp']],
   ['dist/level-gallery.js',['level-07-westhofen.webp','level-08-witten-heven.webp']],
-  ['dist/witten-heven-art.js',['monument-heven-style2.webp','boss-pfeilerwaechter-v1.webp','gedenkwand-neutral.webp','mauer-gebogen-links.webp','mauer-efeu-bogen.webp','treppe.webp','baum1-herbst.webp','busch-efeu.webp','platte1.webp','mauer-felsen.webp','rest-felsen-gross.webp']]
+  ['dist/witten-heven-art.js',['monument-heven-style2.webp','boss-pfeilerwaechter-v1.webp','gedenkwand-neutral.webp','mauer-gebogen-mitte','mauer-gebogen-links','rest-busch-gruen','baum1-herbst.webp','busch-efeu.webp','platte1.webp','mauer-felsen.webp','rest-felsen-gross.webp']]
  ];
  const files=[
   'dist/assets/monument-level1-style2.webp',
@@ -89,6 +89,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   const src=read(file);
   for(const needle of needles)assert.ok(src.includes(needle),file+' referenziert '+needle+' nicht mehr');
  }
+ // Historical unverified furniture stays in the inventory on disk, not in runtime.
+ for(const retired of ['rest-bank-stein','rest-kranz'])assert.ok(!read('dist/witten-heven-art.js').includes(retired),'retired Heven decoration must not return to runtime: '+retired);
  for(const file of files)assert.ok(fs.existsSync(path.join(root,file)),'fehlende Datei: '+file);
  console.log('Level reference inventory: '+modulePins.length+' Module und '+files.length+' Assets gepinnt und vorhanden');
 })().catch(e=>{console.error(e);process.exitCode=1;});

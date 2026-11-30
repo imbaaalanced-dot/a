@@ -13,7 +13,7 @@ const checks=String.raw`
 const T=sandbox.test,P=sandbox.DenkmalCampaign20;
 const scenarios=[{name:'ranged-control',types:['bow','cannon','mage','rift']},{name:'one-barracks',types:['bow','barracks','mage','rift']},{name:'two-barracks',types:['bow','barracks','barracks','rift']}];
 const results=[];
-for(let level=1;level<=7;level++)for(const scenario of scenarios){
+for(let level=1;level<=8;level++)for(const scenario of scenarios){
  T.startGame(1);T.resetGame(level,'campaign');T.state='playing';const g=T.game;
  // Controlled late-game loadout, not the normal campaign economy or a player run.
  g.essence=600;const initialGold=g.essence;

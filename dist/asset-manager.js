@@ -24,6 +24,9 @@
     else if(old)return old;
     const img=new Image();img.decoding='async';
     const cdn=globalThis.TD2CdnMap?.resolve(url)||{url,fallback:null};
+    // Heven CDN sprites enter the gameplay canvas. Request anonymous CORS
+    // before src, so these images do not themselves taint canvas readback.
+    if(cdn.fallback&&url.startsWith('assets/witten-heven/'))img.crossOrigin='anonymous';
     let localRetry=!!cdn.fallback;
     const current={img,status:'loading',promise:null,url};
     current.promise=new Promise(resolve=>{
