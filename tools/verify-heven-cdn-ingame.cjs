@@ -69,7 +69,7 @@ const server=http.createServer((req,res)=>{
     const cloud=new URL(d.src).hostname==='res.cloudinary.com';
     assert.equal(cloud,!blocked,'game draw source for '+d.name);
     if(!blocked)assert.match(d.src,/\/c_limit,w_\d+\/f_webp\//,'compact source '+d.name);
-    assert.ok(requests.some(u=>u.includes('res.cloudinary.com/')&&new URL(u).pathname.endsWith('/'+d.name)),'CDN requested '+d.name);
+    assert.ok(requests.some(u=>{const parsed=new URL(u);return parsed.hostname==='res.cloudinary.com'&&parsed.pathname.endsWith('/'+d.name);}), 'CDN requested '+d.name);
    }
    for(const d of draws.filter(d=>!mapped.includes(d.name)))assert.equal(new URL(d.src).hostname,'127.0.0.1','unmapped sprite stays local: '+d.name);
    assert.deepEqual(errors,[],'no uncaught game errors');
