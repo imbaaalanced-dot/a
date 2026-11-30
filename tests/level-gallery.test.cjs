@@ -23,9 +23,9 @@ test('gallery CSS and script load after existing menu and game', () => {
   assert.ok(fs.existsSync(path.join(root, 'level-gallery.css')));
 });
 
-test('world map is opt-in and covers all eight original chapter slots', () => {
+test('world map is the initial view and covers all eight original chapter slots', () => {
   const {worldMapEnabled, worldMapPositions, levelMeta, visibleLevel}=require(path.join(root,'level-gallery.js'));
-  assert.equal(worldMapEnabled(''),false);
+  assert.equal(worldMapEnabled(''),true);
   assert.equal(worldMapEnabled('?td2WorldMap=0'),false);
   assert.equal(worldMapEnabled('?td2WorldMap=1'),true);
   assert.equal(worldMapEnabled('?td2Cdn=1&td2WorldMap=1'),true);
@@ -47,7 +47,7 @@ test('regional layout separates tutorial slots and nearby Kirchende markers',()=
   assert.notDeepEqual(p[3],p[4]);
 });
 
-test('opt-in level preview starts only on confirmation and preserves locked chapters',()=>{
+test('level preview starts only on confirmation and preserves locked chapters',()=>{
   const {mount}=require(path.join(root,'level-gallery.js'));
   const all=[], observers=[];
   class Node {

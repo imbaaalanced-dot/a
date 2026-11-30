@@ -34,6 +34,7 @@ const {chromium}=require('playwright');
    await page.locator('#menuCampaignBtn').click();
    await page.getByRole('button',{name:'Nächste Levelseite',exact:true}).click();
    await page.locator('#level8Btn').click();
+   if(await page.locator('.world-map-detail:not([hidden])').count())await page.getByRole('button',{name:'Level starten',exact:true}).click();
    await page.waitForFunction(()=>DenkmalTestHooks.getGame().level===8&&DenkmalTestHooks.getState()==='playing');
    await page.waitForFunction(()=>DenkmalAssets.status('assets/witten-heven/monument-heven-style2.webp?v=witten-heven-monument1')==='ready');
    assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);

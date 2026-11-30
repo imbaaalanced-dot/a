@@ -24,7 +24,7 @@
     5:[73,63],6:[42,63],7:[85,38],8:[16,16]
   });
   function worldMapEnabled(search='') {
-    return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')==='1';
+    return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')!=='0';
   }
   function imageUrl(image) {
     return prefix+image+'?v='+(image==='level-08-witten-heven.webp'?'heven-art-20261130':'menu-v4a2');
@@ -34,105 +34,146 @@
     if (!level) return null;
     return unlocked ? {...level, locked:false} : {id:level.id, city:level.city, locked:true};
   }
+  // Horizontal intent only: vertical scrolling must never turn a page.
+  function swipePageDelta(start,end){
+    if(!start||!end)return 0;
+    const dx=end.x-start.x,dy=end.y-start.y;
+    return Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5?(dx<0?1:-1):0;
+  }
   function mount(doc) {
-    const list = doc.querySelector('#campaignMenu .map-card-list');
-    if (!list || list.dataset.galleryMounted) return;
-    const buttons = levelMeta.map(({id}) => doc.getElementById(id === 1 ? 'startBtn' : `level${id}Btn`));
-    if (buttons.some(button => !button)) return;
-    list.dataset.galleryMounted = 'true';
-    const worldMap=worldMapEnabled(doc.defaultView?.location?.search || '');
-    const pages = Math.ceil(buttons.length / 4);
-    let page = 0, swipeStart = null;
+    const list=doc.querySelector('#campaignMenu .map-card-list');
+    if(!list||list.dataset.galleryMounted)return;
+    const buttons=levelMeta.map(({id})=>doc.getElementById(id===1?'startBtn':`level${id}Btn`));
+    if(buttons.some(button=>!button))return;
+    list.dataset.galleryMounted='true';
+    let worldMap=worldMapEnabled(doc.defaultView?.location?.search||'');
+    let page=0,swipeStart=null,selected=null,forwarding=false;
+    const pages=Math.ceil(buttons.length/4),campaign=doc.getElementById('campaignMenu');
     list.classList.add('level-gallery');
-    if(worldMap){
-      list.classList.add('world-map');
-      list.setAttribute('role','group');list.setAttribute('aria-label','Schematische Weltkarte mit acht Kampagnenkapiteln');
-      const note=doc.createElement('p');note.className='world-map-note';note.textContent='Ruhrtal und Ardey · schematische Karte · Norden ↑';list.before(note);
-    }
-    const pager = doc.createElement('nav');
-    pager.className = 'level-gallery-pages';pager.setAttribute('aria-label','Levelseiten');
-    const previous = doc.createElement('button'), next = doc.createElement('button'), label = doc.createElement('span');
+    list.setAttribute('role','group');
+
+    const views=doc.createElement('nav');views.className='campaign-view-switch';views.setAttribute('aria-label','Kampagnenansicht');
+    const mapView=doc.createElement('button'),galleryView=doc.createElement('button');
+    mapView.type=galleryView.type='button';mapView.textContent='Kampagnenkarte';galleryView.textContent='Levelgalerie';
+    views.append(mapView,galleryView);list.before(views);
+    const note=doc.createElement('p');note.className='world-map-note';list.before(note);
+    const pager=doc.createElement('nav');pager.className='level-gallery-pages';pager.setAttribute('aria-label','Levelseiten');
+    const previous=doc.createElement('button'),next=doc.createElement('button'),label=doc.createElement('span');
     previous.type=next.type='button';previous.textContent='‹';next.textContent='›';
     previous.setAttribute('aria-label','Vorherige Levelseite');next.setAttribute('aria-label','Nächste Levelseite');
-    pager.append(previous,label,next);list.after(pager);pager.hidden=worldMap;
-    const visuals = buttons.map((button, index) => {
-      for(const child of button.children) child.setAttribute('aria-hidden','true');
+    label.setAttribute('aria-live','polite');pager.append(previous,label,next);list.after(pager);
+
+    const visuals=buttons.map((button,index)=>{
+      for(const child of button.children)child.setAttribute('aria-hidden','true');
       const visual=doc.createElement('span');visual.className='level-gallery-visual';visual.setAttribute('aria-hidden','true');
       const title=doc.createElement('span');title.className='level-gallery-title';
-      button.append(visual,title);
-      button.dataset.galleryId=String(index+1);
-      if(worldMap){const [x,y]=worldMapPositions[index+1];button.style.setProperty('--wm-x',x+'%');button.style.setProperty('--wm-y',y+'%');}
-      return {button,visual,title};
+      const city=doc.createElement('span');city.className='level-gallery-city';
+      const status=doc.createElement('span');status.className='level-gallery-state';
+      button.append(visual,title,city,status);button.dataset.galleryId=String(index+1);
+      const [x,y]=worldMapPositions[index+1];button.style.setProperty('--wm-x',x+'%');button.style.setProperty('--wm-y',y+'%');
+      return {button,visual,title,city,status};
     });
-    let selected=null, forwarding=false, refreshDetails=()=>{};
-    if(worldMap){
-      const detail=doc.createElement('section');detail.className='world-map-detail';detail.hidden=true;
-      detail.setAttribute('aria-label','Levelvorschau');
-      const heading=doc.createElement('h3'), info=doc.createElement('p'), picture=doc.createElement('img');
-      picture.alt='';picture.loading='lazy';picture.decoding='async';
-      const actions=doc.createElement('div');actions.className='world-map-detail-actions';
-      const play=doc.createElement('button'),back=doc.createElement('button');
-      play.type=back.type='button';play.textContent='Level starten';back.textContent='Zur Karte';
-      actions.append(back,play);detail.append(picture,heading,info,actions);list.after(detail);
-      function close(restore=false){
-        const previous=selected;selected=null;detail.hidden=true;picture.removeAttribute('src');
-        if(restore&&previous&&!previous.disabled)previous.focus();
-      }
-      function show(button){
-        const data=visibleLevel(Number(button.dataset.galleryId),!button.disabled);
-        if(!data||data.locked)return;
-        selected=button;heading.textContent='Level '+data.id+' · '+data.name;
-        const copy=button.querySelector('.map-copy');
-        const description=copy?Array.from(copy.querySelectorAll(':scope > span')).map(n=>n.textContent).join(' · '):'';
-        info.textContent=[data.city,description].filter(Boolean).join(' · ');
-        picture.src=imageUrl(data.image);detail.hidden=false;
-        play.disabled=false;play.focus();detail.scrollIntoView?.({block:'nearest'});
-      }
-      list.addEventListener('click',event=>{
-        if(forwarding)return;
-        const button=event.target.closest?.('button[data-gallery-id]');
-        if(!buttons.includes(button)||button.disabled)return;
-        event.preventDefault();event.stopImmediatePropagation();show(button);
-      },true);
-      play.addEventListener('click',()=>{
-        const button=selected;
-        if(!button||button.disabled){close();return;}
-        close();forwarding=true;
-        try{button.click();}finally{forwarding=false;}
-      });
-      back.addEventListener('click',()=>close(true));
-      detail.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close(true);}});
-      refreshDetails=()=>{if(selected?.disabled)close();};
-      const campaign=doc.getElementById('campaignMenu');
-      if(campaign)new MutationObserver(()=>{if(campaign.hidden)close();}).observe(campaign,{attributes:true,attributeFilter:['hidden']});
+    const detail=doc.createElement('section');detail.className='world-map-detail';detail.hidden=true;
+    detail.setAttribute('aria-label','Levelvorschau');
+    const picture=doc.createElement('img'),artStatus=doc.createElement('p'),heading=doc.createElement('h3'),info=doc.createElement('p'),state=doc.createElement('p');
+    picture.alt='';picture.decoding='async';
+    artStatus.className='level-detail-art-status';artStatus.setAttribute('role','status');
+    state.className='level-detail-state';
+    const actions=doc.createElement('div');actions.className='world-map-detail-actions';
+    const play=doc.createElement('button'),back=doc.createElement('button');
+    play.type=back.type='button';play.textContent='Level starten';
+    actions.append(back,play);detail.append(picture,artStatus,heading,info,state,actions);list.after(detail);
+    picture.addEventListener('load',()=>{if(selected){picture.hidden=false;artStatus.hidden=true;}});
+    picture.addEventListener('error',()=>{if(selected){picture.hidden=true;artStatus.hidden=false;artStatus.textContent='Vorschau nicht verfügbar · Das Level bleibt spielbar.';}});
+    function updateView(){
+      list.classList.toggle('world-map',worldMap);
+      list.hidden=views.hidden=note.hidden=!!selected;
+      pager.hidden=worldMap||!!selected;
+      detail.hidden=!selected;
+      mapView.setAttribute('aria-pressed',String(worldMap));galleryView.setAttribute('aria-pressed',String(!worldMap));
+      list.setAttribute('aria-label',worldMap?'Regionale Kampagnenübersicht':'Levelgalerie');
+      note.textContent=worldMap?'Ruhrtal und Ardey · Norden ↑ · schematisch, nicht maßstabsgetreu':'Vier Kapitel pro Seite · Mit Pfeilen oder seitlich wischen';
+      back.textContent=worldMap?'Zur Karte':'Zur Levelgalerie';
     }
+    function close(restore=false){
+      const previous=selected;selected=null;picture.removeAttribute('src');play.disabled=true;updateView();
+      if(restore&&previous&&!previous.disabled&&!previous.hidden)previous.focus();
+    }
+    function statusText(button){return button.querySelector('[data-map-status]')?.textContent?.trim()||'FREIGESCHALTET';}
+    function show(button){
+      const data=visibleLevel(Number(button.dataset.galleryId),!button.disabled);
+      if(!data||data.locked)return;
+      selected=button;heading.textContent='Level '+data.id+' · '+data.name;
+      const copy=button.querySelector('.map-copy');
+      const description=copy?Array.from(copy.querySelectorAll(':scope > span')).map(n=>n.textContent).join(' · '):'';
+      info.textContent=[data.city,description].filter(Boolean).join(' · ');
+      state.textContent=statusText(button)==='ABGESCHLOSSEN'?'Abgeschlossen · Jederzeit erneut spielbar':statusText(button);
+      picture.hidden=false;artStatus.hidden=false;artStatus.textContent='Levelvorschau wird geladen …';
+      picture.src=imageUrl(data.image);play.disabled=false;updateView();play.focus();detail.scrollIntoView?.({block:'nearest'});
+    }
+    list.addEventListener('click',event=>{
+      if(forwarding)return;
+      const button=event.target.closest?.('button[data-gallery-id]');
+      if(!buttons.includes(button)||button.disabled)return;
+      event.preventDefault();event.stopImmediatePropagation();show(button);
+    },true);
+    play.addEventListener('click',()=>{
+      const button=selected;
+      if(!button||button.disabled){close();return;}
+      close();forwarding=true;
+      try{button.click();}finally{forwarding=false;}
+    });
+    back.addEventListener('click',()=>close(true));
+    function dismiss(event){
+      if(!selected)return;
+      if(event.type==='keydown'&&!['Escape','BrowserBack','GoBack'].includes(event.key))return;
+      event.preventDefault();event.stopImmediatePropagation();close(true);
+    }
+    detail.addEventListener('keydown',dismiss);
+    doc.addEventListener?.('keydown',dismiss,true);
+    // First back closes level details, second back uses the original main-menu route.
+    doc.getElementById('menuBackBtn')?.addEventListener('click',dismiss,true);
+    function setView(value){worldMap=value;swipeStart=null;close();render();}
+    mapView.addEventListener('click',()=>setView(true));galleryView.addEventListener('click',()=>setView(false));
     function render(){
-      visuals.forEach(({button,visual,title},i)=>{
-        const data=visibleLevel(i+1,!button.disabled);
+      visuals.forEach(({button,visual,title,city,status},i)=>{
+        const data=visibleLevel(i+1,!button.disabled),progress=statusText(button);
         button.hidden=!worldMap&&Math.floor(i/4)!==page;
-        button.classList.toggle('gallery-locked',data.locked);
-        button.classList.toggle('gallery-unlocked',!data.locked);
-        button.setAttribute('aria-label',data.locked?`Level ${data.id}: ${data.city}, gesperrt`:`Level ${data.id}: ${data.name}`);
-        title.textContent=(worldMap?String(data.id).padStart(2,'0')+' · ':'')+(data.locked?data.city:data.name);
+        button.classList.toggle('gallery-locked',data.locked);button.classList.toggle('gallery-unlocked',!data.locked);
+        button.setAttribute('aria-label',data.locked?data.city+', gesperrt':`Level ${data.id}: ${data.name}, ${data.city}, ${progress.toLowerCase()}`);
+        title.textContent=data.locked?data.city:data.name;
+        city.textContent=data.locked?'':data.city;city.hidden=data.locked;
+        status.textContent=data.locked?'':progress;status.hidden=data.locked;
         const image=data.locked?null:data.image;
         if(visual.dataset.image!==String(image)){
           visual.replaceChildren();
-          if(image){const img=doc.createElement('img');img.src=imageUrl(image);img.alt='';img.loading='lazy';visual.append(img);}
-          else{const icon=doc.createElement('span');icon.className='level-gallery-symbol';icon.textContent=data.locked?'🔒':'✦';visual.append(icon);}
+          const symbol=()=>{const icon=doc.createElement('span');icon.className='level-gallery-symbol';icon.textContent=data.locked?'🔒':'✦';visual.replaceChildren(icon);};
+          if(image){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
+            img.addEventListener('error',()=>{if(visual.dataset.image===String(image))symbol();});img.src=imageUrl(image);visual.append(img);
+          }else symbol();
           visual.dataset.image=String(image);
         }
       });
-      refreshDetails();
-      label.textContent=`${page+1} / ${pages}`;previous.disabled=page===0;next.disabled=page===pages-1;
+      if(selected?.disabled)close();
+      label.textContent=`${page+1} / ${pages}`;previous.disabled=page===0;next.disabled=page===pages-1;updateView();
     }
     function setPage(value){page=Math.max(0,Math.min(pages-1,value));render();}
     previous.addEventListener('click',()=>setPage(page-1));next.addEventListener('click',()=>setPage(page+1));
-    list.addEventListener('touchstart',event=>{if(worldMap)return;swipeStart=event.touches[0]?.clientX??null;},{passive:true});
-    list.addEventListener('touchend',event=>{if(swipeStart===null)return;const delta=(event.changedTouches[0]?.clientX??swipeStart)-swipeStart;swipeStart=null;if(Math.abs(delta)>55)setPage(page+(delta<0?1:-1));},{passive:true});
-    pager.addEventListener('keydown',event=>{if(event.key==='ArrowLeft')previous.click();if(event.key==='ArrowRight')next.click();});
-    const observer=new MutationObserver(records=>{if(records.some(record=>record.attributeName==='disabled'))render();});
-    for(const button of buttons)observer.observe(button,{attributes:true,attributeFilter:['disabled']});
+    list.addEventListener('touchstart',event=>{
+      const touch=event.touches.length===1?event.touches[0]:null;
+      swipeStart=!worldMap&&touch?{x:touch.clientX,y:touch.clientY}:null;
+    },{passive:true});
+    list.addEventListener('touchend',event=>{
+      const touch=event.changedTouches[0];
+      const delta=event.touches.length?0:swipePageDelta(swipeStart,touch?{x:touch.clientX,y:touch.clientY}:null);
+      swipeStart=null;if(delta)setPage(page+delta);
+    },{passive:true});
+    list.addEventListener('touchcancel',()=>{swipeStart=null;},{passive:true});
+    pager.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();previous.click();}if(event.key==='ArrowRight'){event.preventDefault();next.click();}});
+    if(campaign)new MutationObserver(()=>{if(campaign.hidden)close();}).observe(campaign,{attributes:true,attributeFilter:['hidden']});
+    const observer=new MutationObserver(()=>{render();if(campaign?.hidden)close();});
+    for(const button of buttons){observer.observe(button,{attributes:true,attributeFilter:['disabled']});const status=button.querySelector('[data-map-status]');if(status)observer.observe(status,{childList:true,characterData:true,subtree:true});}
     render();
   }
-  return {levelMeta, visibleLevel, worldMapEnabled, worldMapPositions, imageUrl, mount};
+  return {levelMeta, visibleLevel, worldMapEnabled, worldMapPositions, imageUrl, swipePageDelta, mount};
 });
