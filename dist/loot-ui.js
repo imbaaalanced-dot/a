@@ -15,12 +15,12 @@
     n.style.backgroundRepeat='no-repeat';n.setAttribute('aria-hidden','true');return n;
   }
   const fmt=(key,value)=>L.statInfo[key].percent?`${Math.round(value*1000)/10} %`:`${Math.round(value*10)/10}`;
-  function create(model,{editable,onClose,onImport,getHero=()=>'marcel',onSelectHero}){
+  function create(model,{editable,onClose,onImport,getHero=()=>'marcel',onSelectHero,chapterModel=globalThis.DenkmalLevels}){
     let selected=null,filter='all',sort='rarity',slotFilter='all',query='',searchTimer=null,pending=null,notice='',generation=0,ringTarget='ring1',activeTab='bag',lastHero=null,visibleLimit=60;
     const $=id=>document.getElementById(id),root=$('inventoryScreen');
     const can=()=>editable()&&!model.readOnly;
     function button(text,fn,disabled=false,cls='loot-action'){const b=el('button',cls,text);b.type='button';b.disabled=disabled;b.onclick=fn;return b;}
-    function act(fn){if(fn()){notice=model.status||'Gespeichert.';}else notice='Aktion nicht möglich. Prüfe den Speicherstatus und die Ausrüstung.';render();}
+    function act(fn,failure='Aktion nicht möglich. Prüfe den Speicherstatus und die Ausrüstung.',success=''){if(fn()){notice=success||model.status||'Gespeichert.';}else notice=failure;render();}
     function choose(id){selected=id;pending=null;render();if(isMobile())$('lootDetailClose').focus({preventScroll:true});}
     const isMobile=()=>matchMedia('(max-width: 760px)').matches;
     function syncPanels(){
@@ -37,7 +37,7 @@
         $(id).tabIndex=activeTab===tab?0:-1;
       }
       $('lootDetailBackdrop').hidden=!mobile||!detailOpen;
-      for(const id of ['lootEquipmentPanel','lootBagPanel','lootForgePanel','lootEquipmentTab','lootBagTab','lootForgeTab','lootExportBtn','lootImportBtn','lootRecoveryBtn','lootPreMigrationBtn'])$(id).inert=mobile&&detailOpen;
+      for(const id of ['lootEquipmentPanel','lootBagPanel','lootForgePanel','lootEquipmentTab','lootBagTab','lootForgeTab','lootExportBtn','lootImportBtn','lootRecoveryBtn','lootPreMigrationBtn','chapterExportBtn','chapterImportBtn'])$(id).inert=mobile&&detailOpen;
     }
     function closeDetail(){
       if(!selected)return false;
@@ -151,7 +151,7 @@
             if(Object.keys(s.bonuses).length)chip.append(el('small','',Object.entries(s.bonuses).map(([k,v])=>`+${fmt(k,v)} ${L.statInfo[k].label}`).join(' · ')));
             setPanel.append(chip);
           }
-        }else setPanel.append(el('p','loot-note','Familienverbünde: Trage zwei oder drei zusammengehörige Stücke, zum Beispiel die „Wacht\", um Set-Boni zu wecken.'));
+        }else setPanel.append(el('p','loot-note','Familienverbünde: Trage zwei oder drei zusammengehörige Stücke, zum Beispiel die „Wacht", um Set-Boni zu wecken.'));
       }
       // Loot-Stufe 3 Wegweiser: suggested strict upgrades with an explicit confirm.
       const bestPanel=$('lootBestPanel'),bestBtn=$('lootBestBtn'),best=model.suggest(getHero());
@@ -200,8 +200,11 @@
       if(item)renderDetail(detail,item,p);else detail.append(el('p','eyebrow','GEGENSTANDSDETAILS'),el('div','loot-detail-empty','◈'),el('h3','','Wähle einen Fund'),el('p','','Vergleiche seine Werte mit deiner Ausrüstung. Neue Beute wirkt erst, wenn du sie im Hauptmenü anlegst.'));
       syncPanels();
       $('lootImportBtn').disabled=!editable();$('lootRecoveryBtn').hidden=!model.recoveryAvailable;$('lootPreMigrationBtn').hidden=!model.exportPreMigration();
+      const chapterAvailable=!!chapterModel&&['exportCampaign','validateCampaign','importCampaign'].every(name=>typeof chapterModel[name]==='function');
+      $('chapterExportBtn').hidden=!chapterAvailable;$('chapterExportBtn').disabled=!chapterAvailable;
+      $('chapterImportBtn').hidden=!chapterAvailable;$('chapterImportBtn').disabled=!editable()||!chapterAvailable;$('chapterImportFile').disabled=!editable()||!chapterAvailable;
       const confirmation=$('lootConfirm');confirmation.replaceChildren();confirmation.hidden=!pending;
-      if(pending){if(!pending.revision){pending.revision=model.exportJSON();pending.hero=getHero();}confirmation.append(el('p','',pending.message),button('BESTÄTIGEN',()=>{if(!pending||pending.hero!==getHero()||pending.revision!==model.exportJSON()){pending=null;notice='Auswahl geändert. Bitte erneut prüfen.';render();return;}const f=pending.run;pending=null;act(f);},!editable()),button('ABBRECHEN',()=>{pending=null;render();}));}
+      if(pending){if(!pending.revision){pending.revision=model.exportJSON();pending.hero=getHero();}confirmation.append(el('p','',pending.message),button('BESTÄTIGEN',()=>{if(!pending||pending.hero!==getHero()||pending.revision!==model.exportJSON()){pending=null;notice='Auswahl geändert. Bitte erneut prüfen.';render();return;}const f=pending.run,failure=pending.failure,success=pending.success;pending=null;act(f,failure,success);},!editable()),button('ABBRECHEN',()=>{pending=null;render();}));}
       if(hadFocus&&!root.contains(previousFocus)){
         const controls=[...root.querySelectorAll('button,select,input')].filter(n=>!n.disabled&&!n.hidden&&!n.closest?.('[inert]')&&n.getClientRects().length);
         const next=controls.find(n=>focusId&&n.id===focusId)||controls.find(n=>focusItem&&n.dataset.itemId===focusItem)||controls.find(n=>focusLabel&&n.textContent===focusLabel)||controls.find(n=>n.dataset.itemId===selected)||$('inventoryClose');
@@ -309,6 +312,9 @@
     $('lootRecoveryBtn').onclick=()=>download(model.exportRecovery(),'Denkmal-TD-Rohsicherung.json');
     $('lootImportBtn').onclick=()=>{if(editable())$('lootImportFile').click();};
     $('lootImportFile').onchange=async e=>{const file=e.target.files?.[0],token=generation;e.target.value='';if(!file||!editable())return;try{if(file.size>15000000)throw Error('Datei ist zu groß.');const text=await file.text();if(token!==generation||!editable())return;const p=model.validateImport(text);pending={message:`Sicherung mit ${p.owned.length} Gegenständen übernehmen? Sie ersetzt deine aktuelle Sammlung. Exportiere diese bei Bedarf zuerst.`,run:()=>{const ok=model.importJSON(text);if(ok)onImport();return ok;}};notice='';}catch{notice='Import abgelehnt: beschädigte Datei oder falsches Spielstandformat.';}render();$('lootConfirm').scrollIntoView({block:'nearest'});};
+    $('chapterExportBtn').onclick=()=>{if(chapterModel?.exportCampaign)download(chapterModel.exportCampaign(),'Denkmal-TD2-Kapitel.json');};
+    $('chapterImportBtn').onclick=()=>{if(editable()&&chapterModel?.importCampaign)$('chapterImportFile').click();};
+    $('chapterImportFile').onchange=async e=>{const file=e.target.files?.[0],token=generation;e.target.value='';if(!file||!editable()||!chapterModel?.validateCampaign)return;try{if(file.size>65536)throw Error('Datei ist zu groß.');const text=await file.text();if(token!==generation||!editable())return;const imported=chapterModel.validateCampaign(text),count=Object.values(imported).filter(Boolean).length;pending={message:`Kapitelsicherung mit ${count} aktiven Kapitel-Flags übernehmen? Vorhandene Freischaltungen bleiben erhalten. Beute und DEV-Einstellungen werden nicht verändert.`,failure:'Kapitelimport abgelehnt: Datei, Speicherzugriff oder Tab-Stand ist nicht mehr aktuell.',success:'Kapitel übernommen. Vorhandene Freischaltungen und Beute bleiben erhalten.',run:()=>{const ok=chapterModel.importCampaign(text);if(ok)onImport?.();return ok;}};notice='';}catch{notice='Kapitelimport abgelehnt: beschädigte Datei oder falsches Kapitelformat.';}render();$('lootConfirm').scrollIntoView({block:'nearest'});};
     $('inventoryClose').onclick=()=>{if(selected)closeDetail();onClose();};
     return {render,closeDetail,dismiss,close(){generation++;selected=null;pending=null;notice='';syncPanels();}};
   }
