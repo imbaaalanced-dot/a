@@ -9,8 +9,9 @@ vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/campaign-20-wave-pl
 const P=sandbox.DenkmalCampaign20;
 assert.ok(P,'standalone planner exports an API');
 const all=[];
-for(let level=1;level<=7;level++){
+for(let level=1;level<=8;level++){
   const c=P.chapter(level);
+  assert.ok(c,`chapter ${level} must exist`);
   assert.equal(c.firstWave,1+(level-1)*20);
   assert.equal(c.lastWave,c.firstWave+19);
   assert.deepEqual(Array.from(c.bossWaves),[c.firstWave+9,c.firstWave+19]);
@@ -38,11 +39,15 @@ for(let level=1;level<=7;level++){
   for(const bad of [c.firstWave-1,c.lastWave+1,0,NaN])assert.equal(P.describe(level,bad),null);
   assert.equal(P.describe(level,c.firstWave,'endless'),null,'existing endless stays unchanged');
 }
-assert.equal(all.length,140);
-assert.equal(all.filter(d=>d.boss).length,14);
+assert.equal(all.length,160);
+assert.equal(all.filter(d=>d.boss).length,16);
+assert.equal(P.chapter(8).firstWave,141);
+assert.equal(P.chapter(8).lastWave,160);
+assert.equal(P.enemyType(8,144,7),'shadowwing');
+assert.equal(P.describe(8,29,'campaign'),null,'legacy Heven waves are not campaign IDs');
 assert.equal(P.chapter(0),null);
-assert.equal(P.chapter(8),null);
+assert.equal(P.chapter(9),null);
 assert.equal(P.enemyType(1,1,-1),null);
 assert.equal(P.enemyType(1,1,1.5),null);
 assert.equal(P.enemyType(1,1,0,'campaign-pilot'),null);
-console.log('20-wave planner: 7 chapters, 140 waves, 14 bosses, mobile caps and endless isolation passed');
+console.log('20-wave planner: 8 chapters, 160 waves, 16 bosses, mobile caps and endless isolation passed');

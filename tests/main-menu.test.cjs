@@ -15,6 +15,8 @@ const section = id => {
 };
 const campaign = section('campaignMenu');
 const endless = section('endlessMenu');
+assert.match(html,/Acht historische Schauplätze/,'home describes all eight chapters');
+assert.match(html,/Acht Schauplätze · 20 Wellen je Kapitel/,'campaign summary matches planner');
 assert.doesNotMatch(html, /menuAnsturmBtn|ansturm\/index\.html/);
 
 for (const [id, label] of [
