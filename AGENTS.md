@@ -92,7 +92,7 @@ Jede Stufe getrennt ausweisen. Ein physisches Gerät und eine menschliche Grafik
 - Primärziele: FPS bei großen Gegnerwellen, RAM-Peaks, Grafik-Caching, Flackern, lange Sitzungen, Touch-Reaktivität.
 - Vorher-/Nachher-Messwerte erfassen, wo möglich; keine unbelegten Versprechen.
 - Worst-Case-Szenarien (viele Gegner, viele Projektile) bei Balancing-Änderungen immer mitdenken.
-- Reguläre Kampagne: maximal 2× Geschwindigkeit. Der bestehende ausdrücklich aktivierte Developer-Modus ist ein separater Testlauf (bis 3×); Testwerkzeuge einschließlich optionaler Itemdrops dürfen keine regulären Spielstände, Beute oder Rekorde schreiben.
+- Reguläre Kampagne: maximal 2× Geschwindigkeit. Der ausdrücklich aktivierte Developer-Modus ist ein separater Testlauf (bis 3×); Testwerkzeuge dürfen keinen regulären Fortschritt, keine Bossbeute und keine Endlosrekorde schreiben. Optionale Itemdrops verwenden ein separates In-Memory-Inventar, das beim Verlassen des Testlaufs verworfen wird.
 
 ## 8. Schutzzonen und Datenintegrität
 

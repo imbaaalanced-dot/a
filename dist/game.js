@@ -224,7 +224,7 @@
   function clearInput(){keys={};touch={x:0,y:0};if(pointerId!==null&&stick.hasPointerCapture?.(pointerId)){try{stick.releasePointerCapture(pointerId);}catch{}}pointerId=null;activeTouchId=null;$('joystick').firstElementChild.style.transform='translate(0,0)';}
   function focusModal(el){touchContextUI?.close?.();clearInput();document.querySelectorAll('#app > :not(.modal)').forEach(n=>n.inert=true);if(el.id==='startScreen')$(menuPanel==='home'?'menuCampaignBtn':'menuBackBtn').focus();else el.querySelector('button')?.focus();}
   function focusGame(){document.querySelectorAll('#app > :not(.modal)').forEach(n=>n.inert=false);canvas.focus({preventScroll:true});}
-  function pauseGame(){if(state!=='playing'||tutorialActive)return;state='paused';touchContextUI?.close?.();clearInput();saga.stopVoice();$('pauseScreen').classList.remove('hidden');focusModal($('pauseScreen'));updateUI();}
+  function pauseGame(){if(state!=='playing'||tutorialActive)return;state='paused';touchContextUI?.close?.();clearInput();saga.stopVoice();$('pauseScreen').classList.remove('hidden');focusModal($('pauseScreen'));syncDeveloperPanel();updateUI();}
   function resumeGame(){if(state!=='paused')return;state='playing';$('pauseScreen').classList.add('hidden');last=performance.now();focusGame();updateUI();}
   function dodge(){if(state!=='playing'||tutorialActive||game.hero.dodgeCd>0)return;const h=game.hero;h.dodge=.18;h.dodgeCd=1.2*saga.stats(h).dodge;h.invuln=.35;h.dodgeX=facing.x;h.dodgeY=facing.y;spark(h.x,h.y,'#dbc07e',9);fx.sfx?.('dodge');}
   const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -242,7 +242,7 @@
         globalThis.DenkmalWittenHevenArt?.release?.();
       }
     }
-    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,level,mode,wave:(mode==='campaign'&&campaign20?.chapter(level)?.firstWave)||definition.firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode,kills:0,waveSpawned:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,
+    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,level,mode,wave:(mode==='campaign'&&campaign20?.chapter(level)?.firstWave)||definition.firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode,developerDrops:false,developerLoot:null,kills:0,waveSpawned:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,
       hero:{character:selectedCharacter,x:WORLD_W*.5+140,y:WORLD_H*.5+80,r:13,hp:100,maxHp:100,speed:205,damage:18,fireRate:.47,fireCd:0,range:340,dodgeCd:0,dodge:0,invuln:0,kind:'wand'},
       monument:{x:WORLD_W*.5,y:WORLD_H*.5,r:48,hp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0))),maxHp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0)))},
       enemies:[],militia:[],bullets:[],particles:[],damageTexts:[],loot:[],inventory:[],maxInventory:30,rewardedWaves:new Set(),towers:[],maxTowers:definition.maxTowers??(level===1?6:level===2?6:4)};
@@ -403,7 +403,7 @@
     globalThis.Style2Phase6?.reset?.();
     globalThis.DenkmalMapPolish?.reset?.();globalThis.TD2DirectionalActions?.setLevel?.(0);
   }
-  function mainMenu(){levelLoadRequest++;if(game&&state!=='start')collectWaveLoot();releaseLevelArt(assetLevel);globalThis.DenkmalAssets?.release('level:'+(assetLevel+1));assetLevel=0;closeScreens();clearInput();state='start';showMenuPanel('home',false);menuStatus();ui.start.classList.remove('hidden');focusModal(ui.start);updateUI();}
+  function mainMenu(){levelLoadRequest++;if(game&&state!=='start')collectWaveLoot();if(game?.developerRun){game.developerDrops=false;game.developerLoot=null;}releaseLevelArt(assetLevel);globalThis.DenkmalAssets?.release('level:'+(assetLevel+1));assetLevel=0;closeScreens();clearInput();state='start';showMenuPanel('home',false);menuStatus();ui.start.classList.remove('hidden');focusModal(ui.start);updateUI();}
   // Portal runs use local wave numbers, independent of campaign unlock milestones.
   let portalRun=null,portalSavedRevision=null,portalInside=false,portalRewardPending=null;
   const portalStore=globalThis.PortalRun?.createStore(storage);
@@ -746,12 +746,12 @@
   // Der Slow-ausloesende Treffer selbst zaehlt nicht (slow wird nach hurtEnemy gesetzt).
   const FROST_COMBO=1.25;
   function hurtEnemy(e,dmg,impact={}){if(e.dead)return 0;dmg=portalHit(e,dmg,impact);const before=e.hp;const crit=!impact.fixedDamage&&Math.random()<(.09+(impact.heroShot?(game.hero.gear?.crit||0):0));dmg*=crit?2:1;if(impact.heroShot&&game.hero.gear?.powers.wardlight&&e.shield>0)dmg*=1.25;if(!impact.bypassShield&&kirchende&&e.shield>0)dmg=kirchende.applyShieldDamage(e,dmg).hpDamage;dmg*=impact.fixedDamage?1:1-Math.max(0,(e.armor||0)-(impact.heroShot&&game.hero.gear?.powers.splinter?.1:0));if(e.slow>0)dmg*=FROST_COMBO;e.hp-=dmg;if(e.hp<=0)e.dead=true;if(e.type==='uprooted')kirchende?.registerBossHit(e,dmg);fx.damage?.(game,e.x,e.y-e.r-10,dmg,{crit,reduced:lowFX()});e.hit=.1;e.hitKick=Math.max(e.hitKick||0,crit?1:.55);spark(e.x,e.y,crit?'#fff1a6':'#e6c57b',crit?12:5);const bossHit=isBoss(e);const impactShake=bossHit?3:(impact.shake||0);if(impactShake>0)shake=Math.max(shake,impactShake);if(!reducedMotion&&(bossHit||impact.hitStop>0))hitStop=Math.max(hitStop,bossHit ? .045 : (impact.hitStop||0));if(e.hp>0)updateEnemyPressure(e);if(impact.heroShot&&game.hero.gear?.powers.grove){game.hero.groveHits=(game.hero.groveHits||0)+1;if(game.hero.groveHits%5===0)for(const other of game.enemies){if(other!==e&&!other.dead&&dist(e,other)<=60)hurtEnemy(other,saga.stats(game.hero).damage*.2);}}if(e.hp<=0){fx.sfx?.('enemyDie');game.kills++;game.waveKilled++;if(!inPortal())game.essence+=enemySpecs[e.type]?.bounty||2;spawnDeathFx(e);e.dead=true;saga.onKill(e);const drops=inPortal()?0:isBoss(e)?9:1;for(let i=0;i<drops;i++)game.loot.push({x:e.x+rand(-18,18),y:e.y+rand(-18,18),r:isBoss(e)?7:5,life:12,vx:rand(-20,20),vy:rand(-20,20),...lootFor(e,i)});spark(e.x,e.y,isBoss(e)?'#f5a14f':'#72d0c2',isBoss(e)?34:11);if(isBoss(e)){if(!game.developerRun){// Portal-Bossbeute nutzt weiter den Einleitungs-Pool (mapId 1), unabhaengig von der Abschnittskarte.
-const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runId:inPortal()?portalRun.runId:game.runId,spawnId:inPortal()?'section-'+portalRun.section+'-boss':e.spawnId};const reward=lootModel.claimBoss(request);if(inPortal())portalRewardPending=reward.persisted?null:request;game.inventory=lootModel.view(selectedCharacter).bag;if(reward.item)showToast(reward.state==='granted'?reward.item.name+' · '+globalThis.DenkmalLoot.rarities[reward.item.rarity].label+' · '+(reward.persisted?'BOSSBEUTE GESICHERT':'NUR IN DIESER SITZUNG'):'BOSSFUND AUSSTEHEND · EXPORT ODER INVENTAR PRÜFEN');fx.sfx?.('bossLoot')}}else if(!inPortal()){
+const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runId:inPortal()?portalRun.runId:game.runId,spawnId:inPortal()?'section-'+portalRun.section+'-boss':e.spawnId};const reward=lootModel.claimBoss(request);if(inPortal())portalRewardPending=reward.persisted?null:request;game.inventory=lootModel.view(selectedCharacter).bag;if(reward.item)showToast(reward.state==='granted'?reward.item.name+' · '+globalThis.DenkmalLoot.rarities[reward.item.rarity].label+' · '+(reward.persisted?'BOSSBEUTE GESICHERT':'NUR IN DIESER SITZUNG'):'BOSSFUND AUSSTEHEND · EXPORT ODER INVENTAR PRÜFEN');fx.sfx?.('bossLoot')}else claimDeveloperDrop(e,true);}else if(!inPortal()){
       // Test runs may not write drops to the normal inventory.
       if(!game.developerRun){
         const reward=lootModel.claimEnemy({mapId:game.level,wave:game.wave,enemyType:e.type,runId:game.runId,spawnId:e.spawnId});
         if(reward.item){game.inventory=lootModel.view(selectedCharacter).bag;showToast(reward.state==='granted'?reward.item.name+' · '+globalThis.DenkmalLoot.rarities[reward.item.rarity].label+' · '+(reward.persisted?'BEUTE GESICHERT':'NUR IN DIESER SITZUNG'):'FUND AUSSTEHEND · EXPORT ODER INVENTAR PRÜFEN');fx.sfx?.('lootItem');}
-      }
+      }else claimDeveloperDrop(e,false);
     }}return Math.max(0,Math.min(before,dmg));}
   function towerPosition(){const h=game.hero,p={x:h.x+facing.x*58,y:h.y+facing.y*58};return campaign.nearestSlot(p,game.level)||p;}
   function placementPreview(){
@@ -826,7 +826,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     {name:'Marschtritt',icon:'➹',desc:'+15 % Bewegungstempo.',apply:g=>g.hero.speed*=1.15}
   ];for(let i=pool.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[pool[i],pool[k]]=[pool[k],pool[i]]}return pool.slice(0,3)}
   function selectPerk(p){if(state!=='perk')return;if(inPortal()){choosePortalPerk(typeof p==='string'?p:p.id);return;}p.apply(game);game.wave++;game.waveSpawned=0;game.waveKilled=0;game.waveTotal=waveSize(game.wave);game.spawnTimer=1.2;game.intermission=6;game.hero.hp=Math.min(game.hero.maxHp,game.hero.hp+12);if(campaignWaveLabel(game.wave)===4||campaignWaveLabel(game.wave)===8){game.essence+=35;showToast(`${chapter().name} · +35 ESSENZ`)}else showToast(`WELLE ${campaignWaveLabel(game.wave)}`);state='playing';ui.perk.classList.add('hidden');focusGame();saga.chapter(game.wave);updateUI()}
-  function gameOver(){if(state==='gameover')return;if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';ui.gameoverStats.textContent=`${campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1} Wellen überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}ui.gameover.classList.remove('hidden');focusModal(ui.gameover);fx.sfx?.('defeat');}
+  function gameOver(){if(state==='gameover')return;if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';ui.gameoverStats.textContent=`${campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1} Wellen überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}ui.gameover.classList.remove('hidden');focusModal(ui.gameover);fx.sfx?.('defeat');}
 
 
   // The church blocks the player, even during a dodge. Movement resolves each
@@ -1474,12 +1474,90 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     $('menuHeroName').textContent=kim?'KIM · DIE TREFFSICHERE':'MARCEL · DER BESCHÜTZER';
     savePreference('character',selectedCharacter);
   }
+  // Sandbox tools are available only in a paused, explicitly opted-in run.
+  // Never apply them to portal runs or the separate campaign pilot.
+  function createDeveloperLoot(){
+    // Deliberately never pass browser storage: isolated in-memory collection.
+    const data=new Map();
+    return globalThis.DenkmalLoot.create({storage:{
+      getItem:key=>data.get(key)??null,
+      setItem:(key,value)=>data.set(key,String(value))
+    },getHero:()=>game.hero.character});
+  }
+  function claimDeveloperDrop(enemy,boss){
+    if(!game?.developerRun||!game.developerDrops||!game.developerLoot||!['campaign','endless'].includes(game.mode))return;
+    const context={mapId:game.level,wave:game.wave,runId:game.runId,spawnId:enemy.spawnId};
+    const reward=boss?game.developerLoot.claimBoss({...context,bossType:enemy.type}):game.developerLoot.claimEnemy({...context,enemyType:enemy.type});
+    if(reward.state==='granted'&&reward.item){
+      showToast('DEV · '+reward.item.name+' · '+globalThis.DenkmalLoot.rarities[reward.item.rarity].label+' · TESTBEUTE');
+      fx.sfx?.(boss?'bossLoot':'lootItem');
+    }
+  }
+  function developerToolsAvailable(){
+    return state==='paused'&&!!game?.developerRun&&['campaign','endless'].includes(game.mode);
+  }
+  function developerWaveRange(){
+    const definition=campaign.levels[game.level],chapterPlan=game.mode==='campaign'?campaign20?.chapter(game.level):null;
+    const first=chapterPlan?.firstWave??definition.firstWave;
+    const last=chapterPlan?.lastWave??definition.lastWave??(game.level===1?5:8);
+    return {first,last,count:last-first+1};
+  }
+  function syncDeveloperPanel(){
+    const panel=$('developerPanel');
+    if(!panel)return;
+    const available=developerToolsAvailable();
+    panel.hidden=!available;
+    if(!available){panel.open=false;return;}
+    const range=developerWaveRange(),jump=$('developerWave');
+    jump.min=1;jump.max=range.count;
+    jump.value=String(clamp(game.wave-range.first+1,1,range.count));
+    jump.disabled=game.mode!=='campaign';
+    $('developerJumpBtn').disabled=jump.disabled;
+    $('developerBossBtn').disabled=countAlive()>=40;
+    const drops=$('developerDropsBtn');
+    drops.textContent='ITEMDROPS: '+(game.developerDrops?'AN':'AUS');
+    drops.setAttribute('aria-pressed',String(game.developerDrops));
+    const items=game.developerLoot?.view()?.all||[];
+    const testItems=items.filter(item=>item.id.startsWith('enemy-')||item.id.startsWith('boss-'));
+    $('developerLootStatus').textContent='Testbeute: '+testItems.length+' · '+(testItems.length?testItems.slice(-6).map(item=>item.name+' ('+globalThis.DenkmalLoot.rarities[item.rarity].label+')').join(' · '):'Noch keine Gegenstände');
+    $('developerRunStatus').textContent='Level '+game.level+' · Welle '+campaignWaveLabel(game.wave)+' · '+countAlive()+' aktive Gegner · '+game.essence+' Essenz';
+  }
+  function developerAction(action,value){
+    if(!developerToolsAvailable())return false;
+    switch(action){
+      case 'essence':game.essence=Math.min(999999,game.essence+500);break;
+      case 'heal':game.hero.hp=game.hero.maxHp;game.monument.hp=game.monument.maxHp;break;
+      case 'soul':game.hero.soul=100;break;
+      case 'drops':
+        game.developerDrops=!game.developerDrops;
+        if(game.developerDrops&&!game.developerLoot)game.developerLoot=createDeveloperLoot();
+        break;
+      case 'boss':{
+        if(countAlive()>=40)return false;
+        const before=game.waveSpawned;
+        spawnEnemy(game.level===3?'uprooted':'boss');
+        if(game.waveSpawned===before)return false;
+        game.waveTotal++;break;
+      }
+      case 'jump':{
+        const {first,count}=developerWaveRange(),local=Number(value);
+        if(game.mode!=='campaign'||!Number.isInteger(local)||local<1||local>count)return false;
+        game.wave=first+local-1;
+        game.enemies.length=0;game.bullets.length=0;game.loot.length=0;
+        game.deathFx.length=0;game.particles.length=0;game.damageTexts.length=0;
+        game.waveSpawned=0;game.waveKilled=0;game.waveTotal=waveSize(game.wave);
+        game.spawnTimer=1.2;game.intermission=5;break;
+      }
+      default:return false;
+    }
+    syncDeveloperPanel();updateUI();return true;
+  }
   function developerLabel(){
     const button=$('menuDeveloperBtn');
     if(!button)return;
     button.textContent=`DEVELOPER-MODUS: ${developerMode?'AN':'AUS'}`;
     button.setAttribute('aria-pressed',String(developerMode));
-    $('menuDeveloperInfo').textContent=developerMode?'Alle sieben Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Keine Fortschritts- oder Beutespeicherung in Testläufen.':'Aus · Normale Freischaltungen und reguläres 1× / 2×-Tempo.';
+    $('menuDeveloperInfo').textContent=developerMode?'Alle acht Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Testwerkzeuge im Pausenmenü · Optionale Itemdrops nur als flüchtige Testbeute · Keine regulären Fortschritte oder Endlosrekorde.':'Aus · Normale Freischaltungen und reguläres 1× / 2×-Tempo.';
   }
   function toggleDeveloperMode(){
     if(state!=='start')return false;
@@ -1500,6 +1578,10 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   $('chooseMarcel').onclick=()=>chooseCharacter('marcel');$('chooseKim').onclick=()=>chooseCharacter('kim');
   chooseCharacter(selectedCharacter);showMenuPanel('home',false);
   $('menuDeveloperBtn').onclick=toggleDeveloperMode;developerLabel();
+  for(const [id,action] of [['developerEssenceBtn','essence'],['developerHealBtn','heal'],['developerSoulBtn','soul'],['developerBossBtn','boss'],['developerDropsBtn','drops']]){
+    const button=$(id);if(button)button.onclick=()=>developerAction(action);
+  }
+  if($('developerJumpBtn'))$('developerJumpBtn').onclick=()=>developerAction('jump',$('developerWave').value);
   for(const [menu,hud] of [['menuSoundBtn','soundBtn'],['menuVolumeBtn','volumeBtn'],['menuGraphicsBtn','graphicsBtn'],['menuZoomBtn','zoomBtn'],['menuTelemetryBtn','telemetryBtn']])$(menu).onclick=()=>$(hud).onclick();
   $('tutorialNext').onclick=nextIntroTutorial;$('tutorialSkip').onclick=finishIntroTutorial;
   $('volumeBtn').onclick=cycleVolume;$('soundBtn').onclick=()=>{audioOn=!audioOn;fx.mute(!audioOn);if(!audioOn)saga.stopVoice();soundLabel();savePreference('sound',audioOn);if(audioOn)fx.sfx?.('uiToggle');};$('graphicsBtn').onclick=cycleGraphics;$('zoomBtn').onclick=cycleZoom;$('telemetryBtn').onclick=toggleTelemetry;$('fullscreenBtn').onclick=toggleFullscreen;$('menuFullscreenBtn').onclick=toggleFullscreen;soundLabel();volumeLabel();graphicsLabel();zoomLabel();telemetryLabel();updateFullscreenButtons();
@@ -1507,6 +1589,6 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   saga.init({getCharacter:()=>selectedCharacter,openInventory,getGame:()=>game,getState:()=>state,setState:s=>{state=s;last=performance.now();},focusModal,focusGame,clearInput,updateUI,soundOn:()=>audioOn,hurtEnemy,spark,tone,nearest,shoot});
   globalThis.DenkmalLevelIntro?.init({getState:()=>state,setState:s=>{state=s;last=performance.now();},focusModal,focusGame,clearInput,updateUI,showToast,soundOn:()=>audioOn});
   $('storyContinue').addEventListener('click',()=>{if(!tutorialSeen()&&game?.level===1){tutorialPending=true;requestAnimationFrame(()=>{if(state==='playing'&&game?.level===1)showIntroTutorial();else tutorialPending=false;});}},true);
-  globalThis.DenkmalTestHooks={startPortalRun,enterPortal,launchWave,getPortalRun:()=>portalRun,portalHit,projectileSynergy,wavePlan,applyWavePlan,enemyTypeForSpawn,wavePreview,placementError,resetGame:reset,getGame:()=>game,getView:()=>({camera:{...camera},zoom,viewDepth,width:W,height:H}),towerTarget,startGame,spawnEnemy,endWave,update,getState:()=>state,simulationStepsPerFrame,toggleSpeed,getSpeedMultiplier:()=>speedMultiplier,toggleDeveloperMode,getDeveloperMode:()=>developerMode,interceptPoint,projectileSpeed,shootBoomerang,moveBoomerang,closeHudMenu,churchBlocks,qualityTier:()=>qualityTier,medFX,advanceQualityMonitor,setGraphicsPreference,graphicsPreference:()=>graphicsMode};
+  globalThis.DenkmalTestHooks={startPortalRun,enterPortal,launchWave,getPortalRun:()=>portalRun,portalHit,projectileSynergy,wavePlan,applyWavePlan,enemyTypeForSpawn,wavePreview,placementError,resetGame:reset,getGame:()=>game,getView:()=>({camera:{...camera},zoom,viewDepth,width:W,height:H}),towerTarget,startGame,spawnEnemy,endWave,update,getState:()=>state,simulationStepsPerFrame,toggleSpeed,getSpeedMultiplier:()=>speedMultiplier,toggleDeveloperMode,getDeveloperMode:()=>developerMode,developerAction,developerToolsAvailable,interceptPoint,projectileSpeed,shootBoomerang,moveBoomerang,closeHudMenu,churchBlocks,qualityTier:()=>qualityTier,medFX,advanceQualityMonitor,setGraphicsPreference,graphicsPreference:()=>graphicsMode};
   resize();reset();menuStatus();focusModal(ui.start);requestAnimationFrame(loop);
 })();

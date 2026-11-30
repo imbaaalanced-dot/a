@@ -65,7 +65,7 @@ const expectedVersions = new Map([
   ['westhofen-art.js','lesbarkeit-20261125'],
   ['witten-heven.js','witten-heven-20261127'],
   ['witten-heven-art.js','v0.91-forest-clearing-20261130'],
-  ['game.js', 'heven-campaign-20261129'],
+  ['game.js', 'dev-drops-20261130'],
   ['level-intro.js', 'levelintro2'],
   ['level-intro.css', 'levelintro1'],
 
