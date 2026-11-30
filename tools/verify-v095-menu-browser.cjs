@@ -37,6 +37,7 @@ const server=http.createServer((req,res)=>{
    await page.addInitScript(()=>{window.__v095NativeStorage=localStorage;localStorage.setItem('__v095-live-sentinel','live');localStorage.setItem('td2-v4-intro-tutorial','done');});
    await page.goto(url,{waitUntil:'domcontentloaded'});await ready(page);await capture(page,`${width}-after-home`);
    const isolated=await page.evaluate(()=>localStorage!==window.__v095NativeStorage);
+   assert.equal(isolated,true,'this test must run against the staged isolated preview');
    const rawProfile=await page.evaluate(()=>{const s=window.__v095NativeStorage;return Array.from({length:s.length},(_,i)=>s.key(i)).filter(k=>!k.startsWith('td2-preview-v095:')).sort().map(k=>[k,s.getItem(k)]);});
    await page.locator('#menuCampaignBtn').click();
    await page.getByRole('button',{name:'Kampagnenkarte',exact:true}).waitFor();
@@ -55,13 +56,19 @@ const server=http.createServer((req,res)=>{
    await page.locator('#startBtn')[mobile?'tap':'click']();
    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getState()),'start','node selection does not start gameplay');
    await capture(page,`${width}-after-detail`);
-   await page.keyboard.press('Escape');
+   await page.keyboard.press('KeyI');await page.keyboard.press('Escape');
+   assert.equal(await page.locator('#inventoryScreen').evaluate(n=>n.classList.contains('hidden')),true,'Escape closes foreground inventory');
+   assert.equal(await page.locator('.world-map-detail').evaluate(n=>n.hidden),false,'details survive inventory overlay');
+   await page.waitForFunction(()=>!history.state?.__td2InventoryOverlay);
+   await page.goBack();await page.waitForFunction(()=>document.querySelector('.world-map-detail').hidden);
    assert.equal(await page.evaluate(()=>document.activeElement.id),'startBtn');
    await page.getByRole('button',{name:'Levelgalerie',exact:true})[mobile?'tap':'click']();
    assert.equal(await page.locator('.level-gallery .map-card:not([hidden])').count(),4);
    await swipe(page,-90,220);assert.equal(await page.locator('#startBtn').evaluate(n=>n.hidden),false,'vertical scroll keeps page');
    await swipe(page,-160,4);assert.equal(await page.locator('#level5Btn').evaluate(n=>n.hidden),false,'horizontal swipe advances');
    await page.getByRole('button',{name:'Vorherige Levelseite'}).click();await capture(page,`${width}-after-gallery`);
+   assert.equal(await page.locator('#startBtn .level-gallery-city').isVisible(),true);
+   assert.equal(await page.locator('#startBtn .level-gallery-state').isVisible(),true);
    await page.locator('#startBtn').click();await page.locator('#menuBackBtn').click();
    assert.equal(await page.locator('#campaignMenu').evaluate(n=>n.hidden),false,'first Back returns to selection');
    await page.locator('#menuBackBtn').click();await page.locator('#menuCharacterBtn').click();
@@ -73,7 +80,7 @@ const server=http.createServer((req,res)=>{
    await page.locator('#menuBackBtn').click();await page.locator('#menuCampaignBtn').click();await page.locator('#startBtn').click();
    await page.getByRole('button',{name:'Level starten',exact:true}).click();
    if(await page.locator('#storyContinue').isVisible())await page.locator('#storyContinue').click();
-   if(await page.locator('#tutorialSkip').isVisible())await page.locator('#tutorialSkip').click();
+   await page.locator('#tutorialSkip').waitFor({state:'visible',timeout:15000});await page.locator('#tutorialSkip').click();
    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing',null,{timeout:15000});
    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().hero.character),'kim');
    await page.locator('#pauseBtn').click();await page.locator('#pauseMenuBtn').click();

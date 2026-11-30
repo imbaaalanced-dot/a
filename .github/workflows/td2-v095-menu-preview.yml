@@ -20,6 +20,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
+      pages: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,6 +78,10 @@ jobs:
             git pull --rebase origin gh-pages
             git push origin HEAD:gh-pages
           fi
+      - name: Request Pages build for the preserved gh-pages tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --jq .status
       - name: Verify the actual HTTPS preview
         env:
           TD2_MENU_URL: https://imbaaalanced-dot.github.io/a/td2-v095-menu-preview/index.html

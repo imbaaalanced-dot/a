@@ -14,7 +14,8 @@ test('gallery swipes reject scrolling, short drags, and multitouch',()=>{
  assert.equal(swipePageDelta(null,{x:0,y:0}),0);
 });
 function fixture(search=''){
- const all=[],observers=[];let doc;
+ const all=[],observers=[],events=new Map(),historyEntries=[null];let doc;
+ const history={get state(){return historyEntries.at(-1);},pushState(state){historyEntries.push(state);},back(){historyEntries.pop();events.get('popstate')?.({type:'popstate'});}};
  class Element{
   constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.style={setProperty(){}};this.attrs=new Map();this.listeners=new Map();this.hidden=false;this.disabled=false;const classes=new Set();this.classList={add:(...cs)=>cs.forEach(c=>classes.add(c)),toggle:(c,on)=>on?classes.add(c):classes.delete(c)};all.push(this);}
   setAttribute(k,v){this.attrs.set(k,v);}
@@ -34,11 +35,11 @@ function fixture(search=''){
  const list=new Element(),campaign=new Element('section'),buttons=Array.from({length:8},(_,i)=>{const b=new Element('button');b.disabled=i>0;b.status=new Element('span');b.status.textContent=i>0?'GESPERRT':'FREIGESCHALTET';return b;});
  let starts=0;buttons[0].onclick=()=>starts++;
  campaign.append(list);list.append(...buttons);
- doc={defaultView:{location:{search}},querySelector:()=>list,getElementById(id){if(id==='campaignMenu')return campaign;if(id==='startBtn')return buttons[0];return buttons[Number(id.match(/level(\d+)Btn/)?.[1])-1];},createElement:tag=>new Element(tag),activeElement:null};
+ doc={defaultView:{location:{search},history,addEventListener:(type,fn)=>events.set(type,fn)},addEventListener:(type,fn)=>events.set(type,fn),querySelector:()=>list,getElementById(id){if(id==='campaignMenu')return campaign;if(id==='startBtn')return buttons[0];return buttons[Number(id.match(/level(\d+)Btn/)?.[1])-1];},createElement:tag=>new Element(tag),activeElement:null};
  const old=global.MutationObserver;
  global.MutationObserver=class{constructor(fn){this.fn=fn;observers.push(this);}observe(){}};
  require('../dist/level-gallery.js').mount(doc);
- return {all,list,buttons,doc,campaign,get starts(){return starts;},notify(){observers.at(-1).fn([{attributeName:'disabled'}]);},restore(){if(old===undefined)delete global.MutationObserver;else global.MutationObserver=old;}};
+ return {all,list,buttons,doc,campaign,events,history,get starts(){return starts;},notify(){observers.at(-1).fn([{attributeName:'disabled'}]);},restore(){if(old===undefined)delete global.MutationObserver;else global.MutationObserver=old;}};
 }
 test('map and gallery share confirmation, status and image fallback without saving',()=>{
  const f=fixture();try{
@@ -67,5 +68,21 @@ test('vertical swipe keeps gallery page; horizontal swipe changes four-card page
   assert.equal(f.buttons[0].hidden,false);assert.equal(f.buttons[4].hidden,true);
   touch('touchstart',240,100);touch('touchend',80,105);
   assert.equal(f.buttons[0].hidden,true);assert.equal(f.buttons[4].hidden,false);
+ }finally{f.restore();}
+});
+
+test('system Back dismisses details instead of leaving the campaign',()=>{
+ const f=fixture();try{
+  f.buttons[0].click();assert.ok(f.history.state,'details own a same-page entry');
+  f.history.back();assert.equal(f.all.find(n=>n.className==='world-map-detail').hidden,true);
+  assert.equal(f.doc.activeElement,f.buttons[0]);
+ }finally{f.restore();}
+});
+test('Escape belongs to a visible inventory overlay instead of hidden level details',()=>{
+ const f=fixture();try{
+  f.buttons[0].click();const detail=f.all.find(n=>n.className==='world-map-detail');
+  detail.getClientRects=()=>[];let stopped=false;
+  f.events.get('keydown')({type:'keydown',key:'Escape',preventDefault(){},stopImmediatePropagation(){stopped=true;}});
+  assert.equal(stopped,false);assert.equal(detail.hidden,false);
  }finally{f.restore();}
 });

@@ -20,7 +20,7 @@
   // Regional schematic, north up. Kirchende's two nearby landmarks are separated for touch targets.
   // Tutorial and labyrinth are fictional staging slots, not geographic sites.
   const worldMapPositions=Object.freeze({
-    1:[23,86],2:[73,86],3:[40,38],4:[60,30],
+    1:[23,86],2:[73,86],3:[35,42],4:[60,22],
     5:[73,63],6:[42,63],7:[85,38],8:[16,16]
   });
   function worldMapEnabled(search='') {
@@ -95,15 +95,26 @@
       note.textContent=worldMap?'Ruhrtal und Ardey · Norden ↑ · schematisch, nicht maßstabsgetreu':'Vier Kapitel pro Seite · Mit Pfeilen oder seitlich wischen';
       back.textContent=worldMap?'Zur Karte':'Zur Levelgalerie';
     }
-    function close(restore=false){
-      const previous=selected;selected=null;picture.removeAttribute('src');play.disabled=true;updateView();
+    const history=doc.defaultView?.history,historyKey='__td2LevelDetail';
+    let historyEntry=null,historySerial=0;
+    function armBack(){
+      try{if(!history?.pushState)return;const current=history.state;historyEntry=++historySerial;
+        history.pushState({...((current&&typeof current==='object')?current:{}),[historyKey]:historyEntry},'');
+      }catch{historyEntry=null;}
+    }
+    function releaseBack(){
+      const entry=historyEntry;historyEntry=null;
+      try{if(entry!==null&&history?.state?.[historyKey]===entry)history.back();}catch{}
+    }
+    function close(restore=false,updateHistory=true){
+      const previous=selected;selected=null;if(updateHistory)releaseBack();else historyEntry=null;picture.removeAttribute('src');play.disabled=true;updateView();
       if(restore&&previous&&!previous.disabled&&!previous.hidden)previous.focus();
     }
     function statusText(button){return button.querySelector('[data-map-status]')?.textContent?.trim()||'FREIGESCHALTET';}
     function show(button){
       const data=visibleLevel(Number(button.dataset.galleryId),!button.disabled);
       if(!data||data.locked)return;
-      selected=button;heading.textContent='Level '+data.id+' · '+data.name;
+      if(!selected)armBack();selected=button;heading.textContent='Level '+data.id+' · '+data.name;
       const copy=button.querySelector('.map-copy');
       const description=copy?Array.from(copy.querySelectorAll(':scope > span')).map(n=>n.textContent).join(' · '):'';
       info.textContent=[data.city,description].filter(Boolean).join(' · ');
@@ -125,10 +136,11 @@
     });
     back.addEventListener('click',()=>close(true));
     function dismiss(event){
-      if(!selected)return;
+      if(!selected||(detail.getClientRects&&detail.getClientRects().length===0))return;
       if(event.type==='keydown'&&!['Escape','BrowserBack','GoBack'].includes(event.key))return;
       event.preventDefault();event.stopImmediatePropagation();close(true);
     }
+    doc.defaultView?.addEventListener?.('popstate',()=>{if(selected&&historyEntry!==null&&history?.state?.[historyKey]!==historyEntry)close(true,false);});
     detail.addEventListener('keydown',dismiss);
     doc.addEventListener?.('keydown',dismiss,true);
     // First back closes level details, second back uses the original main-menu route.

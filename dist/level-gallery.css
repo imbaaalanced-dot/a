@@ -53,9 +53,9 @@
 #campaignMenu .campaign-view-switch button[aria-pressed="true"]{background:linear-gradient(135deg,#513b24,#805e35);border-color:#d9a45b;color:#fff0d4;box-shadow:inset 0 1px #f0ce8f33}
 #campaignMenu .campaign-view-switch button:focus-visible{outline:2px solid #9ce9ee;outline-offset:3px}
 #campaignMenu :is(.campaign-view-switch,.world-map-note,.map-card-list.level-gallery)[hidden]{display:none!important}
-#campaignMenu .level-gallery .map-card>.level-gallery-city,#campaignMenu .level-gallery .map-card>.level-gallery-state{display:block!important;font:500 12px/1.3 system-ui;color:#d9c8a9;margin-top:3px}
-#campaignMenu .level-gallery .map-card>.level-gallery-state{font-size:10px;letter-spacing:.03em;color:#a8d7ce}
-#campaignMenu .level-gallery .map-card>.level-gallery-city[hidden],#campaignMenu .level-gallery .map-card>.level-gallery-state[hidden]{display:none!important}
+#campaignMenu .map-card-list.level-gallery .map-card>.level-gallery-city,#campaignMenu .map-card-list.level-gallery .map-card>.level-gallery-state{display:block!important;font:500 12px/1.3 system-ui;color:#d9c8a9;margin-top:3px}
+#campaignMenu .map-card-list.level-gallery .map-card>.level-gallery-state{font-size:10px;letter-spacing:.03em;color:#a8d7ce}
+#campaignMenu .map-card-list.level-gallery .map-card>.level-gallery-city[hidden],#campaignMenu .map-card-list.level-gallery .map-card>.level-gallery-state[hidden]{display:none!important}
 #campaignMenu .world-map .map-card>.level-gallery-state{display:none!important}
 #campaignMenu .level-gallery.world-map .map-card:is(:hover,:focus-visible):not(:disabled){transform:translate(-50%,-50%);filter:brightness(1.13)}
 #campaignMenu .level-gallery.world-map .level-gallery-title{font-size:clamp(10px,2.4vw,14px);border-color:#8a6a3b;background:#14201fee}
@@ -68,3 +68,6 @@
 #campaignMenu .world-map-detail-actions button{cursor:pointer}
 #campaignMenu .world-map-detail-actions button:active,#campaignMenu .campaign-view-switch button:active{filter:brightness(1.15)}
 @media(prefers-reduced-motion:reduce){#campaignMenu .level-gallery.world-map .map-card:is(:hover,:focus-visible):not(:disabled){transform:translate(-50%,-50%)}}
+
+#campaignMenu .level-gallery.world-map .map-card{width:23%}
+#campaignMenu .level-gallery.world-map .map-card>.level-gallery-state{display:none!important}
