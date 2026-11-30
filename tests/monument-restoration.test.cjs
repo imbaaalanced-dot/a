@@ -26,7 +26,7 @@ function takeFunction(name){
 {
   // writeRestoration: nur bis Stufe 3, sonst unverändert
   const state={'td2.restoration.level2':'2'};
-  const sandbox={storage:{getItem:k=>state[k]??null,setItem:(k,v)=>{state[k]=String(v);}};
+  const sandbox={storage:{getItem:k=>state[k]??null,setItem:(k,v)=>{state[k]=String(v);}}};
   sandbox.captured={...state};
   vm.createContext(sandbox);
   vm.runInContext(takeFunction('readRestoration')+'\n'+takeFunction('writeRestoration'),sandbox);
