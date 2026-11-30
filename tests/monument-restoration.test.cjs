@@ -26,7 +26,7 @@ function takeFunction(name){
 {
   // writeRestoration: nur bis Stufe 3, sonst unverändert
   const state={'td2.restoration.level2':'2'};
-  const sandbox={storage:{getItem:k=>state[k]??null,setItem:(k,v)=>{state[k]=String(v);}}};
+  const sandbox={storage:{getItem:k=>state[k]??null,setItem:(k,v)=>{state[k]=String(v);}};
   sandbox.captured={...state};
   vm.createContext(sandbox);
   vm.runInContext(takeFunction('readRestoration')+'\n'+takeFunction('writeRestoration'),sandbox);
@@ -43,6 +43,6 @@ function takeFunction(name){
   // Vergabe: nur echter Kampagnen-Abschluss
   assert.match(source,/if\(game\.mode!=='endless'&&game\.mode!=='campaign-pilot'&&game\.mode!=='portal'\)writeRestoration\(game\.level\);/,'Vergabe nur im echten Kampagnenmodus (kein Endlos/Portal/Pilot)');
   assert.match(source,/Denkmal-Restaurierung: Stufe \$\{r\}\/3 · \+\$\{r\*10\}% Denkmal-Gesundheit/,'Abschluss-Screen zeigt Stufe und Wirkung');
-  assert.match(fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8'),/game\.js\?v=heven-campaign-20261129/,'game.js cache key gebumpt');
+  assert.match(fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8'),/game\.js\?v=dev-drops-20261130/,'game.js cache key gebumpt');
 }
 console.log('Denkmal-Restaurierung: Deckelung, Wirkung, Vergabe und UI gepinnt');
