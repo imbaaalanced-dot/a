@@ -58,6 +58,15 @@ Stand prüfen → Branch → umsetzen → testen → PR → Merge → Release ve
 
 Bei „Weiter": die letzte sichere, offene Aufgabe fortführen.
 
+### Verbindliche Versionsplanung (seit 30.11.2026)
+
+- [ROADMAP.md](ROADMAP.md) ist die maßgebliche Release-Reihenfolge von v0.90 bis v1.00 Beta. Vor Beginn eines Auftrags Versionsziel, aktuellen Release und offene PRs prüfen.
+- GitHub ist die einzige aktive Entwicklungsplattform für TD2. GitLab nur zum einmaligen v0.90-Abgleich bzw. als historische Referenz verwenden. Ansturm bleibt getrennt.
+- Aufgaben dem passenden Versionsschwerpunkt zuweisen, bestehende PRs wiederverwenden, neue Ideen in den Backlog. Nur begründete kritische Reparaturen dürfen den Versionsumfang überschreiten.
+- Superpowers für Planung, Tests, Debugging und Verifikation verwenden, sofern verfügbar. Für konkrete Implementierungen kleine testbare Schritte planen. Keine behaupteten Tests oder Veröffentlichungen ohne Nachweis.
+- Versionsspezifische GO/NO-GO-Kriterien der Roadmap sind verbindlich; Versionen und Schwerpunkte nicht eigenmächtig ändern. Bei „Weiter“ zuerst offene Pflichtaufgaben und Blocker der aktuellen Version bearbeiten.
+
+
 ## 5. Grafik und Assets (Style 2)
 
 - Verbindliche Referenzen für Marcel und Kim verwenden; Originale unter `originals/` bleiben unangetastet.
@@ -83,7 +92,7 @@ Jede Stufe getrennt ausweisen. Ein physisches Gerät und eine menschliche Grafik
 - Primärziele: FPS bei großen Gegnerwellen, RAM-Peaks, Grafik-Caching, Flackern, lange Sitzungen, Touch-Reaktivität.
 - Vorher-/Nachher-Messwerte erfassen, wo möglich; keine unbelegten Versprechen.
 - Worst-Case-Szenarien (viele Gegner, viele Projektile) bei Balancing-Änderungen immer mitdenken.
-- Kampagne: maximal 2× Geschwindigkeit; den Developer-Modus nicht erneut einführen.
+- Reguläre Kampagne: maximal 2× Geschwindigkeit. Der bestehende ausdrücklich aktivierte Developer-Modus ist ein separater Testlauf (bis 3×); Testwerkzeuge einschließlich optionaler Itemdrops dürfen keine regulären Spielstände, Beute oder Rekorde schreiben.
 
 ## 8. Schutzzonen und Datenintegrität
 
