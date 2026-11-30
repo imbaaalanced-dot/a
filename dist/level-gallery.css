@@ -71,3 +71,5 @@
 
 #campaignMenu .level-gallery.world-map .map-card{width:23%}
 #campaignMenu .level-gallery.world-map .map-card>.level-gallery-state{display:none!important}
+/* Later home layout rules must not override the native hidden submenu state. */
+#startScreen #menuHomeActions[hidden]{display:none!important}

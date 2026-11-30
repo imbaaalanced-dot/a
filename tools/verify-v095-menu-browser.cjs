@@ -41,6 +41,7 @@ const server=http.createServer((req,res)=>{
    const rawProfile=await page.evaluate(()=>{const s=window.__v095NativeStorage;return Array.from({length:s.length},(_,i)=>s.key(i)).filter(k=>!k.startsWith('td2-preview-v095:')).sort().map(k=>[k,s.getItem(k)]);});
    await page.locator('#menuCampaignBtn').click();
    await page.getByRole('button',{name:'Kampagnenkarte',exact:true}).waitFor();
+   assert.equal(await page.locator('#menuHomeActions').isVisible(),false,'home actions are hidden in campaign');
    assert.equal(await page.locator('.level-gallery').evaluate(n=>n.classList.contains('world-map')),true);
    assert.equal(await page.locator('#level3Btn').getAttribute('aria-label'),'Herdecke, gesperrt');
    assert.equal(await page.locator('#level3Btn .level-gallery-visual img').count(),0);
@@ -48,11 +49,12 @@ const server=http.createServer((req,res)=>{
    const layout=await page.locator('#campaignMenu').evaluate(n=>({client:n.clientWidth,scroll:n.scrollWidth}));
    assert.ok(layout.scroll<=layout.client+1,`${width}: no horizontal overflow`);
    const nodes=await page.locator('.world-map .map-card').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {id:n.id,x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height};}));
+   console.log('MAP_TARGETS '+JSON.stringify({width,nodes}));
+   await capture(page,`${width}-after-map`);
    assert.ok(nodes.every(n=>n.width>=44&&n.height>=44),`${width}: 44px map touch targets`);
    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
     const a=nodes[i],b=nodes[j];assert.ok(Math.min(a.right,b.right)-Math.max(a.x,b.x)<=1||Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)<=1,`${width}: overlapping nodes ${a.id}/${b.id}`);
    }
-   await capture(page,`${width}-after-map`);
    await page.locator('#startBtn')[mobile?'tap':'click']();
    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getState()),'start','node selection does not start gameplay');
    await capture(page,`${width}-after-detail`);
