@@ -41,6 +41,7 @@ const server=http.createServer((req,res)=>{
    await page.goto(`http://127.0.0.1:${server.address().port}/index.html`,{waitUntil:'domcontentloaded'});
    await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
    await page.locator('#menuCampaignBtn').click();await page.locator('#startBtn').click();
+   if(await page.locator('.world-map-detail:not([hidden])').count())await page.getByRole('button',{name:'Level starten',exact:true}).click();
    if(await page.locator('#storyContinue').isVisible())await page.locator('#storyContinue').click();
    await page.locator('#tutorialSkip').waitFor({state:'visible',timeout:10000});
    await page.locator('#tutorialSkip').click();
