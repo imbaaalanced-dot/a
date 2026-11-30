@@ -92,3 +92,12 @@ test('opt-in level preview starts only on confirmation and preserves locked chap
     buttons[0].click();play.click();assert.equal(starts,1);assert.ok(detail.hidden);
   }finally{if(old===undefined)delete global.MutationObserver;else global.MutationObserver=old;}
 });
+
+test('Heven artwork is separately versioned and reuses the gallery frame',()=>{
+  const {imageUrl,levelMeta}=require(path.join(root,'level-gallery.js'));
+  assert.equal(imageUrl(levelMeta[7].image),'assets/menu/level-gallery/level-08-witten-heven.webp?v=heven-art-20261130');
+  assert.equal(imageUrl(levelMeta[6].image),'assets/menu/level-gallery/level-07-westhofen.webp?v=menu-v4a2');
+  const art=fs.readFileSync(path.join(root,'assets/menu/level-gallery/level-08-witten-heven.webp'));
+  assert.equal(art.toString('ascii',0,4),'RIFF');assert.equal(art.toString('ascii',8,12),'WEBP');
+  assert.ok(art.length<150000,'menu art stays within mobile size budget');
+});

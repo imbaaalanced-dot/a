@@ -32,7 +32,7 @@ const expectedVersions = new Map([
   ['combat-hud-layout-v3.css','td2hud-layout-20261113a'],
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
-  ['level-gallery.js', 'worldmap-preview2-20261128'],
+  ['level-gallery.js', 'heven-menu-art-20261130'],
   ['preloader.css', 'preloader-v8-20261127'],
   ['portrait-patch.css', 'lesbarkeit-20261125'],
   ['asset-manager.js', 'heven-cors-20261129'],
