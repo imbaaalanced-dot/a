@@ -26,6 +26,9 @@
   function worldMapEnabled(search='') {
     return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')==='1';
   }
+  function imageUrl(image) {
+    return prefix+image+'?v='+(image==='level-08-witten-heven.webp'?'heven-art-20261130':'menu-v4a2');
+  }
   function visibleLevel(id, unlocked) {
     const level = levelMeta.find(entry => entry.id === id);
     if (!level) return null;
@@ -82,7 +85,7 @@
         const copy=button.querySelector('.map-copy');
         const description=copy?Array.from(copy.querySelectorAll(':scope > span')).map(n=>n.textContent).join(' · '):'';
         info.textContent=[data.city,description].filter(Boolean).join(' · ');
-        picture.src=prefix+data.image+'?v=menu-v4a2';detail.hidden=false;
+        picture.src=imageUrl(data.image);detail.hidden=false;
         play.disabled=false;play.focus();detail.scrollIntoView?.({block:'nearest'});
       }
       list.addEventListener('click',event=>{
@@ -114,7 +117,7 @@
         const image=data.locked?null:data.image;
         if(visual.dataset.image!==String(image)){
           visual.replaceChildren();
-          if(image){const img=doc.createElement('img');img.src=prefix+image+'?v=menu-v4a2';img.alt='';img.loading='lazy';visual.append(img);}
+          if(image){const img=doc.createElement('img');img.src=imageUrl(image);img.alt='';img.loading='lazy';visual.append(img);}
           else{const icon=doc.createElement('span');icon.className='level-gallery-symbol';icon.textContent=data.locked?'🔒':'✦';visual.append(icon);}
           visual.dataset.image=String(image);
         }
@@ -131,5 +134,5 @@
     for(const button of buttons)observer.observe(button,{attributes:true,attributeFilter:['disabled']});
     render();
   }
-  return {levelMeta, visibleLevel, worldMapEnabled, worldMapPositions, mount};
+  return {levelMeta, visibleLevel, worldMapEnabled, worldMapPositions, imageUrl, mount};
 });
