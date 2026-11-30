@@ -16,7 +16,7 @@
   }
   const fmt=(key,value)=>L.statInfo[key].percent?`${Math.round(value*1000)/10} %`:`${Math.round(value*10)/10}`;
   function create(model,{editable,onClose,onImport,getHero=()=>'marcel',onSelectHero}){
-    let selected=null,filter='all',sort='rarity',slotFilter='all',query='',searchTimer=null,pending=null,notice='',generation=0,ringTarget='ring1',activeTab='bag',lastHero=null,visibleLimit=60;
+    let selected=null,filter='all',sort='rarity',slotFilter='all',query='',searchTimer=null,pending=null,notice='',queuedNotice='',generation=0,ringTarget='ring1',activeTab='bag',lastHero=null,visibleLimit=60;
     const $=id=>document.getElementById(id),root=$('inventoryScreen');
     const can=()=>editable()&&!model.readOnly;
     function button(text,fn,disabled=false,cls='loot-action'){const b=el('button',cls,text);b.type='button';b.disabled=disabled;b.onclick=fn;return b;}
@@ -106,6 +106,7 @@
     }
     function render(){
       const previousFocus=document.activeElement,hadFocus=root.contains(previousFocus),focusId=previousFocus?.id,focusItem=previousFocus?.dataset?.itemId,focusLabel=previousFocus?.textContent;
+      if(queuedNotice){notice=queuedNotice;queuedNotice='';}
       if(lastHero!==getHero()){lastHero=getHero();generation++;selected=null;pending=null;}
       if(pending&&pending.revision&&pending.revision!==model.exportJSON())pending=null;
       const kim=getHero()==='kim';
@@ -151,7 +152,7 @@
             if(Object.keys(s.bonuses).length)chip.append(el('small','',Object.entries(s.bonuses).map(([k,v])=>`+${fmt(k,v)} ${L.statInfo[k].label}`).join(' · ')));
             setPanel.append(chip);
           }
-        }else setPanel.append(el('p','loot-note','Familienverbünde: Trage zwei oder drei zusammengehörige Stücke, zum Beispiel die „Wacht\", um Set-Boni zu wecken.'));
+        }else setPanel.append(el('p','loot-note','Familienverbünde: Trage zwei oder drei zusammengehörige Stücke, zum Beispiel die „Wacht", um Set-Boni zu wecken.'));
       }
       // Loot-Stufe 3 Wegweiser: suggested strict upgrades with an explicit confirm.
       const bestPanel=$('lootBestPanel'),bestBtn=$('lootBestBtn'),best=model.suggest(getHero());
@@ -199,7 +200,7 @@
       const detail=$('lootDetail');detail.replaceChildren();
       if(item)renderDetail(detail,item,p);else detail.append(el('p','eyebrow','GEGENSTANDSDETAILS'),el('div','loot-detail-empty','◈'),el('h3','','Wähle einen Fund'),el('p','','Vergleiche seine Werte mit deiner Ausrüstung. Neue Beute wirkt erst, wenn du sie im Hauptmenü anlegst.'));
       syncPanels();
-      $('lootImportBtn').disabled=!editable();$('lootRecoveryBtn').hidden=!model.recoveryAvailable;$('lootPreMigrationBtn').hidden=!model.exportPreMigration();
+      $('lootImportBtn').disabled=!editable();if($('lootChapterImportBtn'))$('lootChapterImportBtn').disabled=!editable();$('lootRecoveryBtn').hidden=!model.recoveryAvailable;$('lootPreMigrationBtn').hidden=!model.exportPreMigration();
       const confirmation=$('lootConfirm');confirmation.replaceChildren();confirmation.hidden=!pending;
       if(pending){if(!pending.revision){pending.revision=model.exportJSON();pending.hero=getHero();}confirmation.append(el('p','',pending.message),button('BESTÄTIGEN',()=>{if(!pending||pending.hero!==getHero()||pending.revision!==model.exportJSON()){pending=null;notice='Auswahl geändert. Bitte erneut prüfen.';render();return;}const f=pending.run;pending=null;act(f);},!editable()),button('ABBRECHEN',()=>{pending=null;render();}));}
       if(hadFocus&&!root.contains(previousFocus)){
@@ -308,6 +309,30 @@
     $('lootPreMigrationBtn').onclick=()=>download(model.exportPreMigration(),'Denkmal-TD-vor-Ausrustungswechsel.json');
     $('lootRecoveryBtn').onclick=()=>download(model.exportRecovery(),'Denkmal-TD-Rohsicherung.json');
     $('lootImportBtn').onclick=()=>{if(editable())$('lootImportFile').click();};
+    $('lootChapterExportBtn').onclick=()=>{download(globalThis.DenkmalLevels?.exportChapters?.(),'Denkmal-TD-Kapitel.json');if(!queuedNotice)queuedNotice='Kapitelfortschritt exportiert. Die Datei enthält nur die acht Kapitelfreischaltungen.';};
+    $('lootChapterImportBtn').onclick=()=>{if(editable())$('lootChapterImportFile').click();};
+    $('lootChapterImportFile').onchange=async e=>{
+      const file=e.target.files?.[0],token=generation;e.target.value='';
+      if(!file||!editable())return;
+      try{
+        if(file.size>100000)throw Error('Datei ist zu groß.');
+        const text=await file.text();
+        if(token!==generation||!editable())return;
+        const chapters=globalThis.DenkmalLevels?.readChapterExport?.(text);
+        if(!chapters){notice='Import abgelehnt: beschädigte Datei oder falsches Kapitelformat.';render();return;}
+        const count=Object.values(chapters).filter(Boolean).length;
+        pending={message:`Kapitelfortschritt aus Datei übernehmen? Die Datei schaltet ${count} von 8 Kapiteln frei. Bereits freigeschaltete Kapitel bleiben erhalten; nichts wird gesperrt.`,run:()=>{
+          const result=globalThis.DenkmalLevels.importChapters(text);
+          if(result.ok){
+            queuedNotice=result.status==='merged'?`Kapitelfortschritt übernommen: ${count} freigeschaltete Kapitel aus der Datei. Das Menü zeigt die Freischaltungen, sobald du die Rüstkammer schließt.`:'Keine neuen Freischaltungen: Dein Kapitelfortschritt ist bereits mindestens so weit.';
+            return true;
+          }
+          queuedNotice=result.status==='conflict'?'Import nicht gespeichert: Der Kapitelfortschritt wurde in einem anderen Tab geändert oder der Speicher blockiert. Bitte neu laden.':'Import abgelehnt: beschädigte Datei oder falsches Kapitelformat.';
+          return false;
+        }};
+        notice='';render();$('lootConfirm').scrollIntoView({block:'nearest'});
+      }catch{notice='Import abgelehnt: beschädigte Datei oder falsches Kapitelformat.';render();}
+    };
     $('lootImportFile').onchange=async e=>{const file=e.target.files?.[0],token=generation;e.target.value='';if(!file||!editable())return;try{if(file.size>15000000)throw Error('Datei ist zu groß.');const text=await file.text();if(token!==generation||!editable())return;const p=model.validateImport(text);pending={message:`Sicherung mit ${p.owned.length} Gegenständen übernehmen? Sie ersetzt deine aktuelle Sammlung. Exportiere diese bei Bedarf zuerst.`,run:()=>{const ok=model.importJSON(text);if(ok)onImport();return ok;}};notice='';}catch{notice='Import abgelehnt: beschädigte Datei oder falsches Spielstandformat.';}render();$('lootConfirm').scrollIntoView({block:'nearest'});};
     $('inventoryClose').onclick=()=>{if(selected)closeDetail();onClose();};
     return {render,closeDetail,dismiss,close(){generation++;selected=null;pending=null;notice='';syncPanels();}};

@@ -17,7 +17,7 @@
   const slots=[];
   for(let i=1;i<maze.length;i++){
     const a=maze[i-1],b=maze[i],length=Math.hypot(b.x-a.x,b.y-a.y),nx=-(b.y-a.y)/length,ny=(b.x-a.x)/length;
-    for(let along=90;along<length-50;along+=160)for(const side of [-1,1]){
+    for(const along=90;along<length-50;along+=160)for(const side of [-1,1]){
       const p={x:a.x+(b.x-a.x)*along/length+nx*88*side,y:a.y+(b.y-a.y)*along/length+ny*88*side};
       if(pathDistance(p,maze)>=70&&Math.hypot(p.x-center.x,p.y-center.y)>100&&slots.every(s=>Math.hypot(s.x-p.x,s.y-p.y)>100))slots.push(p);
     }
@@ -217,5 +217,30 @@
   function completeLevel8(){return saveFlag('level8');}
   function nearestSlot(p,level=2,radius=88){let best=null,d=Infinity;for(const slot of (levels[level]?.slots||[])){const next=Math.hypot(p.x-slot.x,p.y-slot.y);if(next<d){best=slot;d=next;}}return d<=radius?best:null;}
   function advance(enemy,dt,path=maze){if(!path.length||!Number.isFinite(dt)||dt<=0)return;let budget=Math.max(0,enemy.speed*dt);while(enemy.waypoint<path.length&&budget>0){const p=path[enemy.waypoint],dx=p.x-enemy.x,dy=p.y-enemy.y,d=Math.hypot(dx,dy);if(d<=budget){enemy.x=p.x;enemy.y=p.y;budget-=d;enemy.waypoint++;}else{enemy.x+=dx/d*budget;enemy.y+=dy/d*budget;budget=0;}}}
-  globalThis.DenkmalLevels={levels,center,configureHeven,unlock,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
+  // Chapter transfer (GitLab !24 parity): exports/imports only the six campaign
+  // chapter flags in a versioned format. Merging is additive (logical OR) and
+  // reuses the snapshot-guarded persistence write, so stale tabs and quota
+  // errors can never overwrite newer progress.
+  const chapterExportFormat='denkmal-td2/chapter-flags',chapterExportVersion=1;
+  const chapterKeys=Object.keys(progressDefaults);
+  const chapterFlags=()=>{const flags={};for(const k of chapterKeys)flags[k]=!!progress[k];return flags;};
+  function validateChapterFlags(c){return !!c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).length===chapterKeys.length&&chapterKeys.every(k=>Object.hasOwn(c,k)&&typeof c[k]==='boolean');}
+  function readChapterExport(text){
+    if(typeof text!=='string'||text.length>100000)return null;
+    let e;try{e=JSON.parse(text);}catch{return null;}
+    if(!e||typeof e!=='object'||e.format!==chapterExportFormat||e.version!==chapterExportVersion||!validateChapterFlags(e.chapters))return null;
+    return e.chapters;
+  }
+  function exportChapters(){return JSON.stringify({format:chapterExportFormat,version:chapterExportVersion,exportedAt:Date.now(),chapters:chapterFlags()});}
+  function importChapters(text){
+    const chapters=readChapterExport(text);
+    if(!chapters)return {ok:false,status:'invalid'};
+    const merged={...progress};
+    for(const k of chapterKeys)merged[k]=!!(progress[k]||chapters[k]);
+    if(chapterKeys.every(k=>merged[k]===progress[k]))return {ok:true,status:'unchanged'};
+    if(!progressStore.save(progressKey,progressVersion,merged,validateProgress))return {ok:false,status:'conflict'};
+    for(const k of chapterKeys)progress[k]=merged[k];
+    return {ok:true,status:'merged'};
+  }
+  globalThis.DenkmalLevels={levels,center,configureHeven,unlock,exportChapters,importChapters,readChapterExport,chapterFlags,validateChapterFlags,chapterExportFormat,chapterExportVersion,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
 })();
