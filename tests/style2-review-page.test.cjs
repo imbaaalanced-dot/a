@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync('dist/style2-sprite-review.html','utf8');
-const matches=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+const matches=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)];
 assert.equal(matches.length,1,'review page uses a single local self-contained script');
 new vm.Script(matches[0][1],{filename:'style2-sprite-review.html'});
 assert.match(html,/Rift-Türme L1–L3/);
