@@ -1,6 +1,6 @@
 # Kriegerdenkmal Heven (Witten) — Level 8 „Witten-Heven“: Leveldesign-Entwurf
 
-Stand: 26.11.2026. Design-Phase (noch keine Code-Änderung). Realbasis:
+Entwurfsstand: 26.11.2026. Dieses Dokument hält die ursprüngliche Layout- und Wellenidee fest; Produktionsintegration und aktualisierter Kampagnenumfang stehen in `docs/HEVEN-INTEGRATION-20261129.md`. Der visuelle Stand für v0.91 ist in `docs/RELEASE_v0.91.md` dokumentiert. Realbasis:
 Foto-Referenz `docs/WITTEN_HEVEN_PHOTO_REFERENCE_20261126.md` (12 Cloudinary-Fotos
 `kdwupper423048-0..11`) und 40 verbleibende Cutout-Assets im Cloudinary-Ordner
 `Witten heven` (`Meta_AI_*_cutout_*`; `monument_cutout` und 3 saisonale Assets
