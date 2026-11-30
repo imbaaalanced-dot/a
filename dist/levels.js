@@ -17,7 +17,7 @@
   const slots=[];
   for(let i=1;i<maze.length;i++){
     const a=maze[i-1],b=maze[i],length=Math.hypot(b.x-a.x,b.y-a.y),nx=-(b.y-a.y)/length,ny=(b.x-a.x)/length;
-    for(const along=90;along<length-50;along+=160)for(const side of [-1,1]){
+    for(let along=90;along<length-50;along+=160)for(const side of [-1,1]){
       const p={x:a.x+(b.x-a.x)*along/length+nx*88*side,y:a.y+(b.y-a.y)*along/length+ny*88*side};
       if(pathDistance(p,maze)>=70&&Math.hypot(p.x-center.x,p.y-center.y)>100&&slots.every(s=>Math.hypot(s.x-p.x,s.y-p.y)>100))slots.push(p);
     }
