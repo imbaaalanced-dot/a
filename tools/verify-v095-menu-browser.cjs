@@ -85,7 +85,11 @@ const server=http.createServer((req,res)=>{
    await page.locator('#tutorialSkip').waitFor({state:'visible',timeout:15000});await page.locator('#tutorialSkip').click();
    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing',null,{timeout:15000});
    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().hero.character),'kim');
-   await page.locator('#pauseBtn').click();await page.locator('#pauseMenuBtn').click();
+   await capture(page,`${width}-after-gameplay`);
+   if(mobile){await page.locator('#hudMenu summary').click();await page.locator('#menuPauseBtn').click();}
+   else await page.locator('#pauseBtn').click();
+   assert.equal(await page.evaluate(()=>DenkmalTestHooks.getState()),'paused','visible pause route works');
+   await page.locator('#pauseMenuBtn').click();
    if(isolated)assert.deepEqual(await page.evaluate(()=>{const s=window.__v095NativeStorage;return Array.from({length:s.length},(_,i)=>s.key(i)).filter(k=>!k.startsWith('td2-preview-v095:')).sort().map(k=>[k,s.getItem(k)]);}),rawProfile,'preview preserves live data');
    assert.deepEqual(errors,[],`${width}: no JavaScript errors`);assert.deepEqual(failed,[],`${width}: no missing local assets`);
    results.push({width,touchEmulation:mobile,isolatedStorage:isolated,layout,nodes,errors,failed});await context.close();
