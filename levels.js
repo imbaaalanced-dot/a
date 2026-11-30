@@ -139,6 +139,13 @@
     [[1040,-520],[760,-380],[520,-220],[300,-90],[0,0]],
     [[80,1060],[40,700],[0,540],[0,0]]
   ].map(route=>route.map(([x,y])=>point(x,y)));
+  const hevenCampaignPaths=[
+    // West/east approaches bend around the raised memorial and meet at its
+    // southern forecourt; the third gate joins the same final approach.
+    [[-1060,-430],[-760,-330],[-540,-230],[-410,-120],[-385,30],[-365,180],[-305,260],[-180,285],[0,285],[0,0]],
+    [[1040,-520],[760,-380],[540,-230],[410,-120],[385,30],[365,180],[305,260],[180,285],[0,285],[0,0]],
+    [[80,1060],[40,700],[0,540],[0,285],[0,0]]
+  ].map(route=>route.map(([x,y])=>point(x,y)));
   const hevenSlots=[];
   for(const [x,y] of [[-620,-160],[-560,120],[-420,330],[-240,420],[-700,-60],[700,-160],[560,120],[420,330],[240,420],[700,60],[0,660],[-260,660],[260,660],[-860,-240],[860,-300]]){
     const p=point(x,y);
@@ -149,6 +156,19 @@
       hevenPaths.every(path=>pathDistance(p,path)>=90)&&
       hevenSlots.every(other=>Math.hypot(other.x-p.x,other.y-p.y)>115))hevenSlots.push(p);
   }
+  // Four tested campaign-specific defensive positions on the grassy hill.
+  // Keep the original outer pads for fresh legacy endless games.
+  const hevenCampaignInnerSlots=[[-210,-170],[210,-170],[-210,150],[210,150]].map(([x,y])=>point(x,y));
+  const hevenCampaignSlots=hevenSlots.concat(hevenCampaignInnerSlots);
+  const hevenMonumentCore={left:-145,right:145,top:-300,bottom:80};
+  function configureHeven(mode){
+    const l=levels[8],isCampaign=mode==='campaign';
+    const paths=isCampaign?hevenCampaignPaths:hevenPaths;
+    const changed=l.paths!==paths;
+    l.paths=paths;
+    l.slots=(isCampaign?hevenCampaignSlots:hevenSlots).slice();
+    return changed;
+  }
   function getWaveGates(level,wave,mode){
     const p=mode==='campaign'?globalThis.DenkmalCampaign20?.describe(level,wave,'campaign'):null;
     if(p){
@@ -157,7 +177,7 @@
         const n=p.localWave<=3?2:p.localWave<=7?3:4;
         return [0,1,2,3].slice(0,n);
       }
-      if(level===5||level===7)return p.localWave<=3?[0,1]:[0,1,2];
+      if(level===5||level===7||level===8)return p.localWave<=3?[0,1]:[0,1,2];
     }
     if(level===3)return [0,1,2,3].slice(0,wave===9?2:wave===10?3:4);
     if(level===7)return wave===25?[0,1]:[0,1,2];
@@ -173,7 +193,7 @@
     5:{name:'HOHENSYBURG · KAISER-WILHELM-DENKMAL',gates:syburgPaths.map(path=>path[0]),paths:syburgPaths,slots:syburgSlots,syburgTerrace,airGate:point(160,1010),gateLabels:['WALDWEG WEST','PARKZUGANG OST','TERRASSENWEG'],firstWave:17,lastWave:20,startEssence:300,maxTowers:11,approximate:true},
     6:{name:'HERDECKE GOETHESTRASSE',gates:goethePaths.map(p=>p[0]),paths:goethePaths,slots:goetheSlots,airGate:point(170,950),gateLabels:['PARKWEG WEST','GOETHESTRASSE NORD','GOETHESTRASSE OST'],firstWave:21,lastWave:24,startEssence:320,maxTowers:12,approximate:true},
     7:{name:'KRIEGERDENKMAL WESTHOFEN',gates:westhofenPaths.map(p=>p[0]),paths:westhofenPaths,slots:westhofenSlots,airGate:point(60,940),gateLabels:['REICHSHOFSTRASSE WEST','REICHSHOFSTRASSE OST','GRÜNZUG NORD'],firstWave:25,lastWave:28,startEssence:340,maxTowers:12,approximate:true},
-    8:{name:'KRIEGERDENKMAL WIT-TEN-HEVEN',gates:hevenPaths.map(p=>p[0]),paths:hevenPaths,slots:hevenSlots,airGate:point(0,-1020),gateLabels:['WALDRAND WEST','WALDRAND OST','ZUGANG SÜD'],firstWave:29,lastWave:32,startEssence:360,maxTowers:12,approximate:true,hevenPlatform,hevenWall},
+    8:{name:'KRIEGERDENKMAL WIT-TEN-HEVEN',gates:hevenPaths.map(p=>p[0]),paths:hevenPaths,slots:hevenSlots.slice(),hevenLegacySlots:hevenSlots,hevenCampaignSlots,hevenCampaignInnerSlots,hevenLegacyPaths:hevenPaths,hevenCampaignPaths,hevenMonumentCore,airGate:point(0,-1020),gateLabels:['WALDRAND WEST','WALDRAND OST','ZUGANG SÜD'],firstWave:29,lastWave:32,startEssence:360,maxTowers:12,approximate:true,hevenPlatform,hevenWall},
     4:{name:'DORFKIRCHE UND SCHLAFENDER LÖWE',gates:churchPaths.map(p=>p[0]),paths:churchPaths,slots:churchSlots,churchFootprint,gateLabels:['IN DEN EICHEN','DORFWEG OST','DORFWEG WEST','KIRCHHOF WEST'],firstWave:13,lastWave:16,startEssence:245,maxTowers:10,approximate:true}
   };
   const progressKey='denkmal-progress-v2',progressVersion=1;
@@ -197,5 +217,5 @@
   function completeLevel8(){return saveFlag('level8');}
   function nearestSlot(p,level=2,radius=88){let best=null,d=Infinity;for(const slot of (levels[level]?.slots||[])){const next=Math.hypot(p.x-slot.x,p.y-slot.y);if(next<d){best=slot;d=next;}}return d<=radius?best:null;}
   function advance(enemy,dt,path=maze){if(!path.length||!Number.isFinite(dt)||dt<=0)return;let budget=Math.max(0,enemy.speed*dt);while(enemy.waypoint<path.length&&budget>0){const p=path[enemy.waypoint],dx=p.x-enemy.x,dy=p.y-enemy.y,d=Math.hypot(dx,dy);if(d<=budget){enemy.x=p.x;enemy.y=p.y;budget-=d;enemy.waypoint++;}else{enemy.x+=dx/d*budget;enemy.y+=dy/d*budget;budget=0;}}}
-  globalThis.DenkmalLevels={levels,center,unlock,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
+  globalThis.DenkmalLevels={levels,center,configureHeven,unlock,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
 })();

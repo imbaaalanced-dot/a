@@ -12,15 +12,35 @@
  const BOSS_URL='assets/witten-heven/boss-pfeilerwaechter-v1.webp?v=witten-heven-boss1';
  // Generated cutouts (Cloudinary "Witten heven", WebP-Derivate) drawn as overlays
  // on the baked ground: north name-plate wall, stair arch, southern stairs.
+ // Low, anchored memorial furniture; stair geometry is baked into the ground.
  const ENV=[
-  ['assets/witten-heven/mauer-gebogen-links.webp?v=witten-heven-env1',-280,-320,90],
-  ['assets/witten-heven/gedenkwand-neutral.webp?v=witten-heven-env1',0,-322,110],
-  ['assets/witten-heven/plakette.webp?v=witten-heven-env1',0,-318,64],
-  ['assets/witten-heven/mauer-gebogen-mitte.webp?v=witten-heven-env1',280,-320,90],
-  ['assets/witten-heven/mauer-L.webp?v=witten-heven-env1',428,-322,90],
-  ['assets/witten-heven/mauer-efeu-bogen.webp?v=witten-heven-env1',0,552,170],
-  ['assets/witten-heven/treppe.webp?v=witten-heven-env1',0,540,230]
+  ['assets/witten-heven/gedenkwand-neutral.webp?v=witten-heven-env1',0,-345,100],
+  ['assets/witten-heven/rest-laterne.webp?v=witten-heven-env1',-410,490,78],
+  ['assets/witten-heven/rest-laterne.webp?v=witten-heven-env1',410,490,78],
+  ['assets/witten-heven/rest-schale-flamme.webp?v=witten-heven-env1',-520,270,84],
+  ['assets/witten-heven/rest-schale-flamme.webp?v=witten-heven-env1',520,270,84],
+  ['assets/witten-heven/rest-pflanzkasten.webp?v=witten-heven-env1',-410,650,75],
+  ['assets/witten-heven/rest-pflanzkasten.webp?v=witten-heven-env1',410,650,75]
  ];
+ // Use the alpha bounds of the inspected original WebPs. Pixel coordinates
+ // are scaled to the decoded image size, including a future CDN resize.
+ const DETAIL=[
+  ['mauer-gebogen-mitte',1024,473,76,19,885,454,370,-420,105],
+  ['mauer-gebogen-mitte',1024,473,76,19,885,454,-370,-420,105],
+  ['rest-bank-stein',768,512,66,182,616,234,450,550,48],
+  ['rest-bank-stein',768,512,66,182,616,234,-450,550,48],
+  ['rest-busch-gruen',768,768,69,93,628,605,460,740,100],
+  ['rest-busch-gruen',768,768,69,93,628,605,-460,740,100]
+ ];
+ const WREATH=['rest-kranz',768,640,131,50,517,558,0,29,60];
+ function detailSprite(ctx,entry,origin=C){
+  const [name,iw,ih,cx,cy,cw,ch,ox,oy,h]=entry;
+  const url='assets/witten-heven/'+name+'.webp?v=witten-heven-env1';
+  const img=loadSprite(url);if(!img)return;
+  const sx=img.naturalWidth/iw,sy=img.naturalHeight/ih,w=h*(cw*sx)/(ch*sy);
+  const x=origin.x+ox,y=origin.y+oy;
+  ctx.drawImage(img,cx*sx,cy*sy,cw*sx,ch*sy,x-w/2,y-h,w,h);
+ }
  let bossSprite=null,bossRequested=false;
  // Environment cutouts placed with the Kirchende clearance rules
  // (>=150 px from paths, >=140 px from build slots, >=320 px from the monument).
@@ -32,7 +52,7 @@
  const ownedSprites=new Set();
  function computeSpots(level){
   const rand=randomGenerator(9182),spots=[];
-  const clear=(x,y)=>Math.hypot(x,y)>=320&&
+  const clear=(x,y)=>Math.hypot(x,y)>=320&&!(Math.abs(x)<800&&y>-600&&y<800)&&
     level.paths.every(p=>globalThis.DenkmalLevels.pathDistance({x:C.x+x,y:C.y+y},p)>=150)&&
     level.slots.every(s=>Math.hypot(s.x-(C.x+x),s.y-(C.y+y))>=140);
   for(let i=0;i<14;i++){const a=rand()*Math.PI*2,r=180+rand()*440,x=Math.cos(a)*r,y=Math.sin(a)*r;
@@ -96,23 +116,107 @@
     q.fillStyle='#3a3325aa';
     q.beginPath();q.arc(x,y,7+rand()*7,0,Math.PI*2);q.fill();
   }
-  // Authored lanes from levels.js so rendered paths and AI agree.
-  for(const lane of level.paths){
-    stroke(q,lane,'#141d18',122);stroke(q,lane,'#5d6850',105);
-    stroke(q,lane,globalThis.TD2GroundV3?.patternFor?.(q,8,'road')||globalThis.TD2Style2Materials?.stone||'#9a927a',84);
+  // Heven memorial courtyard: all static architecture is painted into the
+  // same half-resolution ground cache. No new canvases or per-frame particles.
+  function oval(x,y,rx,ry,color){
+    q.fillStyle=color;q.beginPath();q.ellipse(x,y,rx,ry,0,0,Math.PI*2);q.fill();
   }
-  // Raised stone platform + southern stair strip.
-  const p=level.hevenPlatform;
-  q.fillStyle='#565349';q.fillRect(C.x+p.left,C.y+p.top,(p.right-p.left),(p.bottom-p.top));
-  q.strokeStyle='#8d8568';q.lineWidth=5;q.strokeRect(C.x+p.left,C.y+p.top,(p.right-p.left),(p.bottom-p.top));
-  q.fillStyle='#615a48';q.fillRect(C.x-p.stair.width/2,C.y+p.stair.top,p.stair.width,p.stair.bottom-p.stair.top);
-  q.strokeStyle='#8d8568';q.lineWidth=4;q.strokeRect(C.x-p.stair.width/2,C.y+p.stair.top,p.stair.width,p.stair.bottom-p.stair.top);
-  for(let y=C.y+p.stair.top+18;y<C.y+p.stair.bottom;y+=24){q.strokeStyle='#3f3a2e';q.lineWidth=3;q.beginPath();q.moveTo(C.x-p.stair.width/2+6,y);q.lineTo(C.x+p.stair.width/2-6,y);q.stroke();}
-  // Name-plate wall band to the north.
+  function masonry(x,y,w,h){
+    q.fillStyle='#252b28';q.fillRect(x,y+12,w,h);
+    q.fillStyle='#777669';q.fillRect(x,y,w,h);
+    q.fillStyle='#969180';q.fillRect(x,y,w,5);
+    for(let row=8;row<h;row+=20){
+      q.strokeStyle='#4b4d43';q.lineWidth=2;q.beginPath();q.moveTo(x,y+row);q.lineTo(x+w,y+row);q.stroke();
+      for(let bx=34+(row%40?17:0);bx<w;bx+=68){q.beginPath();q.moveTo(x+bx,y+Math.max(0,row-20));q.lineTo(x+bx,y+row);q.stroke();}
+    }
+  }
+  function tiles(x,y,rx,ry){
+    oval(x,y+18,rx+18,ry+18,'#232c27');
+    oval(x,y,rx+9,ry+9,'#92907a');
+    q.save();q.beginPath();q.ellipse(x,y,rx,ry,0,0,Math.PI*2);q.clip();
+    q.fillStyle='#66685c';q.fillRect(x-rx,y-ry,rx*2,ry*2);
+    for(let row=0,yy=y-ry;yy<y+ry;yy+=35,row++){
+      for(let xx=x-rx-(row%2)*26;xx<x+rx;xx+=52){
+        q.fillStyle=['#626458','#696b60','#6d6d61','#5e6157'][Math.floor(rand()*4)];
+        q.fillRect(xx+1,yy+1,50,33);
+        q.fillStyle='#a5a18a55';q.fillRect(xx+2,yy+2,48,2);
+        q.fillStyle='#252d284d';q.fillRect(xx+2,yy+31,48,2);q.fillRect(xx+49,yy+3,2,28);
+        // Controlled stone grain and moss, generated once in the ground cache.
+        if(rand()<.18){q.fillStyle='#46533d44';q.fillRect(xx+3,yy+24,12+rand()*22,6);}
+        q.fillStyle='#aeb0a024';q.fillRect(xx+7+rand()*26,yy+8+rand()*14,8,2);
+      }
+    }
+    q.restore();
+  }
+  // Upper terrace and lower, broad forecourt. The ellipse edge creates a
+  // low retaining wall rather than a flat, outlined rectangle.
+  tiles(C.x,C.y+35,560,395);
+  tiles(C.x,C.y+440,440,355);
+  // Recessed basins: keep them outside the authored combat lanes and slots.
+  for(const side of [-1,1]){
+    const x=C.x+side*600,y=C.y+455,rx=100,ry=105;
+    oval(x,y+10,rx+15,ry+15,'#1c2927');
+    oval(x,y,rx+8,ry+8,'#898b79');
+    oval(x,y,rx,ry,'#244f51');
+    // Stone spillway, luminous falling water and foam are baked into the
+    // same static cache; no particle emitter or extra texture needed.
+    masonry(x-35,y-93,70,26);
+    q.fillStyle='#82c7c34d';q.fillRect(x-25,y-68,50,43);
+    for(let i=0;i<7;i++){
+      q.fillStyle=i%2?'#b4e5d477':'#438d9677';
+      q.fillRect(x-24+i*7,y-68,3,36+(i%3)*3);
+    }
+    oval(x,y-26,32,8,'#a5e0d45c');
+    for(let i=0;i<10;i++){
+      const a=i*2.39996,r=30+rand()*40;
+      oval(x+Math.cos(a)*r,y+Math.sin(a)*r,9+rand()*5,3,'#82a38b');
+    }
+    for(let i=0;i<3;i++){
+      q.strokeStyle='#81bdba55';q.lineWidth=2;q.beginPath();
+      q.ellipse(x,y-48,18+i*13,5+i*4,0,0,Math.PI*2);q.stroke();
+    }
+  }
   const w=level.hevenWall;
-  q.fillStyle='#4c483e';q.fillRect(C.x+w.left,C.y+w.top,(w.right-w.left),(w.bottom-w.top));
-  q.strokeStyle='#877f66';q.lineWidth=5;q.strokeRect(C.x+w.left,C.y+w.top,(w.right-w.left),(w.bottom-w.top));
-  for(let x=C.x+w.left+30;x<C.x+w.right;x+=60){q.strokeStyle='#39352c';q.lineWidth=3;q.beginPath();q.moveTo(x,C.y+w.top+6);q.lineTo(x,C.y+w.bottom-6);q.stroke();}
+  masonry(C.x+w.left,C.y+w.top,w.right-w.left,w.bottom-w.top);
+  // Stepped flanks and restrained teal memorial banners near the rear wall.
+  for(const side of [-1,1]){
+    for(let i=0;i<3;i++){
+      const x=C.x+side*(265+i*55)-30,y=C.y-430+i*12;
+      masonry(x,y,60,55);
+    }
+    const bx=C.x+side*320,by=C.y-417;
+    q.fillStyle='#353b36';q.fillRect(bx-25,by-58,50,76);
+    q.fillStyle='#a8a18a';q.fillRect(bx-28,by-62,56,8);
+    q.fillStyle='#24524e';q.fillRect(bx-17,by-48,34,53);
+    q.strokeStyle='#b89a5c';q.lineWidth=2;q.strokeRect(bx-17,by-48,34,53);
+    q.beginPath();q.ellipse(bx,by-24,8,11,0,0,Math.PI*2);q.stroke();
+  }
+  for(const side of [-1,1]){
+    // Short landscaped terrace walls, outside the path corridor.
+    masonry(C.x+side*385-100,C.y+590,200,40);
+    for(let i=0;i<12;i++){
+      const x=C.x+side*(295+i*15),y=C.y+635+Math.sin(i*1.6)*8;
+      oval(x,y,12,8,i%2?'#465e40':'#526744');
+      if(i%3===0)oval(x,y-5,4,3,'#d7cdb1');
+    }
+  }
+  // Each layer is painted across all real paths before the next layer.
+  // Shared junctions therefore have no dark seams or duplicate outlines.
+  for(const [color,width] of [['#252b28',122],['#96917c',108],['#55564e',84]]){
+    for(const lane of level.paths)stroke(q,lane,color,width);
+  }
+  // Center-line markings follow the authored paths, never a painted shortcut.
+  q.setLineDash([14,24]);
+  for(const lane of level.paths)stroke(q,lane,'#c3ae795e',2);
+  q.setLineDash([]);
+  // The actual southern approach is the staircase: no floating cutout.
+  const s=level.hevenPlatform.stair,sx=C.x+s.x-s.width/2,sy=C.y+s.top;
+  q.fillStyle='#68695d';q.fillRect(sx,sy,s.width,s.bottom-s.top);
+  for(let yy=sy;yy<C.y+s.bottom;yy+=24){
+    q.fillStyle='#3d443d';q.fillRect(sx,yy,s.width,6);
+    q.fillStyle='#9c9983';q.fillRect(sx+4,yy+6,s.width-8,3);
+  }
+  q.fillStyle='#454c43';q.fillRect(sx-8,sy,8,s.bottom-s.top);q.fillRect(sx+s.width,sy,8,s.bottom-s.top);
   return canvas;
  }
  function createMemorial(){
@@ -166,6 +270,7 @@
     const w=h*img.naturalWidth/img.naturalHeight;
     ctx.drawImage(img,C.x+ox-w/2,C.y+oy-h,w,h);
   }
+  for(const entry of DETAIL)detailSprite(ctx,entry);
  }
  function drawBoss(ctx,e,time=0){
   const img=bossImage();if(!img)return false;
@@ -177,10 +282,11 @@
   if(readyMonument()){
     const height=520,width=height*monumentSprite.naturalWidth/monumentSprite.naturalHeight;
     ctx.drawImage(monumentSprite,m.x-width/2,m.y-height+20,width,height);
-    return;
+  }else{
+    if(!monument)monument=createMemorial();
+    ctx.drawImage(monument,m.x-210,m.y-500,420,520);
   }
-  if(!monument)monument=createMemorial();
-  ctx.drawImage(monument,m.x-210,m.y-500,420,520);
+  detailSprite(ctx,WREATH,m);
  }
  function drawAirLane(ctx,level,active){
   if(!active)return;
