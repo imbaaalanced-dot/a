@@ -22,7 +22,7 @@
  const DETAIL=[
   // Broken-stone wall fragments and forest-floor plants from the Heven asset set.
   ['mauer-gebogen-mitte',1024,473,76,19,885,454,370,-420,105],
-  ['mauer-gebogen-mitte',1024,473,76,19,885,454,-370,-420,105],
+  ['mauer-gebogen-links',2560,960,0,0,2560,960,-370,-420,105],
   ['rest-busch-gruen',768,768,69,93,628,605,460,740,100],
   ['rest-busch-gruen',768,768,69,93,628,605,-460,740,100]
  ];
