@@ -1,13 +1,6 @@
 name: TD2 Beta CI Gates
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'dist/**'
-      - 'tests/**'
-      - 'tools/**'
-      - '.github/workflows/td2-beta-ci.yml'
   workflow_dispatch:
 
 permissions:

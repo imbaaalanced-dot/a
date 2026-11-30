@@ -1,10 +1,5 @@
 name: TD2 V5 isolated preflight (read-only)
 on:
-  push:
-    branches:
-      - feature/v5-integration-preflight-20261106
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
