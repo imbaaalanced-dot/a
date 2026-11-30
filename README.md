@@ -24,7 +24,7 @@
 - JavaScript, HTML und CSS – ohne Installation im Browser spielbar
 - Android-/Touch-Optimierung in Arbeit (4-GB-Gerät als wichtiges Prüfziel)
 
-**Status:** fortlaufende Alpha-Entwicklung. Ein veröffentlichter Build ist nicht automatisch auf einem echten Android-Gerät abgenommen.
+**Status:** fortlaufende Alpha-Entwicklung nach dem [verbindlichen Versionsfahrplan v0.90 bis v1.00 Beta](ROADMAP.md). Ein veröffentlichter Build ist nicht automatisch auf einem echten Android-Gerät abgenommen.
 
 ## Schnellstart
 
