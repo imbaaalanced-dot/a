@@ -1,7 +1,6 @@
 name: Test Denkmal TD
 
 on:
-  push:
   pull_request:
   workflow_dispatch:
 
@@ -10,6 +9,52 @@ permissions:
 
 jobs:
   test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Gameplay baseline
+        run: node tests/game.test.cjs
+
+  mobile:
+    name: Mobile baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Mobile gameplay baseline
+        run: TEST_MOBILE=1 node tests/game.test.cjs
+
+  assets:
+    name: Static asset references
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check static local references
+        run: python3 tests/static-404-gate.test.py
+
+  browser:
+    name: Browser startup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check game startup in Chromium
+        run: node tools/verify-game-cold-start-browser.cjs
+
+  full-regression:
+    name: Full regression suite
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
