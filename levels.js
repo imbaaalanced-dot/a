@@ -209,6 +209,29 @@
   if(progress.level8===undefined)progress.level8=false;
   let storageAvailable=progressLoaded.writable;
   function saveFlag(flag){progress[flag]=true;storageAvailable=progressStore.save(progressKey,progressVersion,progress,validateProgress);return storageAvailable;}
+  // Chapter transfer is deliberately separate from loot and developer preferences.
+  const chapterFlags=['level2','level4','level5','level6','level7','level8'],chapterFormat='denkmal-td2/chapter-flags/v1';
+  function exportCampaign(){return JSON.stringify({format:chapterFormat,flags:Object.fromEntries(chapterFlags.map(flag=>[flag,progress[flag]===true]))});}
+  function validateCampaign(text){
+    if(typeof text!=='string'||text.length>65536)throw Error('Ungültige Kapitelsicherung');
+    const envelope=JSON.parse(text);
+    if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||envelope.format!==chapterFormat||Object.keys(envelope).sort().join(',')!=='flags,format')throw Error('Ungültige Kapitelsicherung');
+    const imported=envelope.flags;
+    if(!imported||typeof imported!=='object'||Array.isArray(imported)||Object.keys(imported).sort().join(',')!==chapterFlags.slice().sort().join(','))throw Error('Ungültige Kapitelsicherung');
+    for(const flag of chapterFlags)if(typeof imported[flag]!=='boolean')throw Error('Ungültige Kapitelsicherung');
+    return Object.fromEntries(chapterFlags.map(flag=>[flag,imported[flag]]));
+  }
+  function validCampaign(text){try{validateCampaign(text);return true;}catch{return false;}}
+  function importCampaign(text){
+    let imported;try{imported=validateCampaign(text);}catch{return false;}
+    const next={...progress};let changed=false;
+    for(const flag of chapterFlags)if(imported[flag]&&!next[flag]){next[flag]=true;changed=true;}
+    if(!changed)return true;
+    // Persist first: quota errors and stale tabs must not alter either stored or live progress.
+    storageAvailable=progressStore.save(progressKey,progressVersion,next,validateProgress);
+    if(!storageAvailable)return false;
+    Object.assign(progress,next);return true;
+  }
   function unlock(){return saveFlag('level2');}
   function completeLevel4(){return saveFlag('level4');}
   function completeLevel5(){return saveFlag('level5');}
@@ -217,5 +240,5 @@
   function completeLevel8(){return saveFlag('level8');}
   function nearestSlot(p,level=2,radius=88){let best=null,d=Infinity;for(const slot of (levels[level]?.slots||[])){const next=Math.hypot(p.x-slot.x,p.y-slot.y);if(next<d){best=slot;d=next;}}return d<=radius?best:null;}
   function advance(enemy,dt,path=maze){if(!path.length||!Number.isFinite(dt)||dt<=0)return;let budget=Math.max(0,enemy.speed*dt);while(enemy.waypoint<path.length&&budget>0){const p=path[enemy.waypoint],dx=p.x-enemy.x,dy=p.y-enemy.y,d=Math.hypot(dx,dy);if(d<=budget){enemy.x=p.x;enemy.y=p.y;budget-=d;enemy.waypoint++;}else{enemy.x+=dx/d*budget;enemy.y+=dy/d*budget;budget=0;}}}
-  globalThis.DenkmalLevels={levels,center,configureHeven,unlock,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
+  globalThis.DenkmalLevels={levels,center,configureHeven,exportCampaign,validateCampaign,validCampaign,importCampaign,unlock,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
 })();
