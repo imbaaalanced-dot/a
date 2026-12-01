@@ -15,16 +15,15 @@ Er ersetzt die bisherige AGENTS.md („Fast Development Mode 2.1") vollständig.
 | Team | Solo-Entwicklung (imbaaalanced-dot); externe PRs werden nicht angenommen |
 | Rolle des Agenten | Umsetzung, Art Direction, QA, Release-Vorbereitung |
 
-Wichtig: Aktuelle Stände und offene PRs **vor jeder Arbeit auf GitHub prüfen**. Keine Annahmen über bereits gemergte Features.
+Wichtig: Aktuelle Stände und offene PRs **vor jeder Arbeit auf GitHub prüfen**. Keine Annahmen über bereits gemergte Features. Aktuelle Konsolidierungs- und Freigabeentscheidungen stehen in [BRANCH-AUDIT.md](BRANCH-AUDIT.md) und [RELEASE-STATUS.md](RELEASE-STATUS.md); Änderungen werden in [CHANGELOG.md](CHANGELOG.md) festgehalten.
 
 ## 2. Repo-Landkarte
 
 - `dist/` – lauffähiges Spiel und veröffentlichter Build. Der Loader erwartet Assets hier und in `dist/assets/`.
-- `dist/ansturm/`, `dist/td2-ansturm-tutorial/` – Ansturm-Modus und Tutorial.
+- `dist/ansturm/`, `dist/td2-ansturm-tutorial/` – historische Ansturm-Export- und Verweisbereiche; die alte eigenständige Laufzeit ist nicht Teil des aktuellen TD2-Checkout.
 - `tests/` – Node-Tests (`game.test.cjs`), Mobile-Suite (`TEST_MOBILE=1`), Python-Asset-Tests (`assets.test.py`).
 - `docs/` – Level-Dokumentation, Style-2-Pässe, QA- und Abnahmeprotokolle, Performance-Benchmarks. **Historische Dokumente können überholt sein.**
 - `docs/STYLE2_*.md` – verbindliche Style-2-Referenzen und Abnahmestände.
-- `ansturm-alpha1-5/` – separater npm-Testbereich.
 - `tools/`, `source-art/`, `originals/` – Werkzeuge und Original-Referenzen (Originale niemals überschreiben).
 
 Schnellstart zum lokalen Prüfen:
@@ -32,7 +31,6 @@ Schnellstart zum lokalen Prüfen:
 python3 -m http.server 8777 --directory dist
 node tests/game.test.cjs
 TEST_MOBILE=1 node tests/game.test.cjs
-npm test --prefix ansturm-alpha1-5
 python3 tests/assets.test.py
 ```
 
@@ -60,7 +58,7 @@ Bei „Weiter": die letzte sichere, offene Aufgabe fortführen.
 
 ### Verbindliche Versionsplanung (seit 30.11.2026)
 
-- [ROADMAP.md](ROADMAP.md) ist die maßgebliche Release-Reihenfolge von v0.90 bis v1.00 Beta. Vor Beginn eines Auftrags Versionsziel, aktuellen Release und offene PRs prüfen.
+- [ROADMAP.md](ROADMAP.md) ist die maßgebliche Release-Reihenfolge von v0.90 bis v1.00. Vor Beginn eines Auftrags Versionsziel, aktuellen Release und offene PRs prüfen.
 - GitHub ist die einzige aktive Entwicklungsplattform für TD2. GitLab nur zum einmaligen v0.90-Abgleich bzw. als historische Referenz verwenden. Ansturm bleibt getrennt.
 - Aufgaben dem passenden Versionsschwerpunkt zuweisen, bestehende PRs wiederverwenden, neue Ideen in den Backlog. Nur begründete kritische Reparaturen dürfen den Versionsumfang überschreiten.
 - Superpowers für Planung, Tests, Debugging und Verifikation verwenden, sofern verfügbar. Für konkrete Implementierungen kleine testbare Schritte planen. Keine behaupteten Tests oder Veröffentlichungen ohne Nachweis.
