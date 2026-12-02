@@ -770,7 +770,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     if(!enabledTowers.has(game.selectedTower))return;
     const spec=towerSpecs[game.selectedTower];if(game.essence<spec.cost)return showToast('NOCH '+(spec.cost-game.essence)+' ESSENZ NÖTIG');if(game.towers.length>=game.maxTowers)return showToast('TURMLIMIT ERREICHT');
     const error=placementError(p);if(error)return showToast(error);
-    if(game.selectedTower==='barracks')globalThis.DenkmalBarracks?.preload();game.essence-=spec.cost;const tower={...p,r:18,damage:spec.damage,fireRate:spec.rate,fireCd:.1,range:spec.range,kind:game.selectedTower,level:1,spent:spec.cost,recruitCd:0,targetMode:'first'};applyTowerTier(tower);game.towers.push(tower);spark(p.x,p.y,'#d9b66b',18);showToast(spec.name.toUpperCase()+' ERRICHTET');fx.sfx?.('towerBuild');updateUI();
+    if(game.selectedTower==='barracks')globalThis.DenkmalBarracks?.preload();game.essence-=spec.cost;const tower={...p,r:18,damage:spec.damage,baseDamage:spec.damage,fireRate:spec.rate,baseFireRate:spec.rate,fireCd:.1,range:spec.range,baseRange:spec.range,kind:game.selectedTower,level:1,spent:spec.cost,upgrades:{damage:0,range:0,speed:0},recruitCd:0,targetMode:'first'};applyTowerTier(tower);game.towers.push(tower);spark(p.x,p.y,'#d9b66b',18);showToast(spec.name.toUpperCase()+' ERRICHTET');fx.sfx?.('towerBuild');updateUI();
   }
   function buildTower(){buildTowerAt(towerPosition());}
   function nearbyTower(){let best=null,bd=8464;for(const t of game.towers){const dx=game.hero.x-t.x,dy=game.hero.y-t.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=t}}return best}
@@ -782,18 +782,37 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
   }
   // Tier-specific mechanics are applied once per level, including towers restored from older saves.
   const towerTierProfiles=Object.freeze({
-    bow:Object.freeze([{pierce:1},{pierce:2},{pierce:3}]),
-    cannon:Object.freeze([{splash:64,splashFactor:.58},{splash:78,splashFactor:.60},{splash:92,splashFactor:.62}]),
-    mage:Object.freeze([{slow:.58,slowDuration:1.6,slowSplash:0},{slow:.50,slowDuration:1.9,slowSplash:0},{slow:.44,slowDuration:2.2,slowSplash:46}]),
-    rift:Object.freeze([{chain:2,chainRange:108},{chain:3,chainRange:120},{chain:4,chainRange:132}])
+    bow:Object.freeze([{pierce:1},{pierce:2},{pierce:3},{pierce:4},{pierce:5}]),
+    cannon:Object.freeze([{splash:64,splashFactor:.58},{splash:78,splashFactor:.60},{splash:92,splashFactor:.62},{splash:108,splashFactor:.64},{splash:126,splashFactor:.66}]),
+    mage:Object.freeze([{slow:.58,slowDuration:1.6,slowSplash:0},{slow:.50,slowDuration:1.9,slowSplash:0},{slow:.44,slowDuration:2.2,slowSplash:46},{slow:.38,slowDuration:2.5,slowSplash:62},{slow:.32,slowDuration:2.8,slowSplash:82}]),
+    rift:Object.freeze([{chain:2,chainRange:108},{chain:3,chainRange:120},{chain:4,chainRange:132},{chain:5,chainRange:146},{chain:6,chainRange:160}]),
+    boomerang:Object.freeze([{}, {}, {}, {}, {}]),
+    barracks:Object.freeze([{}, {}, {}, {}, {}])
   });
+  const TOWER_MAX_LEVEL=5;
+  const TOWER_UPGRADE_COSTS=Object.freeze([0,20,35,55,80]);
+  const STAT_UPGRADE_COSTS=Object.freeze([0,18,28,42,60]);
   function applyTowerTier(t){
     if(!t||!Number.isFinite(t.level))return false;
-    const profile=towerTierProfiles[t.kind]?.[clamp(Math.floor(t.level),1,3)-1];
+    const profile=towerTierProfiles[t.kind]?.[clamp(Math.floor(t.level),1,TOWER_MAX_LEVEL)-1];
     if(!profile)return false;
-    Object.assign(t,profile);Object.defineProperty(t,'tierProfile',{value:clamp(Math.floor(t.level),1,3),writable:true,configurable:true,enumerable:false});return true;
+    Object.assign(t,profile);Object.defineProperty(t,'tierProfile',{value:clamp(Math.floor(t.level),1,TOWER_MAX_LEVEL),writable:true,configurable:true,enumerable:false});return true;
   }
-  function upgradeTower(t=nearbyTower()){if(inPortal()&&!['build','combat'].includes(portalRun.phase))return;if(state!=='playing')return;if(!t||!game.towers.includes(t))return showToast('TURM NICHT MEHR VORHANDEN');if(t.level>=3)return showToast('MAXIMALE AUSBAUSTUFE');const cost=20+t.level*15;if(game.essence<cost)return showToast('NICHT GENUG ESSENZ');game.essence-=cost;t.spent+=cost;t.level++;applyTowerTier(t);if(t.kind==='barracks'){/* Existing recruits promote without resetting health or recruitment. */}else if(t.kind==='boomerang'){const spec=towerSpecs.boomerang;t.damage=[8,11,14][t.level-1];t.range=[265,285,305][t.level-1];t.fireRate=[1.75,1.65,1.55][t.level-1];}else{t.damage*=1.32;t.fireRate*=.92;t.range+=18;}spark(t.x,t.y,t.kind==='mage'?'#69bfff':'#edc575',26);showToast(`TURM AUF STUFE ${t.level}`);fx.sfx?.('towerUpgrade')}
+  function normalizeTowerUpgrades(t){t.upgrades={damage:0,range:0,speed:0,...(t.upgrades||{})};return t.upgrades;}
+  function upgradeTowerStat(t=nearbyTower(),stat='damage'){
+    if(inPortal()&&!['build','combat'].includes(portalRun.phase)||state!=='playing')return false;
+    if(!t||!game.towers.includes(t)||!['damage','range','speed'].includes(stat))return false;
+    const u=normalizeTowerUpgrades(t),rank=Math.min(4,Math.max(0,Number(u[stat])||0));
+    if(rank>=4)return showToast('PFAD AUSGEREIZT'),false;
+    const cost=STAT_UPGRADE_COSTS[rank+1];if(game.essence<cost)return showToast('NICHT GENUG ESSENZ'),false;
+    game.essence-=cost;t.spent+=cost;u[stat]=rank+1;
+    const base=towerSpecs[t.kind];
+    if(stat==='damage')t.damage=(t.baseDamage??base.damage)*Math.pow(1.22,t.level-1)*(1+u.damage*.12);
+    if(stat==='range')t.range=(t.baseRange??base.range)+14*(t.level-1)+(t.baseRange??base.range)*u.range*.06;
+    if(stat==='speed')t.fireRate=(t.baseFireRate??base.rate)*Math.pow(.95,t.level-1)*Math.pow(.94,u.speed);
+    spark(t.x,t.y,stat==='range'?'#76c9ff':stat==='speed'?'#d8e98b':'#edc575',18);showToast(`${stat==='damage'?'SCHADEN':stat==='range'?'REICHWEITE':'TEMPO'} · STUFE ${u[stat]}`);fx.sfx?.('towerUpgrade');updateUI();return true;
+  }
+  function upgradeTower(t=nearbyTower()){if(inPortal()&&!['build','combat'].includes(portalRun.phase))return;if(state!=='playing')return;if(!t||!game.towers.includes(t))return showToast('TURM NICHT MEHR VORHANDEN');if(t.level>=TOWER_MAX_LEVEL)return showToast('MAXIMALE AUSBAUSTUFE');const cost=TOWER_UPGRADE_COSTS[t.level];if(game.essence<cost)return showToast('NICHT GENUG ESSENZ');game.essence-=cost;t.spent+=cost;t.level++;applyTowerTier(t);const spec=towerSpecs[t.kind];t.baseDamage??=spec.damage;t.baseRange??=spec.range;t.baseFireRate??=spec.rate;if(t.kind==='boomerang'){t.damage=[8,11,14,18,23][t.level-1];t.range=[265,285,305,330,360][t.level-1];t.fireRate=[1.75,1.65,1.55,1.45,1.35][t.level-1];}else{t.damage*=1.22;t.fireRate*=.95;t.range+=14;}spark(t.x,t.y,t.kind==='mage'?'#69bfff':'#edc575',26);showToast(`TURM AUF STUFE ${t.level}`);fx.sfx?.('towerUpgrade');updateUI()}
   function sellTower(t=nearbyTower()){if(inPortal()&&!['build','combat'].includes(portalRun.phase))return;if(state!=='playing')return;if(!t||!game.towers.includes(t))return showToast('TURM NICHT MEHR VORHANDEN');const refund=(inPortal()?t.spent*(portalRun.phase==='build'?1:.75):Math.floor(t.spent*.8));game.essence+=refund;game.towers=game.towers.filter(x=>x!==t);spark(t.x,t.y,'#7dd8c8',18);showToast(`TURM VERKAUFT · +${refund}`);fx.sfx?.('towerSell')}
   function selectTower(kind){if(!towerSpecs[kind]||!enabledTowers.has(kind))return;game.selectedTower=kind;document.querySelectorAll('.arsenal button').forEach(b=>{b.classList.toggle('selected',b.dataset.tower===kind);b.setAttribute('aria-pressed',String(b.dataset.tower===kind));});$('buildText').textContent=`${towerSpecs[kind].name} BAUEN · ${towerSpecs[kind].cost}`;updateUI()}
   const touchContextUI=mobileRender&&globalThis.DenkmalTouchContext?.create($('touchContext'),{
@@ -808,10 +827,13 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
   }
   function openTouchTowerContext(tower){
     if(!touchContextUI||!game.towers.includes(tower))return;
-    const upgradeCost=20+tower.level*15;
+    const upgradeCost=TOWER_UPGRADE_COSTS[tower.level]||0;
     const refund=inPortal()?tower.spent*(portalRun.phase==='build'?1:.75):Math.floor(tower.spent*.8);
     touchContextUI.openTower(tower,[
-      {label:tower.level>=3?'STUFE III':`AUFWERTEN · ${upgradeCost}`,enabled:tower.level<3&&game.essence>=upgradeCost,run:t=>{upgradeTower(t);updateUI();}},
+      {label:tower.level>=TOWER_MAX_LEVEL?'STUFE V':`AUFBAU · ${upgradeCost}`,enabled:tower.level<TOWER_MAX_LEVEL&&game.essence>=upgradeCost,run:t=>{upgradeTower(t);updateUI();}},
+      {label:`SCHADEN · ${STAT_UPGRADE_COSTS[(normalizeTowerUpgrades(tower).damage||0)+1]||'MAX'}`,enabled:tower.upgrades.damage<4&&game.essence>=STAT_UPGRADE_COSTS[tower.upgrades.damage+1],run:t=>upgradeTowerStat(t,'damage')},
+      {label:`REICHWEITE · ${STAT_UPGRADE_COSTS[(tower.upgrades.range||0)+1]||'MAX'}`,enabled:tower.upgrades.range<4&&game.essence>=STAT_UPGRADE_COSTS[tower.upgrades.range+1],run:t=>upgradeTowerStat(t,'range')},
+      {label:`TEMPO · ${STAT_UPGRADE_COSTS[(tower.upgrades.speed||0)+1]||'MAX'}`,enabled:tower.upgrades.speed<4&&game.essence>=STAT_UPGRADE_COSTS[tower.upgrades.speed+1],run:t=>upgradeTowerStat(t,'speed')},
       {label:`ZIEL · ${targetLabels[tower.targetMode||'first']}`,enabled:true,run:t=>{cycleTargetMode(t);updateUI();}},
       {label:`VERKAUFEN · +${refund}`,enabled:true,run:t=>{sellTower(t);updateUI();}}
     ]);

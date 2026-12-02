@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const kinds=new Set(['bow','mage','rift']);
-  const tier=value=>Math.max(1,Math.min(3,Math.floor(Number(value)||1)));
+  const tier=value=>Math.max(1,Math.min(5,Math.floor(Number(value)||1)));
   const towerCache=new Map(),projectileCache=new Map(),impactCache=new Map();
   const palettes={
     bow:{base:'#858576',edge:'#c0ae89',dark:'#484f46',trim:'#d1a66a',light:'#f6d89b'},
@@ -120,6 +120,13 @@
     if(kind==='bow')bowTower(g,level,p);
     if(kind==='mage')mageTower(g,level,p);
     if(kind==='rift')riftTower(g,level,p);
+    // Tiers IV/V keep the fixed footprint but add a readable silhouette crown.
+    if(level>=4){
+      const accent=p.trim;
+      line(g,[[50,116],[120,78],[190,116]],accent,level===5?5:3);
+      line(g,[[70,100],[120,65],[170,100]],p.light,level===5?3:2);
+      if(level===5){circle(g,120,58,12,p.light,accent,3);circle(g,120,58,5,'#fff7d1',null);}
+    }
     // Small fixed weathering marks; no randomized per-frame effects.
     for(let i=0;i<18;i++){
       g.fillStyle=i%3?'#4052444b':'#c7bd9870';
@@ -133,7 +140,7 @@
     if(globalThis.ElementalSprites?.drawTower(ctx,kind,x,y,level))return true;
     level=tier(level);const key=kind+level;
     if(!towerCache.has(key))towerCache.set(key,makeTower(kind,level));
-    const size=[91,101,112][level-1];
+    const size=[91,101,112,122,132][level-1];
     ctx.save();
     if(!reduced&&level===3&&kind!=='bow'){
       ctx.shadowColor=palettes[kind].trim;ctx.shadowBlur=9;
