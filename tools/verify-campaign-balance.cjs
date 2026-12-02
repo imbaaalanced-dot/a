@@ -14,6 +14,8 @@ const loadouts = {
   garrison: ['bow', 'barracks', 'mage', 'rift', 'barracks'],
   'air-cover': ['bow', 'rift', 'mage', 'bow', 'cannon']
 };
+const placement = process.env.TD2_BALANCE_PLACEMENT || 'near-monument';
+assert.ok(['near-monument','lanes'].includes(placement), 'invalid placement policy');
 const scenarios = (process.env.TD2_BALANCE_LOADOUTS || 'mixed,ranged,garrison').split(',');
 assert.ok(levels.every(level => Number.isInteger(level) && level >= 1 && level <= 8), 'invalid chapter');
 assert.ok(seeds.every(Number.isSafeInteger) && scenarios.every(name=>Object.hasOwn(loadouts,name)), 'invalid seed or loadout');
@@ -62,6 +64,35 @@ function choosePosition(hero, monument, enemies, canWalk) {
   return target;
 }
 
+function samplePaths(paths, spacing) {
+  return paths.flatMap(path=>path.slice(1).flatMap((point,index)=>{
+    const start=path[index],count=Math.max(1,Math.round(distance(start,point)/spacing));
+    return Array.from({length:count},(_,i)=>({
+      x:start.x+(point.x-start.x)*(i+.5)/count,
+      y:start.y+(point.y-start.y)*(i+.5)/count
+    }));
+  }));
+}
+function lanePlacement(map, monument) {
+  const ground = samplePaths(map.paths,55);
+  const air = map.airGate ? Array.from({length:19},(_,i)=>({
+    x:monument.x+(map.airGate.x-monument.x)*i/18,
+    y:monument.y+(map.airGate.y-monument.y)*i/18
+  })) : [];
+  return function choose(slots,towers,kind,towerRange) {
+    const points = ['bow','mage','rift'].includes(kind) ? [...ground,...air,...air] : ground;
+    const range = kind==='barracks' ? 155 : towerRange;
+    let best, highest=-Infinity;
+    for (const slot of slots) {
+      let score=0;
+      for (const point of points) if (distance(slot,point)<range && distance(point,monument)<820)
+        score+=1/(1+towers.filter(tower=>distance(tower,point)<tower.range).length);
+      if (score>highest) { best=slot; highest=score; }
+    }
+    return best;
+  };
+}
+
 function simulate(level, name, seed) {
   const math = Object.create(Math);
   let state = seed;
@@ -79,6 +110,7 @@ function simulate(level, name, seed) {
   assert.equal(hooks.getSpeedMultiplier(), 1);
   const startEssence = g.essence, roster = loadouts[name], bosses = new Set(), placements = new Set();
   const slots = maps.levels[level].slots.slice().sort((a,z) => distance(a,monument) - distance(z,monument));
+  const chooseSlot=placement==='lanes' ? lanePlacement(maps.levels[level],monument) : slots=>slots[0];
   let traveled = 0, dodges = 0, abilities = 0, ranked = 0, steps = 0, target;
 
   function invest() {
@@ -86,7 +118,8 @@ function simulate(level, name, seed) {
     const buildLimit = Math.min(g.maxTowers, 3 + Math.floor((g.wave-chapter.firstWave)/2));
     if (g.towers.length < buildLimit) {
       const kind = roster[g.towers.length % roster.length];
-      const slot = slots.find(point => !placements.has(point) && !g.towers.some(tower => distance(tower,point)<62));
+      const open = slots.filter(point => !placements.has(point) && !g.towers.some(tower => distance(tower,point)<62));
+      const slot = chooseSlot(open,g.towers,kind,b.towerSpecs[kind].range);
       if (slot && g.essence >= b.towerSpecs[kind].cost) {
         placements.add(slot);
         t.selectTower(kind);
@@ -157,7 +190,7 @@ for (const level of levels) for (const seed of seeds) for (const name of scenari
     console.error(`Kapitel ${level}, Seed ${seed}, ${name} · ${error.message}`);
   }
 }
-const output = {ref:ref ?? 'working tree', policy:'scripted regular joystick input, dodge and soul call; authored chapter starts, fresh inventory, earned essence and normal perk offers; map access only initialized in a VM', results};
+const output = {ref:ref ?? 'working tree', placement, policy:'scripted regular joystick input, dodge and soul call; authored chapter starts, fresh inventory, earned essence and normal perk offers; map access only initialized in a VM', results};
 if (process.env.TD2_BALANCE_OUT) fs.writeFileSync(process.env.TD2_BALANCE_OUT,JSON.stringify(output,null,2)+'\n');
 console.log(JSON.stringify({scenarios:results.length,completions:results.filter(x=>x.result==='levelcomplete').length,
   finalWave:results.filter(x=>x.wave===20).length, errors:results.filter(x=>x.error).length, maxWaveByLevel:Object.fromEntries(levels.map(level=>[level,Math.max(0,...results.filter(x=>x.level===level&&!x.error).map(x=>x.wave))]))}));
