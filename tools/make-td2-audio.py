@@ -200,6 +200,7 @@ def events():
 def music():
     # A shared D-minor motif, arranged as chamber plucks, low strings, horn and hide drum.
     scores = {
+        "watch": (12, 1.5, (146.83, 220, 174.61, 130.81, 146.83, 196, 155.56, 110)),
         "menu": (16, 1, (146.83, 174.61, 220, 261.63, 220, 174.61, 130.81, 146.83)),
         "battle": (16, .5, (146.83, 220, 155.56, 174.61, 146.83, 196, 130.81, 220)),
         "boss": (16, .5, (73.42, 110, 77.78, 103.83, 73.42, 116.54, 87.31, 77.78)),
@@ -225,8 +226,30 @@ def music():
         sound.write(name, stereo=True, peak=.56)
 
 
+def ambient():
+    for scene, band in (("wind", (75, 920)), ("forest", (220, 2650)),
+                        ("church", (130, 1700)), ("village", (210, 1920))):
+        duration = 14
+        name = "ambient/" + scene
+        sound = Sound(duration, name)
+        for i in range(7):
+            sound.layer(2 * i, 4.2, .60 if scene in {"wind", "forest"} else .45, (), band,
+                        attack=.85, decay=1.6)
+            if scene == "forest":
+                sound.layer(2 * i + .47, 1.26, .31, (), (1250, 6700), attack=.24, decay=2.8)
+        if scene == "church":
+            for at in (3.4, 6.7, 10.1):
+                sound.layer(at, 3.5, .47, (168,), (340, 1070), attack=.06, decay=2.4,
+                            ratios=(1, 1.51, 2.32, 2.96, 4.18), weights=(1, .53, .42, .24, .12))
+        if scene == "village":
+            for at in (3.2, 3.8, 4.5, 9.1, 10.0):
+                sound.layer(at, .56, .42, (122, 318, 542), (650, 3100),
+                            attack=.023, decay=5.7, ratios=(1, 1.58, 2.36))
+        sound.write(name, stereo=True, peak=.44)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=["heroes", "towers", "enemies", "events", "music"])
+    parser.add_argument("group", choices=["heroes", "towers", "enemies", "events", "music", "ambient"])
     args = parser.parse_args()
     globals()[args.group]()

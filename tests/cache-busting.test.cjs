@@ -66,10 +66,10 @@ const expectedVersions = new Map([
   ['witten-heven.js','witten-heven-20261127'],
   ['witten-heven-art.js','v0.91-forest-clearing-20261130'],
   ['audio-options.css','audio-095'],
-  ['audio-manager.js','audio-097'],
-  ['audio-catalog.js','audio-095'],
+  ['audio-manager.js','audio-098'],
+  ['audio-catalog.js','audio-098'],
   ['tower-art-v5.js','style2-tower-art-20261202'],
-  ['game.js', 'music-mix-095'],
+  ['game.js', 'level-audio-098'],
   ['level-intro.js', 'levelintro2'],
   ['level-intro.css', 'levelintro1'],
 

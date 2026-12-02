@@ -344,6 +344,6 @@
     settings: () => ({ ...volumes }),
     context: () => context,
     fallback: () => fallback,
-    diagnostics: () => ({ loads, failures, peak, dropped, loading, loadPeak, decodedBytes, active: voices.size + fallbackVoiceCount(), tracks: tracks.size, tails: tails.size, cached: clips.size })
+    diagnostics: () => ({ loads, failures, peak, dropped, loading, loadPeak, decodedBytes, active: voices.size + fallbackVoiceCount(), tracks: tracks.size, trackFiles: [...tracks.values()].map(track => track.request.file), tails: tails.size, cached: clips.size })
   };
 })();

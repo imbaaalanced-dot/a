@@ -1,4 +1,8 @@
 Datei unter dist/assets/audio,Bytes,Sekunden,Format,Kanäle,Verwendung,Herkunft,SHA-256
+ambient/church.mp3,112748,14.064,MP3,2,Ortsatmosphäre · church,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",a912a04faba9e507dd7fc0f8cbd5dc061ad21cc11071f79da8120a78647dc65d
+ambient/forest.mp3,112748,14.064,MP3,2,Ortsatmosphäre · forest,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",6d78ea63627d41987b0896683ce6198901efe387276248f8e3e7f86f98b297f8
+ambient/village.mp3,112748,14.064,MP3,2,Ortsatmosphäre · village,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",8413c8aa6677d87543332b8c6a4e74f30741277fd6aa9bd7302ad2dcd20e857d
+ambient/wind.mp3,112748,14.064,MP3,2,Ortsatmosphäre · wind,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",51f3b429a84cb36b13efb65e96a5a1663d3a093b7c044968ea01f92108b319b1
 bosses/besieger-attack.mp3,3836,0.720,MP3,1,Bosskampf und priorisierte Warnung · besieger-attack,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",4acc902a6fed43981c94acd60e6f8a6185ad13329e0cc7ec4175eed95ed85fc0
 bosses/besieger-death.mp3,11516,2.256,MP3,1,Bosskampf und priorisierte Warnung · besieger-death,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",b68abbbe20962efa46672fda8729ad915d1dd3e49ea883df35a2fc23165cef67
 bosses/besieger-phase.mp3,8036,1.560,MP3,1,Bosskampf und priorisierte Warnung · besieger-phase,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",9ac5999e25aad622c76724657b32d58b3e52c16fd32ef7e5f26d96d8e1bfb617
@@ -72,6 +76,7 @@ music/boss.mp3,128684,16.056,MP3,2,Musikszene · boss,"TD2-Eigenproduktion, tool
 music/defeat.mp3,48620,6.048,MP3,2,Musikszene · defeat,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",2c69f6b2a2147976e95599016e2ca84145fab2680ce576c820d27ac0881d3c5d
 music/menu.mp3,128684,16.056,MP3,2,Musikszene · menu,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",bf17376842e94a3f69b1c0893a2a0d203018efe72ada353c8d4dca64317a09df
 music/victory.mp3,44780,5.568,MP3,2,Musikszene · victory,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",f0c1202fafe581357b548b360903c10b8e6bf01e4c6058228032efabe1eae27d
+music/watch.mp3,96620,12.048,MP3,2,Musikszene · watch,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",87ec2abb5c821c5c3ec1f7a6356856b3d6a496e926145c6d291de53577e225c7
 towers/barracks-impact-b.mp3,3596,0.672,MP3,1,Turmkampf und Rekrutierung · barracks-impact-b,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",4ad9ca4b43fc1914c9411e205961419a75bc8e8b0fff02c42b8d722a8fb1a192
 towers/barracks-impact.mp3,3596,0.672,MP3,1,Turmkampf und Rekrutierung · barracks-impact,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",7d790e8c9e4df9850a253a978730d2f4f61fca6e4d0f26dfff0ade31c49ce1a7
 towers/barracks-recruit-b.mp3,3596,0.672,MP3,1,Turmkampf und Rekrutierung · barracks-recruit-b,"TD2-Eigenproduktion, tools/make-td2-audio.py, ohne Fremdmaterial",c819faf726ddfebe22ef4ac311046d8e1e78711a1ca81d4f8dcd4fd08a398c11

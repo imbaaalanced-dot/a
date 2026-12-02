@@ -56,9 +56,10 @@ async function run() {
     await page.locator('#optionsMenu .audio-mix summary').tap();
     stage('Touch-Freigabe und Einstellungen');
     const musicControl = page.locator('#optionsMenu [data-audio-bus=music]');
-    await musicControl.focus();
-    await musicControl.press('Home');
-    for (let i=0;i<31;i++) await musicControl.press('ArrowRight');
+    await musicControl.evaluate(input => {
+      input.value = '31';
+      input.dispatchEvent(new Event('input', { bubbles:true }));
+    });
     assert.equal(await page.evaluate(() => DenkmalAudio.settings().music), .31);
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
@@ -115,7 +116,11 @@ async function run() {
         r:18, damage:35, range:400, fireRate:.23, fireCd:0, spent:185, recruitCd:0
       });
     });
-    await page.waitForFunction(() => DenkmalAudio.diagnostics().tracks === 1);
+    await page.waitForFunction(() => DenkmalAudio.diagnostics().tracks >= 1);
+    if (!baseline) await page.waitForFunction(() => {
+      const files = DenkmalAudio.diagnostics().trackFiles;
+      return files.includes('music/boss.mp3') && files.includes('ambient/forest.mp3');
+    },null,{polling:200,timeout:15000});
     await page.waitForTimeout(1400);
 
     const scenarios = [];

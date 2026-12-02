@@ -1025,14 +1025,18 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   }
   function segmentProjection(e,b){const dx=b.x-b.prevX,dy=b.y-b.prevY;return ((e.x-b.prevX)*dx+(e.y-b.prevY)*dy)/(dx*dx+dy*dy||1);}
   function segmentDistance(e,b){const dx=b.x-b.prevX,dy=b.y-b.prevY;const t=clamp(((e.x-b.prevX)*dx+(e.y-b.prevY)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(e.x-(b.prevX+t*dx),e.y-(b.prevY+t*dy));}
-  let musicScene;
+  let musicScene, ambienceScene;
   function syncAudioScene(){
     if(!mixer)return;
     const mode=state==='inventory'?inventoryReturn:state;
-    if(mode==='character')return;
-    const scene=mode==='start'?'menu':
-      mode==='levelcomplete'?'victory':mode==='gameover'?'defeat':
-      game?.enemies.some(e=>isBoss(e)&&!e.dead)?'boss':mode==='playing'||mode==='perk'||mode==='story'||mode==='paused'?'battle':null;
+    if(mode==='character'||mode==='paused')return;
+    const inLevel=['playing','perk','story','paused','levelintro'].includes(mode);
+    const ambience=inLevel?mixer.ambience(game?.level):null;
+    if(ambience!==ambienceScene){
+      ambienceScene=ambience;mixer.setTrack('ambient',ambience,true,.54);
+    }
+    const scene=mode==='start'?'menu':mode==='levelcomplete'?'victory':mode==='gameover'?'defeat':
+      inLevel?(game?.enemies.some(e=>isBoss(e)&&!e.dead)?'boss':mode==='playing'&&game?.intermission<=0?'battle':'watch'):null;
     if(scene===musicScene)return;
     musicScene=scene;
     mixer.setTrack('music',scene?'music/'+scene+'.mp3':null,!['victory','defeat'].includes(scene));

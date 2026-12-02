@@ -76,6 +76,11 @@
     }, fallback);
     return true;
   }
+  const levelAmbience = ['wind','forest','church','church','wind','village','church','forest'];
+  audio.ambience = level => {
+    const scene = levelAmbience[level - 1];
+    return scene ? `ambient/${scene}.mp3` : null;
+  };
   audio.named = named;
   audio.enemy = enemy;
   audio.hero = hero;
