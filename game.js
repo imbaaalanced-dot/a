@@ -1079,13 +1079,10 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     drawTowerBody(t);ctx.restore();
   }
   function drawTowerBody(t){
-    if(t.kind==='barracks'&&globalThis.DenkmalBarracks?.drawTower(ctx,t)){
-      globalThis.DenkmalTerrain?.drawStars(ctx,t.x,t.y,t.level,lowFX());
-      return;
-    }
     shadow(t.x,t.y,24);
     runeAnchor(t.x,t.y+4,30,(t.x+t.y)*.01);
-    if(globalThis.UserStyle2Towers?.drawTower?.(ctx,t.kind,t.x,t.y,t.level)){
+    globalThis.UserStyle2Towers?.warmProjectile?.(t.kind,t.level);
+    if(globalThis.TD2TowerArt?.drawTower(ctx,t.kind,t.x,t.y,t.level)){
       globalThis.DenkmalTerrain?.drawStars(ctx,t.x,t.y,t.level,lowFX());return;
     }
     // Exactly one approved Style-2 family per tower. Until its tier image is
