@@ -38,6 +38,13 @@
     ctx.restore();return true;
   }
   function unlock() {
+    const manager = globalThis.DenkmalAudio;
+    if (manager) {
+      manager.unlock();
+      audio = manager.context();
+      master = manager.fallback();
+      return;
+    }
     try {
       const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
       if (!AC) return;
@@ -46,8 +53,8 @@
     } catch {}
   }
   let volumeScale=1,mutedState=false;
-  function mute(muted) { mutedState=!!muted; if (master) master.gain.value = mutedState ? 0 : .65*volumeScale; }
-  function setVolume(volume) { volumeScale=Math.max(0,Math.min(1,volume)); if (master&&!mutedState) master.gain.value=.65*volumeScale; }
+  function mute(muted) { mutedState=!!muted; if (globalThis.DenkmalAudio) globalThis.DenkmalAudio.mute(mutedState, false); else if (master) master.gain.value = mutedState ? 0 : .65*volumeScale; }
+  function setVolume(volume) { volumeScale=Math.max(0,Math.min(1,volume)); if (globalThis.DenkmalAudio) globalThis.DenkmalAudio.setVolume('master', volumeScale, false); else if (master&&!mutedState) master.gain.value=.65*volumeScale; }
   function sound(kind, impact, enabled) {
     if (!enabled || !audio || audio.state !== 'running' || voices >= 8) return;
     const key = kind + (impact ? ':hit' : ':shot'), now = audio.currentTime;
@@ -129,7 +136,15 @@
     uiToggle: [{osc:1,type:'square',f0:440,f1:560,dur:.07,vol:.035}]
   };
   const SFX_COOLDOWN = { monumentHit:.09, enemyDie:.05, heroHurt:.06, lootPickup:.03 };
-  function sfx(name) {
+  function heroSfx(character, event) {
+    const recipe = { hurt: 'heroHurt', dodge: 'dodge', ability: 'gameStart', burst: 'monumentHit', defeat: 'defeat' }[event];
+    return globalThis.DenkmalAudio?.hero?.(character, event, recipe ? () => synth(recipe) : undefined);
+  }
+  function sfx(name, character) {
+    if (character && heroSfx(character, name === 'heroHurt' ? 'hurt' : name)) return;
+    synth(name);
+  }
+  function synth(name) {
     try {
       if (!audio || mutedState || voices >= 10 || audio.state !== 'running') return;
       const recipe = SFX[name];
@@ -137,7 +152,7 @@
       const now = audio.currentTime;
       if (now - (lastSound.get(name) ?? -1) < (SFX_COOLDOWN[name] ?? .028)) return;
       lastSound.set(name, now);
-      for (const layer of recipe) { if (layer.osc) sfxOsc(layer, now); else sfxNoise(layer, now); }
+      for (const layer of recipe) { if (voices >= 10) break; if (layer.osc) sfxOsc(layer, now); else sfxNoise(layer, now); }
     } catch {}
   }
   // Under budget pressure the impact juice (rings, core flashes, bolts) evicts the
@@ -159,8 +174,11 @@
       game.particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life,max:life,r:smoke?4+Math.random()*5:1+Math.random()*2,color,smoke});
     }
   }
-  function burst(game, bullet, impact, enabled, reduced) {
-    sound(bullet.kind, impact, enabled);
+  function burst(game, bullet, impact, enabled, reduced, character = bullet.heroCharacter) {
+    if (enabled) {
+      const fallback = () => sound(bullet.kind, impact, enabled);
+      if (!bullet.heroShot || !globalThis.DenkmalAudio?.hero?.(character, impact ? 'impact' : 'shot', fallback)) fallback();
+    }
     const heavy = bullet.kind === 'cannon' || bullet.kind === 'mortar';
     if (impact) {
       // Expanding shock ring marks the exact hit spot.
@@ -203,7 +221,6 @@
       const flashLife = reduced ? .05 : .1;
       push(game, {x:bullet.x,y:bullet.y,vx:0,vy:0,life:flashLife,max:flashLife,r:heavy?12:8,color:'#fff6df',flash:true});
     }
-    sound(bullet.kind, impact, enabled);
   }
   // Visible arc between chain-lightning targets so rift hits read as connected.
   function bolt(game, from, to, color, reduced) {
@@ -302,5 +319,5 @@
     }
     return false;
   }
-  globalThis.DenkmalCombatFX = {MAX_PARTICLES,MAX_DAMAGE_TEXTS,unlock,mute,burst,bolt,damage,updateDamage,drawDamage,draw,drawParticle,drawStaffFrame,getContext,getMaster,setViewZoom,uiScale,setVolume,sfx};
+  globalThis.DenkmalCombatFX = {MAX_PARTICLES,MAX_DAMAGE_TEXTS,unlock,mute,burst,bolt,damage,updateDamage,drawDamage,draw,drawParticle,drawStaffFrame,getContext,getMaster,setViewZoom,uiScale,setVolume,sfx,heroSfx};
 })();

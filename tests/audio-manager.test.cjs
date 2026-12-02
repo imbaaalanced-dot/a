@@ -1,0 +1,87 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const { test } = require('node:test');
+
+function setup(respond) {
+  const values = new Map();
+  const requests = [];
+  const sources = [];
+  const parameter = () => ({ value: 0, setTargetAtTime(value) { this.value = value; } });
+  const node = () => ({ connect(other) { return other; }, disconnect() {} });
+  class AudioContext {
+    state = 'suspended';
+    currentTime = 0;
+    destination = node();
+    resume() { this.state = 'running'; return Promise.resolve(); }
+    suspend() { this.state = 'suspended'; return Promise.resolve(); }
+    createGain() { return { ...node(), gain: parameter() }; }
+    createBufferSource() {
+      const source = { ...node(), playbackRate: parameter(), start() {}, stop() { this.onended?.(); } };
+      sources.push(source);
+      return source;
+    }
+    decodeAudioData(bytes) {
+      return bytes.byteLength ? Promise.resolve({ length: 2400, numberOfChannels: 1 }) : Promise.reject(Error('decode'));
+    }
+  }
+  const sandbox = vm.createContext({
+    AudioContext,
+    localStorage: { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) },
+    fetch: async url => { requests.push(url); return respond(url); }
+  });
+  const source = fs.readFileSync(require('node:path').join(__dirname, '../dist/audio-manager.js'), 'utf8');
+  vm.runInContext(source, sandbox);
+  return { manager: sandbox.DenkmalAudio, requests, sources, reload() { vm.runInContext(source, sandbox); return sandbox.DenkmalAudio; } };
+}
+
+test('loads only after unlock, deduplicates requests, and uses the immediate fallback while loading', async () => {
+  const { manager, requests, sources } = setup(() => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) }));
+  const files = ['heroes/marcel-shot.mp3'];
+  let fallbacks = 0;
+  const fallback = () => { fallbacks++; };
+  manager.play('shot', files, {}, fallback);
+  assert.equal(requests.length, 0);
+  assert.equal(fallbacks, 0);
+  await manager.unlock();
+  manager.play('shot', files, {}, fallback);
+  manager.play('shot', files, {}, fallback);
+  assert.equal(fallbacks, 2);
+  await manager.preload(files);
+  manager.play('shot', files, {}, fallback);
+  assert.equal(requests.length, 1);
+  assert.equal(sources.length, 1);
+  assert.equal(fallbacks, 2);
+});
+
+test('missing and corrupt samples fall back without repeated requests and settings survive reload', async () => {
+  const { manager, requests, reload } = setup(url => ({ ok: !url.includes('missing'), arrayBuffer: async () => new ArrayBuffer(0) }));
+  await manager.unlock();
+  const files = ['heroes/missing.mp3', 'heroes/corrupt.mp3'];
+  await manager.preload(files);
+  let fallbacks = 0;
+  for (let i = 0; i < 10; i++) manager.play('broken', files, {}, () => { fallbacks++; });
+  assert.equal(requests.length, 2);
+  assert.equal(fallbacks, 10);
+  manager.setVolume('voices', .25);
+  manager.mute(true);
+  assert.equal(reload().settings().voices, .25);
+  assert.equal(reload().settings().muted, true);
+});
+
+test('reserves warning capacity and stops combat playback while paused', async () => {
+  const { manager, sources } = setup(() => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(2) }));
+  await manager.unlock();
+  const files = ['heroes/marcel-shot.mp3'];
+  await manager.preload(files);
+  for (let i = 0; i < 100; i++) manager.play('shot', files);
+  assert.equal(sources.length, 8);
+  manager.play('warning', files, { priority: 2 });
+  assert.equal(sources.length, 9);
+  manager.pause(true);
+  manager.play('warning', files, { priority: 2 });
+  assert.equal(sources.length, 9);
+  manager.pause(false);
+  manager.play('warning', files, { priority: 2 });
+  assert.equal(sources.length, 10);
+});

@@ -1,0 +1,24 @@
+# Denkmal TD2 · Türme und Audio 2.0
+
+## Ausgangsstand vom 2. Dezember 2026
+
+- `main` bei `d71dac8`. PR #488 enthält bereits fünf Turmstufen und unabhängige Spezialisierungen. PR #489 veröffentlicht die dazugehörigen Cache-Schlüssel.
+- PR #490 enthält 25 zu prüfende Style-2-Turmgrafiken. Die Audioarbeiten verwenden keine zweite Grafikproduktion. Originale und historische Ladepfade bleiben erhalten, bis eine vollständige Referenzprüfung eine Bereinigung erlaubt.
+- PR #483 betrifft die Screenshot-QA der Menüvorschau. Der Boss-FX-Zweig ist auf visuelle Effekte des Vergessenen Hauptmanns beschränkt.
+- Die 18 benannten Rezepte befinden sich in `dist/combat-fx.js`. Die zweite Audiowiedergabe in `burst()` ist redundant. `dist/game.js` und `dist/hero-saga.js` liefern die tatsächlichen Spielereignisse.
+- Issue #474 und `RELEASE-STATUS.md` weisen die Vorgängerfreigabe als offen aus. Die folgenden PRs sind vorbereitende Änderungen in Versionsreihenfolge. Formale Freigaben richten sich weiterhin nach `ROADMAP.md`.
+
+## Umsetzung und Abnahme
+
+| Version | Thema | Prüfnachweis |
+| --- | --- | --- |
+| v0.92 | Lokalen Audio-Manager und Marcel-/Kim-Klänge an Bewegung, Projektil, Treffer, Ausweichen, Seelenruf und Niederlage anbinden. | Gestenfreigabe, fehlende/defekte Datei, synchroner Erstkontakt über prozeduralen Fallback, Heldenereignisse im Spiel. |
+| v0.93 | Bestehende 25 Stufen ergänzen, Spezialisierungsreihenfolge korrigieren, Kasernenwerte und Endgame-Rollen prüfen, Grafikbestand aus #490 technisch prüfen und wiederverwenden, Turmklänge für Schuss und Treffer ergänzen. | Stufen I–V, unabhängige Pfade, Kosten, Verkauf und alte Spielstände, Großwellen und fünf unterscheidbare Klangprofile je Typ. |
+| v0.94 | Gegnergruppen und Bossphasen an tatsächliche Treffer-, Angriffs- und Todesereignisse anschließen. Bestehende Bossbeute beibehalten. | Warnungen bei ausgelastetem Kanal, Bosswechsel, Schaden und Loot. |
+| v0.95 | 18 bestehende Ereignisse neu vertonen. Musikzustände und gespeicherte Lautstärke für Master, Musik, Effekte, Atmosphäre und Stimmen anbinden. | Optionen, Reload, fließende Wechsel, Pause und Wiederaufnahme. |
+| v0.96 | Lokale komprimierte Assets inventarisieren, dekodieren und Ressourcenbudgets prüfen. | Dateianzahl, Bytes, Dauer, Kanäle, Herkunft, keine externen Audioquellen. |
+| v0.97 | Audio bei mobilen Großwellen und 1×/2× messen. | Chromium-Hochformat, Framezeiten und Audiobudget, physisches 4-GB-Android separat ausweisen. |
+| v0.98 | Ortsbezogene Wind-, Wald- und Glockenatmosphäre in die Kampagne integrieren. | Szenenwechsel, Übergänge, Pause und Warmstart. |
+| v0.99 | Audio-Regressionen, Hörprüfung, Speicherdaten und HTTPS-Veröffentlichung abnehmen. | Pflicht-CI, Vollregression, technische und akustische Abnahme separat, öffentliche Revision verifizieren. |
+
+Laufzeitdateien liegen unter `dist/assets/audio/`. Das Spiel lädt sie bedarfsgerecht nach der ersten Nutzergeste. Bei fehlenden oder beschädigten Effekten spielt die vorhandene Synthese. Das Spieltempo der regulären Kampagne bleibt bei höchstens 2×. Ansturm liegt außerhalb des Arbeitsumfangs.

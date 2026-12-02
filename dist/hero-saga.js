@@ -221,7 +221,7 @@
     }
     const count=h.equipment.weapon==='echo'?5:3;
     echoes=Array.from({length:count},(_,i)=>({angle:i*Math.PI*2/count,life:5,fire:.3+i*.14}));
-    say('ultimate');api.spark(h.x,h.y,'#96ffdf',32);api.tone(180,.4,.05);api.updateUI();return true;
+    say('ultimate');api.spark(h.x,h.y,'#96ffdf',32);globalThis.DenkmalCombatFX?.heroSfx?.(h.character,'ability');api.updateUI();return true;
   }
   function directionFromFace(face,fallback='down') {
     const x=face?.x||0,y=face?.y||0;
@@ -229,13 +229,18 @@
     if(Math.abs(y)>=Math.abs(x))return y<0?'up':'down';
     return x<0?'left':'right';
   }
-  function update(dt,moving,face) {
+  function update(dt,moving,face,displaced=moving) {
     const h=getHero();animationTime+=dt;h.moving=moving;
     if(Math.abs(face.x)>.12||Math.abs(face.y)>.12){
       const len=Math.hypot(face.x,face.y)||1;
       h.faceX=face.x/len;h.faceY=face.y/len;h.direction=directionFromFace(face,h.direction||'down');
     }
-    if(moving)walkTime+=dt;else walkTime=0;
+    if (moving) {
+      const step = Math.floor(walkTime * 3);
+      walkTime += dt;
+      if (displaced && h.dodge <= 0 && Math.floor(walkTime * 3) !== step)
+        globalThis.DenkmalCombatFX?.heroSfx?.(h.character, 'step');
+    } else walkTime = 0;
     attackTime=Math.max(0,attackTime-dt);if(attackTime<=0)h.attackDirection=null;h.hitFlash=Math.max(0,h.hitFlash-dt);
     if(h.hp/h.maxHp>.6)lowHpSpoken=false;
     if(h.dodge>0&&!reduced){trail.push({x:h.x,y:h.y,life:.2,direction:h.direction||'down'});if(trail.length>8)trail.shift();}
@@ -251,6 +256,7 @@
             api.hurtEnemy(enemy,impact.damage);
         }
         api.spark(impact.tx,impact.ty,'#64ddff',12);
+        globalThis.DenkmalCombatFX?.heroSfx?.(h.character, 'burst');
       }
     }
     for(const echo of echoes){
