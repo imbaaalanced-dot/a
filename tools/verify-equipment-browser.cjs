@@ -99,7 +99,24 @@ async function killBoss(page){
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('denkmal-loot-v1')).profile.presets.kim.length===0);
    await closeInventory(page);
    for(const level of [1,2,3,4,5,6]){await page.evaluate(n=>DenkmalTestHooks.startGame(n),level);await page.waitForFunction(n=>DenkmalTestHooks.getGame()?.level===n,level);}
-   const decoded=await page.evaluate(async()=>{const manifests=await Promise.all([1,2,3].map(v=>fetch(`assets/style2-user-towers-v${v}/manifest.json`).then(r=>r.json()))),map=new Map();for(let v=1;v<=3;v++)for(const a of manifests[v-1].assets)map.set(a.id,`assets/style2-user-towers-v${v}/${a.webp_path}`);return (await DenkmalAssets.retain('qa-equipment',Array.from(map.values()))).filter(Boolean).length;});assert.equal(decoded,30);
+   // Runtime towers now come from the five-tier family; legacy manifests retain only shared projectiles.
+   const decoded=await page.evaluate(async()=>{
+    const manifests=await Promise.all([1,2,3].map(async v=>{
+     const response=await fetch(`assets/style2-user-towers-v${v}/manifest.json`);
+     if(!response.ok)throw Error('Projectile manifest unavailable: '+v);
+     return response.json();
+    }));
+    const projectiles=new Map();
+    for(let v=1;v<=3;v++)for(const a of manifests[v-1].assets){
+     if(a.id.startsWith('projectile_'))projectiles.set(a.id,`assets/style2-user-towers-v${v}/${a.webp_path}`);
+    }
+    const towers=['bow','cannon','mage','rift','barracks'].flatMap(kind=>[1,2,3,4,5].map(tier=>TD2TowerArt.urlFor(kind,tier)));
+    if(towers.some(url=>!url))throw Error('Missing canonical tower URL');
+    const urls=[...projectiles.values(),...towers],loaded=await DenkmalAssets.retain('qa-equipment',urls);
+    try{return {projectiles:projectiles.size,towers:new Set(towers).size,missing:urls.filter((_,i)=>!loaded[i])};}
+    finally{DenkmalAssets.release('qa-equipment');}
+   });
+   assert.deepEqual(decoded,{projectiles:15,towers:25,missing:[]});
    assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);report.scenarios.push({mobile,viewport:page.viewportSize(),migration:true,sharedOwnership:true,forge:true,bossPersisted:true,reload:true,levels:[1,2,3,4,5,6],decoded,errors,missing});
    console.log((mobile?'Touch':'Desktop')+' equipment scenario passed');await context.close();
   }

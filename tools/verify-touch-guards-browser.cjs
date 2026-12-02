@@ -37,11 +37,15 @@ const server=http.createServer((req,res)=>{
      return original.call(this,ctx,p,...args);
     };
    });
-   await page.evaluate(level=>{DenkmalTestHooks.startGame(level);HeroSaga.continueStory();},level);
-   await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
-   await page.waitForFunction(()=>[...globalThis.__qaPads.values()].some(p=>p.x>50&&p.x<innerWidth-50&&p.y>200&&p.y<innerHeight-220),null,{timeout:45000});
+   await page.evaluate(level=>{
+    DenkmalTestHooks.startGame(level);HeroSaga.continueStory();
+    // Test input guards on a settled scene, not during the opening camera push in level 4.
+    const game=DenkmalTestHooks.getGame();game.intermission=0;game.spawnTimer=999;
+   },level);
+   await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing',null,{polling:100});
+   await page.waitForFunction(()=>[...globalThis.__qaPads.values()].some(p=>p.x>50&&p.x<innerWidth-50&&p.y>200&&p.y<innerHeight-220&&!DenkmalTestHooks.placementError({x:p.wx,y:p.wy})),null,{timeout:45000});
    const point=await page.evaluate(()=>{
-    const points=[...globalThis.__qaPads.values()].filter(p=>p.x>30&&p.x<innerWidth-30&&p.y>180&&p.y<innerHeight-220);
+    const points=[...globalThis.__qaPads.values()].filter(p=>p.x>30&&p.x<innerWidth-30&&p.y>180&&p.y<innerHeight-220&&!DenkmalTestHooks.placementError({x:p.wx,y:p.wy}));
     const p=points.find(p=>p.x>50&&p.x<innerWidth-50&&p.y>200);
     if(!p)throw Error('no visible unobstructed rendered pad');return {...p,candidates:points};
    });
@@ -68,7 +72,11 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#touchContext').isVisible(),false,'menu dismissal must not also open build selector');
    assert.deepEqual(await snapshot(),initial);
    await tapPad();
-   await page.locator('#touchContext').waitFor({state:'visible'});
+   try{await page.locator('#touchContext').waitFor({state:'visible'});}
+   catch(error){
+    const state=await page.evaluate(()=>({state:DenkmalTestHooks.getState(),intermission:DenkmalTestHooks.getGame().intermission,open:document.getElementById('hudMenu').open,modal:document.querySelector('.modal:not(.hidden)')?.id,view:DenkmalTestHooks.getView()}));
+    throw Error(`Build pad did not open: level ${level}, width ${width}, ${JSON.stringify({point,state})}; ${error.message}`);
+   }
    assert.deepEqual(await snapshot(),initial,'pad tap must not purchase');
    await page.locator('#touchContext .touch-context-close').tap();
    await page.locator('#hudMenu summary').tap();
