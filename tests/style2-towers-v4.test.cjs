@@ -32,7 +32,7 @@ assert.match(impactSource,/impact_\$\{kind\}_6x3\.webp/);
 assert.match(impactSource,/frame\*128/);
 assert(impactSource.includes('(tier-1)*128'));
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-for(const script of ['style2-impact-atlas-v4.js?v=fx-v3-20261122','style2-user-towers-v4.js?v=canonical-tower-art-20261202'])
+for(const script of ['style2-impact-atlas-v4.js?v=fx-v3-20261122','style2-user-towers-v4.js?v=rift-art-20261202'])
  assert(html.indexOf(script)<html.indexOf('game.js?v='),`${script} must load before game logic`);
 const vm=require('node:vm');
 {

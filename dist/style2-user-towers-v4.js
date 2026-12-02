@@ -113,10 +113,12 @@
     return null;
   }
   function warmProjectile(kind,tier){
+    if(kind==='rift'&&enabled&&globalThis.TD2RiftArt?.warm())return;
     if(!prewarmedProjectiles.has(warmKey(kind,tier)))get(kind,tier);
   }
-  function drawProjectile(ctx,b,now=0){
+  function drawProjectile(ctx,b,now=0,low=false){
     if(!b)return false;
+    if(enabled&&b.kind==='rift'&&!b.heroShot&&globalThis.TD2RiftArt?.projectile(ctx,b,low))return true;
     const img=get(b.kind,b.level);if(!img){if(debug)diagnostics.projectileFallbacks++;return false;}
     const tier=level(b.level),refreshed=projectileRefresh&&refreshProjectiles.has(`projectile_${b.kind}_lv${tier}`);
     const size=[52,60,68][tier-1]*(refreshed?0.82:1);
@@ -133,6 +135,7 @@
     if(!enabled||!p||!kinds.has(p.kind))return false;
     const max=Number(p.max),life=Number(p.life);
     if(!(max>0)||!Number.isFinite(life))return false;
+    if(p.kind==='rift'&&globalThis.TD2RiftArt?.impact(ctx,p))return true;
     if(globalThis.Style2ImpactsV4?.draw?.(ctx,p))return true;
     const t=Math.max(0,Math.min(1,1-life/max)),fade=1-t;
     const tier=level(p.level),reduced=!!p.reduced,turn=Math.PI*2;

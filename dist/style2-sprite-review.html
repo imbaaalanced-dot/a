@@ -63,7 +63,7 @@
   const labels={bow:'Bogen',cannon:'Kanone',mage:'Eis/Magie',rift:'Riftlanze',boomerang:'Bumerang'};
   let mode='rift',loaded=0,failed=0,total=0,generation=0;
   const src=(kind,tier,type)=>{
-    if(type==='tower')return 'assets/towers-v5/'+kind+'-'+tier+'.webp?v=20261202';
+    if(type==='tower')return 'assets/towers-v5/'+kind+'-'+tier+'.webp?v=rift-art-20261202';
     const id=type+'_'+kind+'_lv'+tier;
     const version=type==='projectile'&&kind==='mage'&&tier===2?2:1;
     return 'assets/style2-user-towers-v'+version+'/runtime-webp/'+type+'s/'+id+'.webp?v='+
