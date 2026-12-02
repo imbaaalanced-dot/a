@@ -13,7 +13,7 @@ assert.ok(fx.includes('master.gain.value = mutedState ? 0 : .65*volumeScale;'),
   'mute and volume compose: mute wins, otherwise gain scales with the level');
 assert.ok(fx.includes('master.gain.value = .65*volumeScale;'),
   'a late audio unlock must respect the chosen level');
-assert.ok(fx.includes('setViewZoom,uiScale,setVolume,sfx,heroSfx};'), 'setVolume and sfx are exported in the fx API');
+assert.ok(fx.includes('setViewZoom,uiScale,setVolume,sfx,heroSfx,enemySfx};'), 'setVolume and sfx are exported in the fx API');
 assert.ok(game.includes('const steps=[1,.7,.4];volume=steps[(steps.indexOf(volume)+1)%steps.length];'),
   'volume cycles 100 -> 70 -> 40 %');
 assert.ok(game.includes("volume=[1,.7,.4].includes(preferences.volume)?preferences.volume:1;"),

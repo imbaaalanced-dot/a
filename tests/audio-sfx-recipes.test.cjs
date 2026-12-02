@@ -7,7 +7,7 @@ const fx=fs.readFileSync(path.join(root,'combat-fx.js'),'utf8');
 const game=fs.readFileSync(path.join(root,'game.js'),'utf8');
 
 assert.ok(fx.includes('function sfx(name, character)'), 'sfx() is the named event sound entry point');
-assert.ok(fx.includes('setViewZoom,uiScale,setVolume,sfx,heroSfx};'), 'sfx is exported in the fx API');
+assert.ok(fx.includes('setViewZoom,uiScale,setVolume,sfx,heroSfx,enemySfx};'), 'sfx is exported in the fx API');
 assert.ok(fx.includes('voices >= 10 || audio.state !== \'running\''),
   'event sounds respect the voice cap and only play after the audio unlock');
 assert.ok(fx.includes('mutedState || '), 'muted state silences event sounds');
@@ -36,7 +36,7 @@ assert.ok(game.includes("fx.sfx?.(l.kind==='item'?'lootItem':'lootPickup')"),
   'loot pickups distinguish item drops from essence');
 assert.ok(game.includes("fx.sfx?.(targetObj===h?'heroHurt':'monumentHit',"),
   'enemy attacks distinguish hero hits from monument hits');
-assert.ok(game.includes("if(e.hp<=0){fx.sfx?.('enemyDie');"),
+assert.ok(game.includes("if(e.hp<=0){fx.sfx?.('enemyDie',e);"),
   'every kill plays the enemy death sound');
 assert.ok(game.includes("game.intermission=0;game.spawnTimer=.4;fx.sfx?.('waveLaunch')"),
   'launching the next wave plays the war drum');

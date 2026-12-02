@@ -130,8 +130,42 @@ def towers():
                 sound.write(name, peak=.64 if kind == "cannon" else .57)
 
 
+def enemies():
+    materials = {
+        "spectral": ((128, 178), (240, 2120), -.32),
+        "swift": ((193, 237), (730, 3900), -.46),
+        "armored": ((89, 381, 807), (330, 3180), -.18),
+        "ranged": ((232, 418), (680, 6100), -.52),
+        "air": ((154, 301), (850, 4430), .22),
+        "sapper": ((67, 117), (140, 2120), -.60),
+    }
+    for kind, (pitches, band, bend) in materials.items():
+        for event, duration in (("hit", .28), ("attack", .46), ("death", .73)):
+            name = f"enemies/{kind}-{event}"
+            sound = Sound(duration, name)
+            sound.layer(0, duration * .7, .66, pitches, band, attack=.018 if event == "attack" else .003,
+                        bend=bend, ratios=(1, 1.94, 2.92))
+            sound.layer(.03, duration * .78, .76, (), band, decay=5)
+            if event == "death":
+                sound.layer(.15, .41, .70, (pitches[0] * .53,), (98, 750), bend=-.35)
+            sound.write(name, peak=.55)
+
+    for kind, root in (("besieger", 75), ("uprooted", 57)):
+        for event, duration in (("spawn", 1.92), ("warning", .91), ("phase", 1.5), ("death", 2.2), ("attack", .67)):
+            name = f"bosses/{kind}-{event}"
+            sound = Sound(duration, name)
+            rootRatios = (1, 2.03, 3.08) if kind == "besieger" else (1, 1.41, 2.43)
+            for i, dt in enumerate((0, .14, .35) if event != "attack" else (0, .07)):
+                pitch = root * ((1, 1.25, 1.5)[i] if event in {"warning", "phase"} else (1, .84, .66)[i])
+                sound.layer(dt, duration * .76, .68, (pitch, pitch * 1.51), (118, 1300),
+                            attack=.022 if event == "attack" else .062, bend=-.33 if event == "death" else .04,
+                            ratios=rootRatios, weights=(1, .43, .23), decay=2.7)
+            sound.layer(.014, duration * .73, .86, (), (196, 2750), attack=.022, decay=3.5)
+            sound.write(name, peak=.68)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=["heroes", "towers"])
+    parser.add_argument("group", choices=["heroes", "towers", "enemies"])
     args = parser.parse_args()
     globals()[args.group]()

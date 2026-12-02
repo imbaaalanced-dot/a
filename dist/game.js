@@ -640,7 +640,7 @@
     if(game.waveSpawned===0)showWaveBanner((type==='boss'||type==='uprooted')?`BOSSWELLE ${campaignWaveLabel(game.wave)}/20 · ${wavePlan(game.wave).name}`:`WELLE ${campaignWaveLabel(game.wave)} · ${wavePlan(game.wave).name}`);
     game.enemies.push(enemy);game.waveSpawned++;
     if(!base.flying&&time-lastGateSurge>1.2&&!lowFX()){lastGateSurge=time;gateSurges.push({x,y,age:0});}
-    if(type==='boss'||type==='uprooted'){showToast(type==='uprooted'?'BOSSWELLE · DER ENTWURZELTE':'BOSSWELLE · DER BELAGERER');fx.sfx?.('bossSpawn')}
+    if(type==='boss'||type==='uprooted'){showToast(type==='uprooted'?'BOSSWELLE · DER ENTWURZELTE':'BOSSWELLE · DER BELAGERER');fx.sfx?.('bossSpawn',enemy)}
   }
   // V4 alpha.4 combat: unified projectile speeds and iterative target prediction.
   // Towers no longer aim at where an enemy was; they solve for the intercept point.
@@ -724,12 +724,12 @@
       const next=ratio<=.33?3:ratio<=.66?2:1;
       if(next>(e.phase||1)){
         while((e.phase||1)<next){e.phase=(e.phase||1)+1;if(e.phase===2){e.speed*=1.18;e.damage*=1.08;e.attackCooldown*=.88;e.armor=Math.max(e.armor,.06);}else if(e.phase===3){e.speed*=1.15;e.damage*=1.12;e.attackCooldown*=.82;e.armor=Math.max(e.armor,.12);}}
-        e.hitKick=1.4;shake=Math.max(shake,10);spark(e.x,e.y,'#ef7158',28);showWaveBanner(`BELAGERER · PHASE ${bossPhaseLabel(e.phase)}`);showToast('DER BELAGERER WIRD GEFÄHRLICHER');
+        e.hitKick=1.4;shake=Math.max(shake,10);spark(e.x,e.y,'#ef7158',28);showWaveBanner(`BELAGERER · PHASE ${bossPhaseLabel(e.phase)}`);showToast('DER BELAGERER WIRD GEFÄHRLICHER');fx.enemySfx?.(e,'phase','bossSpawn');
       }
     }
   }
   function spawnDeathFx(e){if(!game||e.deathFxEmitted)return;e.deathFxEmitted=true;game.deathFx.push({x:e.x,y:e.y,type:e.type,visualVariant:e.visualVariant||0,flying:!!e.flying,r:e.r||12,velX:e.velX||0,velY:e.velY||0,targetX:e.targetX,targetY:e.targetY,deathDirection:globalThis.TD2DirectionalActions?.enemyDirection(e,{x:e.targetX,y:e.targetY},e.attackAnim>0?'attack':'hit')||e.direction,direction:e.direction,life:.65,maxLife:.65});}
-  function retireEnemy(e){if(e.dead)return;spawnDeathFx(e);e.dead=true;game.waveKilled++;if(!inPortal())game.essence+=enemySpecs[e.type]?.bounty||2;spark(e.x,e.y,'#d76b50',18);}
+  function retireEnemy(e){if(e.dead)return;spawnDeathFx(e);e.dead=true;fx.sfx?.('enemyDie',e);game.waveKilled++;if(!inPortal())game.essence+=enemySpecs[e.type]?.bounty||2;spark(e.x,e.y,'#d76b50',18);}
   function portalHit(e,damage,impact){
     if(!inPortal()||impact.effectOrigin==='perk')return damage;
     const ps=perkStats();
@@ -746,7 +746,7 @@
   // B-Pass Frost-Kombo: verlangsamte (gefrostete) Ziele erleiden +25% Schaden.
   // Der Slow-ausloesende Treffer selbst zaehlt nicht (slow wird nach hurtEnemy gesetzt).
   const FROST_COMBO=1.25;
-  function hurtEnemy(e,dmg,impact={}){if(e.dead)return 0;dmg=portalHit(e,dmg,impact);const before=e.hp;const crit=!impact.fixedDamage&&Math.random()<(.09+(impact.heroShot?(game.hero.gear?.crit||0):0));dmg*=crit?2:1;if(impact.heroShot&&game.hero.gear?.powers.wardlight&&e.shield>0)dmg*=1.25;if(!impact.bypassShield&&kirchende&&e.shield>0)dmg=kirchende.applyShieldDamage(e,dmg).hpDamage;dmg*=impact.fixedDamage?1:1-Math.max(0,(e.armor||0)-(impact.heroShot&&game.hero.gear?.powers.splinter?.1:0));if(e.slow>0)dmg*=FROST_COMBO;e.hp-=dmg;if(e.hp<=0)e.dead=true;if(e.type==='uprooted')kirchende?.registerBossHit(e,dmg);fx.damage?.(game,e.x,e.y-e.r-10,dmg,{crit,reduced:lowFX()});e.hit=.1;e.hitKick=Math.max(e.hitKick||0,crit?1:.55);spark(e.x,e.y,crit?'#fff1a6':'#e6c57b',crit?12:5);const bossHit=isBoss(e);const impactShake=bossHit?3:(impact.shake||0);if(impactShake>0)shake=Math.max(shake,impactShake);if(!reducedMotion&&(bossHit||impact.hitStop>0))hitStop=Math.max(hitStop,bossHit ? .045 : (impact.hitStop||0));if(e.hp>0)updateEnemyPressure(e);if(impact.heroShot&&game.hero.gear?.powers.grove){game.hero.groveHits=(game.hero.groveHits||0)+1;if(game.hero.groveHits%5===0)for(const other of game.enemies){if(other!==e&&!other.dead&&dist(e,other)<=60)hurtEnemy(other,saga.stats(game.hero).damage*.2);}}if(e.hp<=0){fx.sfx?.('enemyDie');game.kills++;game.waveKilled++;if(!inPortal())game.essence+=enemySpecs[e.type]?.bounty||2;spawnDeathFx(e);e.dead=true;saga.onKill(e);const drops=inPortal()?0:isBoss(e)?9:1;for(let i=0;i<drops;i++)game.loot.push({x:e.x+rand(-18,18),y:e.y+rand(-18,18),r:isBoss(e)?7:5,life:12,vx:rand(-20,20),vy:rand(-20,20),...lootFor(e,i)});spark(e.x,e.y,isBoss(e)?'#f5a14f':'#72d0c2',isBoss(e)?34:11);if(isBoss(e)){if(!game.developerRun){// Portal-Bossbeute nutzt weiter den Einleitungs-Pool (mapId 1), unabhaengig von der Abschnittskarte.
+  function hurtEnemy(e,dmg,impact={}){if(e.dead)return 0;dmg=portalHit(e,dmg,impact);const before=e.hp;const crit=!impact.fixedDamage&&Math.random()<(.09+(impact.heroShot?(game.hero.gear?.crit||0):0));dmg*=crit?2:1;if(impact.heroShot&&game.hero.gear?.powers.wardlight&&e.shield>0)dmg*=1.25;if(!impact.bypassShield&&kirchende&&e.shield>0)dmg=kirchende.applyShieldDamage(e,dmg).hpDamage;dmg*=impact.fixedDamage?1:1-Math.max(0,(e.armor||0)-(impact.heroShot&&game.hero.gear?.powers.splinter?.1:0));if(e.slow>0)dmg*=FROST_COMBO;e.hp-=dmg;if(e.hp<=0)e.dead=true;if(e.type==='uprooted')kirchende?.registerBossHit(e,dmg);fx.damage?.(game,e.x,e.y-e.r-10,dmg,{crit,reduced:lowFX()});e.hit=.1;e.hitKick=Math.max(e.hitKick||0,crit?1:.55);spark(e.x,e.y,crit?'#fff1a6':'#e6c57b',crit?12:5);const bossHit=isBoss(e);const impactShake=bossHit?3:(impact.shake||0);if(impactShake>0)shake=Math.max(shake,impactShake);if(!reducedMotion&&(bossHit||impact.hitStop>0))hitStop=Math.max(hitStop,bossHit ? .045 : (impact.hitStop||0));if(e.hp>0){fx.enemySfx?.(e,'hit');updateEnemyPressure(e);}if(impact.heroShot&&game.hero.gear?.powers.grove){game.hero.groveHits=(game.hero.groveHits||0)+1;if(game.hero.groveHits%5===0)for(const other of game.enemies){if(other!==e&&!other.dead&&dist(e,other)<=60)hurtEnemy(other,saga.stats(game.hero).damage*.2);}}if(e.hp<=0){fx.sfx?.('enemyDie',e);game.kills++;game.waveKilled++;if(!inPortal())game.essence+=enemySpecs[e.type]?.bounty||2;spawnDeathFx(e);e.dead=true;saga.onKill(e);const drops=inPortal()?0:isBoss(e)?9:1;for(let i=0;i<drops;i++)game.loot.push({x:e.x+rand(-18,18),y:e.y+rand(-18,18),r:isBoss(e)?7:5,life:12,vx:rand(-20,20),vy:rand(-20,20),...lootFor(e,i)});spark(e.x,e.y,isBoss(e)?'#f5a14f':'#72d0c2',isBoss(e)?34:11);if(isBoss(e)){if(!game.developerRun){// Portal-Bossbeute nutzt weiter den Einleitungs-Pool (mapId 1), unabhaengig von der Abschnittskarte.
 const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runId:inPortal()?portalRun.runId:game.runId,spawnId:inPortal()?'section-'+portalRun.section+'-boss':e.spawnId};const reward=lootModel.claimBoss(request);if(inPortal())portalRewardPending=reward.persisted?null:request;game.inventory=lootModel.view(selectedCharacter).bag;if(reward.item)showToast(reward.state==='granted'?reward.item.name+' · '+globalThis.DenkmalLoot.rarities[reward.item.rarity].label+' · '+(reward.persisted?'BOSSBEUTE GESICHERT':'NUR IN DIESER SITZUNG'):'BOSSFUND AUSSTEHEND · EXPORT ODER INVENTAR PRÜFEN');fx.sfx?.('bossLoot')}else claimDeveloperDrop(e,true);}else if(!inPortal()){
       // Test runs may not write drops to the normal inventory.
       if(!game.developerRun){
@@ -893,6 +893,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
   function wavePreviewText(wave=game.wave){const key=game.level+'|'+wave+'|'+(inPortal()?portalRun.section+'|'+portalRun.phase:'');if(wavePreviewTextCache.key===key)return wavePreviewTextCache.text;wavePreviewTextCache={key,text:wavePreview(wave)};return wavePreviewTextCache.text;}
   let wavePreviewTextCache={key:'',text:''};
   function barracksSound(level,event){if(audioOn)globalThis.DenkmalAudio?.tower?.('barracks',level,event,()=>fx.sfx?.(event==='recruit'?'towerBuild':'monumentHit'));}
+  const bossWarnings=new WeakSet();
   function update(dt){
     if(state!=='playing'||tutorialPending||tutorialActive)return;if(inPortal()&&portalTick(dt))return;// Hit-Stop als kurze Zeitlupe statt Voll-Freeze: Sim, Wellen-Timer und Eingabe laufen weiter, nur langsamer.
 if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles.length>90)game.particles.splice(0,game.particles.length-90);else if(medFX()&&game.particles.length>170)game.particles.splice(0,game.particles.length-170);time+=dt;routeTick++;game.elapsed+=dt;const h=game.hero,m=game.monument,heroStats=saga.stats(h);
@@ -913,7 +914,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
       e.targetX=m.x;e.targetY=m.y;
       const speedMul=e.slow>0?(e.slowFactor||.58):1;
       if(e.flying){
-        if(globalThis.FlightEnemies.advance(e,m,dt)&&e.attackCd<=0){m.hp-=e.damage;e.attackCd=e.attackCooldown||.85;e.attackAnim=.22;spark(m.x,m.y,'#8cbfc9',8);}
+        if(globalThis.FlightEnemies.advance(e,m,dt)&&e.attackCd<=0){fx.enemySfx?.(e,'attack');m.hp-=e.damage;e.attackCd=e.attackCooldown||.85;e.attackAnim=.22;spark(m.x,m.y,'#8cbfc9',8);}
         continue;
       }
       const route=campaign.levels[game.level].paths[e.gateIndex]||campaign.levels[game.level].paths[0];
@@ -931,7 +932,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
         e.targetX=defender.x;e.targetY=defender.y;
         const ad=dist(e,defender)||1,ar=e.attackRange||e.r+defender.r;
         if(ad>ar+.5){const step=Math.min(e.speed*speedMul*dt,ad-ar);e.x+=(defender.x-e.x)/ad*step;e.y+=(defender.y-e.y)/ad*step;}
-        else if(e.attackCd<=0){globalThis.DenkmalBarracks.damageAlly(defender,e.damage);e.attackCd=e.attackCooldown||.85;e.attackAnim=.22;}
+        else if(e.attackCd<=0){fx.enemySfx?.(e,'attack');globalThis.DenkmalBarracks.damageAlly(defender,e.damage);e.attackCd=e.attackCooldown||.85;e.attackAnim=.22;}
         continue;
       }
       if(game.level!==1&&e.waypoint<route.length&&!routeHeroTarget){const speed=e.speed;e.speed*=speedMul;campaign.advance(e,dt,route);e.speed=speed;continue;}
@@ -940,8 +941,18 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
       const d=dist(e,targetObj)||1,attackRange=e.attackRange||e.r+targetObj.r;
       if(game.level===1&&e.type==='archer'&&targetObj===h&&d<92){const step=Math.min(e.speed*speedMul*.7*dt,92-d);e.x-=(targetObj.x-e.x)/d*step;e.y-=(targetObj.y-e.y)/d*step;}
       else if(d>attackRange+.5){const step=Math.min(e.speed*speedMul*dt,d-attackRange);e.x+=(targetObj.x-e.x)/d*step;e.y+=(targetObj.y-e.y)/d*step;}
-      if(d<=attackRange+.5&&e.type==='uprooted'){const result=kirchende.tickBoss(e,dt);if(result.attackDamage){m.hp-=result.attackDamage;e.attackAnim=.22;shake=Math.max(shake,3);spark(m.x,m.y,'#b58d60',20);}if(result.phaseChanged)showWaveBanner(`DER ENTWURZELTE · PHASE ${bossPhaseLabel(e.phase)}`);if(e.interrupted){showToast('LADEANGRIFF UNTERBROCHEN');e.interrupted=false;}}
+      if(e.type==='boss'&&d<=attackRange+48&&e.attackCd<=.24&&!bossWarnings.has(e)){
+        bossWarnings.add(e);fx.enemySfx?.(e,'warning','bossSpawn');
+      }
+      if(d<=attackRange+.5&&e.type==='uprooted'){
+        const charging=e.charge>0,result=kirchende.tickBoss(e,dt);
+        if(!charging&&e.charge>0)fx.enemySfx?.(e,'warning','bossSpawn');
+        if(result.attackDamage){m.hp-=result.attackDamage;e.attackAnim=.22;shake=Math.max(shake,3);spark(m.x,m.y,'#b58d60',20);fx.enemySfx?.(e,'attack','monumentHit');}
+        if(result.phaseChanged){showWaveBanner(`DER ENTWURZELTE · PHASE ${bossPhaseLabel(e.phase)}`);fx.enemySfx?.(e,'phase','bossSpawn');}
+        if(e.interrupted){showToast('LADEANGRIFF UNTERBROCHEN');e.interrupted=false;}
+      }
       else if(d<=attackRange+.5&&e.attackCd<=0){
+        bossWarnings.delete(e);fx.enemySfx?.(e,'attack');
         if(targetObj===m&&e.type==='sapper'){m.hp-=e.damage*1.65;retireEnemy(e);spark(m.x,m.y,'#e66f52',22);fx.sfx?.('monumentHit');continue;}
         if(targetObj===h&&h.invuln<=0)saga.damage(e.damage*.72*(inPortal()&&game.towers.some(t=>{const cx=t.x-h.x,cy=t.y-h.y,cr=t.range*perkStats().towerRange;return cx*cx+cy*cy<=cr*cr})?1-perkStats().cover:1));else if(targetObj===m)m.hp-=e.damage;e.attackCd=e.attackCooldown||.85;e.attackAnim=.22;if(e.type==='boss'){shake=Math.max(shake,3);if(!reducedMotion)hitStop=Math.max(hitStop,.045);}spark(targetObj.x,targetObj.y,e.type==='archer'?'#d7c28a':'#b7533d',8);if(targetObj===m||h.invuln<=0)fx.sfx?.(targetObj===h?'heroHurt':'monumentHit',targetObj===h?h.character:undefined);
       }

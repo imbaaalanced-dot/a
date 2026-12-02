@@ -38,6 +38,27 @@
     }, fallback);
     return true;
   }
+  const enemyGroups = {
+    wraith:'spectral', mistcaller:'spectral', runner:'swift', rootrunner:'swift',
+    brute:'armored', guardian:'armored', stoneguard:'armored', archer:'ranged', sapper:'sapper'
+  };
+  function enemy(unit, event, fallback) {
+    if (!unit) return false;
+    const boss = ['boss', 'uprooted'].includes(unit.type);
+    const group = boss ? (unit.type === 'uprooted' ? 'uprooted' : 'besieger') :
+      (unit.flying ? 'air' : enemyGroups[unit.type]);
+    if (!group || !['attack', 'hit', 'death', 'spawn', 'warning', 'phase'].includes(event)) return false;
+    if (boss && event === 'hit') return false;
+    const stem = `${boss ? 'bosses' : 'enemies'}/${group}-${event}`;
+    const critical = boss && event !== 'attack';
+    audio.play(stem, [stem + '.mp3'], {
+      priority: critical ? 2 : 0,
+      cooldown: critical ? .22 : event === 'hit' ? .18 : .12,
+      level: critical ? .85 : boss ? .7 : .41
+    }, fallback);
+    return true;
+  }
+  audio.enemy = enemy;
   audio.hero = hero;
   audio.tower = tower;
 })();

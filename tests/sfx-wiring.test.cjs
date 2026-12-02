@@ -17,7 +17,7 @@ assert.ok(fx.includes("(now - (lastSound.get(key) ?? -1) < .055) return;"),
   'per-kind rate limit prevents SFX spam during large waves');
 assert.ok(fx.includes("audio.state !== 'running'"), 'SFX only plays after the audio unlock');
 assert.ok(fx.includes('unlock,mute,burst'), 'burst remains exported in the combat-fx API');
-assert.ok(fx.includes('setViewZoom,uiScale,setVolume,sfx,heroSfx};'),
+assert.ok(fx.includes('setViewZoom,uiScale,setVolume,sfx,heroSfx,enemySfx};'),
   'the sfx event API is exported alongside the fx controls');
 assert.ok(/combat-fx\.js\?v=[^"]+/.test(html),
   'index.html must reference the new combat-fx cache key');

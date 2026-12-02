@@ -140,7 +140,12 @@
     const recipe = { hurt: 'heroHurt', dodge: 'dodge', ability: 'gameStart', burst: 'monumentHit', defeat: 'defeat' }[event];
     return globalThis.DenkmalAudio?.hero?.(character, event, recipe ? () => synth(recipe) : undefined);
   }
+  function enemySfx(unit, event, fallback) {
+    return globalThis.DenkmalAudio?.enemy?.(unit, event, fallback ? () => synth(fallback) : undefined);
+  }
   function sfx(name, character) {
+    if (name === 'enemyDie' && enemySfx(character, 'death', name)) return;
+    if (name === 'bossSpawn' && enemySfx(character, 'spawn', name)) return;
     if (character && heroSfx(character, name === 'heroHurt' ? 'hurt' : name)) return;
     synth(name);
   }
@@ -321,5 +326,5 @@
     }
     return false;
   }
-  globalThis.DenkmalCombatFX = {MAX_PARTICLES,MAX_DAMAGE_TEXTS,unlock,mute,burst,bolt,damage,updateDamage,drawDamage,draw,drawParticle,drawStaffFrame,getContext,getMaster,setViewZoom,uiScale,setVolume,sfx,heroSfx};
+  globalThis.DenkmalCombatFX = {MAX_PARTICLES,MAX_DAMAGE_TEXTS,unlock,mute,burst,bolt,damage,updateDamage,drawDamage,draw,drawParticle,drawStaffFrame,getContext,getMaster,setViewZoom,uiScale,setVolume,sfx,heroSfx,enemySfx};
 })();
