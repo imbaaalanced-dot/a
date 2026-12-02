@@ -12,6 +12,9 @@
 
 Der Projektinhaber hat am 02.12.2026 die vorgezogene Übernahme von Audio 2.0 mit den Turmänderungen in den öffentlichen Testerbuild auf `main` freigegeben. Der gemeinsame Stand enthält die kanonischen 25 Turmgrafiken und die bereits integrierte Bereinigung aus #490. Bei verzögerter Bildladung wird die neutrale Canvas-Silhouette angezeigt. Die fünf Miliz-Kampfprofile verwenden den vorhandenen Einheitenatlas. Die formalen Versionsabschlüsse und offenen Prüfpunkte bleiben dokumentiert.
 
+
+Am zusammengeführten Laufzeitstand `2a768d2` bestanden 142 lokale Node-/Python-Prüfaufrufe und die vollständige GitHub-Test-Suite. Chromium prüfte im Hochformat alle 25 Spritepfade, Audio-Freigabe, beide Audio-Dateifehler, 40 Gegner bei 1× und 2× und einen simulierten App-Wechsel. Der Kasernen-Browserlauf prüfte alle fünf Stufen und drei Spezialisierungen auf Desktop sowie in beiden emulierten Touch-Ausrichtungen. [CI-Lauf](https://github.com/imbaaalanced-dot/a/actions/runs/46946647345)
+
 ## Umsetzung und Abnahme
 
 | Version | Thema | Prüfnachweis |
