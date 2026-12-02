@@ -1,4 +1,4 @@
-"""Pixel QA for the already-active enemy-00 and bow L1-L3 Style-2 pilot.
+"""Pixel QA for the already-active enemy-00 and bow I–V Style-2 pilot.
 
 These tests verify decoded bytes and pivots, not human artistic approval.
 """
@@ -37,15 +37,14 @@ assert enemy_manifest["enemies"][0]["name"] == "Untoter Hund"
 check_frames("enemies/walk-v1.webp", 4, 21, 160)
 check_frames("directional-v410/enemy-00.webp", 4, 12, 128)
 
-tower_manifest = json.loads((root / "style2-user-towers-v3/manifest.json").read_text())
-for level in (1, 2, 3):
-    identifier = f"tower_bow_lv{level}"
-    entry = next(asset for asset in tower_manifest["assets"] if asset["id"] == identifier)
-    assert entry["pivot"] == [256, 488], identifier
-    assert entry["master_size"] == [512, 512], identifier
-    path = root / "style2-user-towers-v3" / entry["webp_path"]
-    assert hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256_webp"], identifier
+tower_manifest = json.loads((root / "towers-v5/manifest.json").read_text())
+assert tower_manifest["baseline"] == 488
+for level in range(1,6):
+    identifier = f"bow-{level}"
+    entry = tower_manifest["assets"][identifier]
+    path = root / "towers-v5" / entry["file"]
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"], identifier
     check_frames(path.relative_to(root), 1, 1, 512)
+for level in range(1,4):
     check_frames(f"style2-user-towers-v1/runtime-webp/projectiles/projectile_bow_lv{level}.webp", 1, 1, 256)
-
-print("Style-2 pilot QA passed: 84 enemy movement frames, 48 enemy actions, 3 bow tiers and projectiles")
+print("Style-2 pilot QA passed: 84 enemy movement frames, 48 enemy actions, 5 bow tiers and 3 projectiles")

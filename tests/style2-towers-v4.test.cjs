@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'../dist');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'assets/style2-user-towers-v4/manifest.json'),'utf8'));
-assert.equal(manifest.status,'runtime-integrated-candidate');
+assert.match(manifest.status,/Projectile and impact artwork retained/);
 assert.deepEqual(manifest.families,['bow','cannon','mage','rift','boomerang']);
 assert.deepEqual(manifest.tower_master_px,[512,512]);
 assert.deepEqual(manifest.projectile_master_px,[256,256]);
@@ -13,7 +13,7 @@ assert.equal(manifest.impact_atlas.columns,6);
 assert.equal(manifest.impact_atlas.frames_per_level,6);
 assert.deepEqual(manifest.cannon_progression,['wood','iron','explosive']);
 assert.equal(manifest.barracks_assets_replaced,false);
-assert.equal(manifest.runtime_assets.length,35);
+assert.equal(manifest.runtime_assets.length,20);
 for(const asset of manifest.runtime_assets){
  const full=path.join(root,'assets/style2-user-towers-v4',asset.path);
  const data=fs.readFileSync(full);
@@ -32,7 +32,7 @@ assert.match(impactSource,/impact_\$\{kind\}_6x3\.webp/);
 assert.match(impactSource,/frame\*128/);
 assert(impactSource.includes('(tier-1)*128'));
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-for(const script of ['style2-impact-atlas-v4.js?v=fx-v3-20261122','style2-user-towers-v4.js?v=fx-v3-towers-20261122'])
+for(const script of ['style2-impact-atlas-v4.js?v=fx-v3-20261122','style2-user-towers-v4.js?v=canonical-tower-art-20261202'])
  assert(html.indexOf(script)<html.indexOf('game.js?v='),`${script} must load before game logic`);
 const vm=require('node:vm');
 {
@@ -41,13 +41,16 @@ const vm=require('node:vm');
  const box={DenkmalAssets:assets,URLSearchParams,location:{search:''},Date};box.globalThis=box;
  vm.runInNewContext(towerSource,box);
  const draw={save(){},restore(){},drawImage(...args){this.last=args}};
- assert.equal(box.UserStyle2Towers.drawTower(draw,'cannon',80,120,3),false,'cold V4 sprite keeps existing Canvas fallback');
- assert(requests.some(r=>r.urls[0].includes('style2-user-towers-v4/runtime-webp/towers/tower_cannon_lv3.webp')));
- assert(requests.some(r=>r.urls[0].includes('style2-user-towers-v4/runtime-webp/projectiles/projectile_cannon_lv3.webp')));
- const towerUrl=requests.flatMap(r=>r.urls).find(url=>url.includes('tower_cannon_lv3'));
- ready.set(towerUrl,{naturalWidth:512});
- assert.equal(box.UserStyle2Towers.drawTower(draw,'cannon',80,120,3),true);
- assert.equal(draw.last.at(-2),112,'tower footprint remains the existing 112 px draw size');
+ box.UserStyle2Towers.warmProjectile('cannon',5);
+ box.UserStyle2Towers.warmProjectile('cannon',5);
+ const urls=requests.flatMap(r=>r.urls);
+ assert.equal(urls.length,1);
+ assert.match(urls[0],/projectiles\/projectile_cannon_lv3\.webp/);
+ assert.equal(box.UserStyle2Towers.drawTower,undefined);
+ ready.set(urls[0],{naturalWidth:256});
+ draw.translate=()=>{};draw.rotate=()=>{};
+ assert.equal(box.UserStyle2Towers.drawProjectile(draw,{kind:'cannon',level:5,x:80,y:120}),true);
+
 }
 {
  const requests=[],ready=new Map();
@@ -72,4 +75,4 @@ const vm=require('node:vm');
  assert.equal(requests.length,5,'one retained V4 hit atlas per family');
  assert.equal(legacyImpactCalls,0,'legacy expansion must not intercept V4 hit atlases');
 }
-console.log('Style-2 tower V4 manifest, 35 WebP assets, atlas rows, miniature sheets, and runtime ordering passed');
+console.log('Style-2 tower V4 manifest, 20 retained projectile and impact WebPs, atlas rows, miniature sheets, and runtime ordering passed');

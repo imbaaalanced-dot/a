@@ -7,7 +7,7 @@ const html=fs.readFileSync('dist/style2-sprite-review.html','utf8');
 const matches=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)];
 assert.equal(matches.length,1,'review page uses a single local self-contained script');
 new vm.Script(matches[0][1],{filename:'style2-sprite-review.html'});
-assert.match(html,/Rift-Türme L1–L3/);
+assert.match(html,/Rift-Türme I–V/);
 assert.match(html,/Alle 15 Projektile/);
 assert.match(html,/\[64,128,512\]/,'Rift at 64, 128 and 512px');
 assert.match(html,/\[64,128\]/,'projectiles at 64 and 128px');

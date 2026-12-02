@@ -46,16 +46,16 @@ test('unpainted combat facing must keep the V5b walk identity without fetching o
 test('game towers never cascade to old style2, elemental or old image families',()=>{
   const {box,t,draws}=require('./helpers/game.cjs')();
   let alternatives=0,canonical=0;
-  box.UserStyle2Towers={drawTower(){canonical++;return false;}};
-  for(const name of ['Style2Cannon','Style2Towers','ElementalSprites'])box[name]={drawTower(){alternatives++;return true;}};
-  for(const kind of ['bow','cannon','mage','rift','boomerang']){
-    for(let level=1;level<=3;level++){
+  box.TD2TowerArt={drawTower(){canonical++;return false;}};
+  for(const name of ['Style2Cannon','Style2Towers','ElementalSprites','UserStyle2Towers','DenkmalBarracks'])box[name]={drawTower(){alternatives++;return true;}};
+  for(const kind of ['bow','cannon','mage','rift','barracks']){
+    for(let level=1;level<=5;level++){
       draws.length=0;
       t.drawTower({kind,level,x:250,y:350});
       assert.ok(!draws.some(args=>/\/tower-(?:bow|cannon|mage|rift|boomerang)-/i.test(args[0]?.src||'')),`legacy image requested for ${kind} ${level}`);
     }
   }
-  assert.equal(canonical,15,'every tier uses the one canonical adapter');
+  assert.equal(canonical,25,'every tier uses the one canonical adapter');
   assert.equal(alternatives,0,'old rendering engines remain inactive');
   assert.doesNotMatch(source('game.js'),/tower-boomerang-atlas\.webp/,'obsolete boomerang must not be fetched at startup');
 });

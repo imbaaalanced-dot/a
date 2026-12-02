@@ -2,6 +2,10 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
+## Unveröffentlicht
+
+- 25 lokale Grafiken für fünf Turmfamilien und fünf Stufen, separate Rangsterne und bereinigte Vorgänger-Grafiken. Kämpfe, Projektile und Miliz bleiben erhalten.
+
 ## [v0.90] – noch nicht veröffentlicht
 
 ### Hinzugefügt
