@@ -9,7 +9,23 @@
   let audio, master, voices = 0, noiseBuffer = null;
   const lastSound = new Map();
   const mixer = globalThis.DenkmalAudio;
-  mixer?.trackFallbackVoices?.(() => voices);
+  const fallbackNodes = new Set();
+  mixer?.trackFallbackVoices?.(() => voices, () => {
+    for (const source of fallbackNodes) {
+      try { source.stop(); } catch {}
+    }
+  });
+  function fallbackNode(source, ...connected) {
+    fallbackNodes.add(source);
+    voices++;
+    mixer?.reportFallbackVoice?.();
+    source.onended = () => {
+      if (!fallbackNodes.delete(source)) return;
+      voices--;
+      source.disconnect();
+      for (const node of connected) node.disconnect();
+    };
+  }
   // Compact, opt-in Marcel-only V2 FX atlas: 6 frames × 3 rows, 40 px per cell.
   // Loaded only when Marcel fires. Keep procedural effects for decode/HTTP failures.
   const STAFF_FX_FILE = 'assets/hero/marcel-staff-fx-v2-40.png?v=stafffx2';
@@ -72,8 +88,8 @@
     gain.gain.setValueAtTime(.0001, now);
     gain.gain.exponentialRampToValueAtTime(heavy ? .16 : .045, now + .005);
     gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
-    osc.connect(gain).connect(master); voices++;mixer?.reportFallbackVoice?.();
-    osc.onended = () => { voices--; osc.disconnect(); gain.disconnect(); };
+    osc.connect(gain).connect(master);
+    fallbackNode(osc, gain);
     osc.start(now); osc.stop(now + duration);
   }
   // #371: named procedural event sounds (UI, towers, waves, bosses, loot, outcome).
@@ -98,8 +114,8 @@
     gain.gain.setValueAtTime(.0001, now + layer.at);
     gain.gain.exponentialRampToValueAtTime(layer.vol, now + layer.at + (layer.hit || .006));
     gain.gain.exponentialRampToValueAtTime(.0001, now + layer.at + layer.dur);
-    osc.connect(gain).connect(master); voices++;mixer?.reportFallbackVoice?.();
-    osc.onended = () => { voices--; osc.disconnect(); gain.disconnect(); };
+    osc.connect(gain).connect(master);
+    fallbackNode(osc, gain);
     osc.start(now + layer.at); osc.stop(now + layer.at + layer.dur + .02);
   }
   function sfxNoise(layer, now) {
@@ -113,8 +129,8 @@
     gain.gain.setValueAtTime(.0001, now + layer.at);
     gain.gain.exponentialRampToValueAtTime(layer.vol, now + layer.at + (layer.hit || .004));
     gain.gain.exponentialRampToValueAtTime(.0001, now + layer.at + layer.dur);
-    src.connect(filter); filter.connect(gain); gain.connect(master); voices++;mixer?.reportFallbackVoice?.();
-    src.onended = () => { voices--; src.disconnect(); filter.disconnect(); gain.disconnect(); };
+    src.connect(filter); filter.connect(gain); gain.connect(master);
+    fallbackNode(src, filter, gain);
     src.start(now + layer.at); src.stop(now + layer.at + layer.dur + .02);
   }
   const SFX = {
@@ -143,7 +159,10 @@
     return globalThis.DenkmalAudio?.hero?.(character, event, recipe ? () => synth(recipe) : undefined);
   }
   function enemySfx(unit, event, fallback) {
-    return globalThis.DenkmalAudio?.enemy?.(unit, event, fallback ? () => synth(fallback) : undefined);
+    return mixer?.enemy?.(unit, event, () => {
+      if (fallback) synth(fallback);
+      else if (unit) sound(unit.type === 'archer' ? 'bow' : unit.type === 'sapper' ? 'cannon' : 'magic', event === 'hit', true);
+    });
   }
   function sfx(name, character) {
     if (name === 'enemyDie' && enemySfx(character, 'death', name)) return;
@@ -154,7 +173,7 @@
   function synth(name) {
     try {
       if (!audio || mutedState || voices >= 10 || audio.state !== 'running') return;
-      const priority = ['bossSpawn','bossLoot','defeat','victory','monumentHit'].includes(name) ? 2 : 1;
+      const priority = name === 'bossSpawn' ? 3 : ['bossLoot','defeat','victory','monumentHit'].includes(name) ? 2 : 1;
       const recipe = SFX[name];
       if (!recipe) return;
       const now = audio.currentTime;

@@ -108,6 +108,7 @@
   audioOn=preferences.sound;volume=[1,.7,.4].includes(preferences.volume)?preferences.volume:1;const mixer=globalThis.DenkmalAudio;
   if(mixer?.hasSavedMix())audioOn=!mixer.settings().muted;
   else fx.setVolume?.(volume);
+  mixer?.mute(!audioOn,false);
   const voiceVolume=()=>mixer?mixer.settings().master*mixer.settings().voices:volume;
   globalThis.TD2_AUDIO_VOLUME=voiceVolume();graphicsMode=preferences.graphics;qualityTier=graphicsMode==='high'?'high':graphicsMode==='low'?'low':mobileRender?'low':'high';zoomMode=preferences.zoom;telemetryOn=preferences.telemetry;
   const lootModel=globalThis.DenkmalLoot.create({storage,canManage:()=>state==='inventory'&&inventoryReturn==='start',getHero:()=>state==='inventory'&&inventoryReturn!=='start'?(game?.hero.character||selectedCharacter):selectedCharacter});
@@ -851,18 +852,23 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
   }
   function sellTower(t=nearbyTower()){if(inPortal()&&!['build','combat'].includes(portalRun.phase))return;if(state!=='playing')return;if(!t||!game.towers.includes(t))return showToast('TURM NICHT MEHR VORHANDEN');const refund=(inPortal()?t.spent*(portalRun.phase==='build'?1:.75):Math.floor(t.spent*.8));game.essence+=refund;game.towers=game.towers.filter(x=>x!==t);spark(t.x,t.y,'#7dd8c8',18);showToast(`TURM VERKAUFT · +${refund}`);fx.sfx?.('towerSell')}
   function selectTower(kind){if(!towerSpecs[kind]||!enabledTowers.has(kind))return;game.selectedTower=kind;document.querySelectorAll('.arsenal button').forEach(b=>{b.classList.toggle('selected',b.dataset.tower===kind);b.setAttribute('aria-pressed',String(b.dataset.tower===kind));});$('buildText').textContent=`${towerSpecs[kind].name} BAUEN · ${towerSpecs[kind].cost}`;updateUI()}
-  const touchContextUI=globalThis.DenkmalTouchContext?.create($('touchContext'),{
-    isPlaying:()=>state==='playing'&&!document.querySelector('.modal:not(.hidden)'),
-    canBuild:(slot,kind)=>state==='playing'&&(!inPortal()||['build','combat'].includes(portalRun.phase))&&!!towerSpecs[kind]&&enabledTowers.has(kind)&&game.essence>=towerSpecs[kind].cost&&game.towers.length<game.maxTowers&&placementError(slot)==='',
-    build:(slot,kind)=>{if(!enabledTowers.has(kind)||!towerSpecs[kind]||state!=='playing'||game.essence<towerSpecs[kind].cost||game.towers.length>=game.maxTowers||placementError(slot))return false;selectTower(kind);buildTowerAt(slot);return true;}
-  });
+  let touchContextUI;
+  function ensureTouchContext(){
+    touchContextUI??=globalThis.DenkmalTouchContext?.create($('touchContext'),{
+      isPlaying:()=>state==='playing'&&!document.querySelector('.modal:not(.hidden)'),
+      canBuild:(slot,kind)=>state==='playing'&&(!inPortal()||['build','combat'].includes(portalRun.phase))&&!!towerSpecs[kind]&&enabledTowers.has(kind)&&game.essence>=towerSpecs[kind].cost&&game.towers.length<game.maxTowers&&placementError(slot)==='',
+      build:(slot,kind)=>{if(!enabledTowers.has(kind)||!towerSpecs[kind]||state!=='playing'||game.essence<towerSpecs[kind].cost||game.towers.length>=game.maxTowers||placementError(slot))return false;selectTower(kind);buildTowerAt(slot);return true;}
+    });
+    return touchContextUI;
+  }
+  if(mobileRender)ensureTouchContext();
   function openTouchBuildContext(slot){
     if(!touchContextUI||!game||placementError(slot))return;
     const kinds=[...enabledTowers];
     touchContextUI.openBuild(slot,kinds.map(kind=>({kind,label:towerSpecs[kind].name.replace('TURM',''),cost:towerSpecs[kind].cost,enabled:game.essence>=towerSpecs[kind].cost&&game.towers.length<game.maxTowers})));
   }
   function openTouchTowerContext(tower){
-    if(!touchContextUI||!tower||!game.towers.includes(tower))return;
+    if(!tower||!game.towers.includes(tower)||!ensureTouchContext())return;
     const upgradeCost=tierCost(tower)||0;
     const refund=inPortal()?tower.spent*(portalRun.phase==='build'?1:.75):Math.floor(tower.spent*.8);
     touchContextUI.openTower(tower,[

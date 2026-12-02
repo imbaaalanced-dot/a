@@ -115,3 +115,14 @@ test('decode concurrency is bounded under cold-start combat bursts', async () =>
   assert.equal(manager.diagnostics().loadPeak, 4);
   assert.equal(manager.diagnostics().decodedBytes, 20 * 2400 * 4);
 });
+
+test('boss warnings retain a voice when critical effects already fill their budget', async () => {
+  const { manager, sources } = setup(() => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) }));
+  await manager.unlock();
+  const files = ['combat/clip.mp3'];
+  await manager.preload(files);
+  for (let i = 0; i < 50; i++) manager.play('impact', files, { priority: 2 });
+  assert.equal(sources.length, 11);
+  manager.play('boss-warning', files, { priority: 3 });
+  assert.equal(sources.length, 12);
+});

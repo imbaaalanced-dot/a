@@ -13,16 +13,23 @@ const checks=String.raw`
 const T=sandbox.test,P=sandbox.DenkmalCampaign20;
 const scenarios=[{name:'ranged-control',types:['bow','cannon','mage','rift']},{name:'one-barracks',types:['bow','barracks','mage','rift']},{name:'two-barracks',types:['bow','barracks','barracks','rift']}];
 const results=[];
+const endgame=process.env.TD2_TEST_ENDGAME==='1';
+const towerTier=endgame?5:3;
 for(let level=1;level<=8;level++)for(const scenario of scenarios){
  T.startGame(1);T.resetGame(level,'campaign');T.state='playing';const g=T.game;
  // Controlled late-game loadout, not the normal campaign economy or a player run.
- g.essence=600;const initialGold=g.essence;
+ g.essence=endgame?1600:600;const initialGold=g.essence;
+ if(endgame){
+  g.wave=P.chapter(level).lastWave;
+  g.waveTotal=P.describe(level,g.wave,'campaign').count;
+  g.waveSpawned=0;g.waveKilled=0;g.spawnTimer=.1;g.intermission=0;
+ }
  const slots=sandbox.DenkmalLevels.levels[level].slots;
  assert.ok(slots.length>=4);
  scenario.types.forEach((kind,i)=>{
   const slot=slots[i];g.hero.x=slot.x;g.hero.y=slot.y+58;T.facing={x:0,y:-1};
   T.selectTower(kind);T.buildTower();assert.equal(g.towers.length,i+1,'legal tower placement '+level+'/'+kind);
-  const tower=g.towers[i];T.upgradeTower(tower);T.upgradeTower(tower);assert.equal(tower.level,3);
+  const tower=g.towers[i];for(let rank=1;rank<towerTier;rank++)T.upgradeTower(tower);assert.equal(tower.level,towerTier);
  });
  const cost=initialGold-g.essence;
  g.hero.x=g.monument.x;g.hero.y=g.monument.y+100;
@@ -42,7 +49,7 @@ for(let level=1;level<=8;level++)for(const scenario of scenarios){
  assert.ok(['gameover','levelcomplete'].includes(T.state),'run reaches a real terminal result within 30 simulated minutes');
  results.push({level,scenario:scenario.name,fixtureBudget:initialGold,loadoutCost:cost,result:T.state,wave:g.wave-P.chapter(level).firstWave+1,simulatedSeconds:Math.round(g.elapsed*100)/100,kills:g.kills,heroHp:Math.round(g.hero.hp*100)/100,monumentHp:Math.round(g.monument.hp*100)/100,bossWaves:[...bossWaves],maxActive,maxRetained,maxEnemies});
 }
-const output={seed:'constant 0.5',scope:'stationary hero; 600 essence and four tier-3 towers at chapter start; natural damage, spawns and loss; not normal campaign wins or complete balance acceptance',results};
+const output={seed:'constant 0.5',scope:endgame?'stationary hero; four tier-5 towers in authored final boss waves; controlled essence; natural damage and spawns':'stationary hero; 600 essence and four tier-3 towers at chapter start; natural damage, spawns and loss; not normal campaign wins or complete balance acceptance',results};
 if(process.env.TD2_BARRACKS_RUNS_OUT)fs.writeFileSync(process.env.TD2_BARRACKS_RUNS_OUT,JSON.stringify(output,null,2));
 console.log(JSON.stringify(output,null,2));
 `;

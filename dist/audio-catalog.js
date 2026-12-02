@@ -31,7 +31,9 @@
     if (!rates || !['shot', 'impact', 'recruit'].includes(event)) return false;
     const rank = Math.min(5, Math.max(1, Math.trunc(tier) || 1));
     const stem = `towers/${kind}-${event}`;
-    audio.play(stem, [stem + '.mp3', stem + '-b.mp3'], {
+    const files = [stem + '.mp3', stem + '-b.mp3'];
+    if (kind === 'barracks' && event === 'impact') files.push('towers/barracks-shot.mp3','towers/barracks-shot-b.mp3');
+    audio.play(stem, files, {
       cooldown: kind === 'barracks' && event === 'recruit' ? .5 : .08,
       rate: rates[rank - 1], tone: 5100 + (rank - 1) * (kind === 'cannon' ? -430 : 740),
       level: event === 'impact' ? .52 : .56
@@ -48,11 +50,11 @@
     const group = boss ? (unit.type === 'uprooted' ? 'uprooted' : 'besieger') :
       (unit.flying ? 'air' : enemyGroups[unit.type]);
     if (!group || !['attack', 'hit', 'death', 'spawn', 'warning', 'phase'].includes(event)) return false;
-    if (boss && event === 'hit') return false;
     const stem = `${boss ? 'bosses' : 'enemies'}/${group}-${event}`;
-    const critical = boss && event !== 'attack';
-    audio.play(stem, [stem + '.mp3'], {
-      priority: critical ? 2 : 0,
+    const file = boss && event === 'hit' ? `enemies/${unit.type === 'uprooted' ? 'spectral' : 'armored'}-hit.mp3` : stem + '.mp3';
+    const critical = boss && event !== 'attack' && event !== 'hit';
+    audio.play(stem, [file], {
+      priority: event === 'warning' || (boss && event === 'spawn') ? 3 : critical ? 2 : 0,
       cooldown: critical ? .22 : event === 'hit' ? .18 : .12,
       level: critical ? .85 : boss ? .7 : .41
     }, fallback);

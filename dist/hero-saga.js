@@ -217,6 +217,7 @@
   }
   function unleash() {
     const h=getHero();if(api.getState()!=='playing'||h.soul<100)return false;
+    let abilitySound='ability';
     h.soul=0;h.invuln=Math.max(h.invuln,1.1);const power=h.equipment.relic==='bell'?1.4:1;
     if(h.equipment.relic==='lantern')h.hp=Math.min(h.maxHp,h.hp+25);
     if((api.getCharacter?.()||h.character)==='marcel'){
@@ -230,11 +231,11 @@
     }else{
       // Kim retains her existing close-range Seelenruf until her own skill review.
       pulse={x:h.x,y:h.y,life:.8,max:.8,radius:270};
-      for(const enemy of api.getGame().enemies){if(!enemy.dead&&distance(h,enemy)<270)api.hurtEnemy(enemy,(70+h.damage*2)*power);}
+      for(const enemy of api.getGame().enemies){if(!enemy.dead&&distance(h,enemy)<270){api.hurtEnemy(enemy,(70+h.damage*2)*power);abilitySound='burst';}}
     }
     const count=h.equipment.weapon==='echo'?5:3;
     echoes=Array.from({length:count},(_,i)=>({angle:i*Math.PI*2/count,life:5,fire:.3+i*.14}));
-    say('ultimate');api.spark(h.x,h.y,'#96ffdf',32);globalThis.DenkmalCombatFX?.heroSfx?.(h.character,'ability');api.updateUI();return true;
+    say('ultimate');api.spark(h.x,h.y,'#96ffdf',32);globalThis.DenkmalCombatFX?.heroSfx?.(h.character,abilitySound);api.updateUI();return true;
   }
   function directionFromFace(face,fallback='down') {
     const x=face?.x||0,y=face?.y||0;

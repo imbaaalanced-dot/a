@@ -24,8 +24,9 @@
   let context, master, buses, fallback, paused = false, hidden = false, resume, suspension;
   let duckUntil = 0, speech = false, spokenVoice, voiceRequest = 0;
   let loads = 0, failures = 0, peak = 0, dropped = 0, loading = 0, loadPeak = 0, decodedBytes = 0;
-  let fallbackVoiceCount = () => 0;
-  const voiceLimit = priority => priority >= 2 ? 12 : priority === 1 ? 10 : 8;
+  let fallbackVoiceCount = () => 0, stopFallbackVoices = () => {};
+  const effectLimits = [8, 10, 11, 12];
+  const voiceLimit = priority => effectLimits[Math.max(0, Math.min(3, priority | 0))];
   function allowsFallback(priority) {
     return !hidden && !paused && !volumes.muted && voices.size + fallbackVoiceCount() < voiceLimit(priority);
   }
@@ -61,7 +62,12 @@
     if (key === 'music' || key === 'ambient') syncTrack(key);
   }
   function mute(value, persist = true) {
+    if (volumes.muted === !!value) {
+      if (persist) save();
+      return;
+    }
     volumes.muted = !!value;
+    if (volumes.muted) stopFallbackVoices();
     mix();
     if (persist) save();
     if (!volumes.muted) { drainLoads(); syncTracks(); }
@@ -318,13 +324,16 @@
   function pause(value) {
     paused = !!value;
     mix();
-    if (paused) for (const voice of voices) { if (voice.bus !== 'ui') stop(voice); }
-    else syncTracks();
+    if (paused) {
+      stopFallbackVoices();
+      for (const voice of voices) if (voice.bus !== 'ui') stop(voice);
+    } else syncTracks();
   }
   function setHidden(value) {
     hidden = !!value;
     mix();
     if (hidden) {
+      stopFallbackVoices();
       stopSpeech();
       for (const voice of voices) stop(voice);
       if (context && !suspension) {
@@ -340,7 +349,7 @@
   globalThis.DenkmalAudio = {
     unlock, play, preload, setVolume, mute, pause, setHidden, setTrack, setSpeech, speak, stopSpeech,
     hasSavedMix: () => hasMix, allowsFallback, reportFallbackVoice,
-    trackFallbackVoices: getter => { fallbackVoiceCount = getter; },
+    trackFallbackVoices: (count, stop) => { fallbackVoiceCount = count; stopFallbackVoices = stop; },
     settings: () => ({ ...volumes }),
     context: () => context,
     fallback: () => fallback,

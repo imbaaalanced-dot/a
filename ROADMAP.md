@@ -27,6 +27,8 @@ Festgelegt durch den Projektinhaber am 30.11.2026, Statuspräzisierung am 01.12.
 
 Status ist eine Bestandsaufnahme zur Festlegung, keine Behauptung über bestandene Tests. Aktuelle PRs, CI und Release-Tags bei jedem Arbeitsbeginn verifizieren. Bereits integrierte Änderungen werden nicht erneut implementiert.
 
+Die Zuordnung und Prüfung der Audioarbeiten von v0.92 bis v0.99 steht im [Audio-Arbeitsplan](docs/AUDIO-ROADMAP.md).
+
 ## Verbindlicher Entwicklungsprozess
 
 1. GitHub-Stand, offene PRs, aktuelle Version und Abhängigkeiten prüfen.

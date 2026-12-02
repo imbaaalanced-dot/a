@@ -752,3 +752,5 @@ check('Tier and stat purchases commute and all five tower families reach V',()=>
   }
 });
 console.log('Tower specializations passed');
+
+require('./audio-catalog.test.cjs');
