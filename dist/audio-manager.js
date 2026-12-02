@@ -19,7 +19,7 @@
   const clips = new Map(), voices = new Set(), lastPlayed = new Map(), picks = new Map();
   const tracks = new Map(), trackRequests = new Map(), tails = new Set();
   let context, master, buses, fallback, paused = false, hidden = false, resume;
-  let duckUntil = 0, speech = false;
+  let duckUntil = 0, speech = false, spokenVoice, voiceRequest = 0;
   let loads = 0, failures = 0, peak = 0, dropped = 0;
 
   function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
@@ -186,9 +186,10 @@
     voice.source.disconnect();
     voice.output.disconnect();
     voice.filter?.disconnect();
+    voice.onFinish?.();
   }
   function play(key, files, options = {}, synth) {
-    const { bus = 'sfx', priority = 0, cooldown = 0, rate = 1, tone, level = .65 } = options;
+    const { bus = 'sfx', priority = 0, cooldown = 0, rate = 1, tone, level = .65, onFinish } = options;
     if (!context || context.state !== 'running' || hidden || volumes.muted || !volumes.master ||
         !volumes[bus === 'ui' ? 'sfx' : bus] || (paused && bus !== 'ui')) return;
     const now = context.currentTime;
@@ -218,12 +219,33 @@
         source.connect(filter).connect(output);
       } else source.connect(output);
       output.connect(buses[bus]);
-      const voice = { source, output, filter, priority, bus };
+      const voice = { source, output, filter, priority, bus, onFinish };
       voices.add(voice);
       peak = Math.max(peak, voices.size);
       source.onended = () => finish(voice);
-      try { source.start(); } catch { finish(voice); synth?.(); }
+      try { source.start(); return voice; } catch { finish(voice); synth?.(); }
     } catch { synth?.(); }
+  }
+  function stopSpeech() {
+    voiceRequest++;
+    if (spokenVoice) stop(spokenVoice);
+    spokenVoice = null;
+    setSpeech(false);
+  }
+  function speak(file, onFailure, onEnd) {
+    if (!context || volumes.muted || hidden || paused) return false;
+    const record = load(file);
+    if (!record) return false;
+    const request = ++voiceRequest;
+    record.pending.then(() => {
+      if (request !== voiceRequest) return;
+      spokenVoice = play(file, [file], {
+        bus: 'voices', priority: 2, level: .87, onFinish: () => { spokenVoice = null; setSpeech(false); if (request === voiceRequest) onEnd?.(); }
+      });
+      if (spokenVoice) setSpeech(true);
+      else onFailure?.();
+    });
+    return true;
   }
   function pause(value) {
     paused = !!value;
@@ -235,13 +257,14 @@
     hidden = !!value;
     mix();
     if (hidden) {
+      stopSpeech();
       for (const voice of voices) stop(voice);
       if (context?.state === 'running') context.suspend().catch(() => {});
     } else if (context) unlock();
   }
 
   globalThis.DenkmalAudio = {
-    unlock, play, preload, setVolume, mute, pause, setHidden, setTrack, setSpeech,
+    unlock, play, preload, setVolume, mute, pause, setHidden, setTrack, setSpeech, speak, stopSpeech,
     hasSavedMix: () => hasMix,
     settings: () => ({ ...volumes }),
     context: () => context,

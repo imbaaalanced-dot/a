@@ -78,7 +78,7 @@
   /* 2026-11-22: intro/chapter2/ending/lowhp lines were reworded; their recorded
      clips would no longer match the text, so they use the TTS fallback until new
      clips exist. chapter3 and ultimate are unchanged and keep their recordings. */
-  const VOICE_CLIPS={intro:'',chapter2:'',chapter3:'assets/hero/voice/chapter3.mp3?v=voice-saga-20261119',ending:'',ultimate:'assets/hero/voice/ultimate.mp3?v=voice-saga-20261119',lowhp:'',portal1:'',portal2:'',portal3:'',portalBoss:''};
+  const VOICE_CLIPS={intro:'',chapter2:'',chapter3:'heroes/voice/chapter3.mp3',ending:'',ultimate:'heroes/voice/ultimate.mp3',lowhp:'',portal1:'',portal2:'',portal3:'',portalBoss:''};
   const VOICE_PRIORITY={intro:3,chapter2:3,chapter3:3,ending:3,ultimate:2,lowhp:1,record:2,bossnear:2,portalsecure:2,portal1:3,portal2:3,portal3:3,portalBoss:3};
   // Chronik-Pacing: Meilenstein-Stimmen hoechstens alle 30 s, nie in Story-Situationen.
   const CHRONIK_IDS={record:1,bossnear:1,portalsecure:1},CHRONIK_COOLDOWN_MS=30000;
@@ -98,7 +98,7 @@
   }
   function stopVoice() {
     voiceGeneration++;
-    globalThis.DenkmalAudio?.setSpeech(false);
+    globalThis.DenkmalAudio?.stopSpeech();
     if(currentAudio){currentAudio.pause();currentAudio=null;}
     currentVoice={id:null,priority:0};
     if(globalThis.speechSynthesis)globalThis.speechSynthesis.cancel();
@@ -118,10 +118,10 @@
     const utterance=new SpeechSynthesisUtterance(text);utterance.lang='de-DE';utterance.volume=globalThis.TD2_AUDIO_VOLUME??1;utterance.rate=.92;utterance.pitch=.85;
     const mixer=globalThis.DenkmalAudio;
     utterance.voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de')&&(!mixer||v.localService))||null;
-    if(mixer&&!utterance.voice)return;
+    if(mixer&&!utterance.voice){currentVoice={id:null,priority:0};return;}
     mixer?.setSpeech(true);
     const generation=voiceGeneration;
-    utterance.onend=utterance.onerror=()=>{if(generation===voiceGeneration)mixer?.setSpeech(false);};
+    utterance.onend=utterance.onerror=()=>{if(generation===voiceGeneration){currentVoice={id:null,priority:0};mixer?.setSpeech(false);}};
     speechSynthesis.speak(utterance);
   }
   function say(id, inStory=false) {
@@ -138,7 +138,8 @@
     try{
       const clipSrc=VOICE_CLIPS[id];
       if(!clipSrc){tts();return;}
-      const clip=new Audio(clipSrc);
+      if(globalThis.DenkmalAudio?.speak(clipSrc,tts,()=>{if(generation===voiceGeneration)currentVoice={id:null,priority:0};}))return;
+      const clip=new Audio('assets/audio/'+clipSrc);
       let handled=false;
       clip.volume=globalThis.TD2_AUDIO_VOLUME??1;clip.onended=()=>{if(currentAudio===clip){currentAudio=null;globalThis.DenkmalAudio?.setSpeech(false);}};
       globalThis.DenkmalAudio?.setSpeech(true);

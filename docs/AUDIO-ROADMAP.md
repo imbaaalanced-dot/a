@@ -22,3 +22,9 @@
 | v0.99 | Audio-Regressionen, Hörprüfung, Speicherdaten und HTTPS-Veröffentlichung abnehmen. | Pflicht-CI, Vollregression, technische und akustische Abnahme separat, öffentliche Revision verifizieren. |
 
 Laufzeitdateien liegen unter `dist/assets/audio/`. Das Spiel lädt sie bedarfsgerecht nach der ersten Nutzergeste. Bei fehlenden oder beschädigten Effekten spielt die vorhandene Synthese. Das Spieltempo der regulären Kampagne bleibt bei höchstens 2×. Ansturm liegt außerhalb des Arbeitsumfangs.
+
+## Assetproduktion und Herkunft
+
+`tools/make-td2-audio.py` rendert die neuen Klänge deterministisch aus gefiltertem Rauschen, Resonanzen und eigenen Tonfolgen. Kurze Effekte sind Mono-MP3s bei 24 kHz und 40 kbit/s. Musik und Atmosphäre verwenden Stereo-MP3 bei 24 kHz und 64 kbit/s. Die beiden schon freigegebenen Projektdialoge aus `f17bc41` sind für die neue Laufzeit kompakt kodiert. Das Inventar enthält genau die Dateien unter `dist/assets/audio/` einschließlich Herkunft und SHA-256. Die Originaldateien bleiben erhalten.
+
+Das Asset-Gate läuft mit `python3 tools/audit-td2-audio.py --decode`. Neue oder geänderte Dateien aktualisieren das Inventar über `--write`.

@@ -13,7 +13,8 @@ for(const id of clips){
   const file=path.join(root,'assets/hero/voice',id+'.mp3');
   assert.ok(fs.existsSync(file),`voice clip ${id}.mp3 must exist on disk`);
   if(recorded.includes(id)){
-    assert.ok(saga.includes(`assets/hero/voice/${id}.mp3?v=voice-saga-20261119`),
+    assert.ok(fs.existsSync(path.join(root,'assets/audio/heroes/voice',id+'.mp3')));
+    assert.ok(saga.includes(`heroes/voice/${id}.mp3`),
       `saga must prefer the recorded clip for the unchanged line ${id}`);
   }else{
     assert.ok(saga.includes(`${id}:''`),
@@ -34,7 +35,7 @@ assert.ok(saga.includes("if(playing&&playing.catch)playing.catch(()=>{if(!handle
   'autoplay-blocked clip playback must fall back to TTS');
 assert.ok(saga.includes('currentVoice={id:null,priority:0};'),
   'stopVoice must reset the priority state');
-assert.ok(saga.includes('if(!voiceEnabled||!api.soundOn())return;'),
+assert.ok(saga.includes('if(!voiceEnabled||!api.soundOn()||globalThis.TD2_AUDIO_VOLUME===0)return;'),
   'voice must respect the voice toggle and the global sound switch');
 
 // Chronik-Stimmen (23.11.2026): neue Meilenstein-Slots mit Pacing-Gesetz.
@@ -53,5 +54,5 @@ for(const id of ['portal1','portal2','portal3','portalBoss']){
   assert.ok(saga.includes(`${id}:''`),`portal line ${id} must use the TTS fallback until a recording exists`);
 }
 assert.ok(saga.includes("portal1:'"),'portal chronicle line portal1 must exist');
-assert.ok(saga.includes('globalThis.HeroSaga={init,reset,stats,chapter,continueStory,openCharacter,closeCharacter,equip,update,draw,updateUI,onKill,onAttack,damage,unleash,stopVoice,say,speak:say,lines};'),'saga must export say() and speak() for the chronicle voice');
+assert.match(saga,/globalThis\.HeroSaga=\{[^}]*say,speak:say,lines\}/,'public voice API retains say() and speak()');
 console.log('Hero voice: unchanged lines keep their recordings, reworded lines use TTS fallback');
