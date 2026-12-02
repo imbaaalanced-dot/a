@@ -16,7 +16,7 @@
   const cacheLimit=12;
   const maxConcurrentLoads=4;
   const retryDelayMs=10000;
-  const diagnostics={towerFallbacks:0,projectileFallbacks:0,drawErrors:0};
+  const diagnostics={projectileFallbacks:0,drawErrors:0};
   const debug=typeof URLSearchParams==='function'&&new URLSearchParams(globalThis.location?.search||'').get('td2Style2Debug')==='1';
   const level=n=>Math.max(1,Math.min(3,Math.floor(Number(n)||1)));
   // A projectile is prewarmed only when its request actually enters a cache.
@@ -26,14 +26,12 @@
     const match=url.match(/\/projectile_([a-z]+)_lv([1-3])\.webp/);
     if(match)prewarmedProjectiles.delete(`${match[1]}:${match[2]}`);
   }
-  const cleanupOverrides=new Set(['tower_cannon_lv1','projectile_mage_lv2']);
-  const cleanupPass3=new Set(['tower_bow_lv1','tower_bow_lv2','tower_bow_lv3','tower_cannon_lv2','tower_cannon_lv3','tower_mage_lv1','tower_mage_lv2','tower_mage_lv3','tower_boomerang_lv1','tower_boomerang_lv2','tower_boomerang_lv3']);
-  function get(kind,tier,type){
+  function get(kind,tier){
     if(!enabled||!kinds.has(kind))return null;
-    const id=`${type}_${kind}_lv${level(tier)}`;
-    const refreshed=type==='projectile'&&projectileRefresh&&refreshProjectiles.has(id);
+    const id=`projectile_${kind}_lv${level(tier)}`;
+    const refreshed=projectileRefresh&&refreshProjectiles.has(id);
     const url=refreshed?`assets/style2-reference-projectiles-v1/runtime-webp/projectiles/${id}.webp?v=reference-1`:
-      `assets/style2-user-towers-v4/runtime-webp/${type}s/${id}.webp?v=style2-v4`;
+      `assets/style2-user-towers-v4/runtime-webp/projectiles/${id}.webp?v=style2-v4`;
     const assets=globalThis.DenkmalAssets;
     if(assets?.retain&&assets?.ready){
       let current=known.get(url);
@@ -69,7 +67,7 @@
       // Independently releasable group per sprite, not an ever-growing group.
       current={group:'td2-user-tower:'+url,loading:true,failedAt:0};
       known.set(url,current);
-      if(type==='projectile')prewarmedProjectiles.add(warmKey(kind,tier));
+      prewarmedProjectiles.add(warmKey(kind,tier));
       try{
         Promise.resolve(assets.retain(current.group,[url])).then(
           ()=>{current.loading=false;},
@@ -92,7 +90,7 @@
       }
       entry={img:new Image(),ready:false,failed:false,failedAt:0};
       fallbackImages.set(url,entry);
-      if(type==='projectile')prewarmedProjectiles.add(warmKey(kind,tier));
+      prewarmedProjectiles.add(warmKey(kind,tier));
       entry.img.decoding='async';
       entry.img.onload=async()=>{
         try{if(typeof entry.img.decode==='function')await entry.img.decode();if(entry.img.naturalWidth>0)entry.ready=true;else{entry.failed=true;entry.failedAt=Date.now();}}
@@ -114,21 +112,14 @@
     }
     return null;
   }
-  function drawTower(ctx,kind,x,y,tier){
-    const img=get(kind,tier,'tower');
-    // Preserve first-shot visual quality, but only warm each projectile variant
-    // once rather than re-touching its image LRU for every tower every frame.
-    if(enabled&&kinds.has(kind)&&!prewarmedProjectiles.has(warmKey(kind,tier))){
-      get(kind,tier,'projectile');
-    }
-    if(!img){if(debug)diagnostics.towerFallbacks++;return false;}
-    const size=112,pivotY=488/512;
-    ctx.save();try{ctx.drawImage(img,x-size/2,y+13-size*pivotY,size,size);}catch{if(debug)diagnostics.drawErrors++;return false;}finally{ctx.restore();}
-    return true;
+  function warmProjectile(kind,tier){
+    if(kind==='rift'&&enabled&&globalThis.TD2RiftArt?.warm())return;
+    if(!prewarmedProjectiles.has(warmKey(kind,tier)))get(kind,tier);
   }
-  function drawProjectile(ctx,b,now=0){
+  function drawProjectile(ctx,b,now=0,low=false){
     if(!b)return false;
-    const img=get(b.kind,b.level,'projectile');if(!img){if(debug)diagnostics.projectileFallbacks++;return false;}
+    if(enabled&&b.kind==='rift'&&!b.heroShot&&globalThis.TD2RiftArt?.projectile(ctx,b,low))return true;
+    const img=get(b.kind,b.level);if(!img){if(debug)diagnostics.projectileFallbacks++;return false;}
     const tier=level(b.level),refreshed=projectileRefresh&&refreshProjectiles.has(`projectile_${b.kind}_lv${tier}`);
     const size=[52,60,68][tier-1]*(refreshed?0.82:1);
     // Match each elongated source sprite's axis before applying velocity.
@@ -144,6 +135,7 @@
     if(!enabled||!p||!kinds.has(p.kind))return false;
     const max=Number(p.max),life=Number(p.life);
     if(!(max>0)||!Number.isFinite(life))return false;
+    if(p.kind==='rift'&&globalThis.TD2RiftArt?.impact(ctx,p))return true;
     if(globalThis.Style2ImpactsV4?.draw?.(ctx,p))return true;
     const t=Math.max(0,Math.min(1,1-life/max)),fade=1-t;
     const tier=level(p.level),reduced=!!p.reduced,turn=Math.PI*2;
@@ -216,5 +208,5 @@
       return false;
     }finally{ctx.restore();}
   }
-  globalThis.UserStyle2Towers={enabled,drawTower,drawProjectile,drawImpact,getDiagnostics:()=>({enabled,projectileRefresh,debug,...diagnostics,requested:known.size,managerPending:[...known.values()].filter(e=>e.loading).length,fallbackLoaded:[...fallbackImages.values()].filter(e=>e.ready).length,fallbackFailed:[...fallbackImages.values()].filter(e=>e.failed).length})};
+  globalThis.UserStyle2Towers={enabled,warmProjectile,drawProjectile,drawImpact,getDiagnostics:()=>({enabled,projectileRefresh,debug,...diagnostics,requested:known.size,managerPending:[...known.values()].filter(e=>e.loading).length,fallbackLoaded:[...fallbackImages.values()].filter(e=>e.ready).length,fallbackFailed:[...fallbackImages.values()].filter(e=>e.failed).length})};
 })();

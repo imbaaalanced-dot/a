@@ -39,28 +39,29 @@ const server=http.createServer((req,res)=>{
       await page.locator('#menuBackBtn').click();
       await page.locator('#menuHomeActions').waitFor({state:'visible'});
       const output=await page.evaluate(async()=>{
-        const kinds=['bow','cannon','mage','rift','boomerang'],urls=[];
-        for(const kind of kinds)for(let tier=1;tier<=3;tier++){
-          const id=`tower_${kind}_lv${tier}`;
-          urls.push(`assets/style2-user-towers-v4/runtime-webp/towers/${id}.webp?v=style2-v4`);
-        }
-        await DenkmalAssets.retain('canonical-style2-v4-browser-qa',urls);
+        const kinds=['bow','cannon','mage','rift','barracks'];
+        const projectileKinds=['bow','cannon','mage','rift','boomerang'];
         const canvas=document.createElement('canvas');canvas.width=180;canvas.height=180;
         const ctx=canvas.getContext('2d');let rendered=0;
-        for(const kind of kinds)for(let tier=1;tier<=3;tier++){
+        for(const kind of kinds)for(let tier=1;tier<=5;tier++){
           ctx.clearRect(0,0,180,180);
           // The Android-oriented adapter permits only a few concurrent image
           // loads. Wait for its bounded queue; a cold image is not a failure.
           const started=performance.now();
-          while(!UserStyle2Towers.drawTower(ctx,kind,90,120,tier)){
+          while(!TD2TowerArt.drawTower(ctx,kind,90,120,tier)){
             if(performance.now()-started>15000)throw Error(`canonical ${kind}/${tier} did not render within 15 s`);
             await new Promise(resolve=>setTimeout(resolve,35));
           }
           if(!ctx.getImageData(0,0,180,180).data.some((value,i)=>i%4===3&&value>16))throw Error(`blank ${kind}/${tier}`);
           rendered++;
         }
+        const warmStart=performance.now();
+        while(!TD2RiftArt.warm()){
+          if(performance.now()-warmStart>15000)throw Error('Rift shot atlas did not load within 15 s');
+          await new Promise(resolve=>setTimeout(resolve,35));
+        }
         let projectiles=0,impacts=0;
-        for(const kind of kinds)for(let tier=1;tier<=3;tier++){
+        for(const kind of projectileKinds)for(let tier=1;tier<=3;tier++){
           const bullet={kind,level:tier,x:90,y:90,vx:1,vy:0};
           const started=performance.now();
           while(!UserStyle2Towers.drawProjectile(ctx,bullet)){
@@ -78,6 +79,17 @@ const server=http.createServer((req,res)=>{
           const atlas=DenkmalAssets.ready(impactUrl);
           if(!atlas||atlas.naturalWidth!==768||atlas.naturalHeight!==384)throw Error(`invalid V4 ${kind} impact atlas`);
           impacts++;
+        }
+        const riftLayers=[
+          () => TD2RiftArt.projectile(ctx,{x:90,y:90,vx:100,vy:-40,level:5}),
+          () => TD2RiftArt.muzzle(ctx,{x:65,y:130,riftMuzzle:5,life:.07,max:.1}),
+          () => TD2RiftArt.impact(ctx,{x:90,y:90,level:5,life:.15,max:.3}),
+          () => TD2RiftArt.arc(ctx,{riftArc:[48,115,130,62],life:.13,max:.2}),
+        ];
+        for(const draw of riftLayers){
+          ctx.clearRect(0,0,180,180);
+          if(!draw()||!ctx.getImageData(0,0,180,180).data.some((v,i)=>i%4===3&&v>16))
+            throw Error('missing Rift effect in real canvas');
         }
         // Decode each V2 Marcel FX row in the real Canvas API. Mobile touch
         // uses the same atlas; no browser-only or asset-free mock passes here.
@@ -97,10 +109,10 @@ const server=http.createServer((req,res)=>{
           staffRows.push(pixels);
         }
         DenkmalTestHooks.startGame(1);HeroSaga.continueStory();
-        return {rendered,projectiles,impacts,staffRows,level:DenkmalTestHooks.getGame()?.level};
+        return {rendered,projectiles,impacts,staffRows,riftLayers:riftLayers.length,level:DenkmalTestHooks.getGame()?.level};
       });
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      assert.equal(output.rendered,15);
+      assert.equal(output.rendered,25);
       assert.equal(output.projectiles,15);
       assert.equal(output.impacts,15);
       assert.equal(output.staffRows.length,3,'all V2 rows render in real canvas');
@@ -109,9 +121,16 @@ const server=http.createServer((req,res)=>{
       await page.screenshot({path:path.join(screenshots,`${device}-gameplay.png`),fullPage:false,animations:'disabled',timeout:60000});
       const banned=/marcel-lantern-sprite|directional-v410\/(?:kim|marcel)[.-]|tower-boomerang-atlas|projectile-fx-v3\.svg|tower-(?:bow|cannon|mage|rift|boomerang)-(?:l[123]|infernal|ash)/i;
       assert.deepEqual(requests.filter(url=>banned.test(url)),[],'no competing hero/tower art fetched');
-      assert.equal(requests.filter(url=>/style2-user-towers-v4\/runtime-webp\/towers\//.test(url)).length,15,'all fifteen V4 tower tiers fetched');
+      const towerRequests=requests.filter(url=>url.includes('/assets/towers-v5/'));
+      assert.equal(towerRequests.length,25,'all five tiers of each of the five towers load once');
+      assert(towerRequests.every(url=>new URL(url).origin===new URL(page.url()).origin),'tower art must stay same-origin');
+      assert.deepEqual(requests.filter(url=>/runtime-webp\/towers\/|\/tuerme\/upgrade_stufen\//.test(url)),[],'retired tower bodies never load');
       // Cache eviction may re-request a URL; verify all distinct variants.
-      assert.equal(new Set(requests.filter(url=>/style2-user-towers-v4\/runtime-webp\/projectiles\//.test(url))).size,15,'all fifteen distinct V4 projectile tiers fetched');
+      assert.equal(new Set(requests.filter(url=>/style2-user-towers-v4\/runtime-webp\/projectiles\//.test(url))).size,12,'only twelve non-Rift V4 projectile tiers fetched');
+      assert.equal(output.riftLayers,4);
+      const riftFx=requests.filter(url=>url.includes('/assets/elemental/rift-shot-effects-v2.webp'));
+      assert.equal(riftFx.length,1,'Rift effects share one lazy texture');
+      assert.equal(new URL(riftFx[0]).origin,new URL(page.url()).origin);
       assert.equal(requests.filter(url=>/style2-user-towers-v4\/runtime-webp\/impact_/.test(url)).length,5,'one V4 impact atlas per family fetched');
       assert.deepEqual(errors,[],'no JavaScript exceptions');
       assert.deepEqual(missing,[],'no HTTP errors');

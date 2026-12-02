@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="portrait-patch.css?v=lesbarkeit-20261125" />
   <link rel="stylesheet" href="style2-ui-polish.css?v=ui-gold2" />
   <link rel="stylesheet" href="portal-ui.css?v=expansion2" />
-  <link rel="stylesheet" href="level-gallery.css?v=v095-campaign-nav-20261130b" />
+  <link rel="stylesheet" href="level-gallery.css?v=v095-menu-map-20261202c" />
   <link rel="stylesheet" href="portrait-avatars-v5.css?v=duo-v5a1" />
   <link rel="stylesheet" href="combat-hud-v2.css?v=tower-tier-093" />
   <link rel="stylesheet" href="style2-v5-ui-refinement.css?v=20261109a" />
@@ -237,6 +237,12 @@
             <p>Beute bleibt auch nach Niederlagen erhalten. Ausrüstung kannst du nur im Hauptmenü wechseln. Sichere deinen Spielstand regelmäßig über die Exportfunktion in der Rüstkammer. Beim Löschen der Browserdaten kann der lokale Fortschritt verloren gehen.</p>
           </div></details>
         </div>
+        <nav class="v095-bottom-nav" aria-label="Menü-Schnellnavigation">
+          <button type="button" data-menu-target="menuCampaignBtn"><span aria-hidden="true">⌖</span>Karte</button>
+          <button type="button" data-menu-target="collectionBtn"><span aria-hidden="true">▣</span>Inventar</button>
+          <button type="button" data-menu-target="menuHeroBtn" data-menu-journal><span aria-hidden="true">▤</span>Chronik</button>
+          <button type="button" data-menu-target="menuCharacterBtn"><span aria-hidden="true">♜</span>Helden</button>
+        </nav>
         <footer class="menu-footer"><span id="menuHeroName">MARCEL · DER BESCHÜTZER</span><span>BAUE. VERTEIDIGE. BEWAHRE.</span><span id="menuVersion" class="menu-version">V6 · ALPHA</span></footer>
       </div>
     </section>
@@ -359,17 +365,17 @@
   <script src="audio-manager.js?v=audio-099"></script>
   <script src="audio-catalog.js?v=audio-099"></script>
   <script src="hero-saga.js?v=voice-mix-099"></script>
-  <script src="combat-fx.js?v=audio-budget-099"></script>
+  <script src="combat-fx.js?v=rift-art-20261202"></script>
   <script src="style2-impact-atlas.js?v=fx-v3-refresh-20261122"></script>
   <script src="style2-impact-atlas-v4.js?v=fx-v3-20261122"></script>
-  <script src="style2-user-towers-v4.js?v=fx-v3-towers-20261122"></script>
-  <script src="style2-v6-towers.js?v=v6-candidate-fallback-099"></script>
+  <script src="rift-shot-art.js?v=rift-art-20261202"></script>
+  <script src="style2-user-towers-v4.js?v=rift-art-20261202"></script>
   <script src="enemy-art-v5.js?v=v5-cdn-20261127"></script>
   <script src="enemy-animations.js?v=v5-cdn-20261127"></script>
   <script src="ground-v3.js?v=lesbarkeit-20261125"></script>
   <script src="style2-maps.js?v=cold-start-20261113"></script>
   <script src="kirchende-combat.js?v=v400a5combined1"></script>
-  <script src="terrain-polish.js?v=tower-tier-093"></script>
+  <script src="terrain-polish.js?v=canonical-tower-art-20261202"></script>
   <script src="forest-crowns.js?v=style2-forest6b"></script>
   <script src="style2-environment-palette.js?v=v5-style2a1"></script>
   <script src="kirchende-art.js?v=style2-approaches-20261123"></script>
@@ -395,12 +401,28 @@
   <script src="portal-perks.js?v=portal1"></script>
   <script src="map-polish-v410.js?v=building-clearance-20261114"></script>
   <script src="touch-context-hud.js?v=v5hud2a1"></script>
-  <script src="tower-art-v5.js?v=style2-tower-art-20261202"></script>
-  <script src="barracks.js?v=tower-tier-093"></script>
+  <script src="tower-art-v5.js?v=rift-art-20261202"></script>
+  <script src="barracks.js?v=audio2-militia-20261202"></script>
   <script src="level-intro.js?v=levelintro2"></script>
-  <script src="game.js?v=audio-integrated-099"></script>
+  <script src="game.js?v=rift-art-20261202"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
-  <script src="level-gallery.js?v=v095-campaign-nav-20261130b"></script>
+  <script src="level-gallery.js?v=v095-menu-map-20261202c"></script>
+<script id="td2-v095-navigation">
+document.querySelector('.v095-bottom-nav').addEventListener('click',function(event){
+  const button=event.target.closest('button[data-menu-target]');
+  if(!button)return;
+  const target=document.getElementById(button.dataset.menuTarget);
+  if(!target||target.disabled)return;
+  if(button.hasAttribute('data-menu-journal')){
+    document.getElementById('menuCharacterBtn').click();
+    target.click();
+    document.getElementById('journalTab').click();
+  }else if(button.dataset.menuTarget==='collectionBtn'){
+    document.getElementById('menuCharacterBtn').click();
+    target.click();
+  }else target.click();
+});
+</script>
 <script id="td2-version-label">
 (function(){
   const version=document.querySelector('meta[name="application-version"]')?.content;

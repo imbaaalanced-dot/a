@@ -2,9 +2,13 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
-## Turmsystem und Audio 2.0 · Kandidat v0.92–v0.99
+## Unveröffentlicht
 
-- 25 Turmgebäude mit Stufen I bis V, drei Spezialisierungen, eigenen Kasernenwerten und begrenztem Mehrzielschaden.
+- Riftlanze I–V: lila Kristallspitzen und lokale Grafiken für Abschuss, Geschoss, Spur, Einschlag und Kettenblitz. Schaden, Radius, Reichweite, Tempo und Audio bleiben unverändert.
+
+## Audio 2.0 und Turmsystem · Testerbuild vom 02.12.2026
+
+- 25 lokale Turmgebäude mit Stufen I bis V, separaten Rangsternen, drei Spezialisierungen, eigenen Kasernenwerten und begrenztem Mehrzielschaden. Die Laufzeit nutzt den kanonischen Grafikbestand aus #490.
 - Eigene Kampfklänge für Marcel und Kim, fünf Turmtypen, sechs Gegnergruppen und zwei Bossfamilien.
 - 18 neu vertonte Spielereignisse, sechs Musikstücke für Menü, Bauphase, Kampf, Boss, Sieg und Niederlage sowie vier Klanglandschaften für acht Karten.
 - Gespeicherter Audio-Mixer, Gestenfreigabe, priorisierte Warnungen, lokaler Sample-Cache und prozeduraler Rückfallpfad.

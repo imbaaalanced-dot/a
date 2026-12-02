@@ -548,10 +548,9 @@ check('Persistent loot survives restart and inventory is read-only in a run',()=
   t.startGame();saga.continueStory();assert.equal(t.lootModel.profile.owned.length,before+1);assert.equal(t.game.hero.damage,damage);
 });
 check('Menu inventory permits equip and next run snapshots it',()=>{t.mainMenu();t.openInventory();assert.equal(t.state,'inventory');const i=bossReward();assert.equal(t.lootModel.equip(i.id,i.slot),true);t.closeInventory();assert.equal(t.state,'start');t.startGame();saga.continueStory();assert.ok(t.game.hero.loadout.some(x=>x.id===i.id));t.mainMenu();t.openInventory();t.lootModel.unequip(i.slot);const defaults={weapon:'starter-ember',armor:'starter-oath',amulet:'starter-lantern'};if(defaults[i.slot])t.lootModel.equip(defaults[i.slot],i.slot);t.closeInventory();});
-check('All five playable tower kinds have exactly three authored Style-2 sprites',()=>{
-  for(const kind of ['bow','cannon','mage','rift','boomerang'])for(let level=1;level<=3;level++){
-    const version=kind==='rift'?1:kind==='cannon'&&level===1?2:3;
-    const file=path.join(root,`assets/style2-user-towers-v${version}/runtime-webp/towers/tower_${kind}_lv${level}.webp`);
+check('All five playable types have five unique, same-origin building sprites',()=>{
+  for(const kind of ['bow','cannon','mage','rift','barracks'])for(let level=1;level<=5;level++){
+    const file=path.join(root,`assets/towers-v5/${kind}-${level}.webp`);
     assert.ok(fs.existsSync(file),`${kind} stage ${level} missing`);
   }
 });
@@ -754,3 +753,5 @@ check('Tier and stat purchases commute and all five tower families reach V',()=>
 console.log('Tower specializations passed');
 
 require('./audio-catalog.test.cjs');
+
+require('./rift-art.test.cjs');

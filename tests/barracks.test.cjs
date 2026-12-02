@@ -52,7 +52,7 @@ const ctx=new Proxy({drawImage(){draws++;}}, {get:(o,k)=>o[k]||(()=>{})});
 const unit=b.makeUnit({level:1,x:0,y:0},paths);unit.aliveTime=2;
 for(const mode of ['idle','walk','attack']){unit.mode=mode;draws=0;b.drawUnit(ctx,unit);assert.equal(draws,1);}
 unit.hitTime=.1;assert.equal(b.animation(unit),'hit');unit.hitTime=0;unit.hp=0;assert.equal(b.animation(unit),'death');
-draws=0;b.drawTower(ctx,{kind:'barracks',level:3,x:0,y:0});assert.equal(draws,1);
+assert.equal(b.drawTower,undefined,'the unit atlas does not render buildings');
 s.DenkmalAssets.ready=()=>null;draws=0;b.drawUnit(ctx,unit);assert.equal(draws,0,'no placeholder or duplicate art when atlas is loading');
 console.log('Barracks atlas rendering and state priority passed');
 // Squared-distance hot path must preserve the original nearest-target ordering.
@@ -68,36 +68,16 @@ assert.equal(b.aggroTarget({militia:[edge]},{x:89.999,y:0}),edge);
 console.log('Barracks: 500 seeded nearest-target cases and range boundaries passed');
 
 
-// The original VP8 building atlas has no alpha channel. Its dark surrounding
-// pixels must be removed once per building, without erasing the colored sprite.
-{
- const pixels=new Uint8ClampedArray(192*192*4);
- for(let i=0;i<192*192;i++){const at=i*4;pixels[at]=pixels[at+1]=pixels[at+2]=5;pixels[at+3]=255;}
- for(let y=65;y<120;y++)for(let x=60;x<134;x++){
-   const at=(y*192+x)*4;pixels[at]=172;pixels[at+1]=65;pixels[at+2]=39;
- }
- let allocations=0,output=null,painted=null;
- s.document={createElement(){allocations++;return {width:0,height:0,getContext(){return {
-   drawImage(){},getImageData(){return {data:pixels};},putImageData(frame){output=frame.data;}
- };}};}};
- const opaqueAtlas={};s.DenkmalAssets.ready=()=>opaqueAtlas;
- const dest={drawImage(...args){painted=args;}};
- b.drawTower(dest,{kind:'barracks',level:2,x:300,y:400});
- assert.equal(output[3],0,'outer opaque black is made transparent');
- const center=(90*192+90)*4;
- assert.equal(output[center+3],255,'painted building silhouette remains opaque');
- assert.equal(painted.length,5,'cutout is one regular cached image draw');
- b.drawTower(dest,{kind:'barracks',level:2,x:300,y:400});
- assert.equal(allocations,1,'cutout allocated only once per atlas and level');
-}
-console.log('Barracks building background alpha cutout and caching passed.');
-
-// Beta #330: barracks rank markers must be drawn after the barracks sprite,
-// matching the shared one-to-three-star presentation of the other towers.
-{
- const gameSource=readFileSync(path.join(__dirname,'../dist/game.js'),'utf8');
- assert.match(gameSource,/if\(t\.kind==='barracks'&&globalThis\.DenkmalBarracks\?\.drawTower\(ctx,t\)\)\{\s*globalThis\.DenkmalTerrain\?\.drawStars\(ctx,t\.x,t\.y,t\.level,lowFX\(\)\);\s*return;\s*\}/,
-   'barracks paint path draws stars for its current level, not an early return');
+// Active and newly recruited soldiers use the full IV and V gameplay profiles.
+for(const tier of [4,5]){
+ const owner={kind:'barracks',level:3,x:90,y:78,recruitCd:0};
+ const g={towers:[owner],enemies:[{x:100,y:0,r:10,hp:500,dead:false}],militia:[]};
+ b.update(g,1/60,{paths});const unit=g.militia[0];
+ owner.level=tier;owner.recruitCd=0;
+ for(let i=0;i<80;i++)b.update(g,1/60,{paths});
+ assert.ok(g.militia.length>=2,'higher-tier barracks continues recruiting');
+ assert.equal(unit.level,tier);
+ assert.ok(g.militia.every(u=>u.level===tier&&Number.isFinite(u.hp)&&u.hp>0));
 }
 
 // Beta #330: the active 96px Style-2 walk/attack atlas has an opaque dark

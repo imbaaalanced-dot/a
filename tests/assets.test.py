@@ -43,11 +43,10 @@ for name,limit in [('monument-photo-v2.webp',160000),('ground-photo-v2.webp',350
             assert image.getchannel('A').getextrema()[1]>=250,name
         print(f'{name}: decoded {image.size}, within mobile budget')
 
-# Generated elemental atlases: genuine alpha, clean cell borders and bounded download size.
+# Retained elemental projectile and impact atlases: alpha, gutters and size.
 elemental=root.parent/'elemental'
-for kind in ['mage','rift','bow','cannon','boomerang']:
-    for typ,cell,cols,rows in [('towers',512,3,1),('projectiles',128,3,1),('impacts',128,6,3)]:
-        if kind in ['bow','cannon','boomerang'] and typ!='towers':continue
+for kind in ['mage','rift']:
+    for typ,cell,cols,rows in [('projectiles',128,3,1),('impacts',128,6,3)]:
         asset=elemental/f'{kind}-{typ}-v1.webp'
         with Image.open(asset) as image:
             image.load()

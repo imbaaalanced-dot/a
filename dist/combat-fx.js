@@ -248,11 +248,11 @@
         game.particles.push({x:bullet.x,y:bullet.y,vx:(dirX*Math.cos(spread)-dirY*Math.sin(spread))*speed,vy:(dirX*Math.sin(spread)+dirY*Math.cos(spread))*speed,life,max:life,r:1.5+Math.random()*1.5,color:bullet.color,muzzle:true});
       }
       const flashLife = reduced ? .05 : .1;
-      push(game, {x:bullet.x,y:bullet.y,vx:0,vy:0,life:flashLife,max:flashLife,r:heavy?12:8,color:'#fff6df',flash:true});
+      push(game, {x:bullet.x,y:bullet.y,vx:0,vy:0,life:flashLife,max:flashLife,r:heavy?12:8,color:'#fff6df',flash:true,riftMuzzle:bullet.kind==='rift'&&!bullet.heroShot?(bullet.level||1):0,riftReduced:!!reduced});
     }
   }
   // Visible arc between chain-lightning targets so rift hits read as connected.
-  function bolt(game, from, to, color, reduced) {
+  function bolt(game, from, to, color, reduced, kind) {
     if (!from || !to) return;
     const steps = reduced ? 4 : 8;
     const dirX = to.x - from.x, dirY = to.y - from.y, len = Math.hypot(dirX, dirY) || 1;
@@ -260,7 +260,7 @@
       if (game.particles.length >= MAX_PARTICLES) return;
       const t = (i + Math.random() * .7) / steps;
       const life = .1 + Math.random() * .12;
-      game.particles.push({x:from.x+dirX*t+(Math.random()-.5)*14,y:from.y+dirY*t+(Math.random()-.5)*14,vx:dirX/len*30,vy:dirY/len*30,life,max:life,r:1.5+Math.random()*1.5,color,bolt:true});
+      game.particles.push({x:from.x+dirX*t+(Math.random()-.5)*14,y:from.y+dirY*t+(Math.random()-.5)*14,vx:dirX/len*30,vy:dirY/len*30,life,max:life,r:1.5+Math.random()*1.5,color,bolt:true,riftArc:i===0&&kind==='rift'&&!reduced?[from.x,from.y,to.x,to.y]:null});
     }
   }
   function damage(game,x,y,amount,{crit=false,reduced=false}={}) {
@@ -314,6 +314,8 @@
     // Hot path: called per particle per frame. Avoid save()/restore()
     // state-stack churn; restore only the fields each branch sets.
     if(!p)return false;
+    if(p.riftMuzzle&&globalThis.TD2RiftArt?.muzzle(ctx,p))return true;
+    if(p.riftArc&&globalThis.TD2RiftArt?.arc(ctx,p))return true;
     if(staffImpacts.has(p)&&drawStaffFrame(ctx,p.x,p.y,2,1-Math.max(0,p.life/p.max),0,36))return true;
     if(p.userStyle2Impact&&globalThis.UserStyle2Towers?.drawImpact?.(ctx,p))return true;
     const t=Math.max(0,Math.min(1,p.life/p.max));
