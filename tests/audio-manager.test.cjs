@@ -103,3 +103,15 @@ test('the most recent music scene wins over delayed downloads and stingers start
   await manager.unlock();
   assert.equal(sources.length, 1);
 });
+
+test('decode concurrency is bounded under cold-start combat bursts', async () => {
+  const { manager, requests } = setup(() => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) }));
+  await manager.unlock();
+  const files = Array.from({ length: 20 }, (_, i) => `combat/clip-${i}.mp3`);
+  const ready = manager.preload(files);
+  assert.equal(requests.length, 4);
+  await ready;
+  assert.equal(requests.length, 20);
+  assert.equal(manager.diagnostics().loadPeak, 4);
+  assert.equal(manager.diagnostics().decodedBytes, 20 * 2400 * 4);
+});

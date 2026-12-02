@@ -8,6 +8,8 @@
   const MAX_DAMAGE_TEXTS = 24, MAX_DAMAGE_TEXTS_REDUCED = 8;
   let audio, master, voices = 0, noiseBuffer = null;
   const lastSound = new Map();
+  const mixer = globalThis.DenkmalAudio;
+  mixer?.trackFallbackVoices?.(() => voices);
   // Compact, opt-in Marcel-only V2 FX atlas: 6 frames × 3 rows, 40 px per cell.
   // Loaded only when Marcel fires. Keep procedural effects for decode/HTTP failures.
   const STAFF_FX_FILE = 'assets/hero/marcel-staff-fx-v2-40.png?v=stafffx2';
@@ -56,7 +58,7 @@
   function mute(muted) { mutedState=!!muted; if (globalThis.DenkmalAudio) globalThis.DenkmalAudio.mute(mutedState, false); else if (master) master.gain.value = mutedState ? 0 : .65*volumeScale; }
   function setVolume(volume) { volumeScale=Math.max(0,Math.min(1,volume)); if (globalThis.DenkmalAudio) globalThis.DenkmalAudio.setVolume('master', volumeScale, false); else if (master&&!mutedState) master.gain.value=.65*volumeScale; }
   function sound(kind, impact, enabled) {
-    if (!enabled || !audio || audio.state !== 'running' || voices >= 8) return;
+    if (!enabled || !audio || audio.state !== 'running' || voices >= 8 || mixer?.allowsFallback?.(0) === false) return;
     const key = kind + (impact ? ':hit' : ':shot'), now = audio.currentTime;
     if (now - (lastSound.get(key) ?? -1) < .055) return;
     lastSound.set(key, now);
@@ -70,7 +72,7 @@
     gain.gain.setValueAtTime(.0001, now);
     gain.gain.exponentialRampToValueAtTime(heavy ? .16 : .045, now + .005);
     gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
-    osc.connect(gain).connect(master); voices++;
+    osc.connect(gain).connect(master); voices++;mixer?.reportFallbackVoice?.();
     osc.onended = () => { voices--; osc.disconnect(); gain.disconnect(); };
     osc.start(now); osc.stop(now + duration);
   }
@@ -96,7 +98,7 @@
     gain.gain.setValueAtTime(.0001, now + layer.at);
     gain.gain.exponentialRampToValueAtTime(layer.vol, now + layer.at + (layer.hit || .006));
     gain.gain.exponentialRampToValueAtTime(.0001, now + layer.at + layer.dur);
-    osc.connect(gain).connect(master); voices++;
+    osc.connect(gain).connect(master); voices++;mixer?.reportFallbackVoice?.();
     osc.onended = () => { voices--; osc.disconnect(); gain.disconnect(); };
     osc.start(now + layer.at); osc.stop(now + layer.at + layer.dur + .02);
   }
@@ -111,7 +113,7 @@
     gain.gain.setValueAtTime(.0001, now + layer.at);
     gain.gain.exponentialRampToValueAtTime(layer.vol, now + layer.at + (layer.hit || .004));
     gain.gain.exponentialRampToValueAtTime(.0001, now + layer.at + layer.dur);
-    src.connect(filter); filter.connect(gain); gain.connect(master); voices++;
+    src.connect(filter); filter.connect(gain); gain.connect(master); voices++;mixer?.reportFallbackVoice?.();
     src.onended = () => { voices--; src.disconnect(); filter.disconnect(); gain.disconnect(); };
     src.start(now + layer.at); src.stop(now + layer.at + layer.dur + .02);
   }
@@ -152,12 +154,13 @@
   function synth(name) {
     try {
       if (!audio || mutedState || voices >= 10 || audio.state !== 'running') return;
+      const priority = ['bossSpawn','bossLoot','defeat','victory','monumentHit'].includes(name) ? 2 : 1;
       const recipe = SFX[name];
       if (!recipe) return;
       const now = audio.currentTime;
       if (now - (lastSound.get(name) ?? -1) < (SFX_COOLDOWN[name] ?? .028)) return;
       lastSound.set(name, now);
-      for (const layer of recipe) { if (voices >= 10) break; if (layer.osc) sfxOsc(layer, now); else sfxNoise(layer, now); }
+      for (const layer of recipe) { if (voices >= 10 || mixer?.allowsFallback?.(priority) === false) break; if (layer.osc) sfxOsc(layer, now); else sfxNoise(layer, now); }
     } catch {}
   }
   // Under budget pressure the impact juice (rings, core flashes, bolts) evicts the
