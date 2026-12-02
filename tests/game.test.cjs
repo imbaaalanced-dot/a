@@ -211,7 +211,7 @@ check('Mobile canvas tap selects a pad, then builds only after tower choice',()=
   assert.equal(t.game.essence,75);
   const built=t.game.towers[0];t.game.hero.x=2800;t.game.hero.y=2800;
   tap(built);
-  assert.equal(choices.children.length,3,'occupied pad opens tower management');
+  assert.equal(choices.children.length,6,'occupied pad opens tower management with build and stat upgrades');
   choices.children.find(b=>b.textContent.startsWith('ZIEL')).onclick();
   assert.equal(built.targetMode,'strongest','tap actions target the selected tower even when hero is far away');
 });
@@ -384,8 +384,8 @@ check('Upgrade effectiveness does not snowball as rapidly',()=>{
   t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};
   t.selectTower('bow');t.buildTower();const tower=t.game.towers[0];
   t.upgradeTower();t.upgradeTower();assert.equal(tower.level,3);
-  assert.ok(Math.abs(tower.damage-12*1.32**2)<1e-9);
-  assert.ok(Math.abs(tower.fireRate-.50*.92**2)<1e-9);
+  assert.ok(Math.abs(tower.damage-12*1.22**2)<1e-9);
+  assert.ok(Math.abs(tower.fireRate-.50*.95**2)<1e-9);
 });
 check('Spawning ramps without arriving all at once',()=>{
   t.game.intermission=0;t.game.spawnTimer=0;t.update(.01);
@@ -716,8 +716,8 @@ check('Tower specializations: tier profiles, migration and distinct combat roles
   assert.equal(tower.tierProfile,level);
  }
  const old={kind:'rift',level:3};assert.equal(t.applyTowerTier(old),true,'restored legacy tower can receive tier profile');assert.equal(old.chainRange,132);
- const barracks={kind:'barracks',level:3};assert.equal(t.applyTowerTier(barracks),false,'barracks retains its separate militia progression');
- const retired={kind:'boomerang',level:2};assert.equal(t.applyTowerTier(retired),false,'retired boomerang remains on legacy progression');
+ const barracks={kind:'barracks',level:3};assert.equal(t.applyTowerTier(barracks),true,'barracks now participates in five-stage progression');
+ const retired={kind:'boomerang',level:2};assert.equal(t.applyTowerTier(retired),true,'legacy boomerang saves receive the five-stage profile');
  const mage={kind:'mage',level:3};t.applyTowerTier(mage);assert.equal(mage.slowSplash,46);assert.equal(mage.slowDuration,2.2);
  for(const level of [1,2,3]){
   const cannon={kind:'cannon',level};t.applyTowerTier(cannon);
