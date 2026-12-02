@@ -71,7 +71,7 @@ check('Thorn and lantern towers are no longer available',()=>{
   const previous=t.game.selectedTower;
   t.selectTower('boomerang');assert.equal(t.game.selectedTower,previous);
 });
-check('Boomerang tower upgrades give three distinct low-damage levels',()=>{
+check('Boomerang tower upgrades give five distinct low-damage levels',()=>{
   const h=t.game.hero;
   const tower={x:h.x+20,y:h.y,kind:'boomerang',level:1,spent:48,damage:8,
     fireRate:1.75,fireCd:0,range:265,targetMode:'first'};
@@ -80,8 +80,12 @@ check('Boomerang tower upgrades give three distinct low-damage levels',()=>{
   assert.equal(tower.range,285);assert.equal(tower.fireRate,1.65);
   t.upgradeTower();assert.equal(tower.level,3);assert.equal(tower.damage,14);
   assert.equal(tower.range,305);assert.equal(tower.fireRate,1.55);
-  t.upgradeTower();assert.equal(tower.level,3);
-  assert.equal(t.game.essence,215,'35 + 50 essence upgrades');
+  t.upgradeTower();assert.equal(tower.level,4);assert.equal(tower.damage,18);
+  assert.equal(tower.range,330);assert.equal(tower.fireRate,1.45);
+  t.upgradeTower();assert.equal(tower.level,5);assert.equal(tower.damage,23);
+  assert.equal(tower.range,360);assert.equal(tower.fireRate,1.35);
+  t.upgradeTower();assert.equal(tower.level,5);
+  assert.equal(t.game.essence,110,'20 + 35 + 55 + 80 essence upgrades');
 });
 check('A boomerang passes through every enemy, returns and hits each once per leg',()=>{
   const tower={x:1300,y:1350,kind:'boomerang',level:1,damage:8,fireCd:99,
