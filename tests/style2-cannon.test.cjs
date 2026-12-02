@@ -75,7 +75,7 @@ assert.ok(game.particles.length<=fx.MAX_PARTICLES,'cannon impacts respect the gl
 assert.ok(game.particles.every(p=>Number.isFinite(p.life)&&p.life===p.max),'particle lifecycle invariant stays intact');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 assert.doesNotMatch(html,/src="style2-cannon\.js/,'legacy cannon renderer is no longer loaded in the production game');
-assert.match(html,/combat-fx\.js\?v=particle-priority-20261122/);
+assert.match(html,/combat-fx\.js\?v=[a-z0-9-]+/);
 const gameplay=fs.readFileSync(path.join(root,'game.js'),'utf8');
 assert.match(gameplay,/TD2TowerArt\?\.drawTower\(ctx,t\.kind,t\.x,t\.y,t\.level\)/,'gameplay must pass the real cannon tier to the canonical renderer');
 assert.match(html,/src="tower-art-v5\.js\?v=[^"]+"/,'canonical renderer is loaded by the shipped page');

@@ -29,7 +29,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'goethestrasse.js'),'utf8'),sandb
 vm.runInContext(fs.readFileSync(path.join(root,'westhofen.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(root,'witten-heven.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(root,'hohensyburg.js'),'utf8'),sandbox);
-let source=fs.readFileSync(path.join(root,'game.js'),'utf8');source=source.replace(/\}\)\(\);\s*$/,`globalThis.test={lootModel,drawMonument,enemySpecs,applyTowerTier,towerTierProfiles,waveSize,enemyTypeForSpawn,waveComposition,wavePreview,wavePlan,applyWavePlan,targetModes,targetLabels,mainMenu,draw,drawTower,screenToWorld,towerTarget,projectileSynergy,updateEnemyPressure,bossPhaseLabel,placementPreview,threatIndicators,portraitLayout,zoomForMode,cameraLead,openingCameraBias,joystickVector,launchWave,simulationStepsPerFrame:typeof simulationStepsPerFrame==='function'?simulationStepsPerFrame:null,toggleSpeed:typeof toggleSpeed==='function'?toggleSpeed:null,startGame,update,spawnEnemy,shoot,selectTower,upgradeTower,sellTower,buildTower,towerPosition,placementError,buildContextActive,cycleTargetMode,pauseGame,resumeGame,dodge,resize,selectPerk,endWave,gameOver,hurtEnemy,nearest,segmentDistance,getPerks,openInventory,closeInventory,get zoom(){return zoom},get speedMultiplier(){return typeof speedMultiplier==='undefined'?1:speedMultiplier},get game(){return game},get state(){return state},get shake(){return shake},get hitStop(){return hitStop},set facing(v){facing=v},set moveIntent(v){moveIntent=v}};})();`);
+let source=fs.readFileSync(path.join(root,'game.js'),'utf8');source=source.replace(/\}\)\(\);\s*$/,`globalThis.test={lootModel,drawMonument,enemySpecs,applyTowerTier,towerTierProfiles,waveSize,enemyTypeForSpawn,waveComposition,wavePreview,wavePlan,applyWavePlan,targetModes,targetLabels,mainMenu,draw,drawTower,screenToWorld,towerTarget,projectileSynergy,updateEnemyPressure,bossPhaseLabel,placementPreview,threatIndicators,portraitLayout,zoomForMode,cameraLead,openingCameraBias,joystickVector,launchWave,simulationStepsPerFrame:typeof simulationStepsPerFrame==='function'?simulationStepsPerFrame:null,toggleSpeed:typeof toggleSpeed==='function'?toggleSpeed:null,startGame,update,spawnEnemy,shoot,selectTower,upgradeTower,upgradeTowerStat,sellTower,buildTower,towerPosition,placementError,buildContextActive,cycleTargetMode,pauseGame,resumeGame,dodge,resize,selectPerk,endWave,gameOver,hurtEnemy,nearest,segmentDistance,getPerks,openInventory,closeInventory,get zoom(){return zoom},get speedMultiplier(){return typeof speedMultiplier==='undefined'?1:speedMultiplier},get game(){return game},get state(){return state},get shake(){return shake},get hitStop(){return hitStop},set facing(v){facing=v},set moveIntent(v){moveIntent=v}};})();`);
 source=source.replace('lootModel,drawMonument,','lootModel,drawMonument,drawEnemy,');
 source=source.replace('lootModel,drawMonument,drawEnemy,','lootModel,completeLevel,drawMonument,drawEnemy,');
 vm.runInContext(source,sandbox);
@@ -727,4 +727,29 @@ check('Tower specializations: tier profiles, migration and distinct combat roles
   assert.equal(t.projectileSynergy(rift,{slow:0}).chainRange,rift.chainRange);
  }
 });
+check('Tier and stat purchases commute and all five tower families reach V',()=>{
+  const keys=['damage','range','fireRate','spent'];
+  for(const kind of ['bow','cannon','mage','rift','barracks']){
+    function build(reverse){
+      const slot=sandbox.DenkmalLevels.levels[1].slots[0];
+      t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};
+      t.game.essence=800;t.selectTower(kind);t.buildTower();
+      const tower=t.game.towers[0];
+      assert.equal(tower.level,1);
+      const specialize=()=>{ for(const stat of ['damage','range','speed']) assert.equal(t.upgradeTowerStat(tower,stat),true); };
+      if(reverse) specialize();
+      for(let level=2;level<=5;level++){
+        t.upgradeTower(tower);
+        assert.equal(tower.level,level);
+      }
+      if(!reverse) specialize();
+      const values=keys.map(key=>tower[key]);
+      t.sellTower(tower);
+      return values;
+    }
+    assert.deepEqual(build(true),build(false),kind+' stats follow the purchased ranks independent of order');
+  }
+});
 console.log('Tower specializations passed');
+
+require('./audio-catalog.test.cjs');

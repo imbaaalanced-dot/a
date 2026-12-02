@@ -78,7 +78,7 @@ assert.ok(scripts.indexOf('tower-art-v5.js')<scripts.indexOf('game.js'),'canonic
 for(const kind of kinds)for(let tier=1;tier<=5;tier++){
   assert.equal(runtime.TD2TowerArt.urlFor(kind,tier).split('?')[0],`assets/towers-v5/${kind}-${tier}.webp`);
 }
-assert.match(html,/combat-fx\.js\?v=particle-priority-20261122/);
+assert.match(html,/combat-fx\.js\?v=audio-budget-099/);
 const gameCode=fs.readFileSync(path.join(root,'game.js'),'utf8');
 assert.match(gameCode,/TD2TowerArt\?\.drawTower\(ctx,t\.kind,t\.x,t\.y,t\.level\)/,'canonical tower renderer integrated with the actual tier');
 assert.match(gameCode,/location\?\.pathname\?\.includes\('\/v4-style2-towers\/'\)/,'test-only campaign preview path');
