@@ -149,3 +149,20 @@ for(const level of [4,5]){
  assert.equal(recruit.level,level,'recruit retains tier');
  assert.ok(recruit.maxHp>b.LEVELS[level-1].hp,'recruit improves its previous tier');
 }
+
+{
+ const tower={kind:'barracks',level:5,x:90,y:78,recruitCd:100,upgrades:{damage:0,range:0,speed:0}};
+ const ally=b.makeUnit(tower,[]);
+ Object.assign(ally,{x:82,aliveTime:2});
+ const enemy={x:167,y:78,r:10};
+ const fixture={towers:[tower],militia:[ally],enemies:[enemy]};
+ const hits=[];
+ const options={hurtEnemy:(target,damage)=>hits.push({target,damage})};
+ b.update(fixture,.01,options);
+ assert.equal(hits.length,0,'untrained guard cannot hit beyond its melee reach');
+ ally.x=82;
+ tower.upgrades={damage:1,range:1,speed:1};
+ b.update(fixture,.01,options);
+ assert.deepEqual(hits,[{target:enemy,damage:b.LEVELS[5].damage*1.12}]);
+ assert.equal(ally.attackCd,b.LEVELS[5].cooldown*.94,'speed rank reduces the militia attack cooldown');
+}

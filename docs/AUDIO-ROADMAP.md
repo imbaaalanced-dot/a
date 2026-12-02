@@ -28,3 +28,16 @@ Laufzeitdateien liegen unter `dist/assets/audio/`. Das Spiel lädt sie bedarfsge
 `tools/make-td2-audio.py` rendert die neuen Klänge deterministisch aus gefiltertem Rauschen, Resonanzen und eigenen Tonfolgen. Kurze Effekte sind Mono-MP3s bei 24 kHz und 40 kbit/s. Musik und Atmosphäre verwenden Stereo-MP3 bei 24 kHz und 64 kbit/s. Die beiden schon freigegebenen Projektdialoge aus `f17bc41` sind für die neue Laufzeit kompakt kodiert. Das Inventar enthält genau die Dateien unter `dist/assets/audio/` einschließlich Herkunft und SHA-256. Die Originaldateien bleiben erhalten.
 
 Das Asset-Gate läuft mit `python3 tools/audit-td2-audio.py --decode`. Neue oder geänderte Dateien aktualisieren das Inventar über `--write`.
+
+## Nachprüfung mit aktiver Steuerung
+
+`TD2_BALANCE_SEEDS=23 node tools/verify-campaign-balance.cjs` spielt acht Kapitel mit drei Turmaufstellungen pro Karte durch. Die Simulation nutzt Joystickbewegung, Ausweichen, Seelenruf, die regulären Startressourcen und verdiente Essenz. Die Karte wird zu Beginn im isolierten Test geladen. Der taktische Algorithmus wählt Bauplätze und Perks. Die Ergebnisse sind reproduzierbare Vergleiche für diese Aufstellungen.
+
+| Stand | Läufe | Kapitelabschlüsse | Spielniederlagen | Laufzeitfehler |
+| --- | ---: | ---: | ---: | ---: |
+| `main` `d71dac8` mit `TD2_BALANCE_REF=d71dac8` | 24 | 11 | 0 | 13 |
+| Kumulativer Audio-/Turmkandidat `8ba37d7` | 24 | 19 | 5 | 0 |
+
+Die 13 Fehler auf `main` entstanden in Kasernenläufen. Turmstufe IV beziehungsweise V wurde auf aktive Miliz übertragen, obwohl der alte Kasernen-Katalog nur Stufe I bis III enthielt. Der Kandidat hat Werte und einen gültigen Animationspfad für alle fünf Stufen. Node prüft die tatsächliche Reichweite, den Angriffsschaden und den Cooldown der drei Kasernen-Spezialisierungen. Chromium prüft den Kauf bis Stufe V, die drei Spezialisierungen, 30 Einheitenzustände und den 80-Prozent-Verkauf im Desktop-, Touch-Hoch- und Querformat.
+
+**Offene Balanceprüfung.** Auf der Hohensyburg erreichte mit Seed 23 keine der drei Aufstellungen im Kandidaten den Abschluss. Der reine Fernkampfaufbau erreichte auf `main` den Abschluss und im Kandidaten Welle 10. Separate Versuche mit mehr Rift-Schaden, höheren direkten Turmwerten, günstigeren späten Ausbauten und zusätzlicher Flugabwehr lieferten in diesem Szenario Fortschritte bis Welle 20 bei einer Niederlage. Die Versuchsparameter sind unveröffentlicht. Das Kapitel bleibt für die Balance-Abnahme offen.
