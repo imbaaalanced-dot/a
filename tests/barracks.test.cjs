@@ -68,7 +68,7 @@ assert.equal(b.aggroTarget({militia:[edge]},{x:89.999,y:0}),edge);
 console.log('Barracks: 500 seeded nearest-target cases and range boundaries passed');
 
 
-// Building tiers IV and V still use healthy, level III recruits.
+// Active and newly recruited soldiers use the full IV and V gameplay profiles.
 for(const tier of [4,5]){
  const owner={kind:'barracks',level:3,x:90,y:78,recruitCd:0};
  const g={towers:[owner],enemies:[{x:100,y:0,r:10,hp:500,dead:false}],militia:[]};
@@ -76,8 +76,8 @@ for(const tier of [4,5]){
  owner.level=tier;owner.recruitCd=0;
  for(let i=0;i<80;i++)b.update(g,1/60,{paths});
  assert.ok(g.militia.length>=2,'higher-tier barracks continues recruiting');
- assert.equal(unit.level,3);
- assert.ok(g.militia.every(u=>u.level===3&&Number.isFinite(u.hp)&&u.hp>0));
+ assert.equal(unit.level,tier);
+ assert.ok(g.militia.every(u=>u.level===tier&&Number.isFinite(u.hp)&&u.hp>0));
 }
 
 // Beta #330: the active 96px Style-2 walk/attack atlas has an opaque dark
@@ -123,3 +123,26 @@ for(const tier of [4,5]){
  assert.equal(calls.at(-1).length,9,'already transparent source uses the original atlas crop');
 }
 console.log('Barracks Style-2 unit matte removal, per-frame cache and native-alpha fallback passed.');
+
+for(const level of [4,5]){
+ const recruit=b.makeUnit({kind:'barracks',level,x:90,y:78},[]);
+ assert.equal(recruit.level,level,'recruit retains tier');
+ assert.ok(recruit.maxHp>b.LEVELS[level-1].hp,'recruit improves its previous tier');
+}
+
+{
+ const tower={kind:'barracks',level:5,x:90,y:78,recruitCd:100,upgrades:{damage:0,range:0,speed:0}};
+ const ally=b.makeUnit(tower,[]);
+ Object.assign(ally,{x:82,aliveTime:2});
+ const enemy={x:167,y:78,r:10};
+ const fixture={towers:[tower],militia:[ally],enemies:[enemy]};
+ const hits=[];
+ const options={hurtEnemy:(target,damage)=>hits.push({target,damage})};
+ b.update(fixture,.01,options);
+ assert.equal(hits.length,0,'untrained guard cannot hit beyond its melee reach');
+ ally.x=82;
+ tower.upgrades={damage:1,range:1,speed:1};
+ b.update(fixture,.01,options);
+ assert.deepEqual(hits,[{target:enemy,damage:b.LEVELS[5].damage*1.12}]);
+ assert.equal(ally.attackCd,b.LEVELS[5].cooldown*.94,'speed rank reduces the militia attack cooldown');
+}

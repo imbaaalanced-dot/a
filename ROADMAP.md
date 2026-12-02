@@ -15,7 +15,7 @@ Festgelegt durch den Projektinhaber am 30.11.2026, Statuspräzisierung am 01.12.
 | v0.90 | Konsolidierung GitHub/GitLab | Quellstände, offene Patches und Assets vergleichen; verlustfrei integrieren oder Abweichungen dokumentieren; GitHub als einzige aktive Quelle festlegen; CI und veröffentlichten Build verifizieren. | **NO-GO:** `release/v0.90` angelegt, Kapiteltransfer und Audits dort vorbereitet; aktuelle GitLab-Parität, PR-CI und Veröffentlichung offen |
 | v0.91 | Leveldesign und Entwicklermodus | Heven/Level 8, Kartenreferenzen, Laufwege, Bauplätze, Kollisionen und Touch prüfen. Developer-Panel mit Wellenauswahl, Boss, Ressourcen, Heilung, Seelenruf und optionalen isolierten Itemdrops; keine Änderung normaler Spielstände. | Vorbereitende Level-/Grafikarbeit bereits in `main`; formale Versionsfreigabe erst nach v0.90 |
 | v0.92 | Helden und Animationen | Marcel mit Zauberstab, Kim mit Bogen; Lauf-, Angriffs- und Trefferanimationen, Perspektive, Alpha, Pivots, Ausrüstung und Runtime-Ladepfade abnehmen. | Geplant |
-| v0.93 | Türme und Gameplay-Balance | Fünf aktive Türme (Bogen, Kanone, Magie/Frost, Riftlanze, Kaserne) mit je fünf Stufen; Kosten, Reichweite, Schaden, Angriffstempo, Spezialeffekte, Frost-Kombos und Ressourcenökonomie mit reproduzierbaren Simulationen prüfen. | Geplant |
+| v0.93 | Türme und Gameplay-Balance | Fünf aktive Türme (Bogen, Kanone, Magie/Frost, Riftlanze, Kaserne) mit je fünf Stufen (25 Ausbaustufen); individuelle Schadens-, Reichweiten- und Tempoupgrades, Turm-Sounds, Kosten, Reichweite, Schaden, Angriffstempo, Spezialeffekte, Frost-Kombos und Ressourcenökonomie mit reproduzierbaren Simulationen prüfen. | Geplant |
 | v0.94 | Gegner und Bosskämpfe | Gegnerarten, Animationen, Laufwege, Angriffe, Bossphasen, Trefferfeedback und reguläre Drop-Logik regressionsprüfen. | Geplant; nicht integrierter Boss-FX-Bestand bleibt laut [Branch-Audit](BRANCH-AUDIT.md) für diese Version reserviert |
 | v0.95 | Hauptmenü und Benutzeroberfläche | Hauptmenü, Ladebildschirm, HUD, Inventar und Touch im Hochformat konsistent und verständlich; echte Gameplay-Screenshots und README aktualisieren. | Geplant; vorbereitende Kampagnennavigation aus PR #478 bereits in `main`, formale Versionsfreigabe bleibt offen |
 | v0.96 | Grafikoptimierung und Cloudinary | Asset-Manifest, CDN, WebP, Duplikate, Transparenz, Atlanten, Lazy Loading, Cache, lokale Fallbacks und Offlineverhalten prüfen; Originale erhalten; Vorher/Nachher messen. | Geplant |
@@ -26,6 +26,10 @@ Festgelegt durch den Projektinhaber am 30.11.2026, Statuspräzisierung am 01.12.
 | v1.00 | Offizielle Veröffentlichung | Öffentliche Beta abgenommen, keine offenen P0/P1-Releaseblocker, vollständige relevante Regressionen bestanden, Release Notes und finaler HTTPS-Build verifiziert. | Geplant |
 
 Status ist eine Bestandsaufnahme zur Festlegung, keine Behauptung über bestandene Tests. Aktuelle PRs, CI und Release-Tags bei jedem Arbeitsbeginn verifizieren. Bereits integrierte Änderungen werden nicht erneut implementiert.
+
+Die Zuordnung und Prüfung der Audioarbeiten von v0.92 bis v0.99 steht im [Audio-Arbeitsplan](docs/AUDIO-ROADMAP.md).
+
+Der Projektinhaber hat am 02.12.2026 die vorgezogene Übernahme von Audio 2.0 und der dazugehörigen Turmänderungen in den öffentlichen Testerbuild auf `main` freigegeben. Der Testerbuild dokumentiert diese Ausnahme. Die formalen Versionsabschlüsse und ihre übrigen Abnahmekriterien bleiben in der Tabelle geführt.
 
 ## Verbindlicher Entwicklungsprozess
 

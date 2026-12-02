@@ -8,6 +8,24 @@
   const MAX_DAMAGE_TEXTS = 24, MAX_DAMAGE_TEXTS_REDUCED = 8;
   let audio, master, voices = 0, noiseBuffer = null;
   const lastSound = new Map();
+  const mixer = globalThis.DenkmalAudio;
+  const fallbackNodes = new Set();
+  mixer?.trackFallbackVoices?.(() => voices, () => {
+    for (const source of fallbackNodes) {
+      try { source.stop(); } catch {}
+    }
+  });
+  function fallbackNode(source, ...connected) {
+    fallbackNodes.add(source);
+    voices++;
+    mixer?.reportFallbackVoice?.();
+    source.onended = () => {
+      if (!fallbackNodes.delete(source)) return;
+      voices--;
+      source.disconnect();
+      for (const node of connected) node.disconnect();
+    };
+  }
   // Compact, opt-in Marcel-only V2 FX atlas: 6 frames × 3 rows, 40 px per cell.
   // Loaded only when Marcel fires. Keep procedural effects for decode/HTTP failures.
   const STAFF_FX_FILE = 'assets/hero/marcel-staff-fx-v2-40.png?v=stafffx2';
@@ -38,6 +56,13 @@
     ctx.restore();return true;
   }
   function unlock() {
+    const manager = globalThis.DenkmalAudio;
+    if (manager) {
+      manager.unlock();
+      audio = manager.context();
+      master = manager.fallback();
+      return;
+    }
     try {
       const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
       if (!AC) return;
@@ -46,10 +71,10 @@
     } catch {}
   }
   let volumeScale=1,mutedState=false;
-  function mute(muted) { mutedState=!!muted; if (master) master.gain.value = mutedState ? 0 : .65*volumeScale; }
-  function setVolume(volume) { volumeScale=Math.max(0,Math.min(1,volume)); if (master&&!mutedState) master.gain.value=.65*volumeScale; }
+  function mute(muted) { mutedState=!!muted; if (globalThis.DenkmalAudio) globalThis.DenkmalAudio.mute(mutedState, false); else if (master) master.gain.value = mutedState ? 0 : .65*volumeScale; }
+  function setVolume(volume) { volumeScale=Math.max(0,Math.min(1,volume)); if (globalThis.DenkmalAudio) globalThis.DenkmalAudio.setVolume('master', volumeScale, false); else if (master&&!mutedState) master.gain.value=.65*volumeScale; }
   function sound(kind, impact, enabled) {
-    if (!enabled || !audio || audio.state !== 'running' || voices >= 8) return;
+    if (!enabled || !audio || audio.state !== 'running' || voices >= 8 || mixer?.allowsFallback?.(0) === false) return;
     const key = kind + (impact ? ':hit' : ':shot'), now = audio.currentTime;
     if (now - (lastSound.get(key) ?? -1) < .055) return;
     lastSound.set(key, now);
@@ -63,8 +88,8 @@
     gain.gain.setValueAtTime(.0001, now);
     gain.gain.exponentialRampToValueAtTime(heavy ? .16 : .045, now + .005);
     gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
-    osc.connect(gain).connect(master); voices++;
-    osc.onended = () => { voices--; osc.disconnect(); gain.disconnect(); };
+    osc.connect(gain).connect(master);
+    fallbackNode(osc, gain);
     osc.start(now); osc.stop(now + duration);
   }
   // #371: named procedural event sounds (UI, towers, waves, bosses, loot, outcome).
@@ -89,8 +114,8 @@
     gain.gain.setValueAtTime(.0001, now + layer.at);
     gain.gain.exponentialRampToValueAtTime(layer.vol, now + layer.at + (layer.hit || .006));
     gain.gain.exponentialRampToValueAtTime(.0001, now + layer.at + layer.dur);
-    osc.connect(gain).connect(master); voices++;
-    osc.onended = () => { voices--; osc.disconnect(); gain.disconnect(); };
+    osc.connect(gain).connect(master);
+    fallbackNode(osc, gain);
     osc.start(now + layer.at); osc.stop(now + layer.at + layer.dur + .02);
   }
   function sfxNoise(layer, now) {
@@ -104,8 +129,8 @@
     gain.gain.setValueAtTime(.0001, now + layer.at);
     gain.gain.exponentialRampToValueAtTime(layer.vol, now + layer.at + (layer.hit || .004));
     gain.gain.exponentialRampToValueAtTime(.0001, now + layer.at + layer.dur);
-    src.connect(filter); filter.connect(gain); gain.connect(master); voices++;
-    src.onended = () => { voices--; src.disconnect(); filter.disconnect(); gain.disconnect(); };
+    src.connect(filter); filter.connect(gain); gain.connect(master);
+    fallbackNode(src, filter, gain);
     src.start(now + layer.at); src.stop(now + layer.at + layer.dur + .02);
   }
   const SFX = {
@@ -129,15 +154,32 @@
     uiToggle: [{osc:1,type:'square',f0:440,f1:560,dur:.07,vol:.035}]
   };
   const SFX_COOLDOWN = { monumentHit:.09, enemyDie:.05, heroHurt:.06, lootPickup:.03 };
-  function sfx(name) {
+  function heroSfx(character, event) {
+    const recipe = { hurt: 'heroHurt', dodge: 'dodge', ability: 'gameStart', burst: 'monumentHit', defeat: 'defeat' }[event];
+    return globalThis.DenkmalAudio?.hero?.(character, event, recipe ? () => synth(recipe) : undefined);
+  }
+  function enemySfx(unit, event, fallback) {
+    return mixer?.enemy?.(unit, event, () => {
+      if (fallback) synth(fallback);
+      else if (unit) sound(unit.type === 'archer' ? 'bow' : unit.type === 'sapper' ? 'cannon' : 'magic', event === 'hit', true);
+    });
+  }
+  function sfx(name, character) {
+    if (name === 'enemyDie' && enemySfx(character, 'death', name)) return;
+    if (name === 'bossSpawn' && enemySfx(character, 'spawn', name)) return;
+    if (character && heroSfx(character, name === 'heroHurt' ? 'hurt' : name)) return;
+    if (!globalThis.DenkmalAudio?.named?.(name, () => synth(name))) synth(name);
+  }
+  function synth(name) {
     try {
       if (!audio || mutedState || voices >= 10 || audio.state !== 'running') return;
+      const priority = name === 'bossSpawn' ? 3 : ['bossLoot','defeat','victory','monumentHit'].includes(name) ? 2 : 1;
       const recipe = SFX[name];
       if (!recipe) return;
       const now = audio.currentTime;
       if (now - (lastSound.get(name) ?? -1) < (SFX_COOLDOWN[name] ?? .028)) return;
       lastSound.set(name, now);
-      for (const layer of recipe) { if (layer.osc) sfxOsc(layer, now); else sfxNoise(layer, now); }
+      for (const layer of recipe) { if (voices >= 10 || mixer?.allowsFallback?.(priority) === false) break; if (layer.osc) sfxOsc(layer, now); else sfxNoise(layer, now); }
     } catch {}
   }
   // Under budget pressure the impact juice (rings, core flashes, bolts) evicts the
@@ -159,8 +201,13 @@
       game.particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life,max:life,r:smoke?4+Math.random()*5:1+Math.random()*2,color,smoke});
     }
   }
-  function burst(game, bullet, impact, enabled, reduced) {
-    sound(bullet.kind, impact, enabled);
+  function burst(game, bullet, impact, enabled, reduced, character = bullet.heroCharacter) {
+    if (enabled) {
+      const fallback = () => sound(bullet.kind, impact, enabled);
+      const event = impact ? 'impact' : 'shot', mixer = globalThis.DenkmalAudio;
+      const handled = bullet.heroShot ? mixer?.hero?.(character, event, fallback) : mixer?.tower?.(bullet.kind, bullet.level, event, fallback);
+      if (!handled) fallback();
+    }
     const heavy = bullet.kind === 'cannon' || bullet.kind === 'mortar';
     if (impact) {
       // Expanding shock ring marks the exact hit spot.
@@ -203,7 +250,6 @@
       const flashLife = reduced ? .05 : .1;
       push(game, {x:bullet.x,y:bullet.y,vx:0,vy:0,life:flashLife,max:flashLife,r:heavy?12:8,color:'#fff6df',flash:true});
     }
-    sound(bullet.kind, impact, enabled);
   }
   // Visible arc between chain-lightning targets so rift hits read as connected.
   function bolt(game, from, to, color, reduced) {
@@ -302,5 +348,5 @@
     }
     return false;
   }
-  globalThis.DenkmalCombatFX = {MAX_PARTICLES,MAX_DAMAGE_TEXTS,unlock,mute,burst,bolt,damage,updateDamage,drawDamage,draw,drawParticle,drawStaffFrame,getContext,getMaster,setViewZoom,uiScale,setVolume,sfx};
+  globalThis.DenkmalCombatFX = {MAX_PARTICLES,MAX_DAMAGE_TEXTS,unlock,mute,burst,bolt,damage,updateDamage,drawDamage,draw,drawParticle,drawStaffFrame,getContext,getMaster,setViewZoom,uiScale,setVolume,sfx,heroSfx,enemySfx};
 })();
