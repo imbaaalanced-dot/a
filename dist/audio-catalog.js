@@ -58,6 +58,25 @@
     }, fallback);
     return true;
   }
+  const legacyEvents = {
+    gameStart:'game-start', waveLaunch:'wave-launch', waveCleared:'wave-cleared',
+    towerBuild:'tower-build', towerUpgrade:'tower-upgrade', towerSell:'tower-sell',
+    enemyDie:'enemy-die', bossSpawn:'boss-spawn', bossLoot:'boss-loot', heroHurt:'hero-hurt',
+    monumentHit:'monument-hit', lootPickup:'loot-pickup', lootItem:'loot-item',
+    dodge:'dodge', victory:'victory', defeat:'defeat', uiClick:'ui-click', uiToggle:'ui-toggle'
+  };
+  function named(name, fallback) {
+    const event = legacyEvents[name];
+    if (!event) return false;
+    const ui = name === 'uiClick' || name === 'uiToggle';
+    const priority = ['bossSpawn','bossLoot','victory','defeat','monumentHit'].includes(name) ? 2 : 1;
+    audio.play(name, [`${ui ? 'ui' : 'combat'}/${event}.mp3`], {
+      bus: ui ? 'ui' : 'sfx', priority, cooldown: name === 'lootPickup' ? .06 : .105,
+      level: ui ? .5 : .67
+    }, fallback);
+    return true;
+  }
+  audio.named = named;
   audio.enemy = enemy;
   audio.hero = hero;
   audio.tower = tower;

@@ -98,6 +98,7 @@
   }
   function stopVoice() {
     voiceGeneration++;
+    globalThis.DenkmalAudio?.setSpeech(false);
     if(currentAudio){currentAudio.pause();currentAudio=null;}
     currentVoice={id:null,priority:0};
     if(globalThis.speechSynthesis)globalThis.speechSynthesis.cancel();
@@ -108,10 +109,19 @@
     $('voiceBtn').textContent=`STIMME: ${voiceEnabled?'AN':'AUS'}`;
     $('voiceBtn').setAttribute('aria-pressed',String(voiceEnabled));
   }
+  function syncVoiceVolume(){
+    if(currentAudio)currentAudio.volume=globalThis.TD2_AUDIO_VOLUME??1;
+    if(globalThis.TD2_AUDIO_VOLUME===0)stopVoice();
+  }
   function speakTts(text) {
     if(!globalThis.speechSynthesis||!globalThis.SpeechSynthesisUtterance)return;
     const utterance=new SpeechSynthesisUtterance(text);utterance.lang='de-DE';utterance.volume=globalThis.TD2_AUDIO_VOLUME??1;utterance.rate=.92;utterance.pitch=.85;
-    utterance.voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de'))||null;
+    const mixer=globalThis.DenkmalAudio;
+    utterance.voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de')&&(!mixer||v.localService))||null;
+    if(mixer&&!utterance.voice)return;
+    mixer?.setSpeech(true);
+    const generation=voiceGeneration;
+    utterance.onend=utterance.onerror=()=>{if(generation===voiceGeneration)mixer?.setSpeech(false);};
     speechSynthesis.speak(utterance);
   }
   function say(id, inStory=false) {
@@ -120,16 +130,18 @@
     if(!inStory&&currentVoice.id&&currentVoice.priority>(VOICE_PRIORITY[id]||0))return;
     stopVoice();
     if(!inStory){$('subtitleText').textContent=lines[id];$('subtitle').classList.remove('hidden');captionTimer=setTimeout(()=>$('subtitle').classList.add('hidden'),Math.max(4500,lines[id].length*62));}
-    if(!voiceEnabled||!api.soundOn())return;
+    if(!voiceEnabled||!api.soundOn()||globalThis.TD2_AUDIO_VOLUME===0)return;
     currentVoice={id,priority:VOICE_PRIORITY[id]||0};
-    const tts=()=>speakTts(lines[id]);
+    const generation=voiceGeneration;
+    const tts=()=>{if(generation===voiceGeneration){globalThis.DenkmalAudio?.setSpeech(false);speakTts(lines[id]);}};
     if(typeof Audio!=='function')return tts();
     try{
       const clipSrc=VOICE_CLIPS[id];
       if(!clipSrc){tts();return;}
       const clip=new Audio(clipSrc);
       let handled=false;
-      clip.volume=globalThis.TD2_AUDIO_VOLUME??1;clip.onended=()=>{if(currentAudio===clip)currentAudio=null;};
+      clip.volume=globalThis.TD2_AUDIO_VOLUME??1;clip.onended=()=>{if(currentAudio===clip){currentAudio=null;globalThis.DenkmalAudio?.setSpeech(false);}};
+      globalThis.DenkmalAudio?.setSpeech(true);
       clip.onerror=()=>{if(!handled){handled=true;tts();}};
       const playing=clip.play();
       if(playing&&playing.catch)playing.catch(()=>{if(!handled){handled=true;tts();}});
@@ -343,5 +355,5 @@
     $('journalTab').onclick=()=>{selectedTab='journal';renderCharacter();};
     $('voiceBtn').onclick=()=>{voiceEnabled=!voiceEnabled;stopVoice();voiceLabel();try{localStorage.setItem('denkmal-voice',voiceEnabled?'on':'off');}catch{}if(voiceEnabled&&currentStory)say(currentStory.id,true);};
   }
-  globalThis.HeroSaga={init,reset,stats,chapter,continueStory,openCharacter,closeCharacter,equip,update,draw,updateUI,onKill,onAttack,damage,unleash,stopVoice,say,speak:say,lines};
+  globalThis.HeroSaga={init,reset,stats,chapter,continueStory,openCharacter,closeCharacter,equip,update,draw,updateUI,onKill,onAttack,damage,syncVoiceVolume,unleash,stopVoice,say,speak:say,lines};
 })();

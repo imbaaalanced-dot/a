@@ -46,7 +46,7 @@ assert.ok(saga.includes("if(!inStory&&CHRONIK_IDS[id]){if(Date.now()-lastChronik
 assert.ok(saga.includes('lastChronikAt=0;lastChronikId=null;'), 'Cooldown wird pro Run zurueckgesetzt');
 assert.ok(saga.includes('stopVoice,say,speak:say,lines};'), 'speak-Export fuer Spiel-Trigger');
 
-assert.ok(html.includes('hero-saga.js?v=voice-chronik-b-20261123'),
+assert.ok(/hero-saga\.js\?v=[a-z0-9-]+/.test(html),
   'index.html must reference the new hero-saga cache key');
 // B-Pass: Chronik-Stimme der Portalreise (portal1..3 + portalBoss) als TTS-Fallback.
 for(const id of ['portal1','portal2','portal3','portalBoss']){

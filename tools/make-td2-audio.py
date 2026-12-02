@@ -164,8 +164,69 @@ def enemies():
             sound.write(name, peak=.68)
 
 
+def events():
+    cues = {
+        "game-start": (1.2, (147, 220, 294), (230, 1600), 3),
+        "wave-launch": (.85, (67, 55), (85, 870), 2),
+        "wave-cleared": (1, (196, 247, 294), (360, 2900), 3),
+        "tower-build": (.72, (93, 62, 128), (185, 2100), 3),
+        "tower-upgrade": (.85, (155, 281, 430), (410, 4100), 3),
+        "tower-sell": (.64, (420, 281, 219), (820, 3900), 3),
+        "enemy-die": (.69, (169, 105), (188, 1230), 2),
+        "boss-spawn": (1.6, (55, 82, 116), (130, 940), 3),
+        "boss-loot": (1.26, (175, 261, 349, 523), (530, 4900), 4),
+        "hero-hurt": (.46, (108, 80), (140, 2400), 2),
+        "monument-hit": (.76, (64, 46, 67), (130, 1470), 3),
+        "loot-pickup": (.29, (376, 581), (1500, 4200), 2),
+        "loot-item": (.68, (243, 368, 511), (950, 4900), 3),
+        "dodge": (.49, (), (420, 3480), 2),
+        "victory": (1.46, (131, 196, 262, 330), (270, 3200), 4),
+        "defeat": (1.53, (123, 98, 65), (130, 1400), 3),
+        "ui-click": (.19, (258,), (690, 2300), 1),
+        "ui-toggle": (.32, (228, 342), (740, 3300), 2),
+    }
+    for event, (duration, pitches, band, strokes) in cues.items():
+        name = f"{'ui' if event.startswith('ui-') else 'combat'}/{event}"
+        sound = Sound(duration, name)
+        for stroke in range(strokes):
+            pitch = (pitches[stroke % len(pitches)],) if pitches else ()
+            sound.layer(duration * .14 * stroke, duration * .7, .74 if stroke == 0 else .44, pitch, band,
+                        attack=.012 if duration > .4 else .005, decay=4 + stroke * .35,
+                        bend=-.3 if stroke == 0 else -.10, ratios=(1, 1.53, 2.67))
+        sound.layer(.03, duration * .79, .55, (), band, attack=.018)
+        sound.write(name, peak=.53 if event.startswith("ui") else .63)
+
+
+def music():
+    # A shared D-minor motif, arranged as chamber plucks, low strings, horn and hide drum.
+    scores = {
+        "menu": (16, 1, (146.83, 174.61, 220, 261.63, 220, 174.61, 130.81, 146.83)),
+        "battle": (16, .5, (146.83, 220, 155.56, 174.61, 146.83, 196, 130.81, 220)),
+        "boss": (16, .5, (73.42, 110, 77.78, 103.83, 73.42, 116.54, 87.31, 77.78)),
+        "victory": (5.5, .52, (146.83, 220, 261.63, 293.66, 349.23, 293.66, 220, 293.66)),
+        "defeat": (6, .59, (146.83, 130.81, 116.54, 110, 98, 87.31, 73.42, 73.42)),
+    }
+    for cue, (duration, beat, notes) in scores.items():
+        name = "music/" + cue
+        sound = Sound(duration, name)
+        combat = cue in {"battle", "boss"}
+        for n in range(round(duration / beat)):
+            root = notes[n % len(notes)]
+            sound.layer(n * beat, 1.32 if combat else 2.1, .27, (root, root * 1.498),
+                        attack=.014, decay=4.5, ratios=(1, 2.001, 3.009, 4.12), weights=(1, .49, .19, .06))
+            if n % 4 == 0:
+                sound.layer(n * beat, 3.1, .39, (root * .50, root * .749),
+                            (115, 690), attack=.29, decay=1.5, ratios=(1, 2.01, 3.04), weights=(1, .28, .17))
+            if combat and n % 2 == 0:
+                sound.layer(n * beat, .51, .51 if cue == "boss" else .36, (57,), (95, 530),
+                            attack=.006, decay=5.1, bend=-.24)
+            if combat and n % 4 == 3:
+                sound.layer(n * beat, .35, .39, (), (390, 3200), decay=5)
+        sound.write(name, stereo=True, peak=.56)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=["heroes", "towers", "enemies"])
+    parser.add_argument("group", choices=["heroes", "towers", "enemies", "events", "music"])
     args = parser.parse_args()
     globals()[args.group]()

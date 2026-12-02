@@ -147,7 +147,7 @@
     if (name === 'enemyDie' && enemySfx(character, 'death', name)) return;
     if (name === 'bossSpawn' && enemySfx(character, 'spawn', name)) return;
     if (character && heroSfx(character, name === 'heroHurt' ? 'hurt' : name)) return;
-    synth(name);
+    if (!globalThis.DenkmalAudio?.named?.(name, () => synth(name))) synth(name);
   }
   function synth(name) {
     try {

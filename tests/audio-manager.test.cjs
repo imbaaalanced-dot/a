@@ -85,3 +85,21 @@ test('reserves warning capacity and stops combat playback while paused', async (
   manager.play('warning', files, { priority: 2 });
   assert.equal(sources.length, 10);
 });
+
+test('the most recent music scene wins over delayed downloads and stingers start once', async () => {
+  let release;
+  const { manager, sources } = setup(url => url.includes('slow')
+    ? new Promise(resolve => { release = resolve; })
+    : { ok: true, arrayBuffer: async () => new ArrayBuffer(4) });
+  await manager.unlock();
+  manager.setTrack('music', 'music/slow.mp3');
+  manager.setTrack('music', 'music/victory.mp3', false);
+  await manager.preload(['music/victory.mp3']);
+  assert.equal(sources.length, 1);
+  release({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) });
+  await manager.preload(['music/slow.mp3']);
+  assert.equal(sources.length, 1);
+  sources[0].onended();
+  await manager.unlock();
+  assert.equal(sources.length, 1);
+});

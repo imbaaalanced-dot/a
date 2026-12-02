@@ -20,7 +20,7 @@ assert.ok(game.includes("volume=[1,.7,.4].includes(preferences.volume)?preferenc
   'saved levels load with a safe default');
 assert.ok(game.includes("(!('volume' in p)||[1,.7,.4].includes(p.volume))"),
   'legacy saves without a volume key stay valid - no preference reset');
-assert.ok(game.includes('globalThis.TD2_AUDIO_VOLUME=volume;'),
+assert.ok(game.includes('globalThis.TD2_AUDIO_VOLUME=voiceVolume();'),
   'the chosen level is published for non-WebAudio consumers');
 assert.ok(saga.includes('clip.volume=globalThis.TD2_AUDIO_VOLUME??1;'),
   'recorded hero voice clips follow the shared level');

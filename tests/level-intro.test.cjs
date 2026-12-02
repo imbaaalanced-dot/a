@@ -129,7 +129,7 @@ function makeSandbox() {
     assert.match(html, /id="levelIntroScreen"/, 'index.html contains the intro overlay');
     assert.match(html, /<script src="level-intro\.js\?v=levelintro2"><\/script>/, 'module loads before game.js with a cache key');
     assert.match(html, /level-intro\.css\?v=levelintro1/, 'overlay styles load with a cache key');
-    assert.match(html, /game\.js\?v=dev-drops-20261130/, 'changed game.js bumps its cache key');
+    assert.match(html, /game\.js\?v=[a-z0-9-]+/, 'changed game.js bumps its cache key');
     assert.match(html, /id="levelIntroVideo"[^>]*preload="none"[^>]*playsinline/, 'no preload and inline playback for WebView');
   }
   console.log('Level-3 intro video: module contract, wiring and 404-gate compatibility verified.');

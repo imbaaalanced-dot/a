@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="combat-hud-layout-v3.css?v=td2hud-layout-20261113a" />
   <link rel="stylesheet" href="level4-options-menu-compact.css?v=level4menu-20261114a" />
   <link rel="stylesheet" href="level-intro.css?v=levelintro1" />
+  <link rel="stylesheet" href="audio-options.css?v=audio-095" />
   <link rel="stylesheet" href="menu-v4.css?v=menu-v4a1" />
 </head>
 <body>
@@ -206,6 +207,16 @@
             <h2 id="optionsMenuTitle">Optionen</h2>
             <button id="menuSoundBtn" class="icon-btn" type="button" aria-pressed="true">TON: AN</button>
             <button id="menuVolumeBtn" class="icon-btn" type="button" aria-label="Lautstaerke wechseln (100 %)">LAUTSTÄRKE: 100 %</button>
+            <details class="audio-mix">
+              <summary>Audio-Mixer</summary>
+              <fieldset aria-label="Audio-Mixer">
+                <label>Master<input type="range" min="0" max="100" step="1" value="100" data-audio-bus="master"></label>
+                <label>Musik<input type="range" min="0" max="100" step="1" value="100" data-audio-bus="music"></label>
+                <label>Effekte<input type="range" min="0" max="100" step="1" value="100" data-audio-bus="sfx"></label>
+                <label>Atmosphäre<input type="range" min="0" max="100" step="1" value="100" data-audio-bus="ambient"></label>
+                <label>Stimmen<input type="range" min="0" max="100" step="1" value="100" data-audio-bus="voices"></label>
+              </fieldset>
+            </details>
             <button id="menuGraphicsBtn" class="icon-btn" type="button">GRAFIK: AUTO</button>
             <button id="menuZoomBtn" class="icon-btn" type="button">KAMERA: WEIT</button>
             <button id="menuTelemetryBtn" class="icon-btn" type="button" aria-pressed="false">FPS: AUS</button>
@@ -290,7 +301,16 @@
       <button id="restartBtn" class="primary">ERNEUT VERTEIDIGEN</button>
       <button id="gameoverMenuBtn" class="icon-btn">HAUPTMENÜ</button><small>oder R drücken</small>
     </section>
-    <section class="modal hidden pause-screen" id="pauseScreen" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><p class="eyebrow">EIN MOMENT DER RUHE</p><h2 id="pauseTitle">DIE WACHT RUHT</h2><p>Deine Beute bleibt gespeichert. Der laufende Kampf bleibt erhalten, solange diese Seite geöffnet ist.</p><button id="resumeBtn" class="primary">WEITER VERTEIDIGEN</button><details id="developerPanel" hidden style="max-width:100%;width:min(100%,360px);max-height:42vh;overflow:auto;text-align:left">
+    <section class="modal hidden pause-screen" id="pauseScreen" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><p class="eyebrow">EIN MOMENT DER RUHE</p><h2 id="pauseTitle">DIE WACHT RUHT</h2><p>Deine Beute bleibt gespeichert. Der laufende Kampf bleibt erhalten, solange diese Seite geöffnet ist.</p><button id="resumeBtn" class="primary">WEITER VERTEIDIGEN</button><button id="pauseSoundBtn" type="button" class="icon-btn" aria-pressed="true">TON: AN</button><details class="audio-mix">
+              <summary>Audio-Mixer</summary>
+              <fieldset aria-label="Audio-Mixer">
+                <label>Master<input type="range" min="0" max="100" step="1" value="100" data-audio-bus="master"></label>
+                <label>Musik<input type="range" min="0" max="100" step="1" value="100" data-audio-bus="music"></label>
+                <label>Effekte<input type="range" min="0" max="100" step="1" value="100" data-audio-bus="sfx"></label>
+                <label>Atmosphäre<input type="range" min="0" max="100" step="1" value="100" data-audio-bus="ambient"></label>
+                <label>Stimmen<input type="range" min="0" max="100" step="1" value="100" data-audio-bus="voices"></label>
+              </fieldset>
+            </details><details id="developerPanel" hidden style="max-width:100%;width:min(100%,360px);max-height:42vh;overflow:auto;text-align:left">
       <summary>DEV · TESTWERKZEUGE</summary>
       <p id="developerRunStatus" role="status"></p>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
@@ -336,10 +356,10 @@
   <script src="directional-actions-v410.js?v=v5-hero-canonical1"></script>
   <script src="v2-expansion.js?v=building-clearance-20261114"></script>
   <script src="loot-ui.js?v=chapter-transfer-v090-20261201"></script>
-  <script src="audio-manager.js?v=audio-093"></script>
-  <script src="audio-catalog.js?v=audio-094"></script>
-  <script src="hero-saga.js?v=hero-audio-092"></script>
-  <script src="combat-fx.js?v=enemy-audio-094"></script>
+  <script src="audio-manager.js?v=audio-095"></script>
+  <script src="audio-catalog.js?v=audio-095"></script>
+  <script src="hero-saga.js?v=voice-mix-095"></script>
+  <script src="combat-fx.js?v=named-audio-095"></script>
   <script src="style2-impact-atlas.js?v=fx-v3-refresh-20261122"></script>
   <script src="style2-impact-atlas-v4.js?v=fx-v3-20261122"></script>
   <script src="style2-user-towers-v4.js?v=fx-v3-towers-20261122"></script>
@@ -378,7 +398,7 @@
   <script src="tower-art-v5.js?v=style2-tower-art-20261202"></script>
   <script src="barracks.js?v=tower-tier-093"></script>
   <script src="level-intro.js?v=levelintro2"></script>
-  <script src="game.js?v=enemy-audio-094"></script>
+  <script src="game.js?v=music-mix-095"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
   <script src="level-gallery.js?v=v095-campaign-nav-20261130b"></script>
 <script id="td2-version-label">

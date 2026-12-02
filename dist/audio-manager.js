@@ -5,8 +5,11 @@
   const BUSES = ['music', 'sfx', 'ambient', 'voices', 'ui'];
   const defaults = { master: 1, music: .45, sfx: .85, ambient: .45, voices: 1, muted: false };
   const volumes = { ...defaults };
+  let hasMix = false;
   try {
-    const saved = JSON.parse(globalThis.localStorage?.getItem(STORAGE) || '{}');
+    const raw = globalThis.localStorage?.getItem(STORAGE);
+    const saved = JSON.parse(raw || '{}');
+    hasMix = !!raw;
     for (const key of Object.keys(defaults)) {
       if (typeof saved?.[key] === 'number' && key !== 'muted') volumes[key] = clamp(saved[key], 0, 1);
     }
@@ -14,12 +17,14 @@
   } catch {}
 
   const clips = new Map(), voices = new Set(), lastPlayed = new Map(), picks = new Map();
+  const tracks = new Map(), trackRequests = new Map(), tails = new Set();
   let context, master, buses, fallback, paused = false, hidden = false, resume;
+  let duckUntil = 0, speech = false;
   let loads = 0, failures = 0, peak = 0, dropped = 0;
 
   function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
   function save() {
-    try { globalThis.localStorage?.setItem(STORAGE, JSON.stringify(volumes)); } catch {}
+    try { globalThis.localStorage?.setItem(STORAGE, JSON.stringify(volumes)); hasMix = true; } catch {}
   }
   function gain(node, value) {
     node.gain.setTargetAtTime(value, context.currentTime, .025);
@@ -27,18 +32,28 @@
   function mix() {
     if (!master) return;
     gain(master, volumes.muted || hidden ? 0 : .72 * volumes.master);
-    for (const key of BUSES) gain(buses[key], volumes[key === 'ui' ? 'sfx' : key] * (paused && key !== 'ui' ? 0 : 1));
+    for (const key of BUSES) {
+      if (key === 'music' || key === 'ambient') {
+        const node = buses[key], now = context.currentTime;
+        node.gain.cancelScheduledValues?.(now);
+        const base = paused ? 0 : volumes[key];
+        gain(node, base * (speech || duckUntil > now ? .35 : 1));
+        if (!speech && duckUntil > now) node.gain.setTargetAtTime(base, duckUntil, .28);
+      } else gain(buses[key], volumes[key === 'ui' ? 'sfx' : key] * (paused && key !== 'ui' ? 0 : 1));
+    }
   }
   function setVolume(key, value, persist = true) {
     if (key === 'muted' || !Object.hasOwn(defaults, key) || !Number.isFinite(value)) return;
     volumes[key] = clamp(value, 0, 1);
     mix();
     if (persist) save();
+    if (key === 'music' || key === 'ambient') syncTrack(key);
   }
   function mute(value, persist = true) {
     volumes.muted = !!value;
     mix();
     if (persist) save();
+    if (!volumes.muted) syncTracks();
   }
   function unlock() {
     if (hidden) return;
@@ -62,8 +77,9 @@
         mix();
       }
       if (context.state !== 'running' && !resume) {
-        resume = Promise.resolve(context.resume()).catch(() => {}).finally(() => { resume = null; });
+        resume = Promise.resolve(context.resume()).then(syncTracks).catch(() => {}).finally(() => { resume = null; });
       }
+      if (context.state === 'running') syncTracks();
       return resume;
     } catch {}
   }
@@ -89,6 +105,78 @@
   function preload(files) {
     return Promise.all(files.map(file => load(file)?.pending));
   }
+  function fadeTrack(track, immediate = false) {
+    if (!track) return;
+    const now = context.currentTime;
+    if (immediate) {
+      try { track.source.stop(); } catch {}
+      track.cleanup();
+      return;
+    }
+    tails.add(track);
+    if (tails.size > 2) fadeTrack(tails.values().next().value, true);
+    track.output.gain.cancelScheduledValues(now);
+    track.output.gain.setTargetAtTime(0, now, .24);
+    try { track.source.stop(now + 1.15); } catch { track.cleanup(); }
+  }
+  function syncTrack(bus) {
+    const next = trackRequests.get(bus), old = tracks.get(bus);
+    if (!next?.file || (next.started && !next.loop) || old?.request === next || context?.state !== 'running' ||
+        hidden || paused || volumes.muted || !volumes.master || !volumes[bus]) return;
+    const record = load(next.file);
+    if (!record) return;
+    if (!record.buffer) {
+      if (next.waiting) return;
+      next.waiting = true;
+      record.pending.then(() => {
+        if (next === trackRequests.get(bus) && record.buffer) syncTrack(bus);
+        else if (next === trackRequests.get(bus) && !record.buffer && old === tracks.get(bus)) {
+          fadeTrack(old);
+          tracks.delete(bus);
+        }
+      });
+      return;
+    }
+    const source = context.createBufferSource(), output = context.createGain();
+    const now = context.currentTime;
+    source.buffer = record.buffer;
+    source.loop = next.loop;
+    output.gain.value = 0;
+    source.connect(output).connect(buses[bus]);
+    const track = { source, output, request: next, cleanup() {
+      if (tracks.get(bus) === track) tracks.delete(bus);
+      tails.delete(track);
+      source.disconnect();
+      output.disconnect();
+    } };
+    tracks.set(bus, track);
+    source.onended = track.cleanup;
+    output.gain.setTargetAtTime(next.gain, now, .23);
+    try { source.start(); next.started = true; } catch { track.cleanup(); }
+    fadeTrack(old);
+  }
+  function syncTracks() {
+    syncTrack('music');
+    syncTrack('ambient');
+  }
+  function setTrack(bus, file, loop = true, level = .65) {
+    if (trackRequests.get(bus)?.file === file) return;
+    trackRequests.set(bus, { file, loop, gain: level, waiting: false });
+    if (!file) {
+      fadeTrack(tracks.get(bus));
+      tracks.delete(bus);
+    } else syncTrack(bus);
+  }
+  function setSpeech(value) {
+    speech = !!value;
+    mix();
+  }
+  function duck(seconds) {
+    if (!context) return;
+    duckUntil = Math.max(duckUntil, context.currentTime + seconds);
+    mix();
+  }
+
   function stop(voice) {
     try { voice.source.stop(); } catch {}
     finish(voice);
@@ -112,6 +200,7 @@
       stop(victim);
     }
     if (cooldown) lastPlayed.set(key, now);
+    if (priority >= 2) duck(.72);
     const index = (picks.get(key) ?? -1) + 1;
     picks.set(key, index % files.length);
     const selected = load(files[index % files.length]);
@@ -139,7 +228,8 @@
   function pause(value) {
     paused = !!value;
     mix();
-    if (paused) for (const voice of voices) if (voice.bus !== 'ui') stop(voice);
+    if (paused) for (const voice of voices) { if (voice.bus !== 'ui') stop(voice); }
+    else syncTracks();
   }
   function setHidden(value) {
     hidden = !!value;
@@ -151,10 +241,11 @@
   }
 
   globalThis.DenkmalAudio = {
-    unlock, play, preload, setVolume, mute, pause, setHidden,
+    unlock, play, preload, setVolume, mute, pause, setHidden, setTrack, setSpeech,
+    hasSavedMix: () => hasMix,
     settings: () => ({ ...volumes }),
     context: () => context,
     fallback: () => fallback,
-    diagnostics: () => ({ loads, failures, peak, dropped, active: voices.size, cached: clips.size })
+    diagnostics: () => ({ loads, failures, peak, dropped, active: voices.size, tracks: tracks.size, tails: tails.size, cached: clips.size })
   };
 })();
