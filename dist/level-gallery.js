@@ -73,6 +73,16 @@
       const [x,y]=worldMapPositions[index+1];button.style.setProperty('--wm-x',x+'%');button.style.setProperty('--wm-y',y+'%');
       return {button,visual,title,city,status};
     });
+    // Decorative route follows the same coordinates as the existing level buttons.
+    const route=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+    route.setAttribute('class','campaign-route-layer');
+    route.setAttribute('viewBox','0 0 100 100');
+    route.setAttribute('preserveAspectRatio','none');
+    route.setAttribute('aria-hidden','true');
+    const path=doc.createElementNS(route.namespaceURI,'polyline');
+    path.setAttribute('points',levelMeta.map(({id})=>worldMapPositions[id].join(',')).join(' '));
+    path.setAttribute('vector-effect','non-scaling-stroke');
+    route.append(path);list.prepend(route);
     const detail=doc.createElement('section');detail.className='world-map-detail';detail.hidden=true;
     detail.setAttribute('aria-label','Levelvorschau');
     const picture=doc.createElement('img'),artStatus=doc.createElement('p'),heading=doc.createElement('h3'),info=doc.createElement('p'),state=doc.createElement('p');
