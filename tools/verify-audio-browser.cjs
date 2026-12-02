@@ -63,9 +63,9 @@ async function run() {
     assert.equal(await page.evaluate(() => DenkmalAudio.settings().music), .31);
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
-    await page.locator('[data-td2-target=options]:visible, #menuOptionsBtn:visible').first().tap();
     assert.equal(await page.evaluate(() => DenkmalAudio.settings().music), .31);
-    await page.locator('#menuBackBtn').tap();
+    await page.keyboard.press('Tab');
+    await page.waitForFunction(() => DenkmalAudio.context()?.state === 'running',null,{polling:200,timeout:15000});
 
     stage('Dateifehler und 25 Sprites');
     const preflight = await page.evaluate(async () => {

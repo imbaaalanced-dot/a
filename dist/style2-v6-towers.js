@@ -12,7 +12,9 @@
   const cache=new Map();
   const maxImages=8,maxPending=3;
   const diagnostics={requested:0,drawn:0,fallbacks:0,failed:0};
-  const level=n=>Math.max(1,Math.min(5,Math.floor(Number(n)||1)));
+  // This optional candidate set has three files per family. Stages IV/V use
+  // the canonical tower-art-v5 renderer first, with this set as a fallback.
+  const level=n=>Math.max(1,Math.min(3,Math.floor(Number(n)||1)));
   function urlFor(kind,tier){
     const basename=names[kind];
     return basename?`${root}${basename}_l${level(tier)}.webp`:null;
@@ -63,7 +65,7 @@
     const img=entry&&!entry.failed?(entry.viaManager?assets.ready(url):(!entry.pending?entry.img:null)):null;
     if(img?.naturalWidth>0){
       try{
-        const size=112+Math.max(0,level(tier)-3)*8,pivotY=0.9531;
+        const size=112,pivotY=0.9531;
         ctx.save();
         try{ctx.drawImage(img,x-size/2,y+13-size*pivotY,size,size);}finally{ctx.restore();}
         diagnostics.drawn++;return true;
