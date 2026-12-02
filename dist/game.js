@@ -279,7 +279,7 @@
   }
   function updateCamera(dt=0){
     if(!game)return;
-    const vw=W/zoom,vh=H/(zoom*viewDepth),focusY=portraitLayout()?.43:.5,targetLead=cameraLead(),opening=openingCameraBias();
+    const vw=W/zoom,vh=H/(zoom*viewDepth),focusY=portraitLayout()?(game.level===1?.46:.43):.5,targetLead=cameraLead(),opening=openingCameraBias();
     const alpha=dt>0?1-Math.exp(-dt*(mobileRender?9:11)):1;
     cameraLeadState.x+=(targetLead.x-cameraLeadState.x)*alpha;
     cameraLeadState.y+=(targetLead.y-cameraLeadState.y)*alpha;
@@ -883,14 +883,14 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
       {label:`VERKAUFEN · +${refund}`,enabled:true,run:t=>{sellTower(t);updateUI();}}
     ]);
   }
-  function endWave(){if(state!=='playing')return;if(game.mode==='campaign-pilot'&&game.wave===8){collectWaveLoot();state='gameover';$('gameoverTitle').textContent='KAMPAGNENPILOT GESCHAFFT';ui.gameoverStats.textContent='8 Wellen · Keine Kampagnenfreischaltungen verändert';ui.gameover.classList.remove('hidden');return;}if(inPortal()){endPortalWave();return;}if(!['endless','campaign-pilot'].includes(game.mode)&&(campaign20Plan(game.wave)?game.wave===campaign20Plan(game.wave).lastWave:(game.level===1&&game.wave===5||game.level===2&&game.wave===8||game.level===3&&game.wave===12||game.level===4&&game.wave===16||game.level===5&&game.wave===20||game.level===6&&game.wave===24||game.level===7&&game.wave===28||game.level===8&&game.wave===32))){completeLevel();return;}saga.stopVoice();state='perk';collectWaveLoot();rewardWave();game.enemies.length=0;game.bullets.length=0;ui.objectiveText.textContent='WELLE ABGESCHLOSSEN';const perks=getPerks();ui.perkGrid.innerHTML='';perks.forEach((p,i)=>{const b=document.createElement('button');b.className='perk';b.innerHTML=`<span class="num">${i+1}</span><div class="perk-icon">${p.icon}</div><h3>${p.name}</h3><p>${p.desc}</p>`;b.onclick=()=>selectPerk(p);ui.perkGrid.appendChild(b)});hideToast();ui.perk.classList.remove('hidden');focusModal(ui.perk);fx.sfx?.('waveCleared')}
+  function endWave(){if(state!=='playing')return;if(game.mode==='campaign-pilot'&&game.wave===8){collectWaveLoot();state='gameover';$('gameoverTitle').textContent='KAMPAGNENPILOT GESCHAFFT';ui.gameoverStats.textContent='8 Wellen · Keine Kampagnenfreischaltungen verändert';ui.gameover.classList.remove('hidden');return;}if(inPortal()){endPortalWave();return;}if(!['endless','campaign-pilot'].includes(game.mode)&&(campaign20Plan(game.wave)?game.wave===campaign20Plan(game.wave).lastWave:(game.level===1&&game.wave===5||game.level===2&&game.wave===8||game.level===3&&game.wave===12||game.level===4&&game.wave===16||game.level===5&&game.wave===20||game.level===6&&game.wave===24||game.level===7&&game.wave===28||game.level===8&&game.wave===32))){completeLevel();return;}saga.stopVoice();state='perk';collectWaveLoot();rewardWave();game.enemies.length=0;game.bullets.length=0;ui.objectiveText.textContent='WELLE ABGESCHLOSSEN';const perks=getPerks();ui.perkGrid.innerHTML='';perks.forEach((p,i)=>{const b=document.createElement('button');b.className='perk';b.innerHTML=`<span class="num">${i+1}</span><img class="perk-icon" src="assets/ui/perks/${p.icon}.svg" alt="" width="44" height="44"><h3>${p.name}</h3><p>${p.desc}</p>`;b.onclick=()=>selectPerk(p);ui.perkGrid.appendChild(b)});hideToast();ui.perk.classList.remove('hidden');focusModal(ui.perk);fx.sfx?.('waveCleared')}
   function getPerks(){const pool=[
-    {name:'Eiserner Eid',icon:'✦',desc:'+25 maximale Lebenspunkte und 25 Heilung für deinen Helden.',apply:g=>{g.hero.maxHp+=25;g.hero.hp+=25}},
-    {name:'Runenmeister',icon:'◆',desc:'Dein Held greift 30 % schneller an.',apply:g=>g.hero.fireRate=Math.max(.09,g.hero.fireRate/1.3)},
-    {name:'Kraft des Stabes',icon:'✧',desc:'+6 Schaden pro Geschoss.',apply:g=>g.hero.damage+=6},
-    {name:'Steinmetzsegen',icon:'⬟',desc:'Stellt 140 Lebenspunkte des Denkmals wieder her.',apply:g=>g.monument.hp=Math.min(g.monument.maxHp,g.monument.hp+140)},
-    {name:'Festungsplan',icon:'▲',desc:'Ein zusätzlicher Turmplatz und 20 Essenz.',apply:g=>{g.maxTowers++;g.essence+=20}},
-    {name:'Marschtritt',icon:'➹',desc:'+15 % Bewegungstempo.',apply:g=>g.hero.speed*=1.15}
+    {name:'Eiserner Eid',icon:'shield',desc:'+25 maximale Lebenspunkte und 25 Heilung für deinen Helden.',apply:g=>{g.hero.maxHp+=25;g.hero.hp+=25}},
+    {name:'Runenmeister',icon:'rune',desc:'Dein Held greift 30 % schneller an.',apply:g=>g.hero.fireRate=Math.max(.09,g.hero.fireRate/1.3)},
+    {name:'Kraft des Stabes',icon:'staff',desc:'+6 Schaden pro Geschoss.',apply:g=>g.hero.damage+=6},
+    {name:'Steinmetzsegen',icon:'masonry',desc:'Stellt 140 Lebenspunkte des Denkmals wieder her.',apply:g=>g.monument.hp=Math.min(g.monument.maxHp,g.monument.hp+140)},
+    {name:'Festungsplan',icon:'fortress',desc:'Ein zusätzlicher Turmplatz und 20 Essenz.',apply:g=>{g.maxTowers++;g.essence+=20}},
+    {name:'Marschtritt',icon:'boots',desc:'+15 % Bewegungstempo.',apply:g=>g.hero.speed*=1.15}
   ];for(let i=pool.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[pool[i],pool[k]]=[pool[k],pool[i]]}return pool.slice(0,3)}
   function selectPerk(p){if(state!=='perk')return;if(inPortal()){choosePortalPerk(typeof p==='string'?p:p.id);return;}p.apply(game);game.wave++;game.waveSpawned=0;game.waveKilled=0;game.waveTotal=waveSize(game.wave);game.spawnTimer=1.2;game.intermission=6;game.hero.hp=Math.min(game.hero.maxHp,game.hero.hp+12);if(campaignWaveLabel(game.wave)===4||campaignWaveLabel(game.wave)===8){game.essence+=35;showToast(`${chapter().name} · +35 ESSENZ`)}else showToast(`WELLE ${campaignWaveLabel(game.wave)}`);state='playing';ui.perk.classList.add('hidden');focusGame();saga.chapter(game.wave);updateUI()}
   function gameOver(){if(state==='gameover')return;if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';ui.gameoverStats.textContent=`${campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1} Wellen überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}ui.gameover.classList.remove('hidden');focusModal(ui.gameover);fx.sfx?.('defeat',game.hero.hp<=0?game.hero.character:undefined);}
@@ -1152,7 +1152,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     drawTowerBody(t);ctx.restore();
   }
   function drawTowerBody(t){
-    shadow(t.x,t.y,24);
+    if(!globalThis.TD2TowerArt?.drawContact?.(ctx,t.kind,t.x,t.y,t.level))shadow(t.x,t.y,24);
     runeAnchor(t.x,t.y+4,30,(t.x+t.y)*.01);
     globalThis.UserStyle2Towers?.warmProjectile?.(t.kind,t.level);
     if(globalThis.TD2TowerArt?.drawTower(ctx,t.kind,t.x,t.y,t.level)){
