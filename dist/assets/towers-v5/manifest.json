@@ -171,56 +171,56 @@
     },
     "rift-1": {
       "file": "rift-1.webp",
-      "bytes": 49270,
-      "sha256": "7b6bd3485e6988f09908d790335a9c1f92ae0489fead30deb184d9e4e8191202",
+      "bytes": 25054,
+      "sha256": "ec97e86495af55f19ebbf6e3e827a326bd09a77ebc34ff45a16adb1e284c25e0",
       "alphaBounds": [
-        113,
-        41,
-        398,
+        131,
+        175,
+        434,
         488
       ]
     },
     "rift-2": {
       "file": "rift-2.webp",
-      "bytes": 50592,
-      "sha256": "032e88742e15eb512d47d0a2030ec412aa0c277d36945bab897bb723b175e913",
+      "bytes": 27694,
+      "sha256": "decd32d9276b81a3a2dcdd3eb5e0c737a635a35190f6d913fa7c3806cbd877b1",
       "alphaBounds": [
-        132,
-        28,
-        379,
+        119,
+        148,
+        430,
         488
       ]
     },
     "rift-3": {
       "file": "rift-3.webp",
-      "bytes": 62532,
-      "sha256": "abbe8db9e8aad3a965dad747bc37102acf648dbee35b77a482de6e86b621bca7",
+      "bytes": 35390,
+      "sha256": "44b3b631d724e5a4301e1cae324266dd3d9cfdf37ea10b8888624c47662b8320",
       "alphaBounds": [
-        122,
-        28,
-        390,
+        111,
+        112,
+        441,
         488
       ]
     },
     "rift-4": {
       "file": "rift-4.webp",
-      "bytes": 75026,
-      "sha256": "8b2cdae133d8e5f6352d5fd8f0f90d0e631c5a792ca9bdaa1f65b4dd34582806",
+      "bytes": 40142,
+      "sha256": "411ca6a567dd13ea4b2855f1843423d2c211ac9326b291222dc0d2886074f62b",
       "alphaBounds": [
-        124,
-        28,
-        388,
+        122,
+        94,
+        445,
         488
       ]
     },
     "rift-5": {
       "file": "rift-5.webp",
-      "bytes": 83222,
-      "sha256": "4847fc61ae4b2a8415416e788335ae18c1a20162ba2dbb9c5bc10d50cc291e07",
+      "bytes": 48268,
+      "sha256": "77c944f749205bc467719e8e2f67ca8873b8cec5b8530cb370d9401bb862385d",
       "alphaBounds": [
-        113,
-        40,
-        398,
+        75,
+        47,
+        454,
         488
       ]
     },

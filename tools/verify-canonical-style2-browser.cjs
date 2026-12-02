@@ -55,6 +55,11 @@ const server=http.createServer((req,res)=>{
           if(!ctx.getImageData(0,0,180,180).data.some((value,i)=>i%4===3&&value>16))throw Error(`blank ${kind}/${tier}`);
           rendered++;
         }
+        const warmStart=performance.now();
+        while(!TD2RiftArt.warm()){
+          if(performance.now()-warmStart>15000)throw Error('Rift shot atlas did not load within 15 s');
+          await new Promise(resolve=>setTimeout(resolve,35));
+        }
         let projectiles=0,impacts=0;
         for(const kind of projectileKinds)for(let tier=1;tier<=3;tier++){
           const bullet={kind,level:tier,x:90,y:90,vx:1,vy:0};
@@ -75,6 +80,17 @@ const server=http.createServer((req,res)=>{
           if(!atlas||atlas.naturalWidth!==768||atlas.naturalHeight!==384)throw Error(`invalid V4 ${kind} impact atlas`);
           impacts++;
         }
+        const riftLayers=[
+          () => TD2RiftArt.projectile(ctx,{x:90,y:90,vx:100,vy:-40,level:5}),
+          () => TD2RiftArt.muzzle(ctx,{x:65,y:130,riftMuzzle:5,life:.07,max:.1}),
+          () => TD2RiftArt.impact(ctx,{x:90,y:90,level:5,life:.15,max:.3}),
+          () => TD2RiftArt.arc(ctx,{riftArc:[48,115,130,62],life:.13,max:.2}),
+        ];
+        for(const draw of riftLayers){
+          ctx.clearRect(0,0,180,180);
+          if(!draw()||!ctx.getImageData(0,0,180,180).data.some((v,i)=>i%4===3&&v>16))
+            throw Error('missing Rift effect in real canvas');
+        }
         // Decode each V2 Marcel FX row in the real Canvas API. Mobile touch
         // uses the same atlas; no browser-only or asset-free mock passes here.
         const staffCanvas=document.createElement('canvas');staffCanvas.width=64;staffCanvas.height=64;
@@ -93,7 +109,7 @@ const server=http.createServer((req,res)=>{
           staffRows.push(pixels);
         }
         DenkmalTestHooks.startGame(1);HeroSaga.continueStory();
-        return {rendered,projectiles,impacts,staffRows,level:DenkmalTestHooks.getGame()?.level};
+        return {rendered,projectiles,impacts,staffRows,riftLayers:riftLayers.length,level:DenkmalTestHooks.getGame()?.level};
       });
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       assert.equal(output.rendered,25);
@@ -110,7 +126,11 @@ const server=http.createServer((req,res)=>{
       assert(towerRequests.every(url=>new URL(url).origin===new URL(page.url()).origin),'tower art must stay same-origin');
       assert.deepEqual(requests.filter(url=>/runtime-webp\/towers\/|\/tuerme\/upgrade_stufen\//.test(url)),[],'retired tower bodies never load');
       // Cache eviction may re-request a URL; verify all distinct variants.
-      assert.equal(new Set(requests.filter(url=>/style2-user-towers-v4\/runtime-webp\/projectiles\//.test(url))).size,15,'all fifteen distinct V4 projectile tiers fetched');
+      assert.equal(new Set(requests.filter(url=>/style2-user-towers-v4\/runtime-webp\/projectiles\//.test(url))).size,12,'only twelve non-Rift V4 projectile tiers fetched');
+      assert.equal(output.riftLayers,4);
+      const riftFx=requests.filter(url=>url.includes('/assets/elemental/rift-shot-effects-v2.webp'));
+      assert.equal(riftFx.length,1,'Rift effects share one lazy texture');
+      assert.equal(new URL(riftFx[0]).origin,new URL(page.url()).origin);
       assert.equal(requests.filter(url=>/style2-user-towers-v4\/runtime-webp\/impact_/.test(url)).length,5,'one V4 impact atlas per family fetched');
       assert.deepEqual(errors,[],'no JavaScript exceptions');
       assert.deepEqual(missing,[],'no HTTP errors');

@@ -7,7 +7,7 @@
   function urlFor(kind,tier){
     if(!kinds.has(kind))return null;
     const level=Math.max(1,Math.min(5,Math.floor(Number(tier)||1)));
-    return `assets/towers-v5/${kind}-${level}.webp?v=20261202`;
+    return `assets/towers-v5/${kind}-${level}.webp?v=${kind==='rift'?'rift-art-20261202':'20261202'}`;
   }
   function load(url){
     let entry=entries.get(url);
