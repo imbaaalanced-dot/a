@@ -8,6 +8,10 @@
 - Die 18 benannten Rezepte befinden sich in `dist/combat-fx.js`. Die zweite Audiowiedergabe in `burst()` ist redundant. `dist/game.js` und `dist/hero-saga.js` liefern die tatsächlichen Spielereignisse.
 - Issue #474 und `RELEASE-STATUS.md` weisen die Vorgängerfreigabe als offen aus. Die folgenden PRs sind vorbereitende Änderungen in Versionsreihenfolge. Formale Freigaben richten sich weiterhin nach `ROADMAP.md`.
 
+## Freigabe des Testerbuilds
+
+Der Projektinhaber hat am 02.12.2026 die vorgezogene Übernahme von Audio 2.0 mit den Turmänderungen in den öffentlichen Testerbuild auf `main` freigegeben. Der gemeinsame Stand enthält die kanonischen 25 Turmgrafiken und die bereits integrierte Bereinigung aus #490. Bei verzögerter Bildladung wird die neutrale Canvas-Silhouette angezeigt. Die fünf Miliz-Kampfprofile verwenden den vorhandenen Einheitenatlas. Die formalen Versionsabschlüsse und offenen Prüfpunkte bleiben dokumentiert.
+
 ## Umsetzung und Abnahme
 
 | Version | Thema | Prüfnachweis |

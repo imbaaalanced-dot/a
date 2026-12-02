@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]/'dist/assets'
 BASE = ROOT/'style2-user-towers-v1'
 CLEAN = ROOT/'style2-user-towers-v2'
 manifest = json.loads((CLEAN/'manifest.json').read_text())
-assert {e['id'] for e in manifest['assets']} == {'tower_cannon_lv1', 'projectile_mage_lv2'}
+assert {e['id'] for e in manifest['assets']} == {'projectile_mage_lv2'}
 
 def bounds(image):
     return image.getchannel('A').point(lambda a: 255 if a > 16 else 0).getbbox()
@@ -39,4 +39,4 @@ for entry in manifest['assets']:
     for file_key, hash_key in [('png_path','sha256_png'),('webp_path','sha256_webp')]:
         assert sha256((CLEAN/entry[file_key]).read_bytes()).hexdigest() == entry[hash_key]
 
-print('Style-2 cleanup: 2 lossless pairs, stable footprint/pivots, magenta seam and detached fragment removed')
+print('Style-2 cleanup: retained projectile pair, stable footprint/pivot and detached fragment removed')

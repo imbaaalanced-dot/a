@@ -1,6 +1,6 @@
 {
   "version": "4.0.0",
-  "status": "runtime-integrated-candidate",
+  "status": "Projectile and impact artwork retained; standalone tower bodies superseded by ../towers-v5/manifest.json.",
   "source_package": "Denkmal-TD2-Style2-Turmfamilien-V4-Kandidat.zip",
   "source_package_library_id": "libfile_9fed5c6eb9bc8191ba226145f06eeaea",
   "families": [
@@ -139,81 +139,6 @@
       "path": "runtime-webp/projectiles/projectile_rift_lv3.webp",
       "bytes": 20356,
       "sha256": "21a61783cbe7439c8c25bfa4980e35ea6bf93e605a244f7d8ac3bf8f50d64b31"
-    },
-    {
-      "path": "runtime-webp/towers/tower_boomerang_lv1.webp",
-      "bytes": 164832,
-      "sha256": "dc583ab2c62479f0e65d2ef90ab76da0fe9a66e45b11721c82dacf9c22a8be07"
-    },
-    {
-      "path": "runtime-webp/towers/tower_boomerang_lv2.webp",
-      "bytes": 191214,
-      "sha256": "0a9688a2783fd06db18a4c570a837c080416ec52ccdb314af41f872129c2b5a1"
-    },
-    {
-      "path": "runtime-webp/towers/tower_boomerang_lv3.webp",
-      "bytes": 209326,
-      "sha256": "e60377dde5973fdf5834a8ba0c709ddb024d51215a893a3ee70200dcff9803c5"
-    },
-    {
-      "path": "runtime-webp/towers/tower_bow_lv1.webp",
-      "bytes": 214658,
-      "sha256": "0300a0f73065657ed8a085b89384724b318ebf951a32e36b4b144262e7fe0588"
-    },
-    {
-      "path": "runtime-webp/towers/tower_bow_lv2.webp",
-      "bytes": 255322,
-      "sha256": "0f05500ffe18d46285f5cca54f41b35a876dba6f4c88e5d54433269e4a576f41"
-    },
-    {
-      "path": "runtime-webp/towers/tower_bow_lv3.webp",
-      "bytes": 251962,
-      "sha256": "f9371f4b65c98961700d0cffb406e96b5d399b466d34818073d7b7641964c816"
-    },
-    {
-      "path": "runtime-webp/towers/tower_cannon_lv1.webp",
-      "bytes": 201858,
-      "sha256": "b6cbee4f8038bdcf8dba66a687c593ad5174a69001c584636707e52d70e9bf49"
-    },
-    {
-      "path": "runtime-webp/towers/tower_cannon_lv2.webp",
-      "bytes": 226812,
-      "sha256": "b700102529343cfa2bb08c27ac14f7d555b9da33724643c91356172fce7d1d4d"
-    },
-    {
-      "path": "runtime-webp/towers/tower_cannon_lv3.webp",
-      "bytes": 247428,
-      "sha256": "10bb6d54990e3fb9be8731adf3fce9fc8427cd4fd6a3e37a5b5920f58372fb66"
-    },
-    {
-      "path": "runtime-webp/towers/tower_mage_lv1.webp",
-      "bytes": 156708,
-      "sha256": "a9fbadf441baa4e4c24ff09e339d959658925353b3216b06331165425cabe8d9"
-    },
-    {
-      "path": "runtime-webp/towers/tower_mage_lv2.webp",
-      "bytes": 189310,
-      "sha256": "dc6e5bcf0b9b55a96ef4e36a16177bd9cbc2387458489ebda0e181a703b5dbed"
-    },
-    {
-      "path": "runtime-webp/towers/tower_mage_lv3.webp",
-      "bytes": 205632,
-      "sha256": "091e9ba5903a512eafa05e0e455d7ad196828936b95772c6fbfefb42ed593022"
-    },
-    {
-      "path": "runtime-webp/towers/tower_rift_lv1.webp",
-      "bytes": 129538,
-      "sha256": "ff204329116cb31f5428e3ae88efd03deb84a50635fe58904e11b656c2071863"
-    },
-    {
-      "path": "runtime-webp/towers/tower_rift_lv2.webp",
-      "bytes": 184068,
-      "sha256": "621d85558f6314a50218e118513c33985418be74e7fc5ed107c76a82127647c3"
-    },
-    {
-      "path": "runtime-webp/towers/tower_rift_lv3.webp",
-      "bytes": 220784,
-      "sha256": "6cf050250e0bcb27cbe17b25e6917607416835221404103a3369bb0a87105678"
     }
   ],
   "gameplay_unchanged": {

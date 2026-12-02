@@ -23,11 +23,12 @@ Die Werte werden aus dem Basiswert und der erreichten Turmstufe neu berechnet. D
 - Schaden, Reichweite und Tempo konkurrieren um dieselbe Essenz; jeder vollständig ausgebaute Pfad kostet 148 Essenz zusätzlich.
 - Die alten Drei-Stufen-Spielstände bleiben lesbar und erhalten beim Laden ihre bisherigen Werte.
 
-Die Grafikreferenz liegt unter `dist/assets/style2-v6-candidates/tuerme/upgrade_stufen/tower-level4-5-reference.png`. Die 25 neuen Gebäude-WebPs liegen in `dist/assets/towers-v5/`.
+Die fünf baubaren Familien (Bogen, Kanone, Magie/Frost, Riftlanze, Kaserne) haben je fünf eigene WebP-Gebäude. Das Hauptspiel und die Bauvorschau verwenden ausschließlich `assets/towers-v5/`. Die Bilder stammen aus dem am 02.12.2026 gelieferten Paket `Denkmal-TD2-Turmupgrade-v5.zip`; die Prüfsummen stehen im Asset-Manifest. Die 512 × 512 px großen Bilder haben Alpha und einen gemeinsamen Fußpunkt bei [256, 488]. Sterne werden separat für alle fünf Stufen gezeichnet.
+
 
 ## Gameplay-Abgleich 2. Dezember 2026
 
-Die 25 lokalen Gebäude-WebPs stammen aus PR #490. Die Gebäude-Atlanten der älteren Stände bleiben als Fallback und historische Referenz im Repository. Die Kasernen-Garde verwendet auf IV und V die bewährte Elite-Einheitenanimation und hat eigene Rekrutierungs- und Kampfwerte. Pro Kaserne bleiben höchstens zwei Stufe-III–V-Einheiten aktiv, insgesamt höchstens zehn.
+Die 25 lokalen Gebäude-WebPs stammen aus PR #490. Bei verzögerter Bildladung zeichnet die Laufzeit eine neutrale Canvas-Silhouette. Der Miliz-Atlas dient den Einheitenanimationen. Die Kasernen-Garde verwendet auf IV und V die bewährte Elite-Einheitenanimation und hat eigene Rekrutierungs- und Kampfwerte. Pro Kaserne bleiben höchstens zwei Stufe-III–V-Einheiten aktiv, insgesamt höchstens zehn.
 
 IV/V kosten für Bogen und Frost 55/80 Essenz, für Kanone 60/88, für Riftlanze 62/92, für Kaserne 50/73. Mehrtreffer von Bogen und Rift verlieren auf IV/V mit jedem weiteren Ziel an Schaden. Der Kanonenradius bleibt auf 110 px und die Zahl der Nebenziele bei sechs auf V begrenzt. Die Frostzone auf V reicht 66 px. Stufen und Ränge werden unabhängig von ihrer Kaufreihenfolge aus dem Turmprofil berechnet. Bereits ausgegebene Essenz bleibt im Verkaufswert erhalten.
 

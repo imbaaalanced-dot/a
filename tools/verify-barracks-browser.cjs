@@ -55,7 +55,7 @@ const server=http.createServer((req,res)=>{
    await page.waitForTimeout(350);
    async function tapTower(){const p=await page.evaluate(()=>BarracksQA.project(DenkmalTestHooks.getGame().towers[0]||DenkmalLevels.levels[1].slots[0]));await page.touchscreen.tap(p.x,p.y);}
    if(profile.touch){await tapTower();await page.locator('#touchContext [data-tower="barracks"]').tap();}
-   else{await page.keyboard.press('Digit6');await page.keyboard.press('KeyE');}
+   else{await page.keyboard.press('Digit5');await page.keyboard.press('KeyE');}
    await page.waitForFunction(()=>DenkmalTestHooks.getGame().towers[0]?.kind==='barracks'&&DenkmalTestHooks.getGame().militia.length===1);
    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().essence),445);
    const artStatus=await page.evaluate(async()=>{

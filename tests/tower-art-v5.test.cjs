@@ -8,7 +8,7 @@ const root=path.join(__dirname,'..','dist');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 const html=read('index.html');
 assert.match(html,/<script src="tower-art-v5\.js\?v=[^"]+"><\/script>[\s\S]*?<script src="game\.js\?/,'main entry point must load new canonical art before the game');
-assert.match(html,/style2-user-towers-v4\.js/,'legacy projectile family remains available');
+assert.doesNotMatch(html,/style2-v6-towers\.js/);
 assert.match(read('game.js'),/TD2TowerArt\?\.drawTower\(ctx,t\.kind,t\.x,t\.y,t\.level\)/);
 const kinds=['bow','cannon','mage','rift','barracks'];
 const dir=path.join(root,'assets','towers-v5');

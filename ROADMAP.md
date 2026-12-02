@@ -29,6 +29,8 @@ Status ist eine Bestandsaufnahme zur Festlegung, keine Behauptung über bestande
 
 Die Zuordnung und Prüfung der Audioarbeiten von v0.92 bis v0.99 steht im [Audio-Arbeitsplan](docs/AUDIO-ROADMAP.md).
 
+Der Projektinhaber hat am 02.12.2026 die vorgezogene Übernahme von Audio 2.0 und der dazugehörigen Turmänderungen in den öffentlichen Testerbuild auf `main` freigegeben. Der Testerbuild dokumentiert diese Ausnahme. Die formalen Versionsabschlüsse und ihre übrigen Abnahmekriterien bleiben in der Tabelle geführt.
+
 ## Verbindlicher Entwicklungsprozess
 
 1. GitHub-Stand, offene PRs, aktuelle Version und Abhängigkeiten prüfen.

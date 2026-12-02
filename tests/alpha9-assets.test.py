@@ -3,10 +3,6 @@ from PIL import Image
 
 assets = Path(__file__).resolve().parents[1] / 'dist/assets'
 converted = [('asset-atlas.webp','asset-atlas.png'),('guardian-atlas-v27.webp','guardian-atlas-v27.png')]
-converted += [(f'{name}.webp',f'{name}.png') for name in
-              ['tower-bow-infernal-v1','tower-cannon-ash-v1','tower-rift-lance-v1'] +
-              ['tower-bow-l2-v2','tower-bow-l3-v2','tower-cannon-l1-v2','tower-cannon-l3-v2'] +
-              [f'tower-rift-lance-l{level}' for level in (1,2,3)]]
 for name, old in converted:
     with Image.open(assets/name) as image:
         image.load()
@@ -22,4 +18,4 @@ with Image.open(assets/'hero/marcel-walk-alpha9.webp') as image:
             cell = image.crop((col*384,row*384,(col+1)*384,(row+1)*384))
             box = cell.getchannel('A').getbbox()
             assert box and min(box[:2]) >= 10 and max(box[2:]) <= 374, (row,col,box)
-print('Alpha 9: 12 lossless WebP conversions and 12 transparent Marcel cells passed')
+print('Alpha 9: 2 retained lossless WebP conversions and 12 transparent Marcel cells passed')

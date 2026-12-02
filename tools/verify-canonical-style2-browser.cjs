@@ -39,20 +39,16 @@ const server=http.createServer((req,res)=>{
       await page.locator('#menuBackBtn').click();
       await page.locator('#menuHomeActions').waitFor({state:'visible'});
       const output=await page.evaluate(async()=>{
-        const kinds=['bow','cannon','mage','rift','boomerang'],urls=[];
-        for(const kind of kinds)for(let tier=1;tier<=3;tier++){
-          const id=`tower_${kind}_lv${tier}`;
-          urls.push(`assets/style2-user-towers-v4/runtime-webp/towers/${id}.webp?v=style2-v4`);
-        }
-        await DenkmalAssets.retain('canonical-style2-v4-browser-qa',urls);
+        const kinds=['bow','cannon','mage','rift','barracks'];
+        const projectileKinds=['bow','cannon','mage','rift','boomerang'];
         const canvas=document.createElement('canvas');canvas.width=180;canvas.height=180;
         const ctx=canvas.getContext('2d');let rendered=0;
-        for(const kind of kinds)for(let tier=1;tier<=3;tier++){
+        for(const kind of kinds)for(let tier=1;tier<=5;tier++){
           ctx.clearRect(0,0,180,180);
           // The Android-oriented adapter permits only a few concurrent image
           // loads. Wait for its bounded queue; a cold image is not a failure.
           const started=performance.now();
-          while(!UserStyle2Towers.drawTower(ctx,kind,90,120,tier)){
+          while(!TD2TowerArt.drawTower(ctx,kind,90,120,tier)){
             if(performance.now()-started>15000)throw Error(`canonical ${kind}/${tier} did not render within 15 s`);
             await new Promise(resolve=>setTimeout(resolve,35));
           }
@@ -60,7 +56,7 @@ const server=http.createServer((req,res)=>{
           rendered++;
         }
         let projectiles=0,impacts=0;
-        for(const kind of kinds)for(let tier=1;tier<=3;tier++){
+        for(const kind of projectileKinds)for(let tier=1;tier<=3;tier++){
           const bullet={kind,level:tier,x:90,y:90,vx:1,vy:0};
           const started=performance.now();
           while(!UserStyle2Towers.drawProjectile(ctx,bullet)){
@@ -100,7 +96,7 @@ const server=http.createServer((req,res)=>{
         return {rendered,projectiles,impacts,staffRows,level:DenkmalTestHooks.getGame()?.level};
       });
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      assert.equal(output.rendered,15);
+      assert.equal(output.rendered,25);
       assert.equal(output.projectiles,15);
       assert.equal(output.impacts,15);
       assert.equal(output.staffRows.length,3,'all V2 rows render in real canvas');
@@ -109,7 +105,10 @@ const server=http.createServer((req,res)=>{
       await page.screenshot({path:path.join(screenshots,`${device}-gameplay.png`),fullPage:false,animations:'disabled',timeout:60000});
       const banned=/marcel-lantern-sprite|directional-v410\/(?:kim|marcel)[.-]|tower-boomerang-atlas|projectile-fx-v3\.svg|tower-(?:bow|cannon|mage|rift|boomerang)-(?:l[123]|infernal|ash)/i;
       assert.deepEqual(requests.filter(url=>banned.test(url)),[],'no competing hero/tower art fetched');
-      assert.equal(requests.filter(url=>/style2-user-towers-v4\/runtime-webp\/towers\//.test(url)).length,15,'all fifteen V4 tower tiers fetched');
+      const towerRequests=requests.filter(url=>url.includes('/assets/towers-v5/'));
+      assert.equal(towerRequests.length,25,'all five tiers of each of the five towers load once');
+      assert(towerRequests.every(url=>new URL(url).origin===new URL(page.url()).origin),'tower art must stay same-origin');
+      assert.deepEqual(requests.filter(url=>/runtime-webp\/towers\/|\/tuerme\/upgrade_stufen\//.test(url)),[],'retired tower bodies never load');
       // Cache eviction may re-request a URL; verify all distinct variants.
       assert.equal(new Set(requests.filter(url=>/style2-user-towers-v4\/runtime-webp\/projectiles\//.test(url))).size,15,'all fifteen distinct V4 projectile tiers fetched');
       assert.equal(requests.filter(url=>/style2-user-towers-v4\/runtime-webp\/impact_/.test(url)).length,5,'one V4 impact atlas per family fetched');
