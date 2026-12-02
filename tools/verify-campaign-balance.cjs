@@ -30,7 +30,13 @@ function buildSource() {
     move(x, y) { touch = joystickVector(x, y, 100); },
     canWalk(x, y) { return !churchBlocks(x, y, game.hero.r); },
     buildTowerAt, dodge, tierCost: tower => typeof tierCost === 'function' ? tierCost(tower) : [0,20,35,55,80][tower.level],
-    upgradeTower, upgradeTowerStat, getPerks, selectPerk, towerSpecs
+    upgradeTower, upgradeTowerStat, towerSpecs,
+    offeredPerks() {
+      return Array.from(ui.perkGrid.children, button => ({
+        name:button.innerHTML.split('<h3>')[1].split('</h3>')[0],
+        select:() => button.onclick()
+      }));
+    }
   };})();`);
 }
 
@@ -143,10 +149,11 @@ function simulate(level, name, seed) {
     if (['gameover','levelcomplete'].includes(playing)) break;
     if (playing === 'story') { saga.continueStory(); continue; }
     if (playing === 'perk') {
-      const perks = b.getPerks();
+      const perks = b.offeredPerks();
+      assert.equal(perks.length,3,'all three offered perks rendered');
       const names = [monument.hp < monument.maxHp * .75 ? 'Steinmetzsegen' : 'Runenmeister',
         'Kraft des Stabes','Eiserner Eid','Festungsplan','Runenmeister','Marschtritt','Steinmetzsegen'];
-      b.selectPerk(names.map(title => perks.find(perk => perk.name === title)).find(Boolean));
+      names.map(title => perks.find(perk => perk.name === title)).find(Boolean).select();
       continue;
     }
     assert.equal(playing,'playing');
