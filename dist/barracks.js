@@ -4,7 +4,9 @@
   const LEVELS=Object.freeze({
     1:Object.freeze({name:'Schwertmiliz',hp:65,damage:8,cooldown:1.2,reach:35,speed:73,recruit:13,max:1,body:'#795b3d'}),
     2:Object.freeze({name:'Speerträger',hp:105,damage:13,cooldown:1.35,reach:57,speed:69,recruit:12,max:2,body:'#777b80'}),
-    3:Object.freeze({name:'Elite-Hellebardier',hp:150,damage:21,cooldown:1.7,reach:65,speed:64,recruit:14,max:2,body:'#4d535c'})
+    3:Object.freeze({name:'Elite-Hellebardier',hp:150,damage:21,cooldown:1.7,reach:65,speed:64,recruit:14,max:2,body:'#4d535c'}),
+    4:Object.freeze({name:'Schildwache',hp:178,damage:24,cooldown:1.64,reach:68,speed:64,recruit:13,max:2,body:'#4d535c'}),
+    5:Object.freeze({name:'Denkmalgarde',hp:208,damage:28,cooldown:1.58,reach:72,speed:64,recruit:12,max:2,body:'#4d535c'})
   });
   const MAX_ALLIES=10,LEASH=140,ALERT=165;
   const ATLAS='assets/barracks/kasernen-atlas-96px-style2.webp?v=style2a1';
@@ -24,8 +26,9 @@
     }
     return best;
   }
+  function tier(value){return Math.max(1,Math.min(5,Math.trunc(value)||1));}
   function makeUnit(tower,paths){
-    const level=Math.max(1,Math.min(3,Math.trunc(tower.level)||1)),spec=LEVELS[level],rally=nearestLanePoint(tower,paths);
+    const level=tier(tower.level),spec=LEVELS[level],rally=nearestLanePoint(tower,paths);
     return {owner:tower,level,x:tower.x,y:tower.y,r:12,hp:spec.hp,maxHp:spec.hp,rally,reach:spec.reach,attackCd:0,attackAnim:0,walkClock:0,aliveTime:0,hitTime:0,deathTime:0,face:1,mode:'recruit'};
   }
   function update(game,dt,opts={}){
@@ -35,20 +38,22 @@
     for(let i=game.militia.length-1;i>=0;i--){
       const u=game.militia[i];if(!game.towers.includes(u.owner)||u.owner.kind!=='barracks'){game.militia.splice(i,1);continue;}
       if(u.hp<=0){u.mode='death';u.deathTime+=dt;if(u.deathTime>=.65)game.militia.splice(i,1);continue;}
-      if(u.level!==u.owner.level){const spec=LEVELS[u.owner.level]||LEVELS[1];u.hp=Math.max(1,u.hp/u.maxHp*spec.hp);u.maxHp=spec.hp;u.level=u.owner.level;u.reach=spec.reach;}
+      const level=tier(u.owner.level);
+      if(u.level!==level){const spec=LEVELS[level];u.hp=Math.max(1,u.hp/u.maxHp*spec.hp);u.maxHp=spec.hp;u.level=level;u.reach=spec.reach;}
     }
     let active=0;for(const u of game.militia)if(u.hp>0)active++;
     for(const tower of game.towers){
       if(tower.kind!=='barracks')continue;
-      const spec=LEVELS[tower.level]||LEVELS[1];
+      const spec=LEVELS[tier(tower.level)];
       tower.recruitCd=(tower.recruitCd??0)-dt;
       if(tower.recruitCd>0||active>=MAX_ALLIES)continue;
       let owned=0;for(const u of game.militia)if(u.owner===tower&&u.hp>0)owned++;
       if(owned>=spec.max)continue;
       game.militia.push(makeUnit(tower,paths));active++;tower.recruitCd=spec.recruit;
+      opts.sound?.(tier(tower.level),'recruit');
     }
     for(const u of game.militia){
-      const spec=LEVELS[u.level];if(u.hp<=0)continue;u.aliveTime+=dt;u.hitTime=Math.max(0,u.hitTime-dt);if(u.aliveTime<.4){u.mode='recruit';continue;}u.attackCd=Math.max(0,u.attackCd-dt);u.attackAnim=Math.max(0,u.attackAnim-dt);
+      const spec=LEVELS[u.level],ranks=u.owner.upgrades;if(u.hp<=0)continue;u.aliveTime+=dt;u.hitTime=Math.max(0,u.hitTime-dt);if(u.aliveTime<.4){u.mode='recruit';continue;}u.attackCd=Math.max(0,u.attackCd-dt);u.attackAnim=Math.max(0,u.attackAnim-dt);
       let target=null,nearest=Infinity;
       for(const e of game.enemies){
         if(e.dead||e.flying||distanceSq(e,u.rally)>ALERT*ALERT)continue;
@@ -57,8 +62,9 @@
       }
       const desired=target&&distanceSq(target,u.rally)<=LEASH*LEASH?target:u.rally,d=distance(desired,u);
       if(Math.abs(desired.x-u.x)>1)u.face=desired.x<u.x?-1:1;
-      if(target&&desired===target&&d<=spec.reach+(target.r||10)){
-        u.mode='attack';if(u.attackCd<=0){u.attackCd=spec.cooldown;u.attackAnim=.52;opts.hurtEnemy?.(target,spec.damage,u);}
+      if(target&&desired===target&&d<=spec.reach*(1+.06*(ranks?.range||0))+(target.r||10)){
+        u.mode='attack';if(u.attackCd<=0){u.attackCd=spec.cooldown*Math.pow(.94,ranks?.speed||0);u.attackAnim=.52;
+          opts.sound?.(u.level,'impact');opts.hurtEnemy?.(target,spec.damage*(1+.12*(ranks?.damage||0)),u);}
       }else if(d>2){
         u.mode='walk';const step=Math.min(spec.speed*dt,d);u.x+=(desired.x-u.x)/d*step;u.y+=(desired.y-u.y)/d*step;u.walkClock+=dt;
       }else u.mode='idle';
@@ -118,15 +124,15 @@
   function drawUnit(ctx,u){
     if(!ctx||!u)return false;
     let img=atlas();if(!img)return true; // Never stack a canvas placeholder over art.
-    const state=animation(u),attack=state==='attack';let row=(u.level-1)*2+(attack?1:0);
-    const count=attack?(u.level===3?8:6):8;
+    const state=animation(u),attack=state==='attack',artTier=Math.min(3,tier(u.level));let row=(artTier-1)*2+(attack?1:0);
+    const count=attack?(artTier===3?8:6):8;
     const clock=attack?Math.max(0,.52-u.attackAnim):u.walkClock;
     let frame=state==='walk'?Math.floor(clock*10)%count:attack?Math.min(count-1,Math.floor(clock/.52*count)):0;
     let cell=96,top=-51;
     const states=globalThis.DenkmalAssets?.ready(STATES);
     const authored=states&&['idle','hit','death','recruit'].includes(state);
     if(authored){
-      img=states;cell=128;row=u.level-1;top=-48;
+      img=states;cell=128;row=artTier-1;top=-48;
       frame=state==='idle'?Math.floor(u.aliveTime*2)%2:state==='hit'?(u.hitTime>.09?2:3):state==='death'?(u.deathTime<.25?4:5):(u.aliveTime<.2?6:7);
     }
     ctx.save();ctx.translate(u.x,u.y);ctx.scale(u.face||1,1);

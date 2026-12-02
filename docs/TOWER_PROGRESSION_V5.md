@@ -2,7 +2,7 @@
 
 ## Ausbaustufen
 
-Alle Türme können jetzt Stufe I–V erreichen. Die Gesamtkosten der Aufbaustufen sind 20, 35, 55 und 80 Essenz. Stufe IV und V erhöhen primär die Rollenstärke und erhalten deshalb die unterschiedlichen Identitäten der Türme: Durchschlag beim Bogen, Flächengröße bei der Kanone, Verlangsamung beim Magieturm und Kettenreichweite bei der Riftlanze.
+Alle Türme können jetzt Stufe I–V erreichen. Die ersten beiden Aufbaustufen kosten 20 und 35 Essenz. Die Kosten der letzten beiden Aufbaustufen hängen vom Turmtyp ab. Stufe IV und V erhöhen primär die Rollenstärke und erhalten deshalb die unterschiedlichen Identitäten der Türme: Durchschlag beim Bogen, Flächengröße bei der Kanone, Verlangsamung beim Magieturm und Kettenreichweite bei der Riftlanze.
 
 ## Spezialisierungen
 
@@ -20,7 +20,15 @@ Die Werte werden aus dem Basiswert und der erreichten Turmstufe neu berechnet. D
 - Stufen II–III sind der normale Kampagnenkern.
 - Stufe IV ist ein teurer Rollenverstärker für Elitewellen.
 - Stufe V ist ein Endgame-Investment und darf nicht mehrere Rollen gleichzeitig ersetzen.
-- Schaden, Reichweite und Tempo konkurrieren um dieselbe Essenz; ein vollständig spezialisierter Turm kostet 148 Essenz zusätzlich.
+- Schaden, Reichweite und Tempo konkurrieren um dieselbe Essenz; jeder vollständig ausgebaute Pfad kostet 148 Essenz zusätzlich.
 - Die alten Drei-Stufen-Spielstände bleiben lesbar und erhalten beim Laden ihre bisherigen Werte.
 
-Die neue Grafikreferenz liegt unter `dist/assets/style2-v6-candidates/tuerme/upgrade_stufen/tower-level4-5-reference.png`. Bis einzelne WebP-Dateien integriert sind, zeichnet der Renderer Stufe IV/V über den vorhandenen mobilen Fallback.
+Die Grafikreferenz liegt unter `dist/assets/style2-v6-candidates/tuerme/upgrade_stufen/tower-level4-5-reference.png`. Die 25 neuen Gebäude-WebPs liegen in `dist/assets/towers-v5/`.
+
+## Gameplay-Abgleich 2. Dezember 2026
+
+Die 25 lokalen Gebäude-WebPs stammen aus PR #490. Die Gebäude-Atlanten der älteren Stände bleiben als Fallback und historische Referenz im Repository. Die Kasernen-Garde verwendet auf IV und V die bewährte Elite-Einheitenanimation und hat eigene Rekrutierungs- und Kampfwerte. Pro Kaserne bleiben höchstens zwei Stufe-III–V-Einheiten aktiv, insgesamt höchstens zehn.
+
+IV/V kosten für Bogen und Frost 55/80 Essenz, für Kanone 60/88, für Riftlanze 62/92, für Kaserne 50/73. Mehrtreffer von Bogen und Rift verlieren auf IV/V mit jedem weiteren Ziel an Schaden. Der Kanonenradius bleibt auf 110 px und die Zahl der Nebenziele bei sechs auf V begrenzt. Die Frostzone auf V reicht 66 px. Stufen und Ränge werden unabhängig von ihrer Kaufreihenfolge aus dem Turmprofil berechnet. Bereits ausgegebene Essenz bleibt im Verkaufswert erhalten.
+
+Die Turmklänge verwenden zwei Ausführungen je Ereignis. Die Stufen verschieben Tonhöhe und Filtergrenze bei gleicher Lautstärkeeinstellung je Turm und Ereignis.

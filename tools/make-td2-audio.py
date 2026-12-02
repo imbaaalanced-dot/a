@@ -92,8 +92,46 @@ def heroes():
                 sound.write(name, peak=.54 if event == "step" else .62)
 
 
+def towers():
+    for kind in ("bow", "cannon", "mage", "rift", "barracks"):
+        for event in ("shot", "impact", "recruit") if kind == "barracks" else ("shot", "impact"):
+            for variant in range(2):
+                name = f"towers/{kind}-{event}" + ("-b" if variant else "")
+                sound = Sound(.86 if kind == "cannon" else .62, name)
+                if kind == "bow":
+                    sound.layer(0, .13, .72, (233 + 21 * variant,), (690, 2500), bend=-.36)
+                    sound.layer(.03, .29, .6, (), (1200, 6200), attack=.017 if event == "shot" else .005)
+                    if event == "impact":
+                        sound.layer(0, .22, .81, (124,), (260, 1450), bend=-.48)
+                elif kind == "cannon":
+                    shot = event == "shot"
+                    if shot:
+                        sound.layer(0, .17, .36, (), (1300, 6300), attack=.018)
+                    sound.layer(.043 if shot else 0, .56, .98, (53 + 9 * variant,), (80, 460), bend=-.52)
+                    sound.layer(.055, .38, 1.1, (), (240, 2600), decay=5)
+                    sound.layer(.43, .22, .46, (337, 994), (520, 3600), ratios=(1, 1.49, 2.67))
+                elif kind == "mage":
+                    if event == "shot":
+                        sound.layer(0, .41, .47, (236 + 16 * variant, 345), (850, 3600), attack=.032, bend=.24)
+                    for i, dt in enumerate((0, .034, .075, .13, .19)):
+                        sound.layer(dt, .28, .36, (580 + 191 * i + 37 * variant,), (2400, 8800),
+                                    bend=-.1, ratios=(1, 1.51, 2.76), decay=6)
+                elif kind == "rift":
+                    sound.layer(0, .31, .75, (142 + 15 * variant, 201), (310, 2700), attack=.016, bend=.52)
+                    for dt in ((.05, .13, .21) if event == "impact" else (.10, .17)):
+                        sound.layer(dt, .27, .61, (318, 427), (1700, 8100), bend=-.73, decay=7)
+                else:
+                    if event == "recruit":
+                        sound.layer(.04, .27, .52, (121 + 15 * variant, 248), (410, 1000), attack=.032, bend=-.13,
+                                    ratios=(1, 1.96, 3.03), weights=(1, .52, .31))
+                    for dt in ((0, .041, .081) if event == "impact" else (0, .12, .25)):
+                        sound.layer(dt, .38, .56, (324 + 37 * variant, 713, 1454), (900, 6800),
+                                    ratios=(1, 1.49, 2.67), decay=6)
+                sound.write(name, peak=.64 if kind == "cannon" else .57)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=["heroes"])
+    parser.add_argument("group", choices=["heroes", "towers"])
     args = parser.parse_args()
     globals()[args.group]()

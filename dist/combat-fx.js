@@ -177,7 +177,9 @@
   function burst(game, bullet, impact, enabled, reduced, character = bullet.heroCharacter) {
     if (enabled) {
       const fallback = () => sound(bullet.kind, impact, enabled);
-      if (!bullet.heroShot || !globalThis.DenkmalAudio?.hero?.(character, impact ? 'impact' : 'shot', fallback)) fallback();
+      const event = impact ? 'impact' : 'shot', mixer = globalThis.DenkmalAudio;
+      const handled = bullet.heroShot ? mixer?.hero?.(character, event, fallback) : mixer?.tower?.(bullet.kind, bullet.level, event, fallback);
+      if (!handled) fallback();
     }
     const heavy = bullet.kind === 'cannon' || bullet.kind === 'mortar';
     if (impact) {

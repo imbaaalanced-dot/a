@@ -97,9 +97,10 @@
     if (!voices.delete(voice)) return;
     voice.source.disconnect();
     voice.output.disconnect();
+    voice.filter?.disconnect();
   }
   function play(key, files, options = {}, synth) {
-    const { bus = 'sfx', priority = 0, cooldown = 0, rate = 1, level = .65 } = options;
+    const { bus = 'sfx', priority = 0, cooldown = 0, rate = 1, tone, level = .65 } = options;
     if (!context || context.state !== 'running' || hidden || volumes.muted || !volumes.master ||
         !volumes[bus === 'ui' ? 'sfx' : bus] || (paused && bus !== 'ui')) return;
     const now = context.currentTime;
@@ -121,8 +122,14 @@
       source.buffer = buffer;
       source.playbackRate.value = rate;
       output.gain.value = level;
-      source.connect(output).connect(buses[bus]);
-      const voice = { source, output, priority, bus };
+      const filter = tone && context.createBiquadFilter ? context.createBiquadFilter() : null;
+      if (filter) {
+        filter.type = 'lowpass';
+        filter.frequency.value = tone;
+        source.connect(filter).connect(output);
+      } else source.connect(output);
+      output.connect(buses[bus]);
+      const voice = { source, output, filter, priority, bus };
       voices.add(voice);
       peak = Math.max(peak, voices.size);
       source.onended = () => finish(voice);

@@ -1,0 +1,283 @@
+{
+  "version": 5,
+  "width": 512,
+  "height": 512,
+  "baseline": 488,
+  "assets": {
+    "bow-1": {
+      "file": "bow-1.webp",
+      "bytes": 59440,
+      "sha256": "42b3e282c702e8720beffdb33bc7a72803dda498a451447d8cdcd4202238e800",
+      "alphaBounds": [
+        123,
+        28,
+        388,
+        488
+      ]
+    },
+    "bow-2": {
+      "file": "bow-2.webp",
+      "bytes": 55252,
+      "sha256": "2905844c713e553ff6c1e47a959012fd3ef44623900b2173851758632b160c76",
+      "alphaBounds": [
+        122,
+        28,
+        389,
+        488
+      ]
+    },
+    "bow-3": {
+      "file": "bow-3.webp",
+      "bytes": 61342,
+      "sha256": "69c28bc32514f257fd7efee82eaee2bd6e14ca42544ac7d4d9a38aa1ef6e8da6",
+      "alphaBounds": [
+        119,
+        28,
+        393,
+        488
+      ]
+    },
+    "bow-4": {
+      "file": "bow-4.webp",
+      "bytes": 64220,
+      "sha256": "f79b3ae8c42881c839803d92208a0ef027a6a9892dad65003361635f3e2afe6c",
+      "alphaBounds": [
+        116,
+        28,
+        395,
+        488
+      ]
+    },
+    "bow-5": {
+      "file": "bow-5.webp",
+      "bytes": 69286,
+      "sha256": "f89890583e8550e1f01f5f67c021b2dc0d891b57dcbf40b90b0d651414224cab",
+      "alphaBounds": [
+        119,
+        28,
+        393,
+        488
+      ]
+    },
+    "cannon-1": {
+      "file": "cannon-1.webp",
+      "bytes": 57292,
+      "sha256": "14ac5dc93f99875406820446e927f6c57e17bc8bac87976981a5705478d47bc7",
+      "alphaBounds": [
+        113,
+        87,
+        398,
+        488
+      ]
+    },
+    "cannon-2": {
+      "file": "cannon-2.webp",
+      "bytes": 61902,
+      "sha256": "16379f36f80378317d1988f9c4145e2737ba34ec11c3911bb4115219956ce9b5",
+      "alphaBounds": [
+        113,
+        56,
+        398,
+        488
+      ]
+    },
+    "cannon-3": {
+      "file": "cannon-3.webp",
+      "bytes": 65670,
+      "sha256": "a4c281b4bc19fc3571928a3063fc0503d407269cc38598aed3b49747910a21f4",
+      "alphaBounds": [
+        113,
+        54,
+        398,
+        488
+      ]
+    },
+    "cannon-4": {
+      "file": "cannon-4.webp",
+      "bytes": 66272,
+      "sha256": "1fade1ddccc092f850dfc5af720d3428abc51bf284c0d6acdeedceacc00e7e68",
+      "alphaBounds": [
+        113,
+        75,
+        398,
+        488
+      ]
+    },
+    "cannon-5": {
+      "file": "cannon-5.webp",
+      "bytes": 72406,
+      "sha256": "c50a0c76e0ffe6da169af531a83e027372a11bf812b397e17d297423350890ef",
+      "alphaBounds": [
+        113,
+        53,
+        398,
+        488
+      ]
+    },
+    "mage-1": {
+      "file": "mage-1.webp",
+      "bytes": 55288,
+      "sha256": "31fad16ad6ff1300e7a92d71f64c082bd6446996e9d0ac1a707fb9213f230706",
+      "alphaBounds": [
+        113,
+        100,
+        398,
+        488
+      ]
+    },
+    "mage-2": {
+      "file": "mage-2.webp",
+      "bytes": 52362,
+      "sha256": "01de1d2d4712c6a7250b94b463b2f8fd9217b570919b921edebf1d0f2a5eb85f",
+      "alphaBounds": [
+        123,
+        28,
+        388,
+        488
+      ]
+    },
+    "mage-3": {
+      "file": "mage-3.webp",
+      "bytes": 58794,
+      "sha256": "6fd2f64a256a4b73d5227ed940bd2690d60a2cbb0f4bec95fe138a55473ecd19",
+      "alphaBounds": [
+        121,
+        28,
+        390,
+        488
+      ]
+    },
+    "mage-4": {
+      "file": "mage-4.webp",
+      "bytes": 67744,
+      "sha256": "6c980e15648ce41cb4204ef154fb23de35588fc4710de3228874f751d8534455",
+      "alphaBounds": [
+        118,
+        28,
+        393,
+        488
+      ]
+    },
+    "mage-5": {
+      "file": "mage-5.webp",
+      "bytes": 77072,
+      "sha256": "8a077a4d4d2f937d048e8cfd6dd12a5702b1deb7aafd5ec1073eb96cc8504784",
+      "alphaBounds": [
+        113,
+        77,
+        398,
+        488
+      ]
+    },
+    "rift-1": {
+      "file": "rift-1.webp",
+      "bytes": 49270,
+      "sha256": "7b6bd3485e6988f09908d790335a9c1f92ae0489fead30deb184d9e4e8191202",
+      "alphaBounds": [
+        113,
+        41,
+        398,
+        488
+      ]
+    },
+    "rift-2": {
+      "file": "rift-2.webp",
+      "bytes": 50592,
+      "sha256": "032e88742e15eb512d47d0a2030ec412aa0c277d36945bab897bb723b175e913",
+      "alphaBounds": [
+        132,
+        28,
+        379,
+        488
+      ]
+    },
+    "rift-3": {
+      "file": "rift-3.webp",
+      "bytes": 62532,
+      "sha256": "abbe8db9e8aad3a965dad747bc37102acf648dbee35b77a482de6e86b621bca7",
+      "alphaBounds": [
+        122,
+        28,
+        390,
+        488
+      ]
+    },
+    "rift-4": {
+      "file": "rift-4.webp",
+      "bytes": 75026,
+      "sha256": "8b2cdae133d8e5f6352d5fd8f0f90d0e631c5a792ca9bdaa1f65b4dd34582806",
+      "alphaBounds": [
+        124,
+        28,
+        388,
+        488
+      ]
+    },
+    "rift-5": {
+      "file": "rift-5.webp",
+      "bytes": 83222,
+      "sha256": "4847fc61ae4b2a8415416e788335ae18c1a20162ba2dbb9c5bc10d50cc291e07",
+      "alphaBounds": [
+        113,
+        40,
+        398,
+        488
+      ]
+    },
+    "barracks-1": {
+      "file": "barracks-1.webp",
+      "bytes": 73766,
+      "sha256": "00c90e4bdd6b5dc2ee5b867102660a84d91b54997623cfb2c3e93657595699c3",
+      "alphaBounds": [
+        73,
+        140,
+        438,
+        488
+      ]
+    },
+    "barracks-2": {
+      "file": "barracks-2.webp",
+      "bytes": 85372,
+      "sha256": "870efb92d769b9fb9731d704cbf56b9bd73b16b20c0e3a869d6a2532c94cb11e",
+      "alphaBounds": [
+        73,
+        127,
+        438,
+        488
+      ]
+    },
+    "barracks-3": {
+      "file": "barracks-3.webp",
+      "bytes": 88986,
+      "sha256": "7153cad32482222fbe00cb338ffd2269e321d08543b36935edb794b489b63e32",
+      "alphaBounds": [
+        73,
+        120,
+        438,
+        488
+      ]
+    },
+    "barracks-4": {
+      "file": "barracks-4.webp",
+      "bytes": 90376,
+      "sha256": "67a3c74419f231647b7e9520f0c263c4c1201a747cd80e5a5e69aaf3b492aa6c",
+      "alphaBounds": [
+        74,
+        117,
+        438,
+        488
+      ]
+    },
+    "barracks-5": {
+      "file": "barracks-5.webp",
+      "bytes": 98810,
+      "sha256": "683a832a3a86746c630b94508a6d3c40f18d15db0dbc87dd69aa814048dc3278",
+      "alphaBounds": [
+        73,
+        124,
+        438,
+        488
+      ]
+    }
+  }
+}

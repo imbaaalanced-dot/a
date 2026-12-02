@@ -235,9 +235,9 @@ function drawRoad(ctx,path,{surface='earth',groundLevel=3}={}){
   ctx.lineWidth=72;ctx.stroke();
   ctx.restore();
 }
-function drawStars(ctx,x,y,level,low=false){const n=Math.max(1,Math.min(3,Math.floor(level||1)));ctx.save();ctx.lineJoin='round';ctx.lineWidth=1.6;
-for(let i=0;i<n;i++){const sx=x+(i-(n-1)/2)*29,sy=y+47;ctx.beginPath();
-for(let j=0;j<10;j++){let a=j*Math.PI/5-Math.PI/2,d=j%2?5.5:12.4,px=sx+Math.cos(a)*d,py=sy+Math.sin(a)*d;if(j)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
+function drawStars(ctx,x,y,level,low=false){const n=Math.max(1,Math.min(5,Math.floor(level||1)));ctx.save();ctx.lineJoin='round';ctx.lineWidth=1.6;
+for(let i=0;i<n;i++){const sx=x+(i-(n-1)/2)*(n>3?22:29),sy=y+47;ctx.beginPath();
+for(let j=0;j<10;j++){let a=j*Math.PI/5-Math.PI/2,d=(j%2?5.5:12.4)*(n>3?.8:1),px=sx+Math.cos(a)*d,py=sy+Math.sin(a)*d;if(j)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
 ctx.closePath();ctx.shadowBlur=low?0:7;ctx.shadowColor='#f1ae42';ctx.fillStyle='#ffcf51';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#543c21';ctx.stroke();}
 ctx.restore();}
 globalThis.DenkmalTerrain={drawGround,drawRoad,drawStars,get groundImage(){return style2Ground;},load,level4SeamfixEnabled:level4Seamfix,get level4SeamfixLoaded(){return Number(!!level4Images.cobble)+Number(!!level4Images.flagstone);}};

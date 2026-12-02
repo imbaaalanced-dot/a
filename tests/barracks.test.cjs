@@ -143,3 +143,9 @@ console.log('Barracks building background alpha cutout and caching passed.');
  assert.equal(calls.at(-1).length,9,'already transparent source uses the original atlas crop');
 }
 console.log('Barracks Style-2 unit matte removal, per-frame cache and native-alpha fallback passed.');
+
+for(const level of [4,5]){
+ const recruit=b.makeUnit({kind:'barracks',level,x:90,y:78},[]);
+ assert.equal(recruit.level,level,'recruit retains tier');
+ assert.ok(recruit.maxHp>b.LEVELS[level-1].hp,'recruit improves its previous tier');
+}
