@@ -270,7 +270,10 @@
   function openingCameraBias(){
     // Establish the Ender Dorfkirche on tall phones, then return smoothly to
     // the normal hero camera before the first wave reaches the monument.
-    if(!game||game.level!==4||game.intermission<=0)return {x:0,y:0};
+    // The opening composition belongs to the first build phase only. Reusing
+    // it for later intermissions makes the camera jump back to the church
+    // after every cleared wave.
+    if(!game||game.level!==4||game.wave!==1||game.intermission<=0)return {x:0,y:0};
     const reveal=clamp(game.intermission/2.25,0,1);
     return portraitLayout()?{x:-280*reveal,y:-460*reveal}:{x:0,y:-340*reveal};
   }
