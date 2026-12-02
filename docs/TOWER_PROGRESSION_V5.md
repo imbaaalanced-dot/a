@@ -1,26 +1,7 @@
-# Turmfortschritt V5
+# Türme: fünf Stufen und lokale Grafiken
 
-## Ausbaustufen
+Die fünf baubaren Familien (Bogen, Kanone, Magie/Frost, Riftlanze, Kaserne) haben je fünf eigene WebP-Gebäude. Das Hauptspiel und die Bauvorschau verwenden ausschließlich `assets/towers-v5/`. Die Bilder stammen aus dem am 02.12.2026 gelieferten Paket `Denkmal-TD2-Turmupgrade-v5.zip`; die Prüfsummen stehen im Asset-Manifest. Die 512 × 512 px großen Bilder haben Alpha und einen gemeinsamen Fußpunkt bei [256, 488]. Sterne werden separat für alle fünf Stufen gezeichnet.
 
-Alle Türme können jetzt Stufe I–V erreichen. Die Gesamtkosten der Aufbaustufen sind 20, 35, 55 und 80 Essenz. Stufe IV und V erhöhen primär die Rollenstärke und erhalten deshalb die unterschiedlichen Identitäten der Türme: Durchschlag beim Bogen, Flächengröße bei der Kanone, Verlangsamung beim Magieturm und Kettenreichweite bei der Riftlanze.
+Die Bilder werden bei Bedarf relativ zur Spielseite geladen, mit höchstens vier laufenden Downloads. Bis zum Laden erscheint die neutrale Canvas-Silhouette, nie eine alte Gebäudegrafik. Der alte Bumerang bleibt für historische Spielstände mechanisch lesbar, ist nicht kaufbar und hat keine alte Gebäudegrafik mehr. Projektile, Treffer-Effekte und Soldatenatlanten bleiben. Rekruten der Kaserne IV/V nutzen weiterhin die Werte und Animationen der Miliz-Stufe III.
 
-## Spezialisierungen
-
-Zusätzlich besitzt jeder Turm drei unabhängige Upgradepfade. Jeder Pfad hat vier Ränge mit den Kosten 18, 28, 42 und 60 Essenz:
-
-- Schaden: +12 % je Rang
-- Reichweite: +6 % je Rang
-- Tempo: −6 % Angriffswiederholung je Rang
-
-Die Werte werden aus dem Basiswert und der erreichten Turmstufe neu berechnet. Dadurch addieren sich Aufbaustufe und Spezialisierung kontrolliert, ohne dass wiederholtes Öffnen des Turmmenüs die Werte mehrfach verändert.
-
-## Balancing-Leitplanken
-
-- Stufe I bleibt der effiziente Frühspiel-Turm.
-- Stufen II–III sind der normale Kampagnenkern.
-- Stufe IV ist ein teurer Rollenverstärker für Elitewellen.
-- Stufe V ist ein Endgame-Investment und darf nicht mehrere Rollen gleichzeitig ersetzen.
-- Schaden, Reichweite und Tempo konkurrieren um dieselbe Essenz; ein vollständig spezialisierter Turm kostet 148 Essenz zusätzlich.
-- Die alten Drei-Stufen-Spielstände bleiben lesbar und erhalten beim Laden ihre bisherigen Werte.
-
-Die neue Grafikreferenz liegt unter `dist/assets/style2-v6-candidates/tuerme/upgrade_stufen/tower-level4-5-reference.png`. Bis einzelne WebP-Dateien integriert sind, zeichnet der Renderer Stufe IV/V über den vorhandenen mobilen Fallback.
+Prüfung: `node tests/tower-art-v5.test.cjs`, `node tests/barracks.test.cjs`, `node tests/game.test.cjs`, `TEST_MOBILE=1 node tests/game.test.cjs`, `python3 tests/assets-headers.test.py` und `node tools/verify-canonical-style2-browser.cjs`.

@@ -77,7 +77,11 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 assert.doesNotMatch(html,/src="style2-cannon\.js/,'legacy cannon renderer is no longer loaded in the production game');
 assert.match(html,/combat-fx\.js\?v=particle-priority-20261122/);
 const gameplay=fs.readFileSync(path.join(root,'game.js'),'utf8');
-assert.match(gameplay,/UserStyle2Towers\?\.drawTower/,'canonical cannon graphics must be used by gameplay');
+assert.match(gameplay,/TD2TowerArt\?\.drawTower\(ctx,t\.kind,t\.x,t\.y,t\.level\)/,'gameplay must pass the real cannon tier to the canonical renderer');
+assert.match(html,/src="tower-art-v5\.js\?v=[^"]+"/,'canonical renderer is loaded by the shipped page');
+for(let tier=1;tier<=5;tier++){
+  assert.ok(fs.statSync(path.join(root,'assets','towers-v5',`cannon-${tier}.webp`)).size>5000,`cannon ${tier} has distinct packaged art`);
+}
 assert.match(gameplay,/location\?\.pathname\?\.includes\('\/v4-style2-cannon\/'\)/,'dedicated test preview must work');
 assert.match(gameplay,/cannon:\{name:'KANONENTURM',cost:35,damage:34,rate:1\.15,range:275/,'cannon base balance remains unchanged');
 console.log('Style 2 cannon: three towers, three shells, 18 cached impact frames, capped FX and unchanged stats passed.');

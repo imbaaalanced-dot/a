@@ -54,7 +54,7 @@ const server=http.createServer((req,res)=>{
    await page.waitForTimeout(350);
    async function tapTower(){const p=await page.evaluate(()=>BarracksQA.project(DenkmalTestHooks.getGame().towers[0]||DenkmalLevels.levels[1].slots[0]));await page.touchscreen.tap(p.x,p.y);}
    if(profile.touch){await tapTower();await page.locator('#touchContext [data-tower="barracks"]').tap();}
-   else{await page.keyboard.press('Digit6');await page.keyboard.press('KeyE');}
+   else{await page.keyboard.press('Digit5');await page.keyboard.press('KeyE');}
    await page.waitForFunction(()=>DenkmalTestHooks.getGame().towers[0]?.kind==='barracks'&&DenkmalTestHooks.getGame().militia.length===1);
    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().essence),445);
    const artStatus=await page.evaluate(async()=>{
@@ -70,11 +70,11 @@ const server=http.createServer((req,res)=>{
     const result={enemyDamaged:e.hp<before,allyDamaged:u.hp<hp};g.enemies.length=0;g.bullets.length=0;u.hp=u.maxHp/2;return result;
    });
    assert.equal(combat.enemyDamaged,true);assert.equal(combat.allyDamaged,true);
-   for(const level of [2,3]){
-    if(profile.touch){await tapTower();await page.locator('#touchContext .touch-context-options button').filter({hasText:/AUFWERTEN/}).tap();}
+   for(const level of [2,3,4,5]){
+    if(profile.touch){await tapTower();await page.locator('#touchContext .touch-context-options button').filter({hasText:/AUFBAU/}).tap();}
     else await page.keyboard.press('KeyQ');
     await page.waitForFunction(l=>DenkmalTestHooks.getGame().towers[0].level===l,level);
-    await page.waitForFunction(l=>DenkmalTestHooks.getGame().militia[0].level===l,level);
+    await page.waitForFunction(l=>DenkmalTestHooks.getGame().militia[0].level===Math.min(l,3),level);
     assert.equal(await page.evaluate(()=>{const u=DenkmalTestHooks.getGame().militia[0];return u.hp/u.maxHp;}),.5);
    }
    const frames=await page.evaluate(()=>{
@@ -91,7 +91,7 @@ const server=http.createServer((req,res)=>{
    if(profile.touch){await tapTower();await page.locator('#touchContext .touch-context-options button').filter({hasText:/VERKAUF/}).tap();}
    else await page.keyboard.press('KeyX');
    await page.waitForFunction(()=>DenkmalTestHooks.getGame().towers.length===0&&DenkmalTestHooks.getGame().militia.length===0);
-   assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().essence),472,'55+35+50 spent; 112 refund (80%)');
+   assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().essence),451,'55+20+35+55+80 spent; 196 refund (80%)');
    assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);assert.equal(assets.length,2,'each atlas requested exactly once');
    results.push({profile:profile.name,combat,renderedStates:frames,atlasRequests:assets.length,errors,missing});await context.close();
   }

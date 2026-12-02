@@ -13,9 +13,9 @@ MANIFEST = ROOT / 'manifest.json'
 assert MANIFEST.is_file(), 'User tower manifest is missing'
 data = json.loads(MANIFEST.read_text(encoding='utf-8'))
 assets = data['assets']
-assert len(assets) == 30, len(assets)
+assert len(assets) == 15, len(assets)
 assert data['columns'] == ['bow', 'cannon', 'mage', 'rift', 'boomerang']
-expected = {(role, kind, level) for role in ('tower', 'projectile') for kind in data['columns'] for level in (1, 2, 3)}
+expected = {(role, kind, level) for role in ('projectile',) for kind in data['columns'] for level in (1, 2, 3)}
 actual = {(e['type'], e['kind'], e['level']) for e in assets}
 assert actual == expected, (expected - actual, actual - expected)
 
@@ -39,4 +39,4 @@ for e in assets:
         assert alpha.crop((0, size[1]-1, size[0], size[1])).getextrema()[1] <= 16, e['id']
         assert alpha.crop((0, 0, 1, size[1])).getextrema()[1] <= 16, e['id']
         assert alpha.crop((size[0]-1, 0, size[0], size[1])).getextrema()[1] <= 16, e['id']
-print('TD2 user towers: 30 PNG/WebP pairs, 60 SHA256, size, pivot and alpha checks passed')
+print('TD2 user towers: 15 projectile PNG/WebP pairs, 30 SHA256, size, pivot and alpha checks passed')
