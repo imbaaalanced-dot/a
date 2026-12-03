@@ -10,5 +10,5 @@ html=html.replace('<head>','<head>\n  <script>\n'+bootstrap+'\n</script>');
 // Add a clear preview badge without changing the product release metadata.
 html=html.replace('<body>','<body>\n  <aside style="position:fixed;z-index:20000;bottom:0;left:0;right:0;padding:4px;background:#102128;color:#f0ce8f;text-align:center;font:12px system-ui;pointer-events:none">v0.95 Menüvorschau · eigener Spielstand</aside>');
 fs.writeFileSync(path.join(output,'index.html'),html);
-fs.writeFileSync(path.join(output,'build-sha.txt'),(process.env.GITHUB_SHA||'local')+'\n');
+fs.writeFileSync(path.join(output,'build-sha.txt'),(process.env.TD2_PREVIEW_SHA||'local')+'\n');
 console.log('Staged isolated v0.95 preview at '+output);

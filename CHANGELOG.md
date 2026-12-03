@@ -9,6 +9,7 @@ Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versi
 - Heven: Die Waldwege bleiben sichtbar, weil die zusätzliche generische Straßenzeichnung entfällt.
 - Heven: Die Hochformatkamera zeigt das Denkmal während der ersten Bauphase zentraler und folgt danach wieder dem Helden.
 - Heven: Eine kleinere Steinfläche am Denkmal lässt mehr Rasen um den Gedenkort sichtbar.
+- Heven-Balancesimulation: Turmaufwertungen verwenden die aktuellen Kosten des Spiels.
 - Musik und Atmosphäre laden nach vorübergehenden Verbindungsfehlern automatisch erneut. Beim Szenenwechsel kann die bisherige Spur weiterlaufen, bis die neue bereit ist.
 - Heven: Die Luftangriffsmarkierung endet vor der Denkmalsilhouette und überlagert das Kreuz nicht mehr.
 - Ender Dorfkirche: Die Eröffnung zeigt die Kirche in der ersten Bauphase. In späteren Baupausen folgt die Kamera weiter dem Helden.
