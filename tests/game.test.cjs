@@ -103,12 +103,19 @@ check('Kirchende waits for the monument image and ignores a cancelled level load
 check('Level 1 monument uses the new sprite with undistorted gameplay proportions',()=>{draws.length=0;t.drawMonument(t.game.monument);const sprite=draws.find(d=>d[0].src?.endsWith('monument-level1-style2.webp'));assert.ok(sprite,'generated Level 1 monument sprite should render');assert.equal(sprite.length,5);assert.deepEqual(sprite.slice(1),[-96,-112,192,218]);});
 check('Level 4 portrait opening reveals the church and releases the camera before combat',()=>{
   const width=sandbox.innerWidth,height=sandbox.innerHeight;
-  sandbox.innerWidth=390;sandbox.innerHeight=844;t.game.level=4;t.game.intermission=5;t.resize(false);
+  sandbox.innerWidth=390;sandbox.innerHeight=844;
+  sandbox.DenkmalTestHooks.resetGame(4,'endless');t.resize(false);
+  assert.equal(t.game.wave,13,'legacy endless starts at the church chapter opening');
   assert.deepEqual({...t.openingCameraBias()},{x:-280,y:-460},'portrait preparation starts with the church establishing shot');
   t.game.intermission=1.125;assert.deepEqual({...t.openingCameraBias()},{x:-140,y:-230},'camera bias fades continuously');
   sandbox.innerWidth=1280;sandbox.innerHeight=800;t.game.intermission=5;t.resize(false);
   assert.deepEqual({...t.openingCameraBias()},{x:0,y:-340},'landscape preparation clears the church tower from the top HUD');
   t.game.intermission=0;assert.deepEqual({...t.openingCameraBias()},{x:0,y:0},'combat uses the normal hero camera');
+  t.endWave();t.selectPerk(t.getPerks()[0]);
+  assert.equal(t.game.wave,14);
+  assert.ok(t.game.intermission>0);
+  sandbox.innerWidth=390;sandbox.innerHeight=844;t.resize(false);
+  assert.deepEqual({...t.openingCameraBias()},{x:0,y:0},'the next build phase keeps the hero camera in portrait');
   sandbox.innerWidth=width;sandbox.innerHeight=height;t.resize(false);
 });
 check('2x speed stays locked in campaign level 1 and works in level 2 and endless',()=>{const hooks=sandbox.DenkmalTestHooks;assert.equal(hooks.getSpeedMultiplier(),1);assert.equal(hooks.simulationStepsPerFrame(),1);assert.equal(hooks.toggleSpeed(),false);t.game.level=2;assert.equal(hooks.toggleSpeed(),true);assert.equal(hooks.getSpeedMultiplier(),2);assert.equal(hooks.simulationStepsPerFrame(),2);assert.equal(hooks.toggleSpeed(),true);assert.equal(hooks.getSpeedMultiplier(),1);t.game.level=1;t.game.mode='endless';assert.equal(hooks.toggleSpeed(),true);assert.equal(hooks.simulationStepsPerFrame(),2);t.startGame(1);assert.equal(hooks.getSpeedMultiplier(),1);assert.equal(hooks.toggleSpeed(),false);});

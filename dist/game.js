@@ -247,13 +247,14 @@
     if(!originalIntroSlots)originalIntroSlots=campaign.levels[1].slots;campaign.levels[1].slots=mode==='campaign-pilot'?CampaignBalance.profile(1,{pilot:true}).slots:originalIntroSlots;
     clearInput();speedMultiplier=1;time=0;shake=0;hitStop=0;facing={x:1,y:0};moveIntent={x:0,y:0};cameraLeadState={x:0,y:0};
     const definition=campaign.levels[level];
+    const firstWave=(mode==='campaign'?campaign20?.chapter(level)?.firstWave:null)??definition.firstWave;
     if(level===8&&campaign.configureHeven){
       // Keep old routes and pads in fresh endless; preserve the active map on continuation.
       if(campaign.configureHeven(mode==='campaign'&&campaign20?.chapter(8)?'campaign':'endless')){
         globalThis.DenkmalWittenHevenArt?.release?.();
       }
     }
-    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,level,mode,wave:(mode==='campaign'&&campaign20?.chapter(level)?.firstWave)||definition.firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode,developerDrops:false,developerLoot:null,kills:0,waveSpawned:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,
+    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,level,mode,firstWave,wave:firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode,developerDrops:false,developerLoot:null,kills:0,waveSpawned:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,
       hero:{character:selectedCharacter,x:WORLD_W*.5+140,y:WORLD_H*.5+80,r:13,hp:100,maxHp:100,speed:205,damage:18,fireRate:.47,fireCd:0,range:340,dodgeCd:0,dodge:0,invuln:0,kind:'wand'},
       monument:{x:WORLD_W*.5,y:WORLD_H*.5,r:48,hp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0))),maxHp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0)))},
       enemies:[],militia:[],bullets:[],particles:[],damageTexts:[],loot:[],inventory:[],maxInventory:30,rewardedWaves:new Set(),towers:[],maxTowers:definition.maxTowers??(level===1?6:level===2?6:4)};
@@ -268,12 +269,8 @@
     return {x:nx*amount*scaled,y:ny*amount*.68*scaled};
   }
   function openingCameraBias(){
-    // Establish the Ender Dorfkirche on tall phones, then return smoothly to
-    // the normal hero camera before the first wave reaches the monument.
-    // The opening composition belongs to the first build phase only. Reusing
-    // it for later intermissions makes the camera jump back to the church
-    // after every cleared wave.
-    if(!game||game.level!==4||game.wave!==1||game.intermission<=0)return {x:0,y:0};
+    // Frame the church only during the chapter's opening build phase.
+    if(!game||game.level!==4||game.wave!==game.firstWave||game.intermission<=0)return {x:0,y:0};
     const reveal=clamp(game.intermission/2.25,0,1);
     return portraitLayout()?{x:-280*reveal,y:-460*reveal}:{x:0,y:-340*reveal};
   }

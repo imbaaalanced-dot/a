@@ -53,6 +53,17 @@ for(let level=1;level<=8;level++){
 }
 assert.equal(bosses.length,8);
 T.startGame(1);
+T.resetGame(4,'campaign');
+assert.equal(T.game.wave,61);
+assert.equal(T.openingCameraBias().y,-340,'the live church chapter frames the church during initial preparation');
+T.state='playing';
+T.launchWave();
+assert.equal(T.openingCameraBias().y,0,'starting combat restores the hero camera');
+T.endWave();
+T.selectPerk(T.getPerks()[0]);
+assert.equal(T.game.wave,62);
+assert.ok(T.game.intermission>0);
+assert.equal(T.openingCameraBias().y,0,'the second build phase does not replay the establishing shot');
 T.resetGame(2,'endless');
 assert.equal(T.game.wave,6,'endless start wave remains legacy');
 assert.equal(T.waveSize(6),23,'endless spawn count remains legacy');
