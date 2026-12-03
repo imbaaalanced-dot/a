@@ -25,6 +25,7 @@ function run(){
  const c=box.DenkmalLevels.center;
  check(walls.length===2,'two low wall wings frame the monument');
  check(walls[0].rect[0]+walls[0].rect[2]<=c.x-145&&walls[1].rect[0]>=c.x+145,'wall wings leave the monument center open');
+ check(walls.every(wall=>wall.rect[1]>=c.y-340),'wall wings sit closer to the memorial');
  for(const mode of ['campaign','endless']){
   box.DenkmalLevels.configureHeven(mode);
   for(const wall of walls){
