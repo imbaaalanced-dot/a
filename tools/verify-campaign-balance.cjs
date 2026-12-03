@@ -15,7 +15,7 @@ const loadouts = {
   'air-cover': ['bow', 'rift', 'mage', 'bow', 'cannon']
 };
 const placement = process.env.TD2_BALANCE_PLACEMENT || 'near-monument';
-assert.ok(['near-monument','lanes'].includes(placement), 'invalid placement policy');
+assert.ok(['near-monument','lanes','active-routes'].includes(placement), 'invalid placement policy');
 const scenarios = (process.env.TD2_BALANCE_LOADOUTS || 'mixed,ranged,garrison').split(',');
 assert.ok(levels.every(level => Number.isInteger(level) && level >= 1 && level <= 8), 'invalid chapter');
 assert.ok(seeds.every(Number.isSafeInteger) && scenarios.every(name=>Object.hasOwn(loadouts,name)), 'invalid seed or loadout');
@@ -99,6 +99,30 @@ function lanePlacement(map, monument) {
   };
 }
 
+function activeRoutePlacement(map, monument, gatesForWave, airThreat, hitsAir) {
+  const ground = map.paths.map(path => samplePaths([path], 55)
+    .filter(point => distance(point, monument) < 820));
+  const air = map.airGate ? samplePaths([[map.airGate, monument]], 55)
+    .filter(point => distance(point, monument) < 820) : [];
+  const reach = (kind, range) => kind === 'barracks' ? 155 : range;
+  return function choose(slots, towers, kind, range, wave) {
+    const active = gatesForWave(wave).map(index => ({points: ground[index], flying: false, weight: 1}));
+    if (hitsAir(kind) && air.length && airThreat(wave)) active.push({points: air, flying: true, weight: 1.5});
+    const samples = active.flatMap(({points, flying, weight}) => points.map(point => {
+      const coverage = towers.filter(tower => (!flying || hitsAir(tower.kind)) &&
+        distance(tower, point) < reach(tower.kind, tower.range)).length;
+      return {point, priority: weight / (points.length * (1 + coverage) ** 2)};
+    }));
+    let best, highest = -1;
+    for (const slot of slots) {
+      const score = samples.reduce((sum, {point, priority}) =>
+        sum + (distance(slot, point) < reach(kind, range) ? priority : 0), 0);
+      if (score > highest) { best = slot; highest = score; }
+    }
+    return best;
+  };
+}
+
 function simulate(level, name, seed) {
   const math = Object.create(Math);
   let state = seed;
@@ -108,7 +132,7 @@ function simulate(level, name, seed) {
   };
   const h = createRenderSandbox({countOps:false, sourceOverrides:{'game.js':gameSource}, math, reducedMotion:true});
   const {sandbox, test:t} = h;
-  const {balance:b, DenkmalTestHooks:hooks, HeroSaga:saga, DenkmalCampaign20:plan, DenkmalLevels:maps} = sandbox;
+  const {balance:b, DenkmalTestHooks:hooks, HeroSaga:saga, DenkmalCampaign20:plan, DenkmalLevels:maps, FlightEnemies:flight} = sandbox;
   b.begin(level);
   const g = t.getGame(), {hero,monument} = g, chapter = plan.chapter(level);
   assert.equal(g.wave, chapter.firstWave);
@@ -116,7 +140,23 @@ function simulate(level, name, seed) {
   assert.equal(hooks.getSpeedMultiplier(), 1);
   const startEssence = g.essence, roster = loadouts[name], bosses = new Set(), placements = new Set();
   const slots = maps.levels[level].slots.slice().sort((a,z) => distance(a,monument) - distance(z,monument));
-  const chooseSlot=placement==='lanes' ? lanePlacement(maps.levels[level],monument) : slots=>slots[0];
+  const map = maps.levels[level];
+  let chooseSlot = slots => slots[0];
+  if (placement === 'lanes') chooseSlot = lanePlacement(map, monument);
+  if (placement === 'active-routes') {
+    const airWaves = new Set();
+    if (map.airGate) for (let wave = chapter.firstWave; wave <= chapter.lastWave; wave++) {
+      const {count} = plan.describe(level, wave);
+      for (let i = 0; i < count; i++) {
+        if (flight.specs[plan.enemyType(level, wave, i)]) {
+          airWaves.add(wave);
+          break;
+        }
+      }
+    }
+    chooseSlot = activeRoutePlacement(map, monument, wave => maps.getWaveGates(level, wave, 'campaign'),
+      wave => airWaves.has(wave) || airWaves.has(wave + 1), kind => flight.canHit({kind}, {flying: true}));
+  }
   let traveled = 0, dodges = 0, abilities = 0, ranked = 0, steps = 0, target;
 
   function invest() {
@@ -125,7 +165,7 @@ function simulate(level, name, seed) {
     if (g.towers.length < buildLimit) {
       const kind = roster[g.towers.length % roster.length];
       const open = slots.filter(point => !placements.has(point) && !g.towers.some(tower => distance(tower,point)<62));
-      const slot = chooseSlot(open,g.towers,kind,b.towerSpecs[kind].range);
+      const slot = chooseSlot(open,g.towers,kind,b.towerSpecs[kind].range,g.wave);
       if (slot && g.essence >= b.towerSpecs[kind].cost) {
         placements.add(slot);
         t.selectTower(kind);
@@ -182,7 +222,7 @@ function simulate(level, name, seed) {
   return {level,seed,loadout:name,startEssence,wave:g.wave-chapter.firstWave+1,result:hooks.getState(),
     kills:g.kills,heroHp:Math.round(hero.hp),monumentHp:Math.round(monument.hp),traveled:Math.round(traveled),
     dodges,abilities,ranked,bosses:[...bosses],spent:g.towers.reduce((sum,tower)=>sum+tower.spent,0),
-    towers:g.towers.map(tower=>({kind:tower.kind,level:tower.level}))};
+    towers:g.towers.map(tower=>({kind:tower.kind,level:tower.level,x:tower.x,y:tower.y}))};
 }
 
 const results = [];
