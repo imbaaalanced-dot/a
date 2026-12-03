@@ -48,3 +48,24 @@ Das Asset-Gate läuft mit `python3 tools/audit-td2-audio.py --decode`. Neue oder
 Die 13 Fehler auf `main` entstanden in Kasernenläufen. Turmstufe IV beziehungsweise V wurde auf aktive Miliz übertragen, obwohl der alte Kasernen-Katalog nur Stufe I bis III enthielt. Der Kandidat hat Werte und einen gültigen Animationspfad für alle fünf Stufen. Node prüft die tatsächliche Reichweite, den Angriffsschaden und den Cooldown der drei Kasernen-Spezialisierungen. Chromium prüft den Kauf bis Stufe V, die drei Spezialisierungen, 30 Einheitenzustände und den 80-Prozent-Verkauf im Desktop-, Touch-Hoch- und Querformat.
 
 **Offene Balanceprüfung.** Der Kandidat erreichte in 22 von 24 Läufen Welle 20, darunter mit der gemischten Aufstellung auf der Hohensyburg. Alle drei Läufe der Hohensyburg endeten mit einer Niederlage. Der reine Fernkampfaufbau erreichte auf `main` Welle 14 und im Kandidaten Welle 10. Der separate Vergleich mit `TD2_BALANCE_LEVELS=5 TD2_BALANCE_PLACEMENT=lanes node tools/verify-campaign-balance.cjs` bewertet Bauplätze anhand der Boden- und Flugrouten. Mit zwei Seeds erreichten die sechs Läufe dort Welle 4 bis 16. Diese Stichprobe lässt offen, wie sich Ausrüstung und menschliche Entscheidungen auf die Gewinnquote auswirken.
+
+### Hohensyburg mit aktiven Zuläufen · 03.12.2026
+
+Auf Stand `664f0aa` verglichen wir drei Platzierungsstrategien mit denselben zwölf Szenarien aus vier Turmaufstellungen und den Seeds 23, 451 und 907. Die neue Strategie `active-routes` gewichtet die gerade aktiven Bodenrouten und berücksichtigt den Luftzulauf, sobald die aktuelle oder die nächste Welle Fluggegner enthält. Sie bevorzugt noch wenig abgedeckte Abschnitte einer Route und verwendet die Trefferregeln des Spiels für Fluggegner.
+
+| Platzierung | Gemischt | Fernkampf | Kasernenlastig | Luftabwehr | Abschlüsse |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Nahe am Denkmal | 0/3 | 1/3 | 0/3 | 0/3 | 1/12 |
+| Alle Routen von Beginn an | 1/3 | 1/3 | 0/3 | 3/3 | 5/12 |
+| Aktive Zuläufe | 3/3 | 3/3 | 3/3 | 0/3 | 9/12 |
+| Aktive Zuläufe mit Seeds 19, 307 und 827 | 3/3 | 3/3 | 1/3 | 0/3 | 7/12 |
+
+Der gemischte Aufbau und der Fernkampfaufbau gewannen mit der neuen Strategie jeweils alle sechs Läufe. Beide begannen mit Bogen nordöstlich des Denkmals, Frost am westlichen Waldweg und Kanone am östlichen Waldweg. Die kasernenlastige Aufstellung gewann vier der sechs Läufe. Die auf Luftabwehr ausgelegte Aufstellung verlor bei dieser Platzierung an Welle 10 gegen den Bodenboss. Die ersten Fluggegner kommen in Welle 13.
+
+Drei versuchsweise ergänzte Bauplätze senkten die Zahl der Abschlüsse mit den beiden bisherigen Strategien von sechs auf drei unter 24 Läufen. Das Experiment wurde verworfen. Die Ergebnisse begründen vorerst keine Änderung an Karte oder Turmwerten. Sie zeigen reproduzierbare Wege durch das Kapitel mit frischem Inventar, regulärer Essenz und regulären Perks. Die Erfolgsquote menschlicher Spielender bleibt offen.
+
+```sh
+TD2_BALANCE_LEVELS=5 TD2_BALANCE_SEEDS=23,451,907,19,307,827 \
+  TD2_BALANCE_LOADOUTS=mixed,ranged,garrison,air-cover \
+  TD2_BALANCE_PLACEMENT=active-routes node tools/verify-campaign-balance.cjs
+```

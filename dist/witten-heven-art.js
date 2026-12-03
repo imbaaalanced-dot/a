@@ -143,7 +143,7 @@
   }
   // A small raised stone dais under the memorial; the remaining clearing stays
   // grass, leaves, and low undergrowth instead of an ornamental paved courtyard.
-  platform(C.x,C.y+12,320,228);
+  platform(C.x,C.y+12,220,120);
 
   const w=level.hevenWall;
   masonry(C.x+w.left,C.y+w.top,w.right-w.left,w.bottom-w.top);
@@ -248,7 +248,9 @@
  function drawAirLane(ctx,level,active){
   if(!active)return;
   const a=level.airGate;ctx.save();try{
-    ctx.setLineDash([11,17]);stroke(ctx,[a,C],'#8ac2d288',3);ctx.setLineDash([]);
+    // Keep the approach visible without drawing through the upright memorial.
+    const end={x:C.x,y:C.y-700};
+    ctx.setLineDash([11,17]);stroke(ctx,[a,end],'#8ac2d288',3);ctx.setLineDash([]);
     ctx.fillStyle='#9cdae2';ctx.textAlign='center';ctx.font='700 17px sans-serif';
     ctx.fillText('LUFTANGRIFF AUS DEM NORDEN',a.x,a.y-40);
   }finally{ctx.restore();}
