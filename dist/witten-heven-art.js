@@ -146,9 +146,9 @@
   platform(C.x,C.y+12,220,120);
 
   const w=level.hevenWall;
-  masonry(C.x+w.left,C.y+w.top,w.right-w.left,w.bottom-w.top);
-  // Low, broken stone returns frame the wall without adding unsupported structures.
-  for(const side of [-1,1])masonry(C.x+side*390-46,C.y-390,92,68);
+  // Two low wings frame the monument, as in the reference view.
+  masonry(C.x+w.left,C.y+w.top,-145-w.left,w.bottom-w.top);
+  masonry(C.x+145,C.y+w.top,w.right-145,w.bottom-w.top);
 
   // Forest tracks are compact earth and leaf paths, not paved roads.
   // Shared junctions are painted layer-by-layer to avoid seams.
