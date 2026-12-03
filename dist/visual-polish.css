@@ -1,0 +1,80 @@
+/* TD2 visual review: one local basemap, readable perk symbols and compact portrait HUD. */
+#campaignMenu .map-card-list.level-gallery.world-map {
+  background:#1b2b26 url('assets/menu/level-gallery/ruhr-ardey-map.webp?v=20261202') center/100% 100% no-repeat;
+}
+#campaignMenu .world-map .campaign-route-layer polyline {
+  stroke:#d4ad6d;stroke-width:1.75;stroke-dasharray:3 5;opacity:.74;filter:none;
+}
+#campaignMenu .level-gallery-visual .level-gallery-mark {
+  display:block;width:52%;height:52%;color:#e1c18b;
+}
+#campaignMenu .world-map .level-gallery-visual {
+  overflow:visible;position:relative;background:radial-gradient(circle,#3c5143,#192620 74%);
+}
+#campaignMenu .world-map .gallery-locked .level-gallery-visual {background:radial-gradient(circle,#34483e,#17231f 74%)}
+#campaignMenu .world-map .gallery-locked .level-gallery-mark {color:#b4ad91}
+#campaignMenu .world-map .level-gallery-visual .level-gallery-lock-badge {
+  position:absolute;bottom:-3px;right:-3px;width:43%;height:43%;padding:2px;box-sizing:border-box;
+  background:#192523;border:1px solid #9c937b;border-radius:50%;color:#e0cba6;
+}
+#perkScreen .perk-icon {
+  display:block;width:44px;height:44px;object-fit:contain;margin:0 auto 10px;
+}
+@media (max-width:700px) and (orientation:portrait) {
+  #perkScreen .perk-grid:has(.perk-icon) {margin:16px 0 12px;gap:8px;max-height:none;overflow:visible}
+  #perkScreen .perk:has(.perk-icon) {
+    display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:11px;row-gap:4px;
+    align-content:center;text-align:left;min-height:92px;padding:12px 12px 12px 16px;
+  }
+  #perkScreen .perk-icon {position:static;width:39px;height:39px;grid-row:1/3;align-self:center;margin:0}
+  #perkScreen .perk:has(.perk-icon) :is(h3,p) {margin:0;grid-column:2}
+  #perkScreen .perk:has(.perk-icon) .num {top:4px;left:5px;font-size:9px}
+}
+/* Real touch uses the compact HUD. Apply the corresponding fix to tall fine-pointer windows too. */
+@media (orientation:portrait) and (max-width:700px) and (pointer:fine) {
+  #app.portrait #objective {
+    display:grid;grid-template-columns:auto minmax(0,1fr) max-content;gap:3px 6px;align-items:center;
+    width:calc(100vw - var(--hud-safe-left,12px) - var(--hud-safe-right,12px));
+    box-sizing:border-box;padding:4px 7px;text-align:left;
+  }
+  #app.portrait #objectiveText {grid-column:1;grid-row:1;margin:0;white-space:nowrap;font-size:11px}
+  #app.portrait #objective #enemyCount {grid-column:2;grid-row:1;margin:0;text-align:right;font-size:9px}
+  #app.portrait #objective .wave-meter {grid-column:1/3;grid-row:2;margin:0;width:100%;height:2px}
+  #app.portrait #objective #wavePreview {
+    grid-column:1/3;grid-row:3;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-size:9px;line-height:1.15;
+  }
+  #app.portrait #objective #nextWaveBtn {
+    grid-column:3;grid-row:1/4;min-height:44px;min-width:88px;margin:0;padding:4px;font-size:10px;
+  }
+  #app.portrait .right-hud {top:calc(var(--hud-safe-top,12px) + 99px)!important;pointer-events:none}
+  #app.portrait #arsenal:not(.hidden) {
+    position:fixed!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));
+    left:var(--hud-safe-left,12px)!important;right:var(--hud-safe-right,12px)!important;
+    bottom:var(--hud-safe-bottom,12px)!important;width:auto!important;max-width:none!important;
+    gap:4px!important;overflow:visible;padding:0!important;
+  }
+  #app.portrait #arsenal button {min-width:0!important;min-height:44px!important;padding:4px 1px!important;gap:2px}
+  #app.portrait #arsenal button :is(span,b) {font-size:clamp(8px,2.1vw,12px);line-height:1.05}
+  #app.portrait #controls {
+    bottom:calc(var(--hud-safe-bottom,12px) + 52px)!important;
+    left:max(94px,calc(var(--hud-safe-left,12px) + 80px))!important;right:var(--hud-safe-right,12px)!important;
+    width:auto!important;max-width:none!important;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px!important;
+  }
+  #app.portrait #controls .action-btn:not(.hidden) {min-height:44px;padding:4px 2px;line-height:1.05}
+  #app.portrait #controls .action-btn span,#app.portrait #specializeBtn {font-size:clamp(8px,2.1vw,11px);overflow-wrap:anywhere}
+  #app.portrait #joystick {bottom:calc(var(--hud-safe-bottom,12px) + 52px)!important;width:74px;height:74px}
+}
+@media (orientation:portrait) and (pointer:coarse) {
+  #app.portrait .compact-hud:has(#mobileNextWaveBtn:not(.hidden)) {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;align-items:center;
+  }
+  #app.portrait .compact-hud-values,#app.portrait .compact-hud-bars,#app.portrait .compact-hud-detail,
+  #app.portrait .compact-objective {grid-column:1}
+  #app.portrait .compact-hud:has(#mobileNextWaveBtn:not(.hidden)) .compact-hud-values {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+  }
+  #app.portrait .compact-hud:has(#mobileNextWaveBtn:not(.hidden)) .compact-hud-detail {flex-wrap:wrap;gap:2px 4px}
+  #app.portrait .compact-next-wave {grid-column:2;grid-row:1/4;min-width:59px;max-width:76px;margin:0;padding:5px 3px;font-size:10px}
+}

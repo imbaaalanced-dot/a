@@ -107,6 +107,7 @@ jobs:
           node tests/audio-unlock.test.cjs
           TEST_MOBILE=1 node tests/audio-unlock.test.cjs
           node tests/audio-volume.test.cjs
+          node --test tests/audio-media-compat.test.cjs
           node tests/sfx-wiring.test.cjs
           node tests/audio-sfx-recipes.test.cjs
           node tests/audio-game-flow.test.cjs

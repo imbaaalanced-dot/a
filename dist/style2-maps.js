@@ -69,12 +69,27 @@ function worldGround(g,level,layout){
     crowns++;
   }
 }
+// Paint these irregular moss/gravel decals into the existing map cache once.
+function roadShoulder(g,path){
+  const rand=rng(3119+path[0].x*5+path[0].y);
+  line(g,path,146,'#191e1480');line(g,path,128,'#423e2c70');
+  for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+    if(!len)continue;
+    for(let d=24;d<len-20;d+=8+rand()*12)for(const side of [-1,1]){
+      const normal=(46+rand()*28)*side,x=a.x+(dx*d-dy*normal)/len,y=a.y+(dy*d+dx*normal)/len;
+      g.beginPath();g.ellipse(x,y,4+rand()*14,2+rand()*5,Math.atan2(dy,dx),0,Math.PI*2);
+      g.fillStyle=['#7a77513d','#343d2c75','#9a855144','#101b1458'][Math.floor(rand()*4)];g.fill();
+    }
+  }
+}
 function road(g,path,level){
   if(!path||path.length<2)return;
   // Muted old-stone lane: clear from the ground, without the bright beige band.
-  line(g,path,126,'#101719d9');
-  line(g,path,112,'#434943');
-  line(g,path,98,'#66685f');
+  if(level===1)roadShoulder(g,path);
+  else line(g,path,126,'#101719d9');
+  line(g,path,112,level===1?'#434331ad':'#434943');
+  line(g,path,98,level===1?'#645e4ebb':'#66685f');
   line(g,path,88,'#777669');
   line(g,path,78,globalThis.TD2GroundV3?.patternFor?.(g,level,'road')||'#62645c');
   // Small tessellated paving blocks follow the same path centreline.
