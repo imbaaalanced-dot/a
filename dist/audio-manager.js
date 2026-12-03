@@ -6,6 +6,7 @@
   const CONCURRENT_LOADS = 4;
   const WAITING_LIMIT = 16;
   const RETRY_DELAY = 5000;
+  const TRACK_RETRIES = 2;
   const BUSES = ['music', 'sfx', 'ambient', 'voices', 'ui'];
   const defaults = { master: 1, music: .45, sfx: .85, ambient: .45, voices: 1, muted: false };
   const volumes = { ...defaults };
@@ -210,19 +211,38 @@
     track.output.gain.setTargetAtTime(0, now, .24);
     try { track.source.stop(now + 1.15); } catch { track.cleanup(); }
   }
+  function scheduleTrackRetry(bus, request, retryAt) {
+    if (request.retries >= TRACK_RETRIES) return false;
+    request.retryTimer ??= setTimeout(() => {
+      request.retryTimer = undefined;
+      syncTrack(bus);
+    }, Math.max(1, retryAt - Date.now()));
+    return true;
+  }
   function syncTrack(bus) {
     const next = trackRequests.get(bus), old = tracks.get(bus);
     if (!next?.file || (next.started && !next.loop) || old?.request === next || context?.state !== 'running' ||
         hidden || paused || volumes.muted || !volumes.master || !volumes[bus]) return;
+    const cached = clips.get(next.file);
     const record = load(next.file, 1);
     if (!record) return;
+    if (cached?.retryAt !== undefined && record !== cached) {
+      next.retries++;
+      clearTimeout(next.retryTimer);
+      next.retryTimer = undefined;
+    }
     if (!record.buffer) {
       if (next.waiting) return;
       next.waiting = true;
       record.pending.then(() => {
         next.waiting = false;
-        if (next === trackRequests.get(bus) && record.buffer) syncTrack(bus);
-        else if (next === trackRequests.get(bus) && !record.buffer && old === tracks.get(bus)) {
+        if (next !== trackRequests.get(bus)) return;
+        if (record.buffer) {
+          syncTrack(bus);
+          return;
+        }
+        if (record.retryAt !== undefined && scheduleTrackRetry(bus, next, record.retryAt)) return;
+        if (old === tracks.get(bus)) {
           fadeTrack(old);
           tracks.delete(bus);
         }
@@ -252,8 +272,10 @@
     syncTrack('ambient');
   }
   function setTrack(bus, file, loop = true, level = .65) {
-    if (trackRequests.get(bus)?.file === file) return;
-    trackRequests.set(bus, { file, loop, gain: level, waiting: false });
+    const previous = trackRequests.get(bus);
+    if (previous?.file === file) return;
+    clearTimeout(previous?.retryTimer);
+    trackRequests.set(bus, { file, loop, gain: level, waiting: false, retries: 0 });
     if (!file) {
       fadeTrack(tracks.get(bus));
       tracks.delete(bus);
