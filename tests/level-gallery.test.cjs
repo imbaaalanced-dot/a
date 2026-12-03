@@ -55,6 +55,7 @@ test('level preview starts only on confirmation and preserves locked chapters',(
     setAttribute(k,v){this.attrs.set(k,v);}
     removeAttribute(k){this.attrs.delete(k);if(k==='src')delete this.src;}
     append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node);}}
+    prepend(...nodes){for(const node of nodes)node.parent=this;this.children.unshift(...nodes);}
     replaceChildren(...nodes){this.children=[];this.append(...nodes);}
     before(node){node.parent=this.parent;}
     after(node){node.parent=this.parent;}
@@ -72,7 +73,7 @@ test('level preview starts only on confirmation and preserves locked chapters',(
   campaign.append(list);list.append(...buttons);
   const doc={defaultView:{location:{search:'?td2WorldMap=1'}},querySelector:()=>list,
     getElementById(id){if(id==='campaignMenu')return campaign;if(id==='startBtn')return buttons[0];return buttons[Number(id.match(/level(\d+)Btn/)?.[1])-1];},
-    createElement:tag=>new Node(tag),activeElement:null};
+    createElement:tag=>new Node(tag),createElementNS:(namespaceURI,tag)=>Object.assign(new Node(tag),{namespaceURI}),activeElement:null};
   const old=global.MutationObserver;
   global.MutationObserver=class{constructor(fn){this.fn=fn;observers.push(this);}observe(){}};
   try{
@@ -81,6 +82,8 @@ test('level preview starts only on confirmation and preserves locked chapters',(
     const play=all.find(n=>n.textContent==='Level starten');
     const back=all.find(n=>n.textContent==='Zur Karte');
     assert.ok(detail.hidden);
+    const lockedVisual=buttons[3].children.find(n=>n.className==='level-gallery-visual');
+    assert.deepEqual(lockedVisual.children.map(n=>n.children[0].attrs.get('href').split('#').at(-1)),['church','lock']);
     buttons[1].click();assert.ok(detail.hidden);
     buttons[0].click();assert.equal(starts,0);assert.equal(detail.hidden,false);assert.equal(doc.activeElement,play);
     assert.ok(detail.children[0].src.includes('level-01-einleitung.webp'));

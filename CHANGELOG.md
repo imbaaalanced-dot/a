@@ -1,0 +1,46 @@
+# Changelog – Denkmal TD2
+
+Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
+
+## Unveröffentlicht
+- Heven: Die Luftangriffsmarkierung endet vor der Denkmalsilhouette und überlagert das Kreuz nicht mehr.
+- Ender Dorfkirche: Die Eröffnung zeigt die Kirche in der ersten Bauphase. In späteren Baupausen folgt die Kamera weiter dem Helden.
+- Grafikpass: illustrierte Ruhrtal-Kampagnenkarte, sechs Vermächtnis-Piktogramme, ruhige Wegränder für Kapitel 1, bessere Turmfüße, bereinigter Marcel-Porträtrand und kompakteres Hochformat-HUD.
+
+- Riftlanze I–V: lila Kristallspitzen und lokale Grafiken für Abschuss, Geschoss, Spur, Einschlag und Kettenblitz. Schaden, Radius, Reichweite, Tempo und Audio bleiben unverändert.
+
+## Audio 2.0 und Turmsystem · Testerbuild vom 02.12.2026
+
+- 25 lokale Turmgebäude mit Stufen I bis V, separaten Rangsternen, drei Spezialisierungen, eigenen Kasernenwerten und begrenztem Mehrzielschaden. Die Laufzeit nutzt den kanonischen Grafikbestand aus #490.
+- Eigene Kampfklänge für Marcel und Kim, fünf Turmtypen, sechs Gegnergruppen und zwei Bossfamilien.
+- 18 neu vertonte Spielereignisse, sechs Musikstücke für Menü, Bauphase, Kampf, Boss, Sieg und Niederlage sowie vier Klanglandschaften für acht Karten.
+- Gespeicherter Audio-Mixer, Gestenfreigabe, priorisierte Warnungen, lokaler Sample-Cache und prozeduraler Rückfallpfad.
+- [Audio-Arbeitsplan und Nachweise](docs/AUDIO-ROADMAP.md) · [Inventar](docs/AUDIO-ASSETS.csv)
+
+## [v0.90] – noch nicht veröffentlicht
+
+### Hinzugefügt
+
+- Separate Kapitelsicherung im Format `denkmal-td2/chapter-flags/v1` für die sechs vorhandenen Kapitel-Flags.
+- Bestätigungspflichtiger Kapitelimport über die editierbare Hauptmenü-Rüstkammer. Importierte und vorhandene Freischaltungen werden additiv zusammengeführt.
+- Ablehnung beschädigter, unvollständiger, inkompatibler oder übergroßer Kapiteldateien sowie Schutz vor Quota-Fehlern und veralteten Tabs.
+- Eigene Node-Regression für Kapiteltransfer und Spielstandintegrität sowie echte Chromium-Prüfung des Export-/Import-Ablaufs auf Desktop und Touch.
+- `BRANCH-AUDIT.md` mit Entscheidungen für alle realen Remote-Branches und den vollständigen Bestand formal ungemergter GitHub-PRs.
+- `RELEASE-STATUS.md` mit nachgewiesenen Tests, deren Grenzen und den verbleibenden v0.90-Blockern.
+
+### Geändert
+
+- Die Rüstkammer unterscheidet sichtbar zwischen vollständiger Loot-Sicherung und reinem Kapiteltransfer. Beute und DEV-Einstellungen bleiben vom Kapiteltransfer unberührt.
+- Die neuen Persistenz-, Kapiteltransfer- und Chromium-Prüfungen sind als Testdateien enthalten und lokal bestanden. Ihre Aufnahme in `.github/workflows/test.yml` ist nur lokal vorbereitet; der Remote-Commit ist wegen fehlender `workflow`-Berechtigung (HTTP 403) blockiert. Die unveränderte PR-CI führt diese neuen Schritte nicht aus.
+- Cache-Schlüssel für `levels.js` und `loot-ui.js` aktualisiert.
+- Fahrplan um den abschließenden offiziellen Release v1.00 und den aktuellen v0.90-Prüfstatus präzisiert.
+
+### Korrigiert
+
+- Zwei veraltete Cache-Assertions in `tests/touch-build.test.cjs` an die aktuellen Schlüssel für `levels.js` und `loot-ui.js` angeglichen. Die beiden dadurch zunächst fehlgeschlagenen PR-Jobs sind auf dem reparierten Codekopf `8ff1e8f` einschließlich ihrer Chromium-/Touch-Schritte erfolgreich.
+
+### Noch nicht abgeschlossen
+
+- Kein Release-GO: aktuelle GitLab-Vollständigkeitsprüfung, manuelle Vollregression und Veröffentlichung des neuen Stands stehen noch aus. Die Integration der neuen Kapiteltransfer-Schritte in die entfernte CI bleibt wegen fehlender `workflow`-Berechtigung blockiert.
+- Kein physischer Android-4-GB-Test, keine vollständige Alle-Level-Browserabnahme und keine Live-CDN-/Langzeitabnahme für diesen Integrationsstand.
+- GitLab wurde nicht archiviert.

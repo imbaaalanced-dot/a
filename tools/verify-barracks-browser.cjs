@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../dist'),out=process.env.TD2_BARRACKS_QA_OUT||'/tmp/td2-barracks-qa';
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.mp3':'audio/mpeg'};
 const server=http.createServer((req,res)=>{
  const f=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
  if(!f.startsWith(root+path.sep)){res.writeHead(403).end();return;}
@@ -21,6 +21,7 @@ const server=http.createServer((req,res)=>{
    const context=await browser.newContext({viewport:{width:profile.width,height:profile.height},hasTouch:profile.touch,isMobile:profile.touch,deviceScaleFactor:1});
    const page=await context.newPage(),errors=[],missing=[],assets=[];
    page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)missing.push(r.url());});page.on('request',r=>{if(r.url().includes('/assets/barracks/'))assets.push(r.url());});
+   await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:'/* fallback fonts for QA */'}));
    await page.addInitScript(()=>localStorage.setItem('td2-v4-intro-tutorial','done'));
    await page.goto(`http://127.0.0.1:${server.address().port}/index.html`,{waitUntil:'networkidle'});
    await page.waitForFunction(()=>!document.getElementById('td2Loading'));
@@ -40,7 +41,10 @@ const server=http.createServer((req,res)=>{
     await page.waitForTimeout(100);
    }
    try{
-    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing',null,{timeout:10000});
+    // Startup may already be verified while Chromium's animation frames are throttled.
+    if(await page.evaluate(()=>DenkmalTestHooks.getState())!=='playing'){
+     await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing',null,{timeout:10000,polling:100});
+    }
    }catch(error){
     const diagnostic=await page.evaluate(()=>({
      state:globalThis.DenkmalTestHooks?.getState?.(),
@@ -54,7 +58,7 @@ const server=http.createServer((req,res)=>{
    await page.waitForTimeout(350);
    async function tapTower(){const p=await page.evaluate(()=>BarracksQA.project(DenkmalTestHooks.getGame().towers[0]||DenkmalLevels.levels[1].slots[0]));await page.touchscreen.tap(p.x,p.y);}
    if(profile.touch){await tapTower();await page.locator('#touchContext [data-tower="barracks"]').tap();}
-   else{await page.keyboard.press('Digit6');await page.keyboard.press('KeyE');}
+   else{await page.keyboard.press('Digit5');await page.keyboard.press('KeyE');}
    await page.waitForFunction(()=>DenkmalTestHooks.getGame().towers[0]?.kind==='barracks'&&DenkmalTestHooks.getGame().militia.length===1);
    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().essence),445);
    const artStatus=await page.evaluate(async()=>{
@@ -70,30 +74,45 @@ const server=http.createServer((req,res)=>{
     const result={enemyDamaged:e.hp<before,allyDamaged:u.hp<hp};g.enemies.length=0;g.bullets.length=0;u.hp=u.maxHp/2;return result;
    });
    assert.equal(combat.enemyDamaged,true);assert.equal(combat.allyDamaged,true);
-   for(const level of [2,3]){
-    if(profile.touch){await tapTower();await page.locator('#touchContext .touch-context-options button').filter({hasText:/AUFWERTEN/}).tap();}
+   const tierCosts=[20,35,50,73];
+   const options=page.locator('#touchContext .touch-context-options button');
+   async function towerOption(text){
+    if(profile.touch)await tapTower();else await page.locator('#specializeBtn').click();
+    const button=options.filter({hasText:text});
+    await (profile.touch?button.tap():button.click());
+   }
+   for(const [index,cost] of tierCosts.entries()){
+    const level=index+2;
+    if(profile.touch)await towerOption(new RegExp('^AUFBAU · '+cost+'$'));
     else await page.keyboard.press('KeyQ');
     await page.waitForFunction(l=>DenkmalTestHooks.getGame().towers[0].level===l,level);
     await page.waitForFunction(l=>DenkmalTestHooks.getGame().militia[0].level===l,level);
     assert.equal(await page.evaluate(()=>{const u=DenkmalTestHooks.getGame().militia[0];return u.hp/u.maxHp;}),.5);
    }
+   for(const stat of ['SCHADEN','REICHWEITE','TEMPO'])await towerOption(new RegExp('^'+stat+' · 18$'));
+   const investment=await page.evaluate(()=>{
+    const tower=DenkmalTestHooks.getGame().towers[0];
+    return {spent:tower.spent,ranks:tower.upgrades};
+   });
+   assert.deepEqual(investment,{spent:287,ranks:{damage:1,range:1,speed:1}});
    const frames=await page.evaluate(()=>{
     const canvas=document.createElement('canvas');canvas.width=160;canvas.height=160;const ctx=canvas.getContext('2d');let blits=0,count=0;
     const original=ctx.drawImage.bind(ctx);ctx.drawImage=(...a)=>{blits++;original(...a);};
-    for(let level=1;level<=3;level++)for(const mode of ['idle','walk','attack','hit','death','recruit']){
+    for(let level=1;level<=5;level++)for(const mode of ['idle','walk','attack','hit','death','recruit']){
      const u=DenkmalBarracks.makeUnit({x:80,y:110,level},[]);Object.assign(u,{aliveTime:mode==='recruit'?.2:2,mode,hitTime:mode==='hit'?.15:0,hp:mode==='death'?0:u.hp,deathTime:mode==='death'?.35:0});
      ctx.clearRect(0,0,160,160);blits=0;DenkmalBarracks.drawUnit(ctx,u);
      if(blits!==1)throw Error('duplicate/missing blit '+level+'/'+mode);
      if(!ctx.getImageData(0,0,160,160).data.some((v,i)=>i%4===3&&v>16))throw Error('blank '+level+'/'+mode);count++;
     }return count;
-   });assert.equal(frames,18);
-   await page.screenshot({path:path.join(out,profile.name+'.png')});
-   if(profile.touch){await tapTower();await page.locator('#touchContext .touch-context-options button').filter({hasText:/VERKAUF/}).tap();}
+   });assert.equal(frames,30);
+   const canvas=await page.locator('#game').evaluate(element=>element.toDataURL('image/png').split(',')[1]);
+   fs.writeFileSync(path.join(out,profile.name+'.png'),Buffer.from(canvas,'base64'));
+   if(profile.touch){await tapTower();await options.filter({hasText:/VERKAUF/}).tap();}
    else await page.keyboard.press('KeyX');
    await page.waitForFunction(()=>DenkmalTestHooks.getGame().towers.length===0&&DenkmalTestHooks.getGame().militia.length===0);
-   assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().essence),472,'55+35+50 spent; 112 refund (80%)');
+   assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().essence),442,'287 spent; 229 refund (80%)');
    assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);assert.equal(assets.length,2,'each atlas requested exactly once');
-   results.push({profile:profile.name,combat,renderedStates:frames,atlasRequests:assets.length,errors,missing});await context.close();
+   results.push({profile:profile.name,combat,investment,renderedStates:frames,atlasRequests:assets.length,errors,missing});await context.close();
   }
   const result={chromium:browser.version(),physicalAndroidTested:false,results};fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));
  }finally{await browser.close();}

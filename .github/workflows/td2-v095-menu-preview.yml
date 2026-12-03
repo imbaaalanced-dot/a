@@ -58,7 +58,7 @@ jobs:
           TD2_MENU_ROOT: /tmp/td2-v095-stage
           TD2_MENU_BASELINE_ROOT: /tmp/td2-v095-baseline/dist
         run: node tools/verify-v095-menu-browser.cjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: v095-menu-browser
@@ -103,7 +103,7 @@ jobs:
               raise SystemExit('HTTPS preview does not serve the tested commit')
           PY
           node tools/verify-v095-menu-browser.cjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: v095-menu-online-browser

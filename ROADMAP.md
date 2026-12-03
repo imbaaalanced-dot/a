@@ -1,6 +1,6 @@
-# Denkmal TD2 – Verbindlicher Release-Fahrplan v0.90 bis v1.00 Beta
+# Denkmal TD2 – Verbindlicher Release-Fahrplan v0.90 bis v1.00
 
-Festgelegt durch den Projektinhaber am 30.11.2026. Diese Roadmap ist die verbindliche Planung bis zur öffentlichen Beta. Versionsziele sind verbindlich, Termine werden nicht vorgetäuscht. Sie ersetzt die unverbindliche Arbeitsfelder-Roadmap; deren Inhalt bleibt im [Archiv](docs/ROADMAP_PRE_V090.md) erhalten.
+Festgelegt durch den Projektinhaber am 30.11.2026, Statuspräzisierung am 01.12.2026. Diese Roadmap ist die verbindliche Planung bis zur offiziellen Veröffentlichung. Versionsziele sind verbindlich, Termine werden nicht vorgetäuscht. Sie ersetzt die unverbindliche Arbeitsfelder-Roadmap; deren Inhalt bleibt im [Archiv](docs/ROADMAP_PRE_V090.md) erhalten.
 
 ## Entwicklungsplattform
 
@@ -12,19 +12,24 @@ Festgelegt durch den Projektinhaber am 30.11.2026. Diese Roadmap ist die verbind
 
 | Version | Verbindlicher Schwerpunkt | Abnahmekriterien | Planungsstatus |
 | --- | --- | --- | --- |
-| v0.90 | Konsolidierung GitHub/GitLab | Quellstände, offene Patches und Assets vergleichen; verlustfrei integrieren oder Abweichungen dokumentieren; GitHub als einzige aktive Quelle festlegen; CI und veröffentlichten Build verifizieren. | Abgleich/Release-Nachweis offen |
-| v0.91 | Leveldesign und Entwicklermodus | Heven/Level 8, Kartenreferenzen, Laufwege, Bauplätze, Kollisionen und Touch prüfen. Developer-Panel mit Wellenauswahl, Boss, Ressourcen, Heilung, Seelenruf und optionalen isolierten Itemdrops; keine Änderung normaler Spielstände. | In Arbeit; #469 und #470 nachprüfen |
+| v0.90 | Konsolidierung GitHub/GitLab | Quellstände, offene Patches und Assets vergleichen; verlustfrei integrieren oder Abweichungen dokumentieren; GitHub als einzige aktive Quelle festlegen; CI und veröffentlichten Build verifizieren. | **NO-GO:** `release/v0.90` angelegt, Kapiteltransfer und Audits dort vorbereitet; aktuelle GitLab-Parität, PR-CI und Veröffentlichung offen |
+| v0.91 | Leveldesign und Entwicklermodus | Heven/Level 8, Kartenreferenzen, Laufwege, Bauplätze, Kollisionen und Touch prüfen. Developer-Panel mit Wellenauswahl, Boss, Ressourcen, Heilung, Seelenruf und optionalen isolierten Itemdrops; keine Änderung normaler Spielstände. | Vorbereitende Level-/Grafikarbeit bereits in `main`; formale Versionsfreigabe erst nach v0.90 |
 | v0.92 | Helden und Animationen | Marcel mit Zauberstab, Kim mit Bogen; Lauf-, Angriffs- und Trefferanimationen, Perspektive, Alpha, Pivots, Ausrüstung und Runtime-Ladepfade abnehmen. | Geplant |
-| v0.93 | Türme und Gameplay-Balance | Fünf aktive Türme (Bogen, Kanone, Magie/Frost, Riftlanze, Kaserne) mit je drei Stufen; Kosten, Reichweite, Schaden, Angriffstempo, Spezialeffekte, Frost-Kombos und Ressourcenökonomie mit reproduzierbaren Simulationen prüfen. | Geplant |
-| v0.94 | Gegner und Bosskämpfe | Gegnerarten, Animationen, Laufwege, Angriffe, Bossphasen, Trefferfeedback und reguläre Drop-Logik regressionsprüfen. | Geplant |
-| v0.95 | Hauptmenü und Benutzeroberfläche | Hauptmenü, Ladebildschirm, HUD, Inventar und Touch im Hochformat konsistent und verständlich; echte Gameplay-Screenshots und README aktualisieren. | Geplant |
+| v0.93 | Türme und Gameplay-Balance | Fünf aktive Türme (Bogen, Kanone, Magie/Frost, Riftlanze, Kaserne) mit je fünf Stufen (25 Ausbaustufen); individuelle Schadens-, Reichweiten- und Tempoupgrades, Turm-Sounds, Kosten, Reichweite, Schaden, Angriffstempo, Spezialeffekte, Frost-Kombos und Ressourcenökonomie mit reproduzierbaren Simulationen prüfen. | Geplant |
+| v0.94 | Gegner und Bosskämpfe | Gegnerarten, Animationen, Laufwege, Angriffe, Bossphasen, Trefferfeedback und reguläre Drop-Logik regressionsprüfen. | Geplant; nicht integrierter Boss-FX-Bestand bleibt laut [Branch-Audit](BRANCH-AUDIT.md) für diese Version reserviert |
+| v0.95 | Hauptmenü und Benutzeroberfläche | Hauptmenü, Ladebildschirm, HUD, Inventar und Touch im Hochformat konsistent und verständlich; echte Gameplay-Screenshots und README aktualisieren. | Geplant; vorbereitende Kampagnennavigation aus PR #478 bereits in `main`, formale Versionsfreigabe bleibt offen |
 | v0.96 | Grafikoptimierung und Cloudinary | Asset-Manifest, CDN, WebP, Duplikate, Transparenz, Atlanten, Lazy Loading, Cache, lokale Fallbacks und Offlineverhalten prüfen; Originale erhalten; Vorher/Nachher messen. | Geplant |
 | v0.97 | Android-Performance | FPS/Framezeiten, JS-Heap soweit verfügbar, Ladezeiten, Touch und Langzeit-/Stressszenarien prüfen. Physisches Android-Gerät mit 4 GB RAM als ausdrückliches Prüfziel; keine Geräteabnahme ohne Messung behaupten. | Geplant |
 | v0.98 | Kampagne und Spielfortschritt | Acht Kapitel mit je 20 Wellen; Schwierigkeitskurve, Bosswellen, 1×/2×-Tempo, Freischaltungen, Spielstände und Migration regressionsprüfen. | Geplant |
 | v0.99 | Fehlerbehebung und Qualitätssicherung | Release Candidate: keine offenen P0/P1-Releaseblocker, vollständige relevante Regressionen, Browser-/Mobile-QA, Dokumentation und Rückfallplan; bekannte Restfehler offen dokumentieren. | Geplant |
 | v1.00 Beta | Öffentliche Beta | Vorgängerversionen abgenommen, CI grün, veröffentlichter HTTPS-Build verifiziert, Release Notes und nachvollziehbare Versionskennung; bei Blockern NO-GO. | Geplant |
+| v1.00 | Offizielle Veröffentlichung | Öffentliche Beta abgenommen, keine offenen P0/P1-Releaseblocker, vollständige relevante Regressionen bestanden, Release Notes und finaler HTTPS-Build verifiziert. | Geplant |
 
 Status ist eine Bestandsaufnahme zur Festlegung, keine Behauptung über bestandene Tests. Aktuelle PRs, CI und Release-Tags bei jedem Arbeitsbeginn verifizieren. Bereits integrierte Änderungen werden nicht erneut implementiert.
+
+Die Zuordnung und Prüfung der Audioarbeiten von v0.92 bis v0.99 steht im [Audio-Arbeitsplan](docs/AUDIO-ROADMAP.md).
+
+Der Projektinhaber hat am 02.12.2026 die vorgezogene Übernahme von Audio 2.0 und der dazugehörigen Turmänderungen in den öffentlichen Testerbuild auf `main` freigegeben. Der Testerbuild dokumentiert diese Ausnahme. Die formalen Versionsabschlüsse und ihre übrigen Abnahmekriterien bleiben in der Tabelle geführt.
 
 ## Verbindlicher Entwicklungsprozess
 

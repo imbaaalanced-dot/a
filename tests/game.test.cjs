@@ -29,7 +29,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'goethestrasse.js'),'utf8'),sandb
 vm.runInContext(fs.readFileSync(path.join(root,'westhofen.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(root,'witten-heven.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(root,'hohensyburg.js'),'utf8'),sandbox);
-let source=fs.readFileSync(path.join(root,'game.js'),'utf8');source=source.replace(/\}\)\(\);\s*$/,`globalThis.test={lootModel,drawMonument,enemySpecs,applyTowerTier,towerTierProfiles,waveSize,enemyTypeForSpawn,waveComposition,wavePreview,wavePlan,applyWavePlan,targetModes,targetLabels,mainMenu,draw,drawTower,screenToWorld,towerTarget,projectileSynergy,updateEnemyPressure,bossPhaseLabel,placementPreview,threatIndicators,portraitLayout,zoomForMode,cameraLead,openingCameraBias,joystickVector,launchWave,simulationStepsPerFrame:typeof simulationStepsPerFrame==='function'?simulationStepsPerFrame:null,toggleSpeed:typeof toggleSpeed==='function'?toggleSpeed:null,startGame,update,spawnEnemy,shoot,selectTower,upgradeTower,sellTower,buildTower,towerPosition,placementError,buildContextActive,cycleTargetMode,pauseGame,resumeGame,dodge,resize,selectPerk,endWave,gameOver,hurtEnemy,nearest,segmentDistance,getPerks,openInventory,closeInventory,get zoom(){return zoom},get speedMultiplier(){return typeof speedMultiplier==='undefined'?1:speedMultiplier},get game(){return game},get state(){return state},get shake(){return shake},get hitStop(){return hitStop},set facing(v){facing=v},set moveIntent(v){moveIntent=v}};})();`);
+let source=fs.readFileSync(path.join(root,'game.js'),'utf8');source=source.replace(/\}\)\(\);\s*$/,`globalThis.test={lootModel,drawMonument,enemySpecs,applyTowerTier,towerTierProfiles,waveSize,enemyTypeForSpawn,waveComposition,wavePreview,wavePlan,applyWavePlan,targetModes,targetLabels,mainMenu,draw,drawTower,screenToWorld,towerTarget,projectileSynergy,updateEnemyPressure,bossPhaseLabel,placementPreview,threatIndicators,portraitLayout,zoomForMode,cameraLead,openingCameraBias,joystickVector,launchWave,simulationStepsPerFrame:typeof simulationStepsPerFrame==='function'?simulationStepsPerFrame:null,toggleSpeed:typeof toggleSpeed==='function'?toggleSpeed:null,startGame,update,spawnEnemy,shoot,selectTower,upgradeTower,upgradeTowerStat,sellTower,buildTower,towerPosition,placementError,buildContextActive,cycleTargetMode,pauseGame,resumeGame,dodge,resize,selectPerk,endWave,gameOver,hurtEnemy,nearest,segmentDistance,getPerks,openInventory,closeInventory,get zoom(){return zoom},get speedMultiplier(){return typeof speedMultiplier==='undefined'?1:speedMultiplier},get game(){return game},get state(){return state},get shake(){return shake},get hitStop(){return hitStop},set facing(v){facing=v},set moveIntent(v){moveIntent=v}};})();`);
 source=source.replace('lootModel,drawMonument,','lootModel,drawMonument,drawEnemy,');
 source=source.replace('lootModel,drawMonument,drawEnemy,','lootModel,completeLevel,drawMonument,drawEnemy,');
 vm.runInContext(source,sandbox);
@@ -103,12 +103,19 @@ check('Kirchende waits for the monument image and ignores a cancelled level load
 check('Level 1 monument uses the new sprite with undistorted gameplay proportions',()=>{draws.length=0;t.drawMonument(t.game.monument);const sprite=draws.find(d=>d[0].src?.endsWith('monument-level1-style2.webp'));assert.ok(sprite,'generated Level 1 monument sprite should render');assert.equal(sprite.length,5);assert.deepEqual(sprite.slice(1),[-96,-112,192,218]);});
 check('Level 4 portrait opening reveals the church and releases the camera before combat',()=>{
   const width=sandbox.innerWidth,height=sandbox.innerHeight;
-  sandbox.innerWidth=390;sandbox.innerHeight=844;t.game.level=4;t.game.intermission=5;t.resize(false);
+  sandbox.innerWidth=390;sandbox.innerHeight=844;
+  sandbox.DenkmalTestHooks.resetGame(4,'endless');t.resize(false);
+  assert.equal(t.game.wave,13,'legacy endless starts at the church chapter opening');
   assert.deepEqual({...t.openingCameraBias()},{x:-280,y:-460},'portrait preparation starts with the church establishing shot');
   t.game.intermission=1.125;assert.deepEqual({...t.openingCameraBias()},{x:-140,y:-230},'camera bias fades continuously');
   sandbox.innerWidth=1280;sandbox.innerHeight=800;t.game.intermission=5;t.resize(false);
   assert.deepEqual({...t.openingCameraBias()},{x:0,y:-340},'landscape preparation clears the church tower from the top HUD');
   t.game.intermission=0;assert.deepEqual({...t.openingCameraBias()},{x:0,y:0},'combat uses the normal hero camera');
+  t.endWave();t.selectPerk(t.getPerks()[0]);
+  assert.equal(t.game.wave,14);
+  assert.ok(t.game.intermission>0);
+  sandbox.innerWidth=390;sandbox.innerHeight=844;t.resize(false);
+  assert.deepEqual({...t.openingCameraBias()},{x:0,y:0},'the next build phase keeps the hero camera in portrait');
   sandbox.innerWidth=width;sandbox.innerHeight=height;t.resize(false);
 });
 check('2x speed stays locked in campaign level 1 and works in level 2 and endless',()=>{const hooks=sandbox.DenkmalTestHooks;assert.equal(hooks.getSpeedMultiplier(),1);assert.equal(hooks.simulationStepsPerFrame(),1);assert.equal(hooks.toggleSpeed(),false);t.game.level=2;assert.equal(hooks.toggleSpeed(),true);assert.equal(hooks.getSpeedMultiplier(),2);assert.equal(hooks.simulationStepsPerFrame(),2);assert.equal(hooks.toggleSpeed(),true);assert.equal(hooks.getSpeedMultiplier(),1);t.game.level=1;t.game.mode='endless';assert.equal(hooks.toggleSpeed(),true);assert.equal(hooks.simulationStepsPerFrame(),2);t.startGame(1);assert.equal(hooks.getSpeedMultiplier(),1);assert.equal(hooks.toggleSpeed(),false);});
@@ -211,7 +218,7 @@ check('Mobile canvas tap selects a pad, then builds only after tower choice',()=
   assert.equal(t.game.essence,75);
   const built=t.game.towers[0];t.game.hero.x=2800;t.game.hero.y=2800;
   tap(built);
-  assert.equal(choices.children.length,3,'occupied pad opens tower management');
+  assert.equal(choices.children.length,6,'occupied pad opens tower management with build and stat upgrades');
   choices.children.find(b=>b.textContent.startsWith('ZIEL')).onclick();
   assert.equal(built.targetMode,'strongest','tap actions target the selected tower even when hero is far away');
 });
@@ -384,8 +391,8 @@ check('Upgrade effectiveness does not snowball as rapidly',()=>{
   t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};
   t.selectTower('bow');t.buildTower();const tower=t.game.towers[0];
   t.upgradeTower();t.upgradeTower();assert.equal(tower.level,3);
-  assert.ok(Math.abs(tower.damage-12*1.32**2)<1e-9);
-  assert.ok(Math.abs(tower.fireRate-.50*.92**2)<1e-9);
+  assert.ok(Math.abs(tower.damage-12*1.22**2)<1e-9);
+  assert.ok(Math.abs(tower.fireRate-.50*.95**2)<1e-9);
 });
 check('Spawning ramps without arriving all at once',()=>{
   t.game.intermission=0;t.game.spawnTimer=0;t.update(.01);
@@ -462,7 +469,7 @@ check('Rift chain damages multiple clustered enemies',()=>{
 });
 check('Alpha.2 camera widens the view and adds movement lead without pausing',()=>{
   sandbox.innerWidth=390;sandbox.innerHeight=844;t.resize(false);assert.equal(t.portraitLayout(),true);assert.equal(t.zoom,.46);assert.equal(t.state,'playing');
-  const center=t.screenToWorld(195,844*.43);assert.ok(Math.abs(center.y-t.game.hero.y)<1e-8);
+  const center=t.screenToWorld(195,844*(t.game.level===1?.46:.43));assert.ok(Math.abs(center.y-t.game.hero.y)<1e-8);
   sandbox.innerWidth=1280;sandbox.innerHeight=800;t.resize(false);assert.equal(t.portraitLayout(),false);assert.equal(t.zoom,process.env.TEST_MOBILE==='1'?.50:.52);
   listeners.keydown({code:'ArrowRight',preventDefault(){}});t.update(.02);listeners.keyup({code:'ArrowRight'});assert.ok(t.cameraLead().x>0);
 });
@@ -548,10 +555,9 @@ check('Persistent loot survives restart and inventory is read-only in a run',()=
   t.startGame();saga.continueStory();assert.equal(t.lootModel.profile.owned.length,before+1);assert.equal(t.game.hero.damage,damage);
 });
 check('Menu inventory permits equip and next run snapshots it',()=>{t.mainMenu();t.openInventory();assert.equal(t.state,'inventory');const i=bossReward();assert.equal(t.lootModel.equip(i.id,i.slot),true);t.closeInventory();assert.equal(t.state,'start');t.startGame();saga.continueStory();assert.ok(t.game.hero.loadout.some(x=>x.id===i.id));t.mainMenu();t.openInventory();t.lootModel.unequip(i.slot);const defaults={weapon:'starter-ember',armor:'starter-oath',amulet:'starter-lantern'};if(defaults[i.slot])t.lootModel.equip(defaults[i.slot],i.slot);t.closeInventory();});
-check('All five playable tower kinds have exactly three authored Style-2 sprites',()=>{
-  for(const kind of ['bow','cannon','mage','rift','boomerang'])for(let level=1;level<=3;level++){
-    const version=kind==='rift'?1:kind==='cannon'&&level===1?2:3;
-    const file=path.join(root,`assets/style2-user-towers-v${version}/runtime-webp/towers/tower_${kind}_lv${level}.webp`);
+check('All five playable types have five unique, same-origin building sprites',()=>{
+  for(const kind of ['bow','cannon','mage','rift','barracks'])for(let level=1;level<=5;level++){
+    const file=path.join(root,`assets/towers-v5/${kind}-${level}.webp`);
     assert.ok(fs.existsSync(file),`${kind} stage ${level} missing`);
   }
 });
@@ -606,7 +612,7 @@ assert.ok(polish.includes('@media (orientation:portrait)'));
 assert.ok(polish.includes('v3.0.0-alpha.6 — portrait-first mobile combat layout'));assert.ok(polish.includes('v3.1.0-alpha.2 — mobile combat polish'));assert.ok(polish.includes('v3.1.0-alpha.3 — combat variety + boss escalation'));
 for(const m of html.matchAll(/(?:src|srcset|href)="([^"?#]+)(?:\?[^\"]*)?"/g))if(!/^https?:/.test(m[1]))assert.ok(fs.existsSync(path.join(root,m[1])),m[1]);
 assert.equal(html.includes('KAEL'),false);
-assert.ok(html.includes('marcel-guardian-v7.webp'));
+assert.ok(html.includes('marcel-guardian-v7-edge-clean.webp'));
 assert.equal(html.includes('marcel-portrait-v27.png'),false);
 assert.ok(fs.existsSync(path.join(root,'assets/hero/marcel-lantern-sprite-v1.webp')));
 for(const id of ['graphicsBtn','zoomBtn','telemetryBtn','fpsOverlay','wavePreview','targetBtn','waveBanner'])assert.ok(html.includes(`id="${id}"`));
@@ -716,8 +722,8 @@ check('Tower specializations: tier profiles, migration and distinct combat roles
   assert.equal(tower.tierProfile,level);
  }
  const old={kind:'rift',level:3};assert.equal(t.applyTowerTier(old),true,'restored legacy tower can receive tier profile');assert.equal(old.chainRange,132);
- const barracks={kind:'barracks',level:3};assert.equal(t.applyTowerTier(barracks),false,'barracks retains its separate militia progression');
- const retired={kind:'boomerang',level:2};assert.equal(t.applyTowerTier(retired),false,'retired boomerang remains on legacy progression');
+ const barracks={kind:'barracks',level:3};assert.equal(t.applyTowerTier(barracks),true,'barracks now participates in five-stage progression');
+ const retired={kind:'boomerang',level:2};assert.equal(t.applyTowerTier(retired),true,'legacy boomerang saves receive the five-stage profile');
  const mage={kind:'mage',level:3};t.applyTowerTier(mage);assert.equal(mage.slowSplash,46);assert.equal(mage.slowDuration,2.2);
  for(const level of [1,2,3]){
   const cannon={kind:'cannon',level};t.applyTowerTier(cannon);
@@ -728,4 +734,33 @@ check('Tower specializations: tier profiles, migration and distinct combat roles
   assert.equal(t.projectileSynergy(rift,{slow:0}).chainRange,rift.chainRange);
  }
 });
+check('Tier and stat purchases commute and all five tower families reach V',()=>{
+  const keys=['damage','range','fireRate','spent'];
+  for(const kind of ['bow','cannon','mage','rift','barracks']){
+    function build(reverse){
+      const slot=sandbox.DenkmalLevels.levels[1].slots[0];
+      t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};
+      t.game.essence=800;t.selectTower(kind);t.buildTower();
+      const tower=t.game.towers[0];
+      assert.equal(tower.level,1);
+      const specialize=()=>{ for(const stat of ['damage','range','speed']) assert.equal(t.upgradeTowerStat(tower,stat),true); };
+      if(reverse) specialize();
+      for(let level=2;level<=5;level++){
+        t.upgradeTower(tower);
+        assert.equal(tower.level,level);
+      }
+      if(!reverse) specialize();
+      const values=keys.map(key=>tower[key]);
+      t.sellTower(tower);
+      return values;
+    }
+    assert.deepEqual(build(true),build(false),kind+' stats follow the purchased ranks independent of order');
+  }
+});
 console.log('Tower specializations passed');
+
+require('./audio-catalog.test.cjs');
+
+require('./rift-art.test.cjs');
+
+require('./visual-polish.test.cjs');

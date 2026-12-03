@@ -43,18 +43,11 @@ function enemy(x,y,armor=0){
     hp:500,maxHp:500,armor,damage:0,speed:0,attackCd:99,attackCooldown:1,
     focusMonument:false};
 }
-check('Three approved Style-2 boomerang sprites and upgrades stay connected',()=>{
+check('Retired boomerang buildings are gone without removing legacy mechanics',()=>{
   const gameSource=fs.readFileSync(path.join(root,'game.js'),'utf8');
-  const canonical=fs.readFileSync(path.join(root,'style2-user-towers.js'),'utf8');
-  for(let level=1;level<=3;level++){
-    const sprite=path.join(root,'assets/style2-user-towers-v3/runtime-webp/towers',`tower_boomerang_lv${level}.webp`);
-    assert.ok(fs.existsSync(sprite),`canonical boomerang tier ${level} missing`);
-    assert.ok(fs.statSync(sprite).size>5000,`canonical boomerang tier ${level} truncated`);
-  }
-  assert.ok(canonical.includes('tower_boomerang_lv1'));
+  assert.ok(!fs.existsSync(path.join(root,'assets/tower-boomerang-atlas.webp')));
+  assert.ok(!fs.existsSync(path.join(root,'assets/style2-user-towers-v3/runtime-webp/towers/tower_boomerang_lv1.webp')));
   assert.ok(!gameSource.includes('tower-boomerang-atlas.webp'),'obsolete boomerang atlas must not be requested');
-  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-  // Current game.js cache key is audited centrally in cache-busting.test.cjs.
   assert.ok(gameSource.includes('DenkmalTerrain?.drawStars'),'star count follows level');
 });
 check('Thorn and lantern towers are no longer available',()=>{
@@ -64,14 +57,14 @@ check('Thorn and lantern towers are no longer available',()=>{
   assert.ok(!html.includes('tower-thorn')&&!html.includes('tower-lantern'));
   assert.ok(!game.includes("name:'DORNENWERFER'")&&!game.includes("name:'RUNENLATERNE'"));
   assert.ok(!art.includes("'thorn1'")&&!art.includes("'lantern1'"));
-  // No new boomerangs: legacy sprites and already built towers remain loadable
+  // No new boomerangs: legacy projectiles and already built towers remain loadable
   // for old saves, but the arsenal and selection can no longer sell this tower.
   assert.ok(!html.includes('data-tower="boomerang"'));
   assert.equal(t.projectileSpeed('boomerang'),440);
   const previous=t.game.selectedTower;
   t.selectTower('boomerang');assert.equal(t.game.selectedTower,previous);
 });
-check('Boomerang tower upgrades give three distinct low-damage levels',()=>{
+check('Boomerang tower upgrades give five distinct low-damage levels',()=>{
   const h=t.game.hero;
   const tower={x:h.x+20,y:h.y,kind:'boomerang',level:1,spent:48,damage:8,
     fireRate:1.75,fireCd:0,range:265,targetMode:'first'};
@@ -80,8 +73,12 @@ check('Boomerang tower upgrades give three distinct low-damage levels',()=>{
   assert.equal(tower.range,285);assert.equal(tower.fireRate,1.65);
   t.upgradeTower();assert.equal(tower.level,3);assert.equal(tower.damage,14);
   assert.equal(tower.range,305);assert.equal(tower.fireRate,1.55);
-  t.upgradeTower();assert.equal(tower.level,3);
-  assert.equal(t.game.essence,215,'35 + 50 essence upgrades');
+  t.upgradeTower();assert.equal(tower.level,4);assert.equal(tower.damage,18);
+  assert.equal(tower.range,330);assert.equal(tower.fireRate,1.45);
+  t.upgradeTower();assert.equal(tower.level,5);assert.equal(tower.damage,23);
+  assert.equal(tower.range,360);assert.equal(tower.fireRate,1.35);
+  t.upgradeTower();assert.equal(tower.level,5);
+  assert.equal(t.game.essence,110,'20 + 35 + 55 + 80 essence upgrades');
 });
 check('A boomerang passes through every enemy, returns and hits each once per leg',()=>{
   const tower={x:1300,y:1350,kind:'boomerang',level:1,damage:8,fireCd:99,

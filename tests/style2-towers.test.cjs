@@ -66,21 +66,21 @@ assert.ok(game.particles.length<=fx.MAX_PARTICLES,'existing particle budget appl
 assert.ok(game.particles.every(p=>p.max===p.life),'all burst particles begin with valid lifetimes');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const scripts=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match=>match[1].split('?')[0]);
-const towerRuntimeScripts=scripts.filter(file=>/^style2-user-towers(?:-v\d+)?\.js$/.test(file));
-const registrations=[];
+const towerRuntimeScripts=scripts.filter(file=>/^(?:tower-art-v5|style2-(?:v6-towers|towers|cannon|user-towers(?:-v\d+)?))\.js$/.test(file));
+assert.deepEqual(towerRuntimeScripts,['style2-user-towers-v4.js','tower-art-v5.js'],'one body renderer and one independent combat FX renderer');
 const runtime={URLSearchParams,location:{search:''},Date};
-Object.defineProperty(runtime,'UserStyle2Towers',{configurable:true,get(){return registrations.at(-1)},set(adapter){registrations.push(adapter)}});
 vm.createContext(runtime);
 for(const file of towerRuntimeScripts)vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),runtime,{filename:file});
-assert.equal(registrations.length,1,'the main page must initialize a single canonical tower renderer');
-assert.deepEqual(towerRuntimeScripts,['style2-user-towers-v4.js'],'the active production renderer is V4, not a overwritten preview renderer');
-assert.equal(typeof runtime.UserStyle2Towers.drawTower,'function');
-assert.doesNotMatch(html,/src="style2-towers\.js/,'legacy tower renderer must be absent from production page');
-assert.ok(html.indexOf('style2-user-towers-v4.js')<html.indexOf('game.js?v='),
-  'active V4 tower renderer loads before the main game');
-assert.match(html,/combat-fx\.js\?v=particle-priority-20261122/);
+assert.equal(typeof runtime.TD2TowerArt.drawTower,'function');
+assert.equal(runtime.UserStyle2Towers.drawTower,undefined,'the FX adapter must not supply a competing body renderer');
+assert.equal(typeof runtime.UserStyle2Towers.drawProjectile,'function','the projectile renderer remains registered');
+assert.ok(scripts.indexOf('tower-art-v5.js')<scripts.indexOf('game.js'),'canonical body renderer loads before the game');
+for(const kind of kinds)for(let tier=1;tier<=5;tier++){
+  assert.equal(runtime.TD2TowerArt.urlFor(kind,tier).split('?')[0],`assets/towers-v5/${kind}-${tier}.webp`);
+}
+assert.match(html,/combat-fx\.js\?v=rift-art-20261202/);
 const gameCode=fs.readFileSync(path.join(root,'game.js'),'utf8');
-assert.match(gameCode,/UserStyle2Towers\?\.drawTower/,'canonical tower renderer integrated');
+assert.match(gameCode,/TD2TowerArt\?\.drawTower\(ctx,t\.kind,t\.x,t\.y,t\.level\)/,'canonical tower renderer integrated with the actual tier');
 assert.match(gameCode,/location\?\.pathname\?\.includes\('\/v4-style2-towers\/'\)/,'test-only campaign preview path');
 for(const kind of kinds)assert.match(gameCode,new RegExp(kind+":\\{name:"),'existing tower balance still defined');
 console.log('Style 2 towers: 9 silhouettes, 9 projectiles, 45 impacts, hot-cache rendering, capped FX passed.');

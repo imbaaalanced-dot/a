@@ -93,16 +93,12 @@ for name, limit in (('monument-photo-v2.webp', 160000), ('ground-photo-v2.webp',
     check(DIST_ASSETS / 'kirchende' / name, alpha=name.startswith('monument'), budget=limit)
 
 ELEMENTAL = DIST_ASSETS / 'elemental'
-for kind in ('mage', 'rift', 'bow', 'cannon', 'boomerang'):
-    for typ, cell, cols, rows in (('towers', 512, 3, 1), ('projectiles', 128, 3, 1), ('impacts', 128, 6, 3)):
-        if kind in ('bow', 'cannon', 'boomerang') and typ != 'towers':
-            continue
-        check(
-            ELEMENTAL / f'{kind}-{typ}-v1.webp',
-            size=(cols * cell, rows * cell),
-            alpha=True,
-            budget=450000,
-        )
+for kind in ('mage', 'rift'):
+    check(ELEMENTAL / f'{kind}-projectiles-v1.webp', size=(384, 128), alpha=True, budget=450000)
+    check(ELEMENTAL / f'{kind}-impacts-v1.webp', size=(768, 384), alpha=True, budget=450000)
+for kind in ('bow', 'cannon', 'mage', 'rift', 'barracks'):
+    for tier in range(1, 6):
+        check(DIST_ASSETS / 'towers-v5' / f'{kind}-{tier}.webp', size=(512,512), alpha=True, budget=100000)
 check(ELEMENTAL / 'enemies-v1.webp', size=(1024, 768), alpha=True, budget=1500000)
 for kind in ('shadowwing', 'gargoyle', 'stormwing'):
     check(ELEMENTAL / f'{kind}-v1.webp', size=(512, 512), alpha=True, budget=200000)

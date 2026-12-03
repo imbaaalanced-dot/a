@@ -23,6 +23,17 @@
     1:[23,86],2:[73,86],3:[35,42],4:[60,22],
     5:[73,63],6:[42,63],7:[85,38],8:[16,16]
   });
+  const worldMapLandmarks=Object.freeze([[1,'memorial'],[2,'keep'],[3,'memorial'],[4,'church'],
+    [5,'keep'],[6,'street'],[7,'bridge'],[8,'memorial']]);
+  const svgNS='http://www.w3.org/2000/svg';
+  function marker(doc,id,extra=''){
+    const svg=doc.createElementNS(svgNS,'svg'),use=doc.createElementNS(svgNS,'use');
+    svg.setAttribute('class','level-gallery-mark '+extra);
+    svg.setAttribute('aria-hidden','true');
+    use.setAttribute('href','assets/menu/level-gallery/region-markers.svg#'+id);
+    svg.append(use);
+    return svg;
+  }
   function worldMapEnabled(search='') {
     return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')!=='0';
   }
@@ -73,6 +84,16 @@
       const [x,y]=worldMapPositions[index+1];button.style.setProperty('--wm-x',x+'%');button.style.setProperty('--wm-y',y+'%');
       return {button,visual,title,city,status};
     });
+    // Decorative route follows the same coordinates as the existing level buttons.
+    const route=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+    route.setAttribute('class','campaign-route-layer');
+    route.setAttribute('viewBox','0 0 100 100');
+    route.setAttribute('preserveAspectRatio','none');
+    route.setAttribute('aria-hidden','true');
+    const path=doc.createElementNS(route.namespaceURI,'polyline');
+    path.setAttribute('points',levelMeta.map(({id})=>worldMapPositions[id].join(',')).join(' '));
+    path.setAttribute('vector-effect','non-scaling-stroke');
+    route.append(path);list.prepend(route);
     const detail=doc.createElement('section');detail.className='world-map-detail';detail.hidden=true;
     detail.setAttribute('aria-label','Levelvorschau');
     const picture=doc.createElement('img'),artStatus=doc.createElement('p'),heading=doc.createElement('h3'),info=doc.createElement('p'),state=doc.createElement('p');
@@ -156,14 +177,19 @@
         title.textContent=data.locked?data.city:data.name;
         city.textContent=data.locked?'':data.city;city.hidden=data.locked;
         status.textContent=data.locked?'':progress;status.hidden=data.locked;
-        const image=data.locked?null:data.image;
-        if(visual.dataset.image!==String(image)){
+        const image=data.locked?null:data.image,modeKey=worldMap?'map':'gallery';
+        const visualKey=modeKey+':'+String(image);
+        if(visual.dataset.image!==visualKey){
           visual.replaceChildren();
-          const symbol=()=>{const icon=doc.createElement('span');icon.className='level-gallery-symbol';icon.textContent=data.locked?'🔒':'✦';visual.replaceChildren(icon);};
-          if(image){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
-            img.addEventListener('error',()=>{if(visual.dataset.image===String(image))symbol();});img.src=imageUrl(image);visual.append(img);
+          const symbol=()=>{
+            const icon=marker(doc,worldMap?worldMapLandmarks[i][1]:data.locked?'lock':'memorial');
+            visual.replaceChildren(icon);
+            if(worldMap&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
+          };
+          if(image&&!worldMap){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
+            img.addEventListener('error',()=>{if(visual.dataset.image===visualKey)symbol();});img.src=imageUrl(image);visual.append(img);
           }else symbol();
-          visual.dataset.image=String(image);
+          visual.dataset.image=visualKey;
         }
       });
       if(selected?.disabled)close();
@@ -187,5 +213,5 @@
     for(const button of buttons){observer.observe(button,{attributes:true,attributeFilter:['disabled']});const status=button.querySelector('[data-map-status]');if(status)observer.observe(status,{childList:true,characterData:true,subtree:true});}
     render();
   }
-  return {levelMeta, visibleLevel, worldMapEnabled, worldMapPositions, imageUrl, swipePageDelta, mount};
+  return {levelMeta, visibleLevel, worldMapEnabled, worldMapPositions, worldMapLandmarks, imageUrl, swipePageDelta, mount};
 });

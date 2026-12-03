@@ -78,7 +78,7 @@
   /* 2026-11-22: intro/chapter2/ending/lowhp lines were reworded; their recorded
      clips would no longer match the text, so they use the TTS fallback until new
      clips exist. chapter3 and ultimate are unchanged and keep their recordings. */
-  const VOICE_CLIPS={intro:'',chapter2:'',chapter3:'assets/hero/voice/chapter3.mp3?v=voice-saga-20261119',ending:'',ultimate:'assets/hero/voice/ultimate.mp3?v=voice-saga-20261119',lowhp:'',portal1:'',portal2:'',portal3:'',portalBoss:''};
+  const VOICE_CLIPS={intro:'',chapter2:'',chapter3:'heroes/voice/chapter3.mp3',ending:'',ultimate:'heroes/voice/ultimate.mp3',lowhp:'',portal1:'',portal2:'',portal3:'',portalBoss:''};
   const VOICE_PRIORITY={intro:3,chapter2:3,chapter3:3,ending:3,ultimate:2,lowhp:1,record:2,bossnear:2,portalsecure:2,portal1:3,portal2:3,portal3:3,portalBoss:3};
   // Chronik-Pacing: Meilenstein-Stimmen hoechstens alle 30 s, nie in Story-Situationen.
   const CHRONIK_IDS={record:1,bossnear:1,portalsecure:1},CHRONIK_COOLDOWN_MS=30000;
@@ -98,6 +98,7 @@
   }
   function stopVoice() {
     voiceGeneration++;
+    globalThis.DenkmalAudio?.stopSpeech();
     if(currentAudio){currentAudio.pause();currentAudio=null;}
     currentVoice={id:null,priority:0};
     if(globalThis.speechSynthesis)globalThis.speechSynthesis.cancel();
@@ -108,10 +109,19 @@
     $('voiceBtn').textContent=`STIMME: ${voiceEnabled?'AN':'AUS'}`;
     $('voiceBtn').setAttribute('aria-pressed',String(voiceEnabled));
   }
+  function syncVoiceVolume(){
+    if(currentAudio)currentAudio.volume=globalThis.TD2_AUDIO_VOLUME??1;
+    if(globalThis.TD2_AUDIO_VOLUME===0)stopVoice();
+  }
   function speakTts(text) {
     if(!globalThis.speechSynthesis||!globalThis.SpeechSynthesisUtterance)return;
     const utterance=new SpeechSynthesisUtterance(text);utterance.lang='de-DE';utterance.volume=globalThis.TD2_AUDIO_VOLUME??1;utterance.rate=.92;utterance.pitch=.85;
-    utterance.voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de'))||null;
+    const mixer=globalThis.DenkmalAudio;
+    utterance.voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de')&&(!mixer||v.localService))||null;
+    if(mixer&&!utterance.voice){currentVoice={id:null,priority:0};return;}
+    mixer?.setSpeech(true);
+    const generation=voiceGeneration;
+    utterance.onend=utterance.onerror=()=>{if(generation===voiceGeneration){currentVoice={id:null,priority:0};mixer?.setSpeech(false);}};
     speechSynthesis.speak(utterance);
   }
   function say(id, inStory=false) {
@@ -120,16 +130,19 @@
     if(!inStory&&currentVoice.id&&currentVoice.priority>(VOICE_PRIORITY[id]||0))return;
     stopVoice();
     if(!inStory){$('subtitleText').textContent=lines[id];$('subtitle').classList.remove('hidden');captionTimer=setTimeout(()=>$('subtitle').classList.add('hidden'),Math.max(4500,lines[id].length*62));}
-    if(!voiceEnabled||!api.soundOn())return;
+    if(!voiceEnabled||!api.soundOn()||globalThis.TD2_AUDIO_VOLUME===0)return;
     currentVoice={id,priority:VOICE_PRIORITY[id]||0};
-    const tts=()=>speakTts(lines[id]);
+    const generation=voiceGeneration;
+    const tts=()=>{if(generation===voiceGeneration){globalThis.DenkmalAudio?.setSpeech(false);speakTts(lines[id]);}};
     if(typeof Audio!=='function')return tts();
     try{
       const clipSrc=VOICE_CLIPS[id];
       if(!clipSrc){tts();return;}
-      const clip=new Audio(clipSrc);
+      if(globalThis.DenkmalAudio?.speak(clipSrc,tts,()=>{if(generation===voiceGeneration)currentVoice={id:null,priority:0};}))return;
+      const clip=new Audio('assets/audio/'+clipSrc);
       let handled=false;
-      clip.volume=globalThis.TD2_AUDIO_VOLUME??1;clip.onended=()=>{if(currentAudio===clip)currentAudio=null;};
+      clip.volume=globalThis.TD2_AUDIO_VOLUME??1;clip.onended=()=>{if(currentAudio===clip){currentAudio=null;globalThis.DenkmalAudio?.setSpeech(false);}};
+      globalThis.DenkmalAudio?.setSpeech(true);
       clip.onerror=()=>{if(!handled){handled=true;tts();}};
       const playing=clip.play();
       if(playing&&playing.catch)playing.catch(()=>{if(!handled){handled=true;tts();}});
@@ -204,6 +217,7 @@
   }
   function unleash() {
     const h=getHero();if(api.getState()!=='playing'||h.soul<100)return false;
+    let abilitySound='ability';
     h.soul=0;h.invuln=Math.max(h.invuln,1.1);const power=h.equipment.relic==='bell'?1.4:1;
     if(h.equipment.relic==='lantern')h.hp=Math.min(h.maxHp,h.hp+25);
     if((api.getCharacter?.()||h.character)==='marcel'){
@@ -217,11 +231,11 @@
     }else{
       // Kim retains her existing close-range Seelenruf until her own skill review.
       pulse={x:h.x,y:h.y,life:.8,max:.8,radius:270};
-      for(const enemy of api.getGame().enemies){if(!enemy.dead&&distance(h,enemy)<270)api.hurtEnemy(enemy,(70+h.damage*2)*power);}
+      for(const enemy of api.getGame().enemies){if(!enemy.dead&&distance(h,enemy)<270){api.hurtEnemy(enemy,(70+h.damage*2)*power);abilitySound='burst';}}
     }
     const count=h.equipment.weapon==='echo'?5:3;
     echoes=Array.from({length:count},(_,i)=>({angle:i*Math.PI*2/count,life:5,fire:.3+i*.14}));
-    say('ultimate');api.spark(h.x,h.y,'#96ffdf',32);api.tone(180,.4,.05);api.updateUI();return true;
+    say('ultimate');api.spark(h.x,h.y,'#96ffdf',32);globalThis.DenkmalCombatFX?.heroSfx?.(h.character,abilitySound);api.updateUI();return true;
   }
   function directionFromFace(face,fallback='down') {
     const x=face?.x||0,y=face?.y||0;
@@ -229,13 +243,18 @@
     if(Math.abs(y)>=Math.abs(x))return y<0?'up':'down';
     return x<0?'left':'right';
   }
-  function update(dt,moving,face) {
+  function update(dt,moving,face,displaced=moving) {
     const h=getHero();animationTime+=dt;h.moving=moving;
     if(Math.abs(face.x)>.12||Math.abs(face.y)>.12){
       const len=Math.hypot(face.x,face.y)||1;
       h.faceX=face.x/len;h.faceY=face.y/len;h.direction=directionFromFace(face,h.direction||'down');
     }
-    if(moving)walkTime+=dt;else walkTime=0;
+    if (moving) {
+      const step = Math.floor(walkTime * 3);
+      walkTime += dt;
+      if (displaced && h.dodge <= 0 && Math.floor(walkTime * 3) !== step)
+        globalThis.DenkmalCombatFX?.heroSfx?.(h.character, 'step');
+    } else walkTime = 0;
     attackTime=Math.max(0,attackTime-dt);if(attackTime<=0)h.attackDirection=null;h.hitFlash=Math.max(0,h.hitFlash-dt);
     if(h.hp/h.maxHp>.6)lowHpSpoken=false;
     if(h.dodge>0&&!reduced){trail.push({x:h.x,y:h.y,life:.2,direction:h.direction||'down'});if(trail.length>8)trail.shift();}
@@ -251,6 +270,7 @@
             api.hurtEnemy(enemy,impact.damage);
         }
         api.spark(impact.tx,impact.ty,'#64ddff',12);
+        globalThis.DenkmalCombatFX?.heroSfx?.(h.character, 'burst');
       }
     }
     for(const echo of echoes){
@@ -337,5 +357,5 @@
     $('journalTab').onclick=()=>{selectedTab='journal';renderCharacter();};
     $('voiceBtn').onclick=()=>{voiceEnabled=!voiceEnabled;stopVoice();voiceLabel();try{localStorage.setItem('denkmal-voice',voiceEnabled?'on':'off');}catch{}if(voiceEnabled&&currentStory)say(currentStory.id,true);};
   }
-  globalThis.HeroSaga={init,reset,stats,chapter,continueStory,openCharacter,closeCharacter,equip,update,draw,updateUI,onKill,onAttack,damage,unleash,stopVoice,say,speak:say,lines};
+  globalThis.HeroSaga={init,reset,stats,chapter,continueStory,openCharacter,closeCharacter,equip,update,draw,updateUI,onKill,onAttack,damage,syncVoiceVolume,unleash,stopVoice,say,speak:say,lines};
 })();
