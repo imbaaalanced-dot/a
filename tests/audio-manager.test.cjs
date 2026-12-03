@@ -3,13 +3,21 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
-function setup(respond) {
+function setup(respond, navigator, nativeRateOnly = false) {
+  const contextOptions = [];
   const values = new Map();
   const requests = [];
   const sources = [];
   const parameter = () => ({ value: 0, setTargetAtTime(value) { this.value = value; } });
   const node = () => ({ connect(other) { return other; }, disconnect() {} });
   class AudioContext {
+    constructor(options) {
+      contextOptions.push(options?.sampleRate);
+      if (nativeRateOnly && options?.sampleRate) {
+        // Model a context that accepts an explicit rate but never resumes.
+        this.resume = () => new Promise(() => {});
+      }
+    }
     state = 'suspended';
     currentTime = 0;
     destination = node();
@@ -26,14 +34,31 @@ function setup(respond) {
     }
   }
   const sandbox = vm.createContext({
-    AudioContext,
+    AudioContext, navigator,
     localStorage: { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) },
     fetch: async url => { requests.push(url); return respond(url); }
   });
   const source = fs.readFileSync(require('node:path').join(__dirname, '../dist/audio-manager.js'), 'utf8');
   vm.runInContext(source, sandbox);
-  return { manager: sandbox.DenkmalAudio, requests, sources, reload() { vm.runInContext(source, sandbox); return sandbox.DenkmalAudio; } };
+  return { manager: sandbox.DenkmalAudio, requests, sources, contextOptions, reload() { vm.runInContext(source, sandbox); return sandbox.DenkmalAudio; } };
 }
+
+test('Android Chrome and WebView use the device-native AudioContext rate', async () => {
+  for (const navigator of [
+    { userAgentData: { platform: 'Android' }, userAgent: 'generic Chrome' },
+    { userAgent: 'Mozilla/5.0 (Linux; Android 15; Device; wv) AppleWebKit/537.36' },
+  ]) {
+    const { manager, contextOptions } = setup(() => ({}), navigator, true);
+    manager.unlock();
+    assert.deepEqual(contextOptions, [undefined]);
+    assert.equal(manager.context().state, 'running');
+  }
+});
+test('desktop keeps the 24 kHz decoded-audio setting', async () => {
+  const { manager, contextOptions } = setup(() => ({}), { userAgent: 'Mozilla/5.0 (X11; Linux x86_64)' });
+  await manager.unlock();
+  assert.deepEqual(contextOptions, [24000]);
+});
 
 test('loads only after unlock, deduplicates requests, and uses the immediate fallback while loading', async () => {
   const { manager, requests, sources } = setup(() => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) }));

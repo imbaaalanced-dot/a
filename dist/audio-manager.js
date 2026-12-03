@@ -79,7 +79,14 @@
       if (!context) {
         const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
         if (!Audio) return;
-        try { context = new Audio({ sampleRate: 24000 }); } catch { context = new Audio(); }
+        const nav = globalThis.navigator;
+        const android = nav?.userAgentData?.platform === 'Android' || /\bAndroid\b/i.test(nav?.userAgent || '');
+        // Let Android Chrome and WebView use the current output device's rate.
+        // The decoded-audio cache budget is still measured in actual PCM bytes.
+        if (android) context = new Audio();
+        else {
+          try { context = new Audio({ sampleRate: 24000 }); } catch { context = new Audio(); }
+        }
         master = context.createGain();
         master.gain.value = 0;
         if (context.createDynamicsCompressor) {
