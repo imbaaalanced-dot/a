@@ -30,31 +30,38 @@ const server=http.createServer((req,res)=>{
     const original=Style2Markers.drawPad;
     Style2Markers.drawPad=function(ctx,p,...args){
      if(ctx.canvas.id==='game'){
-      const m=ctx.getTransform();globalThis.__qaTransform=m;
+      const m=ctx.getTransform();
       const v=m.transformPoint(new DOMPoint(p.x,p.y)),r=ctx.canvas.getBoundingClientRect();
       globalThis.__qaPads.set(p.x+','+p.y,{wx:p.x,wy:p.y,x:r.x+v.x*r.width/ctx.canvas.width,y:r.y+v.y*r.height/ctx.canvas.height});
      }
      return original.call(this,ctx,p,...args);
     };
    });
-   await page.evaluate(level=>{
-    DenkmalTestHooks.startGame(level);HeroSaga.continueStory();
+   await page.evaluate(level=>{DenkmalTestHooks.startGame(level);HeroSaga.continueStory();},level);
+   await page.waitForFunction(level=>DenkmalTestHooks.getState()==='playing'&&DenkmalTestHooks.getGame().level===level,level,{polling:100});
+   await page.evaluate(()=>{
     // Test input guards on a settled scene, not during the opening camera push in level 4.
     const game=DenkmalTestHooks.getGame();game.intermission=0;game.spawnTimer=999;
-   },level);
-   await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing',null,{polling:100});
-   await page.waitForFunction(()=>[...globalThis.__qaPads.values()].some(p=>p.x>50&&p.x<innerWidth-50&&p.y>200&&p.y<innerHeight-220&&!DenkmalTestHooks.placementError({x:p.wx,y:p.wy})),null,{timeout:45000});
-   const point=await page.evaluate(()=>{
-    const points=[...globalThis.__qaPads.values()].filter(p=>p.x>30&&p.x<innerWidth-30&&p.y>180&&p.y<innerHeight-220&&!DenkmalTestHooks.placementError({x:p.wx,y:p.wy}));
-    const p=points.find(p=>p.x>50&&p.x<innerWidth-50&&p.y>200);
-    if(!p)throw Error('no visible unobstructed rendered pad');return {...p,candidates:points};
+    DenkmalTestHooks.update(.01);
+    globalThis.__qaPads.clear();
    });
-   const tapPad=async()=>{
-    await page.waitForTimeout(150);
-    const p=await page.evaluate(p=>{const c=document.querySelector('#game'),r=c.getBoundingClientRect(),v=globalThis.__qaTransform.transformPoint(new DOMPoint(p.wx,p.wy));return {x:r.x+v.x*r.width/c.width,y:r.y+v.y*r.height/c.height};},point);
-    assert.equal(await page.evaluate(p=>document.elementFromPoint(p.x,p.y)?.id,p),'game','pad touch must hit canvas');
-    await page.touchscreen.tap(p.x,p.y);
+   const visiblePad=async({key=null,drag=false}={})=>{
+    const handle=await page.waitForFunction(({key,drag})=>{
+     const canvas=document.getElementById('game');
+     // CSS coordinates are sampled together with the transform and backing
+     // dimensions during draw, so adaptive canvas resizing cannot mix frames.
+     for(const [id,p] of globalThis.__qaPads){
+      if(key!==null&&key!==id)continue;
+      if(p.x<50||p.x>innerWidth-50||p.y<200||p.y>innerHeight-220)continue;
+      if(document.elementFromPoint(p.x,p.y)!==canvas)continue;
+      if(drag&&document.elementFromPoint(p.x-40,p.y)!==canvas)continue;
+      if(!DenkmalTestHooks.placementError({x:p.wx,y:p.wy}))return {...p,key:id};
+     }
+    },{key,drag},{timeout:45000});
+    try{return await handle.jsonValue();}
+    finally{await handle.dispose();}
    };
+   const point=await visiblePad({drag:true});
    const snapshot=()=>page.evaluate(()=>{const g=DenkmalTestHooks.getGame();return {essence:g.essence,towers:g.towers.map(t=>({kind:t.kind,level:t.level,spent:t.spent}))};});
    const initial=await snapshot();
    const cdp=await context.newCDPSession(page);
@@ -65,17 +72,17 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(await snapshot(),initial,'drag must not spend essence');
    await page.locator('#hudMenu summary').tap();
    assert.equal(await page.locator('#hudMenu').evaluate(e=>e.open),true);
-   const dismissal=await page.evaluate(points=>points.find(p=>document.elementFromPoint(p.x,p.y)?.id==='game'),point.candidates);
-   assert.ok(dismissal,'a visible pad must remain outside the menu panel');
+   const dismissal=await visiblePad();
    await page.touchscreen.tap(dismissal.x,dismissal.y);
    assert.equal(await page.locator('#hudMenu').evaluate(e=>e.open),false,'canvas tap closes HUD menu');
    assert.equal(await page.locator('#touchContext').isVisible(),false,'menu dismissal must not also open build selector');
    assert.deepEqual(await snapshot(),initial);
-   await tapPad();
+   const buildPad=await visiblePad({key:dismissal.key});
+   await page.touchscreen.tap(buildPad.x,buildPad.y);
    try{await page.locator('#touchContext').waitFor({state:'visible'});}
    catch(error){
     const state=await page.evaluate(()=>({state:DenkmalTestHooks.getState(),intermission:DenkmalTestHooks.getGame().intermission,open:document.getElementById('hudMenu').open,modal:document.querySelector('.modal:not(.hidden)')?.id,view:DenkmalTestHooks.getView()}));
-    throw Error(`Build pad did not open: level ${level}, width ${width}, ${JSON.stringify({point,state})}; ${error.message}`);
+    throw Error(`Build pad did not open: level ${level}, width ${width}, ${JSON.stringify({buildPad,state})}; ${error.message}`);
    }
    assert.deepEqual(await snapshot(),initial,'pad tap must not purchase');
    await page.locator('#touchContext .touch-context-close').tap();
@@ -88,7 +95,7 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#touchContext').isVisible(),false,'pause modal must block build selection');
    assert.deepEqual(await snapshot(),initial,'paused touch must not spend essence');
    assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
-   await page.screenshot({path:path.join(out,`level${level}-${width}.png`)});
+   await page.screenshot({path:path.join(out,`level${level}-${width}.png`),animations:'disabled'});
    results.push({level,width,point,initial,errors,failed});await context.close();
 
   }
