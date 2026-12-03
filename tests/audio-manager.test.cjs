@@ -8,7 +8,18 @@ function setup(respond, navigator, nativeRateOnly = false, clock) {
   const values = new Map();
   const requests = [];
   const sources = [];
-  const parameter = () => ({ value: 0, setTargetAtTime(value) { this.value = value; } });
+  const parameter = () => ({ value: 0, cancelScheduledValues() {}, setTargetAtTime(value) { this.value = value; } });
+  const timers = new Map();
+  let timerId = 0;
+  const advance = async ms => {
+    clock.now += ms;
+    for (const [id, { due, callback }] of timers) {
+      if (due > clock.now) continue;
+      timers.delete(id);
+      callback();
+    }
+    await new Promise(resolve => setImmediate(resolve));
+  };
   const node = () => ({ connect(other) { return other; }, disconnect() {} });
   class AudioContext {
     constructor(options) {
@@ -35,12 +46,17 @@ function setup(respond, navigator, nativeRateOnly = false, clock) {
   }
   const sandbox = vm.createContext({
     AudioContext, navigator, Date: clock ? { now: () => clock.now } : Date,
+    setTimeout: clock ? (callback, ms) => {
+      timers.set(++timerId, {callback, due:clock.now + ms});
+      return timerId;
+    } : setTimeout,
+    clearTimeout: clock ? id => timers.delete(id) : clearTimeout,
     localStorage: { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) },
     fetch: async url => { requests.push(url); return respond(url); }
   });
   const source = fs.readFileSync(require('node:path').join(__dirname, '../dist/audio-manager.js'), 'utf8');
   vm.runInContext(source, sandbox);
-  return { manager: sandbox.DenkmalAudio, requests, sources, contextOptions, reload() { vm.runInContext(source, sandbox); return sandbox.DenkmalAudio; } };
+  return { manager: sandbox.DenkmalAudio, requests, sources, contextOptions, advance, reload() { vm.runInContext(source, sandbox); return sandbox.DenkmalAudio; } };
 }
 
 test('Android Chrome and WebView use the device-native AudioContext rate', async () => {
@@ -180,4 +196,52 @@ test('temporary audio failures retry only after backoff; permanent failures stay
   clock.now += 60000;
   await manager.preload(files);
   assert.equal(requests.length, 6, 'successful and permanent entries remain cached');
+});
+
+test('a scene track recovers after a transient fault without another gesture', async () => {
+  let failed = false;
+  const { manager, requests, advance } = setup(url => {
+    if (url.endsWith('battle.mp3') && !failed) {
+      failed = true;
+      return {ok:false, status:503};
+    }
+    return {ok:true, arrayBuffer:async () => new ArrayBuffer(4)};
+  }, undefined, false, {now:1000});
+  await manager.unlock();
+  manager.setTrack('music', 'music/watch.mp3');
+  await advance(0);
+  manager.setTrack('music', 'music/battle.mp3');
+  await advance(0);
+  await advance(4999);
+  assert.equal(requests.length, 2);
+  assert.equal(manager.diagnostics().trackFiles[0], 'music/watch.mp3');
+  await advance(1);
+  assert.equal(requests.length, 3);
+  assert.equal(manager.diagnostics().trackFiles[0], 'music/battle.mp3');
+});
+
+test('automatic track retries are bounded, respect pause and stop on scene changes', async () => {
+  const { manager, requests, advance } = setup(url => ({
+    ok: false, status: url.endsWith('missing.mp3') ? 404 : 503
+  }), undefined, false, {now:1000});
+  await manager.unlock();
+  manager.setTrack('ambient', 'ambient/wind.mp3');
+  await advance(0);
+  manager.pause(true);
+  await advance(5000);
+  assert.equal(requests.length, 1, 'no downloads during pause');
+  manager.pause(false);
+  await advance(0);
+  assert.equal(requests.length, 2);
+  await advance(5000);
+  assert.equal(requests.length, 3);
+  await advance(30000);
+  assert.equal(requests.length, 3, 'a continuous outage gets at most two automatic retries');
+
+  manager.setTrack('ambient', 'ambient/forest.mp3');
+  await advance(0);
+  manager.setTrack('ambient', 'ambient/missing.mp3');
+  await advance(0);
+  await advance(30000);
+  assert.deepEqual(requests.slice(3), ['assets/audio/ambient/forest.mp3', 'assets/audio/ambient/missing.mp3']);
 });

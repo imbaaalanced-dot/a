@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{
 (async()=>{
   fs.mkdirSync(output,{recursive:true});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader']});
+  const browser=await chromium.launch({headless:true,executablePath:process.env.TD2_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader']});
   const results=[];
   try{
     for(const mobile of [false,true]){
@@ -50,6 +50,10 @@ const server=http.createServer((req,res)=>{
         const spriteCtx=spriteAlpha.getContext('2d',{willReadFrequently:true});
         spriteCtx.drawImage(memorial,0,0,128,85);
         const sampled=spriteCtx.getImageData(0,0,128,85).data;
+        const clearPixels=[[0,0],[127,0],[0,84],[127,84],[32,55],[93,49]];
+        for(const [x,y] of clearPixels){
+          if(sampled[(y*128+x)*4+3]!==0)throw Error(`Westhofen background must be transparent at ${x},${y}`);
+        }
         let spriteVisiblePixels=0;
         for(let i=3;i<sampled.length;i+=4)if(sampled[i]>=32)spriteVisiblePixels++;
         if(spriteVisiblePixels<500)throw Error('V4 sprite appears empty when drawn at 128px');
