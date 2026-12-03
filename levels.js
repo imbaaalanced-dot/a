@@ -133,7 +133,7 @@
   // not survey data. Offsets are relative to the monument objective at (0,0).
   const hevenPlatform={left:-300,right:300,top:-300,bottom:300,
     stair:{x:100,top:300,bottom:540,width:150}};
-  const hevenWall={left:-420,right:420,top:-400,bottom:-330};
+  const hevenWall={left:-420,right:420,top:-340,bottom:-270};
   const hevenPaths=[
     [[-1060,-430],[-760,-330],[-520,-210],[-330,-90],[0,0]],
     [[1040,-520],[760,-380],[520,-220],[300,-90],[0,0]],
