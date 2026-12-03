@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Heven-Balancesimulation: Turmaufwertungen verwenden die aktuellen Kosten des Spiels.
 - Musik und Atmosphäre laden nach vorübergehenden Verbindungsfehlern automatisch erneut. Beim Szenenwechsel kann die bisherige Spur weiterlaufen, bis die neue bereit ist.
 - Heven: Die Luftangriffsmarkierung endet vor der Denkmalsilhouette und überlagert das Kreuz nicht mehr.
 - Ender Dorfkirche: Die Eröffnung zeigt die Kirche in der ersten Bauphase. In späteren Baupausen folgt die Kamera weiter dem Helden.
