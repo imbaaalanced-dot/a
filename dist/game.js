@@ -269,6 +269,10 @@
     return {x:nx*amount*scaled,y:ny*amount*.68*scaled};
   }
   function openingCameraBias(){
+    if(game?.level===8&&game.wave===game.firstWave&&game.intermission>0&&portraitLayout()){
+      const reveal=clamp(game.intermission/2.25,0,1);
+      return {x:-140*reveal,y:-320*reveal};
+    }
     // Frame the church only during the chapter's opening build phase.
     if(!game||game.level!==4||game.wave!==game.firstWave||game.intermission<=0)return {x:0,y:0};
     const reveal=clamp(game.intermission/2.25,0,1);

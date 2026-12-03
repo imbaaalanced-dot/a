@@ -118,6 +118,15 @@ check('Level 4 portrait opening reveals the church and releases the camera befor
   assert.deepEqual({...t.openingCameraBias()},{x:0,y:0},'the next build phase keeps the hero camera in portrait');
   sandbox.innerWidth=width;sandbox.innerHeight=height;t.resize(false);
 });
+check('Heven opening reveals the memorial and releases the camera for combat',()=>{
+  const width=sandbox.innerWidth,height=sandbox.innerHeight;
+  sandbox.innerWidth=390;sandbox.innerHeight=844;
+  sandbox.DenkmalTestHooks.resetGame(8,'campaign');t.resize(false);
+  assert.ok(t.openingCameraBias().y<0,'opening camera moves towards the memorial top');
+  t.game.intermission=0;assert.deepEqual({...t.openingCameraBias()},{x:0,y:0});
+  t.game.wave++;t.game.intermission=5;assert.deepEqual({...t.openingCameraBias()},{x:0,y:0});
+  sandbox.innerWidth=width;sandbox.innerHeight=height;t.resize(false);
+});
 check('2x speed stays locked in campaign level 1 and works in level 2 and endless',()=>{const hooks=sandbox.DenkmalTestHooks;assert.equal(hooks.getSpeedMultiplier(),1);assert.equal(hooks.simulationStepsPerFrame(),1);assert.equal(hooks.toggleSpeed(),false);t.game.level=2;assert.equal(hooks.toggleSpeed(),true);assert.equal(hooks.getSpeedMultiplier(),2);assert.equal(hooks.simulationStepsPerFrame(),2);assert.equal(hooks.toggleSpeed(),true);assert.equal(hooks.getSpeedMultiplier(),1);t.game.level=1;t.game.mode='endless';assert.equal(hooks.toggleSpeed(),true);assert.equal(hooks.simulationStepsPerFrame(),2);t.startGame(1);assert.equal(hooks.getSpeedMultiplier(),1);assert.equal(hooks.toggleSpeed(),false);});
 check('Legacy developer preference cannot activate 3x speed or override level locks',()=>{
   const hooks=sandbox.DenkmalTestHooks;
