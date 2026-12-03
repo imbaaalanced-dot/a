@@ -47,7 +47,7 @@ jobs:
           python3 tests/static-404-gate.test.py
       - name: Stage preview and unchanged baseline
         env:
-          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
+          TD2_PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           node tools/prepare-v095-preview.cjs /tmp/td2-v095-stage
           mkdir -p /tmp/td2-v095-baseline
