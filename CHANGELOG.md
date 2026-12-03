@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Heven: Zwei seitliche Mauerabschnitte rahmen das Denkmal, angelehnt an die Fotoansicht.
 - Schwerte-Westhofen (Level 7): Das freigestellte Denkmal lässt die Karte auch zwischen den Pfeilern durchscheinen.
 - Heven: Die Treppe und der südliche Zugang liegen etwas rechts vom Denkmal, angelehnt an die Fotoansicht.
 - Heven: Die Waldwege bleiben sichtbar, weil die zusätzliche generische Straßenzeichnung entfällt.
