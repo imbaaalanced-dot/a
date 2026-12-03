@@ -1,10 +1,7 @@
 /* Reference-derived Westhofen composition: street frontage with bus stop,
-   green strip, cached ground. Memorial sprite v4: handpainted photo-guided
-   WebP diorama (23.11.2026 photo run, verified against the reference
-   structure - weathered stone block with two unreadable bronze tablets,
-   bronze winged helmet with sword and shield on top, two ivy-covered pillars
-   joined by a stone lintel). Baked into a 900x600 bitmap and blitted at the
-   unchanged 450x300 world anchor. */
+   green strip, cached ground. Memorial sprite v4: transparent WebP derived
+   from the photo-guided artwork of 23.11.2026. Baked into a 900x600 bitmap
+   and blitted at the 450x300 world anchor. */
 (()=>{'use strict';
 let ground=null,materialRevision=-1,environmentRequested=false,groundLamps=false,bakedLayout=null;
 let memorialSprite=null,memorialRequested=false,memorialBitmap=null;
@@ -12,9 +9,9 @@ const C={x:1536,y:1536};
 const streetRoute=[{x:C.x-1120,y:C.y+760},{x:C.x-560,y:C.y+700},{x:C.x+40,y:C.y+720},{x:C.x+640,y:C.y+660},{x:C.x+1120,y:C.y+700}];
 const walkRoute=[{x:C.x-1120,y:C.y+632},{x:C.x-560,y:C.y+574},{x:C.x+40,y:C.y+592},{x:C.x+640,y:C.y+536},{x:C.x+1120,y:C.y+574}];
 const lampOffsets=[[-900,-780],[900,-780],[-1080,-100]];
-const memorialUrl='assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-style2v4';
+const memorialUrl='assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-style2v4-alpha';
 function readyMemorial(){
- // Level 7 preloads the same preview SVG through the shared asset manager.
+ // Level 7 preloads the same WebP through the shared asset manager.
  // Keep the standalone fallback for previews without the manager.
  if(globalThis.DenkmalAssets?.ready){
   memorialSprite=globalThis.DenkmalAssets.ready(memorialUrl);
@@ -137,10 +134,7 @@ function drawGround(ctx,layout){requestSharedEnvironment();
  ctx.drawImage(ground,0,0,3072,3072);}
 function drawMonument(ctx,m){
  if(readyMemorial()){
-  // Bake the SVG once into an offscreen bitmap (2x the 450x300 world footprint).
-  // Per-frame drawImage of the raw 430-path SVG makes Android WebView re-raster
-  // the preview art every frame; a baked blit matches the WebP pipeline of the
-  // other levels' monuments. Objective anchor and collision stay identical.
+  // Keep the 2x bitmap bake and preserve the sprite's alpha for the map below.
   if(!memorialBitmap){
    const c=document.createElement('canvas');c.width=900;c.height=600;
    const q=c.getContext('2d');q.imageSmoothingQuality='high';
