@@ -20,7 +20,10 @@ test('staged preview starts with inline storage isolation and excludes separate 
  const path=require('node:path'),os=require('node:os'),{execFileSync}=require('node:child_process');
  const output=fs.mkdtempSync(path.join(os.tmpdir(),'td2-v095-staging-test-'));
  try{
-  execFileSync(process.execPath,[path.join(__dirname,'../tools/prepare-v095-preview.cjs'),output]);
+  const headSha='a'.repeat(40);
+  const env={...process.env,GITHUB_SHA:'b'.repeat(40),TD2_PREVIEW_SHA:headSha};
+  execFileSync(process.execPath,[path.join(__dirname,'../tools/prepare-v095-preview.cjs'),output],{env});
+  assert.equal(fs.readFileSync(path.join(output,'build-sha.txt'),'utf8').trim(),headSha);
   const html=fs.readFileSync(path.join(output,'index.html'),'utf8'),first=html.match(/<script([^>]*)>([\s\S]*?)<\/script>/);
   assert.ok(first);assert.doesNotMatch(first[1],/src=/,'isolation cannot depend on a network request');
   const values=new Map([['denkmal-loot-v1','LIVE']]),storage={get length(){return values.size;},key:i=>[...values.keys()][i],getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
