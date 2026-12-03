@@ -1,0 +1,96 @@
+/* Campaign gallery skin – all gameplay state remains in game.js. */
+#campaignMenu .map-card-list.level-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#campaignMenu .level-gallery .map-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;aspect-ratio:0.93;min-height:180px;margin:0;padding:10% 10% 9%;border:0;border-radius:0;background:transparent!important;color:#f5dfb6;opacity:1;text-align:center;isolation:isolate}
+#campaignMenu .level-gallery .map-card[hidden]{display:none!important}
+#campaignMenu .level-gallery .map-card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url('assets/menu/level-gallery/card-unlocked.webp') center/100% 100% no-repeat}
+#campaignMenu .level-gallery .map-card.gallery-locked::before{background-image:url('assets/menu/level-gallery/card-locked.webp')}
+#campaignMenu .level-gallery .map-card:is(:hover,:focus-visible):not(:disabled){filter:brightness(1.13)}
+#campaignMenu .level-gallery .map-card > :not(.level-gallery-visual):not(.level-gallery-title){display:none!important}
+#campaignMenu .level-gallery-visual{position:relative;flex:1;display:grid;place-items:center;min-height:0;overflow:hidden;background:#172027;border:1px solid #ab864e66;border-radius:3px}
+#campaignMenu .level-gallery-visual img{width:100%;height:100%;object-fit:cover}
+#campaignMenu .gallery-locked .level-gallery-visual{background:radial-gradient(ellipse at center,#485055,#202a30 70%,#121c22)}
+#campaignMenu .level-gallery-symbol{color:#c2c5c4;font-size:clamp(34px,8vw,64px);text-shadow:0 3px 8px #000}
+#campaignMenu .level-gallery-title{display:grid;place-items:center;min-height:29px;margin-top:4px;padding:3px 4px;border:1px solid #cba364;border-radius:3px;background:linear-gradient(115deg,#56391d,#90662d,#51371c);font:700 clamp(11px,2.8vw,17px)/1.15 Cinzel,Georgia,serif;color:#ffe3a9;text-shadow:0 2px 3px #17100b;overflow-wrap:anywhere}
+#campaignMenu .gallery-locked .level-gallery-title{color:#cdd0ce;background:linear-gradient(110deg,#333b40,#51575a,#30383d);border-color:#778083}
+#campaignMenu .level-gallery-pages{display:flex;justify-content:center;align-items:center;gap:14px;margin:8px 0 0;font:700 13px Cinzel,Georgia,serif;color:#e2c58b}
+#campaignMenu .level-gallery-pages button{width:48px;height:48px;border:1px solid #bb9552;background:#222b2d;color:#f0ce8f;border-radius:5px;font:700 31px Georgia,serif}
+#campaignMenu .level-gallery-pages button:disabled{opacity:.35;cursor:default}
+#campaignMenu .level-gallery-pages span{min-width:55px;text-align:center}
+#campaignMenu{background:linear-gradient(#0b141ac9,#0b141ad9),url('assets/menu/level-gallery/menu-background.webp') center/cover}
+@media(min-width:700px){#campaignMenu .map-card-list.level-gallery{max-width:680px;margin:auto;width:100%;gap:16px}#campaignMenu .level-gallery .map-card{max-height:320px}}
+@media(max-width:360px){#campaignMenu .map-card-list.level-gallery{gap:6px}#campaignMenu .level-gallery .map-card{min-height:145px;padding:9% 9% 8%}#campaignMenu .level-gallery-title{font-size:11px;min-height:26px}}
+@media(prefers-reduced-motion:reduce){#campaignMenu .level-gallery .map-card{transition:none}}
+
+/* Opt-in schematic map prototype. No new texture requests; legacy gallery is untouched. */
+#campaignMenu .world-map-note{margin:8px 0;color:#d9c294;font:600 12px/1.4 system-ui;text-align:center}
+#campaignMenu .map-card-list.level-gallery.world-map{position:relative;display:block;width:100%;max-width:680px;aspect-ratio:3/4;min-height:340px;margin:0 auto;border:1px solid #a68b56;border-radius:12px;background:radial-gradient(ellipse at 48% 40%,#20352d66,#071014cc),url('assets/menu/level-gallery/menu-background.webp') center/cover;isolation:isolate}
+#campaignMenu .level-gallery.world-map .map-card{position:absolute;left:var(--wm-x);top:var(--wm-y);transform:translate(-50%,-50%);width:25%;max-width:150px;aspect-ratio:auto;min-height:0;max-height:none;margin:0;padding:0;align-items:center;gap:3px;border:0;border-radius:0}
+#campaignMenu .level-gallery.world-map .map-card::before{display:none}
+#campaignMenu .world-map .level-gallery-visual{flex:none;width:clamp(44px,13vw,96px);max-width:100%;aspect-ratio:1;overflow:hidden;border:2px solid #d5b675;border-radius:50%;box-shadow:0 3px 12px #000b}
+#campaignMenu .world-map .gallery-locked .level-gallery-visual{border-color:#75817d}
+#campaignMenu .world-map .level-gallery-title{width:100%;min-height:0;padding:4px 2px;margin:0;font:700 clamp(10px,2.4vw,14px)/1.15 system-ui;overflow-wrap:anywhere;border-radius:5px;background:#14201fee}
+#campaignMenu .world-map .level-gallery-symbol{font-size:clamp(20px,7vw,36px)}
+#campaignMenu .world-map .map-card:focus-visible .level-gallery-visual{outline:2px solid #9ce9ee;outline-offset:3px}
+#campaignMenu .level-gallery-pages[hidden]{display:none!important}
+
+/* Regional preview and explicit start confirmation; scoped to opt-in world map. */
+#campaignMenu .world-map-detail{display:grid;grid-template-columns: minmax(0,1fr);gap:8px;margin:12px auto 0;padding:12px;width:100%;max-width:680px;box-sizing:border-box;border:1px solid #ad8d58;border-radius:10px;background:#111b20;color:#f1dfbd}
+#campaignMenu .world-map-detail[hidden]{display:none!important}
+#campaignMenu .world-map-detail img{width:100%;max-height:160px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid #a68b56}
+#campaignMenu .world-map-detail h3{margin:0;font:700 19px/1.2 Georgia,serif;color:#f6d69a}
+#campaignMenu .world-map-detail p{margin:0;font:14px/1.4 system-ui}
+#campaignMenu .world-map-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#campaignMenu .world-map-detail-actions button{min-height:48px;padding:8px;border:1px solid #b3945c;border-radius:6px;color:#f3dfb7;background:#243333;font:600 14px system-ui}
+#campaignMenu .world-map-detail-actions button:last-child{background:linear-gradient(135deg,#815a2d,#b38a4a);color:#fff3dc}
+#campaignMenu .world-map-detail-actions button:focus-visible{outline:2px solid #9ce9ee;outline-offset:2px}
+#campaignMenu .map-card-list.level-gallery.world-map{min-height:500px;aspect-ratio: 3/4}
+#campaignMenu .world-map .map-card{width:23%}
+#campaignMenu .world-map .level-gallery-visual{width:clamp(44px,12vw,80px)}
+
+/* v0.95 campaign navigation: one set of original buttons in two views. */
+#campaignMenu .campaign-view-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:680px;margin:12px auto 0}
+#campaignMenu .campaign-view-switch button{min-width:0;min-height:48px;padding:8px 6px;border:1px solid #8a6a3b;border-radius:6px;background:#152128;color:#e4d7bf;font:600 14px/1.3 system-ui;cursor:pointer}
+#campaignMenu .campaign-view-switch button[aria-pressed="true"]{background:linear-gradient(135deg,#513b24,#805e35);border-color:#d9a45b;color:#fff0d4;box-shadow:inset 0 1px #f0ce8f33}
+#campaignMenu .campaign-view-switch button:focus-visible{outline:2px solid #9ce9ee;outline-offset:3px}
+#campaignMenu :is(.campaign-view-switch,.world-map-note,.map-card-list.level-gallery)[hidden]{display:none!important}
+#campaignMenu .map-card-list.level-gallery .map-card>.level-gallery-city,#campaignMenu .map-card-list.level-gallery .map-card>.level-gallery-state{display:block!important;font:500 12px/1.3 system-ui;color:#d9c8a9;margin-top:3px}
+#campaignMenu .map-card-list.level-gallery .map-card>.level-gallery-state{font-size:10px;letter-spacing:.03em;color:#a8d7ce}
+#campaignMenu .map-card-list.level-gallery .map-card>.level-gallery-city[hidden],#campaignMenu .map-card-list.level-gallery .map-card>.level-gallery-state[hidden]{display:none!important}
+#campaignMenu .world-map .map-card>.level-gallery-state{display:none!important}
+#campaignMenu .level-gallery.world-map .map-card:is(:hover,:focus-visible):not(:disabled){transform:translate(-50%,-50%);filter:brightness(1.13)}
+#campaignMenu .level-gallery.world-map .level-gallery-title{font-size:clamp(10px,2.4vw,14px);border-color:#8a6a3b;background:#14201fee}
+#campaignMenu .level-gallery.world-map .map-card>.level-gallery-city{font-size:11px;color:#e0d3bd;text-shadow:0 1px 3px #000}
+#campaignMenu .world-map::before{content:"SPIELSTATIONEN";position:absolute;top:76%;left:5%;right:5%;border-top:1px solid #8a6a3b88;padding-top:5px;text-align:center;color:#c5b391;font:500 10px/1.3 system-ui;letter-spacing:.1em;pointer-events:none}
+#campaignMenu .world-map-detail{border-color:#8a6a3b;background:linear-gradient(155deg,#1d282c,#10191e);box-shadow:0 12px 30px #0006}
+#campaignMenu .world-map-detail img[hidden],#campaignMenu .world-map-detail p[hidden]{display:none!important}
+#campaignMenu .world-map-detail .level-detail-art-status{padding:10px;border:1px solid #53605e;border-radius:6px;background:#152128;color:#d2d7d0;font-size:13px}
+#campaignMenu .world-map-detail .level-detail-state{color:#a8d7ce;font-size:13px}
+#campaignMenu .world-map-detail-actions button{cursor:pointer}
+#campaignMenu .world-map-detail-actions button:active,#campaignMenu .campaign-view-switch button:active{filter:brightness(1.15)}
+@media(prefers-reduced-motion:reduce){#campaignMenu .level-gallery.world-map .map-card:is(:hover,:focus-visible):not(:disabled){transform:translate(-50%,-50%)}}
+
+#campaignMenu .level-gallery.world-map .map-card{width:23%}
+#campaignMenu .level-gallery.world-map .map-card>.level-gallery-state{display:none!important}
+/* Later home layout rules must not override the native hidden submenu state. */
+#startScreen #menuHomeActions[hidden]{display:none!important}
+/* Compact map labels retain whole city names at 320px. */
+#campaignMenu .campaign-view-switch button{font-size:13px;letter-spacing:0}
+#campaignMenu .level-gallery.world-map .level-gallery-title{letter-spacing:0;word-break:normal;overflow-wrap:normal;font:600 11px/1.25 system-ui}
+#campaignMenu .level-gallery.world-map .map-card>.level-gallery-city{letter-spacing:0}
+
+/* v0.95: reference-inspired route and gold-framed map markers. */
+#campaignMenu .campaign-route-layer{display:none}
+#campaignMenu .world-map .campaign-route-layer{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;overflow:visible}
+#campaignMenu .campaign-route-layer polyline{fill:none;stroke:#e9ba62;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 7;filter:drop-shadow(0 0 3px #f4a83c)}
+#campaignMenu .world-map .level-gallery-visual{border:2px solid #d6aa59;box-shadow:0 0 0 2px #382819,0 4px 10px #000b}
+#campaignMenu .world-map .gallery-unlocked:is(:hover,:focus-visible) .level-gallery-visual{box-shadow:0 0 0 2px #ffe2a1,0 0 14px #f7b64a}
+#campaignMenu .world-map .gallery-locked .level-gallery-visual{border-color:#777b76;box-shadow:0 0 0 2px #242b29,0 4px 10px #000b}
+#campaignMenu .level-gallery.world-map .level-gallery-title{font-family:Georgia,serif;background:linear-gradient(#3c3020,#151713);border-color:#b38a4a;color:#ffe4ae;text-shadow:0 1px 3px #000}
+#campaignMenu .world-map .gallery-locked .level-gallery-title{color:#c3c4bd;border-color:#777b76;background:#252b29}
+#campaignMenu .world-map-detail-actions button:last-child{background:linear-gradient(#36562b,#152b17);border-color:#d6aa59;color:#ffe4ae;font-family:Georgia,serif;font-weight:700}
+
+#startScreen .v095-bottom-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 4px max(6px,env(safe-area-inset-bottom));background:#151a19;border:1px solid #a78349;border-radius:6px;box-shadow:0 -4px 14px #0008}
+#startScreen .v095-bottom-nav button{min-width:0;min-height:54px;padding:4px 1px;display:grid;place-items:center;gap:2px;color:#f4d8a0;border:1px solid #80643b;border-radius:4px;background:linear-gradient(#3d3326,#1a201d);font:600 12px Georgia,serif}
+#startScreen .v095-bottom-nav button span{font-size:23px;line-height:1}
+#startScreen .v095-bottom-nav button:focus-visible{outline:2px solid #f7d58b;outline-offset:-3px}
+#startScreen[data-menu-panel="campaign"] .v095-bottom-nav [data-menu-target="menuCampaignBtn"],#startScreen[data-menu-panel="hero"] .v095-bottom-nav [data-menu-target="menuCharacterBtn"]{background:linear-gradient(#73542b,#302819);border-color:#f0c77c}

@@ -1,0 +1,12 @@
+{
+  "name": "td2-style2-cleanup-pass3",
+  "version": "3.0.0",
+  "inherits": [
+    "../style2-user-towers-v1/manifest.json",
+    "../style2-user-towers-v2/manifest.json"
+  ],
+  "runtime_cache_key": "cleanup-3",
+  "assets": [],
+  "status": "Projectile and impact artwork retained; standalone tower bodies superseded by ../towers-v5/manifest.json.",
+  "excluded": "Rift towers retain V1 to preserve intended violet magic."
+}

@@ -1,0 +1,156 @@
+{
+  "version": "4.0.0",
+  "status": "Projectile and impact artwork retained; standalone tower bodies superseded by ../towers-v5/manifest.json.",
+  "source_package": "Denkmal-TD2-Style2-Turmfamilien-V4-Kandidat.zip",
+  "source_package_library_id": "libfile_9fed5c6eb9bc8191ba226145f06eeaea",
+  "families": [
+    "bow",
+    "cannon",
+    "mage",
+    "rift",
+    "boomerang"
+  ],
+  "tower_master_px": [
+    512,
+    512
+  ],
+  "projectile_master_px": [
+    256,
+    256
+  ],
+  "tower_pivot": [
+    256,
+    488
+  ],
+  "impact_atlas": {
+    "columns": 6,
+    "rows": "levels 1-3",
+    "frames_per_level": 6,
+    "chronology": [
+      "contact",
+      "flash",
+      "expansion",
+      "peak",
+      "fade",
+      "clear"
+    ],
+    "cell_px": [
+      128,
+      128
+    ]
+  },
+  "runtime_assets": [
+    {
+      "path": "runtime-webp/impact_boomerang_6x3.webp",
+      "bytes": 437774,
+      "sha256": "71e48713d483ece22dd84950b798ff13eef8018e3fb996afcb68179f193ee25b"
+    },
+    {
+      "path": "runtime-webp/impact_bow_6x3.webp",
+      "bytes": 436434,
+      "sha256": "ad212db745e1e7ead46cf0e54b96bdefeaf68adb63e9d1fc1c7f33f876722ff0"
+    },
+    {
+      "path": "runtime-webp/impact_cannon_6x3.webp",
+      "bytes": 420498,
+      "sha256": "818b207300ab401ceb29e258d06c1dde8c1c7fa2eb6832ae8c0bac077f9cd6a7"
+    },
+    {
+      "path": "runtime-webp/impact_mage_6x3.webp",
+      "bytes": 358122,
+      "sha256": "dbd3078870dac67745047e3a29c40004ab129474e55dcd45a38b16f3ea0e60d0"
+    },
+    {
+      "path": "runtime-webp/impact_rift_6x3.webp",
+      "bytes": 200792,
+      "sha256": "c888013ad96b6d1e5cfd038335be6f2f81cef66a3e071cc42e6eee1552e7bbcd"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_boomerang_lv1.webp",
+      "bytes": 35864,
+      "sha256": "8503a068df8118be46e0ee87e49400eecd7b30ae0a5a47593588fb92f00330ca"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_boomerang_lv2.webp",
+      "bytes": 40058,
+      "sha256": "d3b28da4e5fdff5aa35255f51d53ca8cd2072c94b1c9b4800f803869d9400a9d"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_boomerang_lv3.webp",
+      "bytes": 45566,
+      "sha256": "3d46b44267ee2f40a87884c71669e401a8f3f38158f8ad992ba2cc2495bdb45c"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_bow_lv1.webp",
+      "bytes": 10032,
+      "sha256": "e7ffa1d6b41706826c0ee38d7075af027c95c3baf2937ae27a953ff6ff6636be"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_bow_lv2.webp",
+      "bytes": 11430,
+      "sha256": "f83d362f5891e39eac395c9ad334758326d074a1cdbc2b9f0609b99c6b7bd782"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_bow_lv3.webp",
+      "bytes": 15250,
+      "sha256": "2c6804b6bf5912b443016ae3f004f2eee81b1871ee298bfaf0324a6a64c6cc28"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_cannon_lv1.webp",
+      "bytes": 62388,
+      "sha256": "c149fbdcaaf3a150bcd008b032ddbc128f71690aaa177fe4a9a234161c2ca9f3"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_cannon_lv2.webp",
+      "bytes": 56940,
+      "sha256": "7446891aa313a2215af8203c975dc01c7eb38b55cec7e2a1184393d640332fbe"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_cannon_lv3.webp",
+      "bytes": 49230,
+      "sha256": "df2d799943cde76424d7f86b0c320d9480e8108d98b6e5271ae79e37a7b00580"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_mage_lv1.webp",
+      "bytes": 20148,
+      "sha256": "4bd1d104a5b391c318a0899488802859b20f24ad9493624832c592ef8c9c623b"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_mage_lv2.webp",
+      "bytes": 36626,
+      "sha256": "3995eb177b8296113882070a80dbf1e48399339734fbfb6bf943e6151cc11566"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_mage_lv3.webp",
+      "bytes": 41052,
+      "sha256": "eb019c737b26fdf811dc25343634f1670ad5cdb40eadf9bd548e153aebb14e28"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_rift_lv1.webp",
+      "bytes": 23816,
+      "sha256": "95ead487b71d79c79bcff87bf79fe3b47dd25d60628f0a2df33abf3bb55f1a5a"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_rift_lv2.webp",
+      "bytes": 26820,
+      "sha256": "9658b25807204215227680f5f21c40382bbe911c4d1f00f0ba266757cbb59d64"
+    },
+    {
+      "path": "runtime-webp/projectiles/projectile_rift_lv3.webp",
+      "bytes": 20356,
+      "sha256": "21a61783cbe7439c8c25bfa4980e35ea6bf93e605a244f7d8ac3bf8f50d64b31"
+    }
+  ],
+  "gameplay_unchanged": {
+    "range": true,
+    "damage": true,
+    "balance": true,
+    "saves": true
+  },
+  "cannon_progression": [
+    "wood",
+    "iron",
+    "explosive"
+  ],
+  "barracks_assets_replaced": false
+}
