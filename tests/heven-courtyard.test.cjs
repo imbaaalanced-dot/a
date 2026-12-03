@@ -20,7 +20,23 @@ function run(){
  const water=ops.filter(o=>o.type==='fill'&&o.color==='#244f51');
  check(water.length===0,'forest clearing contains no artificial water basins');
  const platform=ops.filter(o=>o.type==='rect'&&o.color==='#5f6055');
- check(platform.length===1&&platform[0].rect[2]===640&&platform[0].rect[3]===456,'one compact 640×456 stone platform anchors the memorial');
+ check(platform.length===1&&platform[0].rect[2]===440&&platform[0].rect[3]===240,'compact stone base leaves the surrounding hill grassy');
+ const walls=ops.filter(o=>o.type==='rect'&&o.color==='#777669');
+ const c=box.DenkmalLevels.center;
+ check(walls.length===2,'two low wall wings frame the monument');
+ check(walls[0].rect[0]+walls[0].rect[2]<=c.x-145&&walls[1].rect[0]>=c.x+145,'wall wings leave the monument center open');
+ for(const mode of ['campaign','endless']){
+  box.DenkmalLevels.configureHeven(mode);
+  for(const wall of walls){
+   const [x,y,width,height]=wall.rect;
+   for(let px=x;px<=x+width;px+=20)for(let py=y;py<=y+height;py+=20){
+    const point={x:px,y:py};
+    check(level.paths.every(path=>box.DenkmalLevels.pathDistance(point,path)>=60),`${mode} wall clears enemy paths`);
+    check(level.slots.every(slot=>Math.hypot(slot.x-px,slot.y-py)>=60),`${mode} wall clears build pads`);
+   }
+  }
+ }
+ box.DenkmalLevels.configureHeven('campaign');
  const roads=ops.filter(o=>o.type==='stroke'&&o.color==='#6b6048');
  check(roads.length===level.paths.length,'each enemy lane is painted as an earthy forest track');
  for(let i=0;i<roads.length;i++)check(JSON.stringify(roads[i].shape)===JSON.stringify(level.paths[i].map((p,j)=>[j?'L':'M',p.x,p.y])),'forest tracks must follow actual lane coordinates');
