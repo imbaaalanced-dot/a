@@ -71,7 +71,7 @@ const expectedVersions = new Map([
   ['audio-catalog.js','audio-099'],
   ['rift-shot-art.js','rift-art-20261202'],
   ['tower-art-v5.js','visual-polish-20261202'],
-  ['game.js', 'visual-polish-20261202'],
+  ['game.js', 'church-camera-20261203'],
   ['level-intro.js', 'levelintro2'],
   ['level-intro.css', 'levelintro1'],
 
