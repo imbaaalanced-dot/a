@@ -18,7 +18,8 @@ const server=http.createServer((req,res)=>{
  fs.mkdirSync(out,{recursive:true});if(!remote)await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const url=remote||`http://127.0.0.1:${server.address().port}/index.html`,origin=new URL(url).origin;
  let browser=null;
- const launch=()=>chromium.launch({headless:true,executablePath:process.env.TD2_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader']});
+ // This Canvas 2D suite uses software compositing without the SwiftShader GPU path.
+ const launch=()=>chromium.launch({headless:true,executablePath:process.env.TD2_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
  const results=[],captures=[];
  async function ready(page){await page.waitForFunction(()=>window.DenkmalTestHooks&&!document.getElementById('td2Loading'),null,{timeout:45000});}
  async function capture(page,name){captures.push(await captureScreenshot(page,path.join(out,name+'.png')));}
