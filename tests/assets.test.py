@@ -100,23 +100,18 @@ with Image.open(pixel_atlas) as image:
 print('marcel-walk-reference-v1.webp: decoded 3x4 RGBA atlas, within mobile budget')
 
 
-# Westhofen's live memorial is the painted v4 diorama WebP from the 23.11.2026
-# photo run. Full-bleed scene raster: no alpha channel required; the 900x600
-# source is baked once and blitted at the unchanged 450x300 world anchor.
+# The Westhofen sprite must leave the map visible around the stonework.
 westhofen = root.parent / 'westhofen' / 'westhofen-memorial-style2-v4.webp'
 with Image.open(westhofen) as image:
     image.load()
     assert image.format == 'WEBP', 'Westhofen memorial must decode as WebP'
     assert image.size == (900, 600), 'preserve the 3:2 source ratio expected by the 450x300 renderer'
-    assert image.getbbox() is None or True  # scene raster: full-bleed diorama, no alpha channel expected
-    # Full-bleed scene edge contract: all four borders must carry painted
-    # content so the 450x300 blit never shows cut-off art on the map.
-    borders_full = bool(image.getbbox()) and all(
-        pixel for pixel in (
-            image.getpixel((0, 0)), image.getpixel((image.width - 1, 0)),
-            image.getpixel((0, image.height - 1)), image.getpixel((image.width - 1, image.height - 1)),
-        )
-    )
-    assert borders_full, 'Westhofen diorama must cover the full canvas, no transparent corners'
-    assert westhofen.stat().st_size < 160000, 'Westhofen memorial WebP exceeds the current mobile download budget'
-    print(f'Westhofen memorial: {image.width}x{image.height} WebP diorama, under 160 KB')
+    assert image.mode == 'RGBA', 'Westhofen memorial needs a transparent background'
+    alpha = image.getchannel('A')
+    for corner in ((0, 0), (899, 0), (0, 599), (899, 599)):
+        assert alpha.getpixel(corner) == 0, 'Westhofen sprite corners must show the map'
+    for opening in ((228, 390), (655, 345)):
+        assert alpha.getpixel(opening) == 0, 'The map must show through both openings between the pillars'
+    assert alpha.getpixel((450, 340)) == 255, 'Westhofen stonework must remain opaque'
+    assert westhofen.stat().st_size <= 122880, 'Westhofen memorial WebP exceeds the mobile download budget'
+    print(f'Westhofen memorial: {image.width}x{image.height} RGBA WebP, under 120 KiB')
