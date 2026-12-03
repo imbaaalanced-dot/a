@@ -64,7 +64,7 @@ const expectedVersions = new Map([
   ['westhofen.js', 'westhofen2'],
   ['westhofen-art.js','westhofen-alpha-20261203'],
   ['witten-heven.js','witten-heven-20261127'],
-  ['witten-heven-art.js','heven-wall-wings-20261203'],
+  ['witten-heven-art.js','heven-wall-stone-20261203'],
   ['audio-options.css','audio-095'],
   ['audio-manager.js','audio-track-retry-20261203'],
   ['audio-media-compat.js','media-compat-20261203'],

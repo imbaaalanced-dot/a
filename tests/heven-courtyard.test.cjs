@@ -21,9 +21,10 @@ function run(){
  check(water.length===0,'forest clearing contains no artificial water basins');
  const platform=ops.filter(o=>o.type==='rect'&&o.color==='#5f6055');
  check(platform.length===1&&platform[0].rect[2]===440&&platform[0].rect[3]===240,'compact stone base leaves the surrounding hill grassy');
- const walls=ops.filter(o=>o.type==='rect'&&o.color==='#777669');
+ const walls=ops.filter(o=>o.type==='rect'&&o.color==='#41483d');
  const c=box.DenkmalLevels.center;
  check(walls.length===2,'two low wall wings frame the monument');
+ check(ops.some(o=>o.type==='rect'&&o.color==='#586052'),'wall surface includes darker varied stone');
  check(walls[0].rect[0]+walls[0].rect[2]<=c.x-145&&walls[1].rect[0]>=c.x+145,'wall wings leave the monument center open');
  check(walls.every(wall=>wall.rect[1]>=c.y-340),'wall wings sit closer to the memorial');
  for(const mode of ['campaign','endless']){

@@ -116,11 +116,17 @@
   }
   function masonry(x,y,w,h){
     q.fillStyle='#252b28';q.fillRect(x,y+12,w,h);
-    q.fillStyle='#777669';q.fillRect(x,y,w,h);
-    q.fillStyle='#969180';q.fillRect(x,y,w,5);
-    for(let row=8;row<h;row+=20){
-      q.strokeStyle='#4b4d43';q.lineWidth=2;q.beginPath();q.moveTo(x,y+row);q.lineTo(x+w,y+row);q.stroke();
-      for(let bx=34+(row%40?17:0);bx<w;bx+=68){q.beginPath();q.moveTo(x+bx,y+Math.max(0,row-20));q.lineTo(x+bx,y+row);q.stroke();}
+    q.fillStyle='#41483d';q.fillRect(x,y,w,h);
+    q.fillStyle='#666b59';q.fillRect(x,y,w,4);
+    const stoneColors=['#586052','#50584b','#606657','#4b5447'];
+    for(let row=0;row*18<h;row++){
+      let offset=0,column=0;
+      while(offset<w){
+        const stoneWidth=Math.min(34+((row*19+column*13)%26),w-offset);
+        q.fillStyle=stoneColors[(row+column)%stoneColors.length];
+        q.fillRect(x+offset+1,y+row*18+1,Math.max(0,stoneWidth-2),Math.min(16,h-row*18-1));
+        offset+=stoneWidth;column++;
+      }
     }
   }
   function platform(x,y,rx,ry){
