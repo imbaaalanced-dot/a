@@ -132,20 +132,21 @@
   // Rectangles and routes are GAMEPLAY approximations from the reference photos,
   // not survey data. Offsets are relative to the monument objective at (0,0).
   const hevenPlatform={left:-300,right:300,top:-300,bottom:300,
-    stair:{x:0,top:300,bottom:540,width:150}};
+    stair:{x:100,top:300,bottom:540,width:150}};
   const hevenWall={left:-420,right:420,top:-400,bottom:-330};
   const hevenPaths=[
     [[-1060,-430],[-760,-330],[-520,-210],[-330,-90],[0,0]],
     [[1040,-520],[760,-380],[520,-220],[300,-90],[0,0]],
-    [[80,1060],[40,700],[0,540],[0,0]]
+    [[80,1060],[100,700],[100,540],[100,300],[0,0]]
   ].map(route=>route.map(([x,y])=>point(x,y)));
   const hevenCampaignPaths=[
     // West/east approaches bend around the raised memorial and meet at its
     // southern forecourt; the third gate joins the same final approach.
     [[-1060,-430],[-760,-330],[-540,-230],[-410,-120],[-385,30],[-365,180],[-305,260],[-180,285],[0,285],[0,0]],
     [[1040,-520],[760,-380],[540,-230],[410,-120],[385,30],[365,180],[305,260],[180,285],[0,285],[0,0]],
-    [[80,1060],[40,700],[0,540],[0,285],[0,0]]
+    [[80,1060],[100,700],[100,540],[100,300],[0,285],[0,0]]
   ].map(route=>route.map(([x,y])=>point(x,y)));
+  const hevenOriginalSouthPath=[[80,1060],[40,700],[0,540],[0,0]].map(([x,y])=>point(x,y));
   const hevenSlots=[];
   for(const [x,y] of [[-620,-160],[-560,120],[-420,330],[-240,420],[-700,-60],[700,-160],[560,120],[420,330],[240,420],[700,60],[0,660],[-260,660],[260,660],[-860,-240],[860,-300]]){
     const p=point(x,y);
@@ -153,7 +154,7 @@
     const onStair=Math.abs(x-hevenPlatform.stair.x)<hevenPlatform.stair.width/2+65&&y>hevenPlatform.stair.top-65&&y<hevenPlatform.stair.bottom+65;
     const nearWall=x>=hevenWall.left-70&&x<=hevenWall.right+70&&y>=hevenWall.top-70&&y<=hevenWall.bottom+70;
     if(Math.hypot(x,y)>=190&&!onPlatform&&!onStair&&!nearWall&&
-      hevenPaths.every(path=>pathDistance(p,path)>=90)&&
+      hevenPaths.every(path=>pathDistance(p,path)>=90)&&pathDistance(p,hevenOriginalSouthPath)>=90&&
       hevenSlots.every(other=>Math.hypot(other.x-p.x,other.y-p.y)>115))hevenSlots.push(p);
   }
   // Four tested campaign-specific defensive positions on the grassy hill.
