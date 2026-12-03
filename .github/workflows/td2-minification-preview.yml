@@ -1,0 +1,50 @@
+name: TD2 isolated minification experiment
+
+on:
+  pull_request:
+    paths:
+      - 'tools/build-minified-preview.cjs'
+      - 'tests/minified-preview.test.cjs'
+      - '.github/workflows/td2-minification-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test build isolation
+        run: node --test tests/minified-preview.test.cjs
+      - name: Install isolated experiment tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/td2-perf-tools" --no-audit --no-fund --save-exact esbuild@0.25.12 playwright@1.56.1
+          echo "$RUNNER_TEMP/td2-perf-tools/node_modules/.bin" >> "$GITHUB_PATH"
+          echo "NODE_PATH=$RUNNER_TEMP/td2-perf-tools/node_modules" >> "$GITHUB_ENV"
+      - name: Build and measure preview
+        run: |
+          esbuild --version
+          node tools/build-minified-preview.cjs > "$RUNNER_TEMP/td2-size-report.json"
+          cat "$RUNNER_TEMP/td2-size-report.json"
+          node -e 'const r=require(process.argv[1]); if(!(r.after.raw<r.before.raw))throw Error("No raw reduction"); console.log("Raw reduction:",r.before.raw-r.after.raw)' "$RUNNER_TEMP/td2-size-report.json"
+          echo "TD2_ENVIRONMENT_ROOT=$(node -p 'require(process.argv[1]).output' "$RUNNER_TEMP/td2-size-report.json")" >> "$GITHUB_ENV"
+      - name: Install Chromium
+        run: playwright install --with-deps chromium
+      - name: Verify minified output in desktop and touch Chromium
+        env:
+          TD2_COLD_START_OUT: ${{ runner.temp }}/td2-minified-browser
+        run: node tools/verify-game-cold-start-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: td2-minification-evidence
+          path: |
+            ${{ runner.temp }}/td2-size-report.json
+            ${{ runner.temp }}/td2-minified-browser/
+          if-no-files-found: warn
