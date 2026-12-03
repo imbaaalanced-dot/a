@@ -248,7 +248,9 @@
  function drawAirLane(ctx,level,active){
   if(!active)return;
   const a=level.airGate;ctx.save();try{
-    ctx.setLineDash([11,17]);stroke(ctx,[a,C],'#8ac2d288',3);ctx.setLineDash([]);
+    // Keep the approach visible without drawing through the upright memorial.
+    const end={x:C.x,y:C.y-700};
+    ctx.setLineDash([11,17]);stroke(ctx,[a,end],'#8ac2d288',3);ctx.setLineDash([]);
     ctx.fillStyle='#9cdae2';ctx.textAlign='center';ctx.font='700 17px sans-serif';
     ctx.fillText('LUFTANGRIFF AUS DEM NORDEN',a.x,a.y-40);
   }finally{ctx.restore();}

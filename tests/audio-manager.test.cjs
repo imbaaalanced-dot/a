@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
-function setup(respond, navigator, nativeRateOnly = false) {
+function setup(respond, navigator, nativeRateOnly = false, clock) {
   const contextOptions = [];
   const values = new Map();
   const requests = [];
@@ -34,7 +34,7 @@ function setup(respond, navigator, nativeRateOnly = false) {
     }
   }
   const sandbox = vm.createContext({
-    AudioContext, navigator,
+    AudioContext, navigator, Date: clock ? { now: () => clock.now } : Date,
     localStorage: { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) },
     fetch: async url => { requests.push(url); return respond(url); }
   });
@@ -150,4 +150,34 @@ test('boss warnings retain a voice when critical effects already fill their budg
   assert.equal(sources.length, 11);
   manager.play('boss-warning', files, { priority: 3 });
   assert.equal(sources.length, 12);
+});
+
+// A temporary outage must not poison the cache for the entire game session.
+test('temporary audio failures retry only after backoff; permanent failures stay cached', async () => {
+  const clock = { now: 1000 };
+  let recovered = false;
+  const { manager, requests, sources } = setup(url => {
+    if (url.includes('missing')) return { ok: false, status: 404 };
+    if (url.includes('corrupt')) return { ok: true, arrayBuffer: async () => new ArrayBuffer(0) };
+    if (!recovered && url.includes('network')) throw Error('offline');
+    if (!recovered && url.includes('unavailable')) return { ok: false, status: 503 };
+    return { ok: true, arrayBuffer: async () => new ArrayBuffer(4) };
+  }, undefined, false, clock);
+  const files = ['combat/network.mp3', 'combat/unavailable.mp3', 'combat/missing.mp3', 'combat/corrupt.mp3'];
+  await manager.unlock();
+  await manager.preload(files);
+  assert.equal(manager.diagnostics().failures, 4);
+  recovered = true;
+  clock.now += 4999;
+  await manager.preload(files);
+  assert.equal(requests.length, 4, 'do not hammer failing requests');
+  clock.now++;
+  await manager.preload(files);
+  assert.equal(requests.length, 6, 'only transient failures retry');
+  manager.play('recovered-network', [files[0]]);
+  manager.play('recovered-http', [files[1]]);
+  assert.equal(sources.length, 2);
+  clock.now += 60000;
+  await manager.preload(files);
+  assert.equal(requests.length, 6, 'successful and permanent entries remain cached');
 });

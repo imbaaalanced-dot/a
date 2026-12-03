@@ -66,7 +66,7 @@ const expectedVersions = new Map([
   ['witten-heven.js','witten-heven-20261127'],
   ['witten-heven-art.js','v0.91-forest-clearing-20261130'],
   ['audio-options.css','audio-095'],
-  ['audio-manager.js','audio-android-native-rate-20261203'],
+  ['audio-manager.js','audio-transient-recovery-20261203'],
   ['audio-media-compat.js','media-compat-20261203'],
   ['audio-catalog.js','audio-099'],
   ['rift-shot-art.js','rift-art-20261202'],
