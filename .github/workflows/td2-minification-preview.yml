@@ -35,7 +35,7 @@ jobs:
           node -e 'const r=require(process.argv[1]); if(!(r.after.raw<r.before.raw))throw Error("No raw reduction"); console.log("Raw reduction:",r.before.raw-r.after.raw)' "$RUNNER_TEMP/td2-size-report.json"
           echo "TD2_ENVIRONMENT_ROOT=$(node -p 'require(process.argv[1]).output' "$RUNNER_TEMP/td2-size-report.json")" >> "$GITHUB_ENV"
       - name: Install Chromium
-        run: playwright install --with-deps chromium
+        run: node -e 'console.log(require.resolve("playwright")); console.log(require("playwright/package.json").version)' && node "$(node -p 'require.resolve("playwright/package.json").replace(/package\.json$/, "cli.js")')" install --with-deps chromium
       - name: Verify minified output in desktop and touch Chromium
         env:
           TD2_COLD_START_OUT: ${{ runner.temp }}/td2-minified-browser
