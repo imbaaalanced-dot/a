@@ -20,7 +20,7 @@ function run(){
  const water=ops.filter(o=>o.type==='fill'&&o.color==='#244f51');
  check(water.length===0,'forest clearing contains no artificial water basins');
  const platform=ops.filter(o=>o.type==='rect'&&o.color==='#5f6055');
- check(platform.length===1&&platform[0].rect[2]===640&&platform[0].rect[3]===456,'one compact 640×456 stone platform anchors the memorial');
+ check(platform.length===1&&platform[0].rect[2]===440&&platform[0].rect[3]===240,'compact stone base leaves the surrounding hill grassy');
  const roads=ops.filter(o=>o.type==='stroke'&&o.color==='#6b6048');
  check(roads.length===level.paths.length,'each enemy lane is painted as an earthy forest track');
  for(let i=0;i<roads.length;i++)check(JSON.stringify(roads[i].shape)===JSON.stringify(level.paths[i].map((p,j)=>[j?'L':'M',p.x,p.y])),'forest tracks must follow actual lane coordinates');

@@ -143,7 +143,7 @@
   }
   // A small raised stone dais under the memorial; the remaining clearing stays
   // grass, leaves, and low undergrowth instead of an ornamental paved courtyard.
-  platform(C.x,C.y+12,320,228);
+  platform(C.x,C.y+12,220,120);
 
   const w=level.hevenWall;
   masonry(C.x+w.left,C.y+w.top,w.right-w.left,w.bottom-w.top);
