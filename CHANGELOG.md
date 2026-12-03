@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Grafikpass: illustrierte Ruhrtal-Kampagnenkarte, sechs Vermächtnis-Piktogramme, ruhige Wegränder für Kapitel 1, bessere Turmfüße, bereinigter Marcel-Porträtrand und kompakteres Hochformat-HUD.
 
 - Riftlanze I–V: lila Kristallspitzen und lokale Grafiken für Abschuss, Geschoss, Spur, Einschlag und Kettenblitz. Schaden, Radius, Reichweite, Tempo und Audio bleiben unverändert.
 

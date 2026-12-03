@@ -41,7 +41,10 @@ const server=http.createServer((req,res)=>{
     await page.waitForTimeout(100);
    }
    try{
-    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing',null,{timeout:10000});
+    // Startup may already be verified while Chromium's animation frames are throttled.
+    if(await page.evaluate(()=>DenkmalTestHooks.getState())!=='playing'){
+     await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing',null,{timeout:10000,polling:100});
+    }
    }catch(error){
     const diagnostic=await page.evaluate(()=>({
      state:globalThis.DenkmalTestHooks?.getState?.(),
