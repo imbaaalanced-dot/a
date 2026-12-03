@@ -34,7 +34,7 @@ const server=http.createServer((req,res)=>{
         if(!environmentReady||!KirchendeArt.ready('environment'))throw Error('shared environment atlas failed to load');
         if(!groundReady||!DenkmalTerrain.groundImage?.naturalWidth)throw Error('shared Style-2 ground texture failed to load');
         // Validate the actual V4 painted WebP decoder, not merely that a network request was sent.
-        const memorialUrl='assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-style2v4';
+        const memorialUrl='assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-style2v4-alpha';
         if(!DenkmalAssets.levelAssets[7].includes(memorialUrl))throw Error('level 7 preload manifest did not select V4 sprite');
         const memorial=await DenkmalAssets.load(memorialUrl);
         if(!memorial||memorial.naturalWidth!==900||memorial.naturalHeight!==600)throw Error('V4 painted WebP did not decode to 900x600');

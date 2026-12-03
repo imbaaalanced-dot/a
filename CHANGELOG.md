@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Schwerte-Westhofen (Level 7): Das freigestellte Denkmal lässt die Karte auch zwischen den Pfeilern durchscheinen.
 - Ender Dorfkirche: Die Eröffnung zeigt die Kirche in der ersten Bauphase. In späteren Baupausen folgt die Kamera weiter dem Helden.
 - Grafikpass: illustrierte Ruhrtal-Kampagnenkarte, sechs Vermächtnis-Piktogramme, ruhige Wegränder für Kapitel 1, bessere Turmfüße, bereinigter Marcel-Porträtrand und kompakteres Hochformat-HUD.
 

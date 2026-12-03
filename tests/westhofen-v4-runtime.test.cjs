@@ -1,11 +1,11 @@
 'use strict';
-/* Westhofen v4 runtime contract: single painted WebP diorama, one preload URL,
+/* Westhofen v4 runtime contract: single transparent WebP, one preload URL,
    unchanged world anchor, no deleted legacy assets referenced anywhere. */
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'../dist');
 const filename='assets/westhofen/westhofen-memorial-style2-v4.webp';
-const url=filename+'?v=westhofen-style2v4';
+const url=filename+'?v=westhofen-style2v4-alpha';
 const asset=path.join(root,filename);
 assert.ok(fs.existsSync(asset),'v4 asset exists');
 const bytes=fs.statSync(asset).size;

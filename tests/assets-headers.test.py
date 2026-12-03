@@ -109,7 +109,7 @@ check(HERO / 'marcel-walk-reference-v1.webp', size=(384, 512), alpha=True, budge
 check(
     DIST_ASSETS / 'westhofen' / 'westhofen-memorial-style2-v4.webp',
     size=(900, 600),
-    alpha=False,
+    alpha=True,
     budget=122880,
 )
 
