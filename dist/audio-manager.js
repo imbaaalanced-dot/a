@@ -5,6 +5,7 @@
   const DECODED_LIMIT = 24 * 1024 * 1024;
   const CONCURRENT_LOADS = 4;
   const WAITING_LIMIT = 16;
+  const RETRY_DELAY = 5000;
   const BUSES = ['music', 'sfx', 'ambient', 'voices', 'ui'];
   const defaults = { master: 1, music: .45, sfx: .85, ambient: .45, voices: 1, muted: false };
   const volumes = { ...defaults };
@@ -133,11 +134,15 @@
     if (!context || !file || !/^[a-z0-9/-]+\.mp3$/.test(file)) return;
     const saved = clips.get(file);
     if (saved) {
-      if (saved.buffer) {
+      if (saved.retryAt !== undefined && Date.now() >= saved.retryAt) {
         clips.delete(file);
-        clips.set(file, saved);
+      } else {
+        if (saved.buffer) {
+          clips.delete(file);
+          clips.set(file, saved);
+        }
+        return saved;
       }
-      return saved;
     }
     if (waiting.length >= WAITING_LIMIT) {
       const victim = waiting.findIndex(entry => entry.priority < priority);
@@ -164,14 +169,24 @@
     loading++;
     loadPeak = Math.max(loadPeak, loading);
     loads++;
+    let retryable = true;
     try {
       const response = await globalThis.fetch('assets/audio/' + file);
-      if (!response.ok) throw Error('audio HTTP');
-      record.buffer = await context.decodeAudioData(await response.arrayBuffer());
+      if (!response.ok) {
+        retryable = response.status === 408 || response.status === 429 ||
+          (response.status >= 500 && response.status < 600);
+        throw Error('audio HTTP');
+      }
+      const bytes = await response.arrayBuffer();
+      retryable = false; // Invalid audio data is not a temporary network error.
+      record.buffer = await context.decodeAudioData(bytes);
       record.bytes = record.buffer.length * record.buffer.numberOfChannels * 4;
       decodedBytes += record.bytes;
       trimCache(file);
-    } catch { failures++; }
+    } catch {
+      failures++;
+      if (retryable) record.retryAt = Date.now() + RETRY_DELAY;
+    }
     finally {
       loading--;
       done();
