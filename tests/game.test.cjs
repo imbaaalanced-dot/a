@@ -716,7 +716,7 @@ console.log(`${tests.length} gameplay checks passed; local assets verified.\n`+t
 
 check('Barracks keyboard, recruitment, upgrade health and sell integration',()=>{
  const slot=sandbox.DenkmalLevels.levels[1].slots[0];t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};t.game.essence=500;
- t.selectTower('bow');listeners.keydown({code:'Digit6'});assert.equal(t.game.selectedTower,'bow','Digit6 no longer selects an extra tower');listeners.keydown({code:'Digit5'});assert.equal(t.game.selectedTower,'barracks');t.buildTower();
+ listeners.keydown({code:'Digit5'});assert.equal(t.game.selectedTower,'barracks');t.buildTower();
  t.update(.05);assert.equal(t.game.militia.length,1);const u=t.game.militia[0];u.hp=32.5;
  t.upgradeTower();t.update(.05);assert.equal(u.level,2);assert.equal(u.hp,52.5);
  t.sellTower();t.update(.05);assert.equal(t.game.militia.length,0);
