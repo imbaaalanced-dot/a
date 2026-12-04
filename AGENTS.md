@@ -65,6 +65,10 @@ Bei „Weiter": die letzte sichere, offene Aufgabe fortführen.
 - Versionsspezifische GO/NO-GO-Kriterien der Roadmap sind verbindlich; Versionen und Schwerpunkte nicht eigenmächtig ändern. Bei „Weiter“ zuerst offene Pflichtaufgaben und Blocker der aktuellen Version bearbeiten.
 
 
+### 4a. Freigabe des Projektinhabers
+
+> **Freigabe des Projektinhabers (04.12.2026):** Die KI arbeitet selbstständig über den gesamten Zyklus, also Branch, Umsetzung, Tests, PR, Merge und Veröffentlichung. Für Routineentscheidungen wird keine Bestätigung eingeholt. Der Merge erfolgt automatisch, sobald die Pflicht-CI grün ist und die Abnahmekriterien der ROADMAP erfüllt sind. Gleichzeitig bleiben folgende Grenzen bestehen: Branch-Schutz und CI-Pflichtchecks werden nicht umgangen, Spielstände, Freischaltungen, Assets und Original-Referenzen werden nicht gelöscht oder verändert, und P0/P1-Releaseblocker werden nicht verschoben.
+
 ## 5. Grafik und Assets (Style 2)
 
 - Verbindliche Referenzen für Marcel und Kim verwenden; Originale unter `originals/` bleiben unangetastet.
