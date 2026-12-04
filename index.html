@@ -2,7 +2,8 @@
 <html lang="de">
 <head>
   <meta name="application-version" content="v6-alpha" />
-  <meta name="application-build" content="v6-alpha" />
+  <meta name="application-build" content="2810f61256a7e89035a48a6cc6ffa85e3f9ae5b3" />
+  <meta name="application-channel" content="alpha-test" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#080b0c" />
@@ -27,6 +28,7 @@
   <link rel="stylesheet" href="audio-options.css?v=audio-095" />
   <link rel="stylesheet" href="menu-v4.css?v=menu-v4a1" />
   <link rel="stylesheet" href="visual-polish.css?v=visual-polish-20261202" />
+  <link rel="stylesheet" href="menu-portrait.css?v=portrait-art-20261204" />
 </head>
 <body>
   <div id="td2Loading" role="status" aria-live="polite" aria-label="Spielgrafiken werden geladen"><img id="td2LoadArt" class="td2-load-image" data-td2-asset="assets/loading/kim-marcel-loading-v8.webp" alt="" /><div class="td2-load-panel"><h2 class="td2-load-fallback-title">DENKMAL TD</h2><div id="td2LoadTrack" class="td2-load-track" role="progressbar" aria-label="Ladefortschritt der Startgrafiken" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="td2LoadBar"></div></div><div class="td2-load-caption"><span id="td2LoadStatus">Spielgrafiken werden geladen …</span><strong id="td2LoadPercent">0%</strong></div><small id="td2LoadVersion" class="td2-load-version"></small></div></div>
@@ -121,7 +123,7 @@
     <section class="start-screen modal" id="startScreen" role="dialog" aria-modal="true" aria-labelledby="startTitle">
       <div class="menu-scene" aria-hidden="true"><img data-td2-asset="assets/menu/memorial-yard-v4.webp?v=menu-v4a1" alt="" width="1536" height="1194" decoding="async" loading="lazy" /><img class="menu-scene-mobile" data-td2-asset="assets/menu/memorial-yard-mobile-v4.webp?v=menu-v4a1" alt="" width="768" height="1194" decoding="async" loading="lazy" aria-hidden="true" /></div>
       <div class="menu-shell">
-        <header class="menu-masthead"><span class="menu-wordmark">DENKMAL <b>TD2</b></span><span id="menuVersionTop" class="menu-version menu-version-top">V6 · ALPHA</span></header>
+        <header class="menu-masthead"><span class="menu-wordmark">DENKMAL <b>TD2</b></span><button id="portraitMenuOptions" type="button" data-td2-target="options" aria-controls="optionsMenu" hidden>Optionen</button><span id="menuVersionTop" class="menu-version menu-version-top">ALPHA · LOKAL</span></header>
         <div class="menu-content">
           <figure class="menu-hero-figure" aria-label="Die beiden Denkmalwächter Marcel und Kim"><img id="menuHeroBanner" class="hero-menu-banner" src="assets/menu/v6/marcel-wand-menu-portrait-20261117-refined.webp?v=wand-menu-refined-20261117" width="384" height="576" alt="Marcel · Der Beschützer" fetchpriority="high" /><img id="menuHeroCompanion" class="hero-menu-companion" src="assets/menu/v5-avatars/kim-marksman-v6.webp?v=portrait-v6-clean-20261117" width="661" height="1050" alt="Kim · Die Treffsichere" fetchpriority="high" /><figcaption id="menuHeroCaption">Marcel · Der Beschützer</figcaption></figure>
           <div class="menu-heading"><img class="menu-crest" data-td2-asset="assets/menu/crest-v4.webp?v=menu-v4a1" width="92" height="92" alt="Denkmal-TD-Wappen" /><div><p class="menu-kicker">DIE ERINNERUNG BRAUCHT EINEN HÜTER</p><h1 id="startTitle">Deine Wacht.<br><em>Dein Vermächtnis.</em></h1></div></div>
@@ -243,8 +245,9 @@
           <button type="button" data-menu-target="collectionBtn"><span aria-hidden="true">▣</span>Inventar</button>
           <button type="button" data-menu-target="menuHeroBtn" data-menu-journal><span aria-hidden="true">▤</span>Chronik</button>
           <button type="button" data-menu-target="menuCharacterBtn"><span aria-hidden="true">♜</span>Helden</button>
+          <a class="portrait-ansturm" href="ansturm/" aria-label="Ansturm: eigenständiges Projekt"><span aria-hidden="true"></span>Ansturm</a>
         </nav>
-        <footer class="menu-footer"><span id="menuHeroName">MARCEL · DER BESCHÜTZER</span><span>BAUE. VERTEIDIGE. BEWAHRE.</span><span id="menuVersion" class="menu-version">V6 · ALPHA</span></footer>
+        <footer class="menu-footer"><span id="menuHeroName">MARCEL · DER BESCHÜTZER</span><span>BAUE. VERTEIDIGE. BEWAHRE.</span><span id="menuVersion" class="menu-version">ALPHA · LOKAL</span></footer>
       </div>
     </section>
 
@@ -408,7 +411,8 @@
   <script src="level-intro.js?v=levelintro2"></script>
   <script src="game.js?v=heven-integrated-20261203"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
-  <script src="level-gallery.js?v=visual-polish-20261202"></script>
+  <script src="menu-portrait.js?v=portrait-art-20261204"></script>
+  <script src="level-gallery.js?v=portrait-art-20261204"></script>
 <script id="td2-v095-navigation">
 document.querySelector('.v095-bottom-nav').addEventListener('click',function(event){
   const button=event.target.closest('button[data-menu-target]');
@@ -427,13 +431,18 @@ document.querySelector('.v095-bottom-nav').addEventListener('click',function(eve
 </script>
 <script id="td2-version-label">
 (function(){
-  const version=document.querySelector('meta[name="application-version"]')?.content;
-  if(!version)return;
-  const label=version.replace(/-/g,' · ').toUpperCase();
-  for(const id of ['menuVersionTop','menuVersion']){
+  const build=document.querySelector('meta[name="application-build"]')?.content;
+  const channel=document.querySelector('meta[name="application-channel"]')?.content;
+  const short=/^[0-9a-f]{40}$/i.test(build||'')?build.slice(0,7):'';
+  const label=channel==='v095-preview'?'v0.95 · VORSCHAU · '+(short||'LOKAL'):
+    channel==='alpha-test'&&short?'ALPHA · BUILD '+short:'ALPHA · LOKAL';
+  function paint(id){
     const element=document.getElementById(id);
-    if(element){element.textContent=label;element.setAttribute('aria-label','Spielversion '+label);}
+    if(element){element.textContent=label;element.setAttribute('aria-label','Spielversion '+label);if(short)element.setAttribute('title',build);}
   }
+  for(const id of ['menuVersionTop','menuVersion','td2LoadVersion'])paint(id);
+  // The earlier preloader applies its generic fallback on DOMContentLoaded.
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>paint('td2LoadVersion'),{once:true});
 })();
 </script>
 </body>
