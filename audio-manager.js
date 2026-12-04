@@ -265,6 +265,7 @@
       tails.delete(track);
       source.disconnect();
       output.disconnect();
+      trimCache();
     } };
     tracks.set(bus, track);
     source.onended = track.cleanup;
@@ -305,6 +306,7 @@
     voice.source.disconnect();
     voice.output.disconnect();
     voice.filter?.disconnect();
+    trimCache();
     voice.onFinish?.();
   }
   function play(key, files, options = {}, synth) {
