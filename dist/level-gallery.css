@@ -94,3 +94,37 @@
 #startScreen .v095-bottom-nav button span{font-size:23px;line-height:1}
 #startScreen .v095-bottom-nav button:focus-visible{outline:2px solid #f7d58b;outline-offset:-3px}
 #startScreen[data-menu-panel="campaign"] .v095-bottom-nav [data-menu-target="menuCampaignBtn"],#startScreen[data-menu-panel="hero"] .v095-bottom-nav [data-menu-target="menuCharacterBtn"]{background:linear-gradient(#73542b,#302819);border-color:#f0c77c}
+
+/* v0.95 artwork-first map: reuse local gallery previews; no new asset requests for locked chapters. */
+#campaignMenu .level-gallery.world-map .map-card .level-gallery-visual img{
+  display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;
+}
+#campaignMenu .level-gallery.world-map .map-card[aria-expanded="true"] .level-gallery-visual{
+  border-color:#ffe8a6;box-shadow:0 0 0 2px #8f5a1f,0 0 0 4px #f4c66b,0 0 18px #f3ac40b0;
+}
+#campaignMenu .level-gallery.world-map .map-card[aria-expanded="true"] .level-gallery-title{
+  border-color:#ffe8a6;background:linear-gradient(#745027,#2e241a);color:#fff0c8;
+}
+#campaignMenu .world-map:not([hidden]) ~ .world-map-detail:not([hidden]){
+  grid-template-columns:minmax(0,30%) minmax(0,1fr);
+  align-items:start;gap:6px 10px;
+  border:1px solid #b88d48;background:linear-gradient(145deg,#2c2b23,#151b19);
+}
+#campaignMenu .world-map:not([hidden]) ~ .world-map-detail > img,
+#campaignMenu .world-map:not([hidden]) ~ .world-map-detail > .level-detail-art-status{
+  grid-column:1;grid-row:1/5;aspect-ratio:3/4;max-height:none;align-self:stretch;
+  box-sizing:border-box;min-width:0;
+}
+#campaignMenu .world-map:not([hidden]) ~ .world-map-detail > :is(h3,p:not(.level-detail-art-status),.world-map-detail-actions){
+  grid-column:2;min-width:0;overflow-wrap:anywhere;
+}
+#campaignMenu .world-map:not([hidden]) ~ .world-map-detail .world-map-detail-actions{
+  grid-template-columns:1fr;
+}
+#campaignMenu .world-map:not([hidden]) ~ .world-map-detail .world-map-detail-actions button:last-child{
+  order:-1;font-size:16px;box-shadow:inset 0 0 0 1px #e6c47766;
+}
+@media(max-width:360px){
+  #campaignMenu .world-map:not([hidden]) ~ .world-map-detail:not([hidden]){padding:8px;gap:5px 8px}
+  #campaignMenu .world-map:not([hidden]) ~ .world-map-detail h3{font-size:16px}
+}

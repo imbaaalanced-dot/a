@@ -95,7 +95,7 @@
     path.setAttribute('vector-effect','non-scaling-stroke');
     route.append(path);list.prepend(route);
     const detail=doc.createElement('section');detail.className='world-map-detail';detail.hidden=true;
-    detail.setAttribute('aria-label','Levelvorschau');
+    detail.id='campaignLevelDetail';detail.setAttribute('aria-label','Levelvorschau');
     const picture=doc.createElement('img'),artStatus=doc.createElement('p'),heading=doc.createElement('h3'),info=doc.createElement('p'),state=doc.createElement('p');
     picture.alt='';picture.decoding='async';
     artStatus.className='level-detail-art-status';artStatus.setAttribute('role','status');
@@ -108,7 +108,9 @@
     picture.addEventListener('error',()=>{if(selected){picture.hidden=true;artStatus.hidden=false;artStatus.textContent='Vorschau nicht verfügbar · Das Level bleibt spielbar.';}});
     function updateView(){
       list.classList.toggle('world-map',worldMap);
-      list.hidden=views.hidden=note.hidden=!!selected;
+      list.hidden=!!selected&&!worldMap;
+      views.hidden=note.hidden=!!selected&&!worldMap;
+      for(const button of buttons){button.setAttribute('aria-expanded',String(button===selected));button.setAttribute('aria-controls','campaignLevelDetail');}
       pager.hidden=worldMap||!!selected;
       detail.hidden=!selected;
       mapView.setAttribute('aria-pressed',String(worldMap));galleryView.setAttribute('aria-pressed',String(!worldMap));
@@ -186,7 +188,7 @@
             visual.replaceChildren(icon);
             if(worldMap&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
           };
-          if(image&&!worldMap){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
+          if(image){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
             img.addEventListener('error',()=>{if(visual.dataset.image===visualKey)symbol();});img.src=imageUrl(image);visual.append(img);
           }else symbol();
           visual.dataset.image=visualKey;
