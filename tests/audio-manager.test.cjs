@@ -201,7 +201,7 @@ test('temporary audio failures retry only after backoff; permanent failures stay
 test('a scene track recovers after a transient fault without another gesture', async () => {
   let failed = false;
   const { manager, requests, advance } = setup(url => {
-    if (url.endsWith('battle.mp3') && !failed) {
+    if (url.includes('/battle.mp3') && !failed) {
       failed = true;
       return {ok:false, status:503};
     }
@@ -243,5 +243,15 @@ test('automatic track retries are bounded, respect pause and stop on scene chang
   manager.setTrack('ambient', 'ambient/missing.mp3');
   await advance(0);
   await advance(30000);
-  assert.deepEqual(requests.slice(3), ['assets/audio/ambient/forest.mp3', 'assets/audio/ambient/missing.mp3']);
+  assert.deepEqual(requests.slice(3), ['assets/audio/ambient/forest.mp3?v=loops-20261204', 'assets/audio/ambient/missing.mp3']);
+});
+
+test('only the eight revised loops receive the new asset cache key', async () => {
+  const {manager, requests} = setup(() => ({ok:true, arrayBuffer:async () => new ArrayBuffer(4)}));
+  const files = ['music/menu', 'music/watch', 'music/battle', 'music/boss',
+    'ambient/wind', 'ambient/forest', 'ambient/church', 'ambient/village'];
+  await manager.unlock();
+  await manager.preload([...files, 'music/victory', 'music/defeat', 'ui/ui-click'].map(file => file + '.mp3'));
+  assert.deepEqual(requests.sort(), [...files.map(file => 'assets/audio/' + file + '.mp3?v=loops-20261204'),
+    'assets/audio/music/victory.mp3', 'assets/audio/music/defeat.mp3', 'assets/audio/ui/ui-click.mp3'].sort());
 });

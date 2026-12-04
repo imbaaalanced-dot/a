@@ -50,7 +50,7 @@
         else finish(clip);
       };
       media.onerror = () => fail(clip, media, media.error);
-      media.src = 'assets/audio/' + clip.file;
+      media.src = base.fileUrl(clip.file);
       loads++;
     }
     const media = clip.media;
