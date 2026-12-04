@@ -142,3 +142,45 @@
 }
 #startScreen.td2-portrait-menu .v095-bottom-nav .portrait-ansturm span{background-image:url('assets/menu/portrait-v095/icon-ansturm.webp')}
 #startScreen.td2-portrait-menu .portrait-ansturm:focus-visible{outline:2px solid #fff2bd;outline-offset:-2px}
+
+/* The journal is a menu page, separate from the in-battle hero's story log. */
+#startScreen.td2-portrait-menu[data-menu-panel="chronicle"] #menuBackBtn{display:none}
+#startScreen.td2-portrait-menu .v095-bottom-nav [data-menu-journal][aria-current="page"]{
+  border-color:#ecc580;background:linear-gradient(#93652f79,#1619106e),var(--portrait-slate),#422e16;
+  box-shadow:inset 0 0 6px #f8c07430;
+}
+#portraitChronicle[hidden]{display:none}
+#startScreen #portraitChronicleTitle{
+  display:flex;align-items:center;gap:7px;min-height:44px;margin:0 0 6px;padding:2px 9px;
+  color:#ffe4ad;border:1px solid #977041;border-radius:6px;
+  background:linear-gradient(#38281688,#121610b2),var(--portrait-slate),#191912;
+  font:700 clamp(20px,5.6vw,29px)/1.1 Georgia,serif;text-shadow:0 1px 2px #140b00;
+}
+#portraitChronicle .chronicle-book{
+  padding:15px 13px 15px 20px;border:2px solid #976438;border-radius:7px 10px 11px 6px;
+  color:#322018;background:#e6c997 url('assets/menu/portrait-v095/chronicle-folio.webp') center / 100% 100% no-repeat;
+  box-shadow:inset 0 0 0 2px #422b18,inset 0 0 0 4px #b78952,0 3px 8px #000b;
+}
+#portraitChronicleProgress{margin:0 0 3px;font:700 14px/1.2 Georgia,serif}
+#portraitChronicleMeter{display:block;width:100%;height:10px;margin-bottom:9px;accent-color:#395435}
+#portraitChronicleEntries{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+#portraitChronicle .chronicle-entry{
+  display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:3px 10px;
+  border:1px solid #79502b8c;border-radius:5px;background:#ffe8b557;padding:4px;
+}
+#portraitChronicle .chronicle-illustration{
+  width:58px;height:53px;object-fit:cover;border-radius:4px;background:#987850;filter:sepia(.7) saturate(.66);
+}
+#portraitChronicle .chronicle-featured{
+  grid-template-columns:minmax(0,1fr) clamp(77px,27vw,140px);
+  border-color:#795531;background:#fff0c078;
+}
+#portraitChronicle .chronicle-featured .chronicle-illustration{
+  grid-column:2;grid-row:1;width:100%;height:auto;aspect-ratio:1.15;
+}
+#portraitChronicle .chronicle-featured .chronicle-entry-copy{grid-column:1;grid-row:1;padding-inline-start:5px}
+#portraitChronicle .chronicle-entry :is(h3,p,small){margin:0;overflow-wrap:anywhere}
+#portraitChronicle .chronicle-entry h3{font:700 clamp(16px,4.7vw,21px)/1.08 Georgia,serif}
+#portraitChronicle .chronicle-entry p,#portraitChronicle .chronicle-entry small{font:600 12px/1.2 system-ui,sans-serif}
+#portraitChronicle .chronicle-entry small{color:#594227}
+#portraitChronicle .chronicle-entry[data-state="complete"] p{color:#304b26}
