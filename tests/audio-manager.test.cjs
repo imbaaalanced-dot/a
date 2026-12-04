@@ -110,6 +110,22 @@ test('missing and corrupt samples fall back without repeated requests and settin
   assert.equal(reload().settings().muted, true);
 });
 
+test('raising a persisted zero master volume starts the waiting scene tracks', async () => {
+  const { manager, requests, reload } = setup(() => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) }));
+  manager.setVolume('master', 0);
+
+  const reloaded = reload();
+  reloaded.setTrack('music', 'music/waiting.mp3');
+  reloaded.setTrack('ambient', 'ambient/waiting.mp3');
+  await reloaded.unlock();
+  assert.equal(requests.length, 0);
+
+  reloaded.setVolume('master', .1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual([...reloaded.diagnostics().trackFiles].sort(), ['ambient/waiting.mp3', 'music/waiting.mp3']);
+  assert.equal(requests.length, 2);
+});
+
 test('reserves warning capacity and stops combat playback while paused', async () => {
   const { manager, sources } = setup(() => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(2) }));
   await manager.unlock();

@@ -20,6 +20,8 @@ jobs:
         run: node tests/game.test.cjs
       - name: Chapter transfer and persisted-state regressions
         run: node --test tests/chapter-transfer.test.cjs tests/persisted-state.test.cjs
+      - name: Audio manager regressions
+        run: node --test tests/audio-manager.test.cjs tests/audio-media-compat.test.cjs
       - name: Campaign map, Heven and cache regression checks
         run: |
           node --test tests/campaign-navigation.test.cjs tests/level-gallery.test.cjs
