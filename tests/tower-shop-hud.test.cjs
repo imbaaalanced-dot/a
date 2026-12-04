@@ -11,7 +11,7 @@ assert.doesNotMatch(game,/kinds\.push\(['"]boomerang['"]\)/,'retired tower not i
 assert.doesNotMatch(game,/enabledTowers\.has\(kind\)\|\|game\.level>=3&&kind==='boomerang'/,'no late-level exception');
 assert.match(game,/function selectTower\(kind\)\{if\(!towerSpecs\[kind\]\|\|!enabledTowers\.has\(kind\)\)return/,'keyboard and touch selection must reject retired kinds');
 assert.match(game,/if\(!enabledTowers\.has\(game\.selectedTower\)\)return/,'scripted build must reject legacy selection');
-assert.match(game,/Digit5:'barracks',Digit6:'barracks'/,'barracks receives key 5 with key 6 legacy alias');
+assert.match(game,/Digit5:'barracks'\}\)/,'barracks receives key 5');assert.doesNotMatch(game,/Digit6/,'legacy key 6 alias removed');
 assert.match(html,/data-tower="barracks"[^>]*><kbd>5<\/kbd>/,'UI shows the new shortcut');
 assert.match(game,/boomerang:\{name:'BUMERANGTURM'/,'retired tower stats retained for old saves');
 assert.match(game,/function moveBoomerang\(/,'legacy projectiles retained');

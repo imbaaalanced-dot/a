@@ -3,6 +3,9 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Versionskennung: Metadaten und Ladebildschirm zeigen v0.90-alpha statt der überholten v6-alpha-Kennung; die vier betroffenen Testdateien folgen dem Fahrplan-Schema (ROADMAP v0.90 bis v1.00).
+- Desktop-Steuerungshilfe: Turmwahl korrekt mit 1–5 beschrieben (zuvor „1–4 oder 6“); Taste 6 wählt nicht mehr zusätzlich die Kaserne. Cache-Schlüssel von game.js auf tower-keys-1to5-20261204 angehoben.
+- Planung: Level-Intro-Videos sind laut Entscheidung des Projektinhabers vom 04.12.2026 nicht mehr geplant; das inerte Level-3-Intro-Scaffold (`CLIP_SHIPPED=false`) bleibt unangetastet.
 - AGENTS.md: Regeln gelockert (Erweiterung der Freigabe vom 04.12.2026) – keine Freigaben, Bestätigungen oder Rückfragen mehr; eigenständiges Aufräumen gemergter Branches und PRs sowie begründete Schwerpunktumstellungen erlaubt; technische Grenzen (CI-Pflichtchecks, Branch-Schutz, Datenintegrität, P0/P1-Blocker) bleiben bestehen.
 - Nach dem Anheben des gespeicherten Masterpegels von 0 starten Musik und Level-Atmosphäre sofort wieder.
 - Heven: Die seitlichen Mauern zeigen dunkleres, unregelmäßiges Steinmauerwerk nach der Fotoansicht.

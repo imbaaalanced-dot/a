@@ -1410,7 +1410,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(e.code==='KeyQ'&&state==='playing'){if(e.shiftKey)openTouchTowerContext(nearbyTower());else upgradeTower();}
     if(e.code==='KeyX'&&state==='playing')sellTower();
     if(e.code==='KeyT'&&state==='playing')cycleTargetMode();
-    if(state==='playing'&&/^Digit[1-6]$/.test(e.code))selectTower(({Digit1:'bow',Digit2:'cannon',Digit3:'mage',Digit4:'rift',Digit5:'barracks',Digit6:'barracks'})[e.code]);
+    if(state==='playing'&&/^Digit[1-5]$/.test(e.code))selectTower(({Digit1:'bow',Digit2:'cannon',Digit3:'mage',Digit4:'rift',Digit5:'barracks'})[e.code]);
     if(e.code==='KeyR'&&state==='gameover')startGame(game.level);
     if(state==='perk'&&['Digit1','Digit2','Digit3'].includes(e.code))ui.perkGrid.children[+e.code.slice(-1)-1]?.click();
   });

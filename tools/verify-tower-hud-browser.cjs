@@ -52,7 +52,7 @@ function checkRect(r,w,h,label){
     await page.keyboard.press('Digit1');
     assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().selectedTower),'bow','key 1 selects bow');
     await page.keyboard.press('Digit6');
-    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().selectedTower),'barracks','legacy key 6 still selects barracks');
+    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().selectedTower),'bow','key 6 no longer selects an extra tower');
    }else{
     assert.equal(await page.locator('#arsenal').isVisible(),false,t.name+' touch context replaces desktop arsenal');
     assert.equal(await page.locator('#compactHud').isVisible(),true,t.name+' compact status displayed');
