@@ -8,6 +8,11 @@
   const RETRY_DELAY = 5000;
   const TRACK_RETRIES = 2;
   const BUSES = ['music', 'sfx', 'ambient', 'voices', 'ui'];
+  const LOOP_FILES = new Set([
+    'music/menu.mp3', 'music/watch.mp3', 'music/battle.mp3', 'music/boss.mp3',
+    'ambient/wind.mp3', 'ambient/forest.mp3', 'ambient/church.mp3', 'ambient/village.mp3'
+  ]);
+  const fileUrl = file => 'assets/audio/' + file + (LOOP_FILES.has(file) ? '?v=loops-20261204' : '');
   const defaults = { master: 1, music: .45, sfx: .85, ambient: .45, voices: 1, muted: false };
   const volumes = { ...defaults };
   let hasMix = false;
@@ -172,7 +177,7 @@
     loads++;
     let retryable = true;
     try {
-      const response = await globalThis.fetch('assets/audio/' + file);
+      const response = await globalThis.fetch(fileUrl(file));
       if (!response.ok) {
         retryable = response.status === 408 || response.status === 429 ||
           (response.status >= 500 && response.status < 600);
@@ -260,6 +265,7 @@
       tails.delete(track);
       source.disconnect();
       output.disconnect();
+      trimCache();
     } };
     tracks.set(bus, track);
     source.onended = track.cleanup;
@@ -300,6 +306,7 @@
     voice.source.disconnect();
     voice.output.disconnect();
     voice.filter?.disconnect();
+    trimCache();
     voice.onFinish?.();
   }
   function play(key, files, options = {}, synth) {
@@ -391,7 +398,7 @@
   }
 
   globalThis.DenkmalAudio = {
-    unlock, play, preload, setVolume, mute, pause, setHidden, setTrack, setSpeech, speak, stopSpeech,
+    unlock, play, preload, setVolume, mute, pause, setHidden, setTrack, setSpeech, speak, stopSpeech, fileUrl,
     hasSavedMix: () => hasMix, allowsFallback, reportFallbackVoice,
     trackFallbackVoices: (count, stop) => { fallbackVoiceCount = count; stopFallbackVoices = stop; },
     settings: () => ({ ...volumes }),
