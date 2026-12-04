@@ -60,6 +60,10 @@
     let worldMap=worldMapEnabled(doc.defaultView?.location?.search||'');
     let page=0,swipeStart=null,selected=null,forwarding=false;
     const pages=Math.ceil(buttons.length/4),campaign=doc.getElementById('campaignMenu');
+    const portrait=doc.getElementById('startScreen')?.classList.contains('td2-portrait-menu')===true;
+    const portraitPositions={1:[23,82],2:[62,83],3:[77,63],4:[45,60],5:[20,45],6:[47,35],7:[77,27],8:[43,14]};
+    const positions=portrait?portraitPositions:worldMapPositions;
+    const cardOnMap=()=>portrait&&worldMap;
     list.classList.add('level-gallery');
     list.setAttribute('role','group');
 
@@ -67,6 +71,14 @@
     const mapView=doc.createElement('button'),galleryView=doc.createElement('button');
     mapView.type=galleryView.type='button';mapView.textContent='Kampagnenkarte';galleryView.textContent='Levelgalerie';
     views.append(mapView,galleryView);list.before(views);
+    if(portrait){
+      const endless=doc.getElementById('menuArcadeBtn');
+      if(endless){
+        endless.textContent='Endlos';
+        endless.setAttribute('aria-label','Freigeschaltete Karten endlos spielen');
+        views.append(endless);
+      }
+    }
     const note=doc.createElement('p');note.className='world-map-note';list.before(note);
     const pager=doc.createElement('nav');pager.className='level-gallery-pages';pager.setAttribute('aria-label','Levelseiten');
     const previous=doc.createElement('button'),next=doc.createElement('button'),label=doc.createElement('span');
@@ -81,7 +93,7 @@
       const city=doc.createElement('span');city.className='level-gallery-city';
       const status=doc.createElement('span');status.className='level-gallery-state';
       button.append(visual,title,city,status);button.dataset.galleryId=String(index+1);
-      const [x,y]=worldMapPositions[index+1];button.style.setProperty('--wm-x',x+'%');button.style.setProperty('--wm-y',y+'%');
+      const [x,y]=positions[index+1];button.style.setProperty('--wm-x',x+'%');button.style.setProperty('--wm-y',y+'%');
       return {button,visual,title,city,status};
     });
     // Decorative route follows the same coordinates as the existing level buttons.
@@ -91,7 +103,7 @@
     route.setAttribute('preserveAspectRatio','none');
     route.setAttribute('aria-hidden','true');
     const path=doc.createElementNS(route.namespaceURI,'polyline');
-    path.setAttribute('points',levelMeta.map(({id})=>worldMapPositions[id].join(',')).join(' '));
+    path.setAttribute('points',levelMeta.map(({id})=>positions[id].join(',')).join(' '));
     path.setAttribute('vector-effect','non-scaling-stroke');
     route.append(path);list.prepend(route);
     const detail=doc.createElement('section');detail.className='world-map-detail';detail.hidden=true;
@@ -108,7 +120,13 @@
     picture.addEventListener('error',()=>{if(selected){picture.hidden=true;artStatus.hidden=false;artStatus.textContent='Vorschau nicht verfügbar · Das Level bleibt spielbar.';}});
     function updateView(){
       list.classList.toggle('world-map',worldMap);
-      list.hidden=views.hidden=note.hidden=!!selected;
+      list.hidden=views.hidden=note.hidden=!!selected&&!cardOnMap();
+      for(const button of buttons){
+        if(cardOnMap())button.setAttribute('aria-current',button===selected?'true':'false');
+        else button.removeAttribute('aria-current');
+      }
+      back.hidden=cardOnMap();
+      play.textContent=cardOnMap()?'Spielen':'Level starten';
       pager.hidden=worldMap||!!selected;
       detail.hidden=!selected;
       mapView.setAttribute('aria-pressed',String(worldMap));galleryView.setAttribute('aria-pressed',String(!worldMap));
@@ -132,16 +150,17 @@
       if(restore&&previous&&!previous.disabled&&!previous.hidden)previous.focus();
     }
     function statusText(button){return button.querySelector('[data-map-status]')?.textContent?.trim()||'FREIGESCHALTET';}
-    function show(button){
+    function show(button,automatic=false){
       const data=visibleLevel(Number(button.dataset.galleryId),!button.disabled);
       if(!data||data.locked)return;
-      if(!selected)armBack();selected=button;heading.textContent='Level '+data.id+' · '+data.name;
+      if(!selected&&!cardOnMap())armBack();selected=button;heading.textContent='Level '+data.id+' · '+data.name;
       const copy=button.querySelector('.map-copy');
       const description=copy?Array.from(copy.querySelectorAll(':scope > span')).map(n=>n.textContent).join(' · '):'';
       info.textContent=[data.city,description].filter(Boolean).join(' · ');
       state.textContent=statusText(button)==='ABGESCHLOSSEN'?'Abgeschlossen · Jederzeit erneut spielbar':statusText(button);
       picture.hidden=false;artStatus.hidden=false;artStatus.textContent='Levelvorschau wird geladen …';
-      picture.src=imageUrl(data.image);play.disabled=false;updateView();play.focus();detail.scrollIntoView?.({block:'nearest'});
+      picture.src=imageUrl(data.image);play.disabled=false;updateView();
+      if(!automatic&&!cardOnMap()){play.focus();detail.scrollIntoView?.({block:'nearest'});}
     }
     list.addEventListener('click',event=>{
       if(forwarding)return;
@@ -157,7 +176,7 @@
     });
     back.addEventListener('click',()=>close(true));
     function dismiss(event){
-      if(!selected||(detail.getClientRects&&detail.getClientRects().length===0))return;
+      if(cardOnMap()||!selected||(detail.getClientRects&&detail.getClientRects().length===0))return;
       if(event.type==='keydown'&&!['Escape','BrowserBack','GoBack'].includes(event.key))return;
       event.preventDefault();event.stopImmediatePropagation();close(true);
     }
@@ -171,13 +190,14 @@
     function render(){
       visuals.forEach(({button,visual,title,city,status},i)=>{
         const data=visibleLevel(i+1,!button.disabled),progress=statusText(button);
+        const artCard=cardOnMap();
         button.hidden=!worldMap&&Math.floor(i/4)!==page;
         button.classList.toggle('gallery-locked',data.locked);button.classList.toggle('gallery-unlocked',!data.locked);
-        button.setAttribute('aria-label',data.locked?data.city+', gesperrt':`Level ${data.id}: ${data.name}, ${data.city}, ${progress.toLowerCase()}`);
-        title.textContent=data.locked?data.city:data.name;
+        button.setAttribute('aria-label',data.locked?(artCard?levelMeta[i].name:data.city)+', gesperrt':`Level ${data.id}: ${data.name}, ${data.city}, ${progress.toLowerCase()}`);
+        title.textContent=data.locked?(artCard?levelMeta[i].name:data.city):data.name;
         city.textContent=data.locked?'':data.city;city.hidden=data.locked;
         status.textContent=data.locked?'':progress;status.hidden=data.locked;
-        const image=data.locked?null:data.image,modeKey=worldMap?'map':'gallery';
+        const image=artCard?'chapter-'+data.id+'.webp':data.locked?null:data.image,modeKey=artCard?'portrait':worldMap?'map':'gallery';
         const visualKey=modeKey+':'+String(image);
         if(visual.dataset.image!==visualKey){
           visual.replaceChildren();
@@ -186,13 +206,18 @@
             visual.replaceChildren(icon);
             if(worldMap&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
           };
-          if(image&&!worldMap){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
-            img.addEventListener('error',()=>{if(visual.dataset.image===visualKey)symbol();});img.src=imageUrl(image);visual.append(img);
+          if(image&&(!worldMap||artCard)){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
+            img.addEventListener('error',()=>{if(visual.dataset.image===visualKey)symbol();});img.src=artCard?'assets/menu/portrait-v095/'+image:imageUrl(image);visual.append(img);
+            if(artCard&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
           }else symbol();
           visual.dataset.image=visualKey;
         }
       });
       if(selected?.disabled)close();
+      if(cardOnMap()&&!campaign?.hidden&&!selected){
+        const first=buttons.find(button=>!button.disabled&&statusText(button)!=='ABGESCHLOSSEN')||buttons.find(button=>!button.disabled);
+        if(first)show(first,true);
+      }
       label.textContent=`${page+1} / ${pages}`;previous.disabled=page===0;next.disabled=page===pages-1;updateView();
     }
     function setPage(value){page=Math.max(0,Math.min(pages-1,value));render();}
@@ -208,7 +233,7 @@
     },{passive:true});
     list.addEventListener('touchcancel',()=>{swipeStart=null;},{passive:true});
     pager.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();previous.click();}if(event.key==='ArrowRight'){event.preventDefault();next.click();}});
-    if(campaign)new MutationObserver(()=>{if(campaign.hidden)close();}).observe(campaign,{attributes:true,attributeFilter:['hidden']});
+    if(campaign)new MutationObserver(()=>{if(campaign.hidden)close();else if(cardOnMap())render();}).observe(campaign,{attributes:true,attributeFilter:['hidden']});
     const observer=new MutationObserver(()=>{render();if(campaign?.hidden)close();});
     for(const button of buttons){observer.observe(button,{attributes:true,attributeFilter:['disabled']});const status=button.querySelector('[data-map-status]');if(status)observer.observe(status,{childList:true,characterData:true,subtree:true});}
     render();
