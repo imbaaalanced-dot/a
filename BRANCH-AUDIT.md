@@ -102,3 +102,15 @@ Bis ein aktueller lesbarer Stand oder vollständiger Export einschließlich Bran
 ## Tags und Releases
 
 97 Tags sichern historische Zustände; keine Tags oder Branches löschen. Bestätigte Releases sind `alpha-final` und `td2-20261115`. Ein v0.90-Tag oder v0.90-Release ist auf der geprüften Basis nicht vorhanden und wird vor Erfüllung der Release-Gates nicht erzeugt.
+
+
+## Nachtrag 04.12.2026
+
+Bestandskorrektur der Branchliste ohne vollständige Neuauditierung:
+
+- `release/v0.90`: Branch existiert nicht mehr. Der Kapiteltransfer wurde über normale PRs auf `main` integriert; die zugehörigen Schritte laufen seit `2f3317b` (PR #529) in der normalen PR-CI. Kategorie wechselt von „Merge erforderlich“ zu „Bereits integriert“.
+- `feature/v0.90-chapter-transfer-20261201` (Kopf `1a45ab0`, 30.11.2026): Inhalt in weiterentwickelter Form auf `main` (`tests/chapter-transfer.test.cjs` vorhanden und in PR-CI geprüft); Branch veraltet, keine erneute Integration.
+- `fix/td2-v095-preview-verification-20261130` / Draft-PR #483: als `c6f100b` gemergt (03.12.2026).
+- Heven-/Schwerte-Westhofen-Arbeit wurde über `b8515a3` (#522) und Folge-PRs (#524, #527, #528) integriert; ob die Zweige `feature/td2-heven-*` und `feature/td2-schwerte-*` vollständig Vorfahren von `main` sind, wurde nicht einzeln geprüft.
+- Doku-Branches `docs/agents-freigabe-4a` (#536), `docs/agents-regel-lockerung` (#537) und `fix/version-label-tower-hotkeys-20261204` (#538): gemergt und gelöscht.
+- Die übrigen seit dem 01.12. neu entstandenen Zweige (u. a. `ci/td2-audio-pr499-20261202`, `fix/dev-boss-spawn`) sind nicht Teil dieses Nachtrags.
