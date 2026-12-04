@@ -659,3 +659,117 @@ check('Hohensyburg has gated campaign, ground/air waves and persistent unlock',(
 check('Goethestraße gates, mixed waves, air origin, completion and endless unlock',()=>{
   t.mainMenu();t.startGame(6);assert.equal(t.game.level,6,'chapter VI unlock survives the preceding Level 5 test');assert.equal(t.game.wave,21);assert.equal(t.game.maxTowers,12);
   assert.match(t.wavePreview(21),/SCHATTENFLÜGLER/);assert.match(element('wavePreview').textContent,/LUFTANGRIFF/);
+  t.launchWave();const heroY=t.game.hero.y;t.game.hero.y=200;t.resize(false);t.game.waveSpawned=2;assert.ok(t.threatIndicators().some(p=>p.label==='LUFTZULAUF'),'next offscreen airborne spawn points to the air corridor');t.game.hero.y=heroY;t.resize(false);t.game.waveSpawned=0;for(let i=0;i<16;i++)t.spawnEnemy();
+  const definition=sandbox.DenkmalLevels.levels[6];
+  for(const e of t.game.enemies){const p=e.flying?definition.airGate:definition.gates[e.gateIndex];assert.equal(e.x,p.x);assert.equal(e.y,p.y);}
+  assert.equal(t.game.enemies.filter(e=>e.flying).length,4);
+  assert.equal(new Set(t.game.enemies.filter(e=>!e.flying).map(e=>e.gateIndex)).size,3);
+  t.mainMenu();t.startGame(6,'endless');assert.equal(t.state,'start','endless locked until completion');
+  t.startGame(7);assert.equal(t.state,'start','level 7 locked before Goethestraße completion');
+  t.startGame(6);t.game.wave=24;t.endWave();assert.equal(t.state,'levelcomplete');assert.equal(sandbox.DenkmalLevels.level6Completed,true);
+  assert.match(element('levelCompleteTitle').textContent,/GOETHESTRASSE/);
+  element('nextLevelBtn').onclick();assert.equal(t.game.level,7,'regular story continues with Level 7');
+  assert.equal(t.game.wave,25);assert.ok(t.wavePreview(25).includes('GEIST'));assert.ok(!t.wavePreview(25).includes('STURMGEIST'));
+  t.mainMenu();t.startGame(6,'endless');assert.equal(t.game.level,6);assert.equal(t.game.mode,'endless');
+});
+check('Westhofen gates progress, chapter opening, air pressure, completion and endless unlock',()=>{
+  t.mainMenu();t.startGame(7);assert.equal(t.game.level,7,'chapter VII follows the Level 6 completion');assert.equal(t.game.wave,25);assert.equal(t.game.essence,340);assert.equal(t.game.maxTowers,12);
+  assert.equal(sandbox.DenkmalLevels.getWaveGates(7,25).join(','),'0,1');
+  t.launchWave();t.game.waveSpawned=0;for(let i=0;i<16;i++)t.spawnEnemy();
+  const definition=sandbox.DenkmalLevels.levels[7];
+  assert.equal(t.game.enemies.filter(e=>e.flying).length,0,'wave 25 chapter opening is a pure ground attack');
+  for(const e of t.game.enemies){const p=definition.gates[e.gateIndex];assert.ok(p,'enemy spawns on a defined gate');assert.equal(e.x,p.x);assert.equal(e.y,p.y);}
+  assert.ok(new Set(t.game.enemies.map(e=>e.gateIndex)).size>=2,'both street corridors see pressure');
+  t.mainMenu();t.startGame(7,'endless');assert.equal(t.state,'start','endless locked until Level 7 completion');
+  t.startGame(7);t.game.wave=28;t.endWave();
+  assert.equal(t.state,'levelcomplete');assert.equal(sandbox.DenkmalLevels.level7Completed,true);
+  assert.match(element('levelCompleteTitle').textContent,/WESTHOFEN/);
+  element('nextLevelBtn').onclick();assert.equal(t.game.level,8);assert.equal(t.game.mode,'campaign');
+  t.startGame(7);t.game.wave=28;t.endWave();
+  element('continueEndlessBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'perk');
+  t.selectPerk({name:'Test',apply(){}});assert.equal(t.game.wave,29);
+  const composition=t.waveComposition(29);
+  assert.ok(composition.shadowwing>0||composition.gargoyle>0||composition.stormwing>0,'endless waves keep aerial pressure');
+});
+check('Painted animation renderer handles ground, flying and boss enemies without changing combat state',()=>{
+  for(const type of Object.keys(t.enemySpecs)){
+    t.game.enemies=[];t.spawnEnemy(type);const e=t.game.enemies[0];
+    assert.ok(Number.isInteger(e.visualVariant));e.x=t.game.hero.x+45;e.y=t.game.hero.y+20;e.velX=10;
+    const before=JSON.stringify(e);draws.length=0;t.draw();
+    assert.ok(draws.some(d=>d[0].src?.includes('assets/enemies/walk-style2.webp')),type+' uses the integrated atlas');
+    assert.equal(JSON.stringify(e),before,'drawing preserves enemy hp, position and abilities');
+  }
+});
+check('hit-stop slows the simulation instead of freezing hero input',()=>{
+  const m=t.game.monument,h=t.game.hero;h.x=m.x+500;h.y=m.y+500;h.fireCd=100;
+  const boss={x:m.x+50,y:m.y,type:'boss',hp:990,maxHp:1000,r:34,armor:0,phase:1,dead:false,hitKick:0,slow:0,slowFactor:1,speed:0,damage:0,attackCd:99,attackCooldown:.85,gateIndex:0,waypoint:1};
+  t.game.enemies=[boss];
+  const oldRandom=sandbox.Math.random;sandbox.Math.random=()=>.5;
+  t.hurtEnemy(boss,10);sandbox.Math.random=oldRandom;
+  const charged=t.hitStop;assert.ok(charged>0,'boss impact charges hit-stop');
+  const x=h.x;listeners.keydown({code:'ArrowRight',preventDefault(){}});
+  try{t.update(.016);}finally{listeners.keyup({code:'ArrowRight'});}
+  assert.ok(h.x>x,'hero input keeps moving during the hit-stop beat');
+  assert.ok(t.hitStop<charged,'hit-stop decays on the running clock');
+});
+console.log(`${tests.length} gameplay checks passed; local assets verified.\n`+tests.join('\n'));
+
+check('Barracks keyboard, recruitment, upgrade health and sell integration',()=>{
+ const slot=sandbox.DenkmalLevels.levels[1].slots[0];t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};t.game.essence=500;
+ t.selectTower('bow');listeners.keydown({code:'Digit6'});assert.equal(t.game.selectedTower,'bow','Digit6 no longer selects an extra tower');listeners.keydown({code:'Digit5'});assert.equal(t.game.selectedTower,'barracks');t.buildTower();
+ t.update(.05);assert.equal(t.game.militia.length,1);const u=t.game.militia[0];u.hp=32.5;
+ t.upgradeTower();t.update(.05);assert.equal(u.level,2);assert.equal(u.hp,52.5);
+ t.sellTower();t.update(.05);assert.equal(t.game.militia.length,0);
+});
+
+check('Tower specializations: tier profiles, migration and distinct combat roles',()=>{
+ const expected={bow:[1,2,3],cannon:[64,78,92],mage:[.58,.50,.44],rift:[2,3,4]};
+ for(const kind of Object.keys(expected))for(let level=1;level<=3;level++){
+  const tower={kind,level};assert.equal(t.applyTowerTier(tower),true,kind+' tier '+level+' applies');
+  const value=kind==='bow'?tower.pierce:kind==='cannon'?tower.splash:kind==='mage'?tower.slow:tower.chain;
+  assert.equal(value,expected[kind][level-1],kind+' tier '+level+' has its authored specialization');
+  assert.equal(tower.tierProfile,level);
+ }
+ const old={kind:'rift',level:3};assert.equal(t.applyTowerTier(old),true,'restored legacy tower can receive tier profile');assert.equal(old.chainRange,132);
+ const barracks={kind:'barracks',level:3};assert.equal(t.applyTowerTier(barracks),true,'barracks now participates in five-stage progression');
+ const retired={kind:'boomerang',level:2};assert.equal(t.applyTowerTier(retired),true,'legacy boomerang saves receive the five-stage profile');
+ const mage={kind:'mage',level:3};t.applyTowerTier(mage);assert.equal(mage.slowSplash,46);assert.equal(mage.slowDuration,2.2);
+ for(const level of [1,2,3]){
+  const cannon={kind:'cannon',level};t.applyTowerTier(cannon);
+  assert.equal(t.projectileSynergy(cannon,{slow:0}).splashFactor,cannon.splashFactor);
+  assert.equal(t.projectileSynergy(cannon,{slow:1}).splashFactor,cannon.splashFactor*1.25,'tier splash retains frost synergy');
+  const rift={kind:'rift',level};t.applyTowerTier(rift);
+  assert.equal(t.projectileSynergy(rift,{slow:1}).chain,rift.chain+1);
+  assert.equal(t.projectileSynergy(rift,{slow:0}).chainRange,rift.chainRange);
+ }
+});
+check('Tier and stat purchases commute and all five tower families reach V',()=>{
+  const keys=['damage','range','fireRate','spent'];
+  for(const kind of ['bow','cannon','mage','rift','barracks']){
+    function build(reverse){
+      const slot=sandbox.DenkmalLevels.levels[1].slots[0];
+      t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};
+      t.game.essence=800;t.selectTower(kind);t.buildTower();
+      const tower=t.game.towers[0];
+      assert.equal(tower.level,1);
+      const specialize=()=>{ for(const stat of ['damage','range','speed']) assert.equal(t.upgradeTowerStat(tower,stat),true); };
+      if(reverse) specialize();
+      for(let level=2;level<=5;level++){
+        t.upgradeTower(tower);
+        assert.equal(tower.level,level);
+      }
+      if(!reverse) specialize();
+      const values=keys.map(key=>tower[key]);
+      t.sellTower(tower);
+      return values;
+    }
+    assert.deepEqual(build(true),build(false),kind+' stats follow the purchased ranks independent of order');
+  }
+});
+console.log('Tower specializations passed');
+
+require('./audio-catalog.test.cjs');
+
+require('./rift-art.test.cjs');
+
+require('./visual-polish.test.cjs');
