@@ -87,3 +87,49 @@ test('Escape belongs to a visible inventory overlay instead of hidden level deta
   assert.equal(stopped,false);assert.equal(detail.hidden,false);
  }finally{f.restore();}
 });
+
+test('unlocked map markers use local art and locked markers never request it',()=>{
+ const f=fixture();try{
+  const visual=b=>b.children.find(n=>n.className==='level-gallery-visual');
+  const first=visual(f.buttons[0]);
+  assert.match(first.children[0].src,/level-01-einleitung\.webp/);
+  assert.equal(visual(f.buttons[1]).children.some(n=>n.tag==='img'),false);
+  first.children[0].listeners.get('error')();
+  assert.equal(first.children[0].tag,'svg');
+  f.buttons[1].disabled=false;f.notify();
+  assert.match(visual(f.buttons[1]).children[0].src,/level-02-labyrinth\.webp/);
+  f.buttons[1].disabled=true;f.notify();
+  assert.equal(visual(f.buttons[1]).children.some(n=>n.tag==='img'),false);
+ }finally{f.restore();}
+});
+test('world map stays visible during selection and only selected chapter is expanded',()=>{
+ const f=fixture();try{
+  const detail=f.all.find(n=>n.className==='world-map-detail');
+  f.buttons[0].click();
+  assert.equal(f.list.hidden,false);
+  assert.equal(detail.hidden,false);
+  assert.equal(f.buttons[0].attrs.get('aria-expanded'),'true');
+  f.buttons[1].disabled=false;f.notify();f.buttons[1].click();
+  assert.equal(f.buttons[0].attrs.get('aria-expanded'),'false');
+  assert.equal(f.buttons[1].attrs.get('aria-expanded'),'true');
+  assert.equal(f.starts,0);
+  f.all.find(n=>n.textContent==='Zur Karte').click();
+  assert.equal(detail.hidden,true);
+  assert.equal(f.buttons[1].attrs.get('aria-expanded'),'false');
+  f.all.find(n=>n.textContent==='Levelgalerie').click();
+  f.buttons[0].click();assert.equal(f.list.hidden,true);
+ }finally{f.restore();}
+});
+
+test('map shows actual completion state and never marks an unlocked chapter as won',()=>{
+ const f=fixture();try{
+  const first=f.buttons[0],second=f.buttons[1];
+  assert.equal(first.dataset.chapterState,'available');
+  assert.equal(second.dataset.chapterState,'locked');
+  first.status.textContent='ABGESCHLOSSEN';second.disabled=false;second.status.textContent='FREIGESCHALTET';f.notify();
+  assert.equal(first.dataset.chapterState,'completed');
+  assert.equal(second.dataset.chapterState,'available');
+  second.disabled=true;f.notify();
+  assert.equal(second.dataset.chapterState,'locked');
+ }finally{f.restore();}
+});
