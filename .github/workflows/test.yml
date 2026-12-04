@@ -51,6 +51,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Check game startup in Chromium
         run: node tools/verify-game-cold-start-browser.cjs
+      - name: Check Android portrait menu in Chromium
+        run: node tools/verify-portrait-menu-browser.cjs
 
   full-regression:
     name: Full regression suite
