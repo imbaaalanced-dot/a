@@ -4,6 +4,8 @@ Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versi
 
 ## Unveröffentlicht
 - Heven: Die seitlichen Mauern zeigen dunkleres, unregelmäßiges Steinmauerwerk nach der Fotoansicht.
+- Der Audiopuffer gibt bei Speicherknappheit fertige Effekte und ausgeblendete Musikspuren zur Bereinigung frei.
+- Acht Musik- und Atmosphärenschleifen führen gehaltene Töne und Hall über das Dateiende fort.
 - Heven: Die seitlichen Mauerabschnitte liegen näher am Denkmal und halten Abstand zu Laufwegen und Bauplätzen.
 - Heven: Zwei seitliche Mauerabschnitte rahmen das Denkmal, angelehnt an die Fotoansicht.
 - Schwerte-Westhofen (Level 7): Das freigestellte Denkmal lässt die Karte auch zwischen den Pfeilern durchscheinen.
