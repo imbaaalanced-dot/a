@@ -254,7 +254,7 @@
         globalThis.DenkmalWittenHevenArt?.release?.();
       }
     }
-    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,level,mode,firstWave,wave:firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode,developerDrops:false,developerLoot:null,kills:0,waveSpawned:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,
+    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,level,mode,firstWave,wave:firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode,developerDrops:false,developerLoot:null,kills:0,waveSpawned:0,developerBossesThisWave:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,
       hero:{character:selectedCharacter,x:WORLD_W*.5+140,y:WORLD_H*.5+80,r:13,hp:100,maxHp:100,speed:205,damage:18,fireRate:.47,fireCd:0,range:340,dodgeCd:0,dodge:0,invuln:0,kind:'wand'},
       monument:{x:WORLD_W*.5,y:WORLD_H*.5,r:48,hp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0))),maxHp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0)))},
       enemies:[],militia:[],bullets:[],particles:[],damageTexts:[],loot:[],inventory:[],maxInventory:30,rewardedWaves:new Set(),towers:[],maxTowers:definition.maxTowers??(level===1?6:level===2?6:4)};
@@ -453,7 +453,7 @@
   function portalMapForSection(section){return Math.min(Math.max(1,section),3);}
   // Zulauf-Indizes pro Abschnitt, auf die tatsaechliche Pfadzahl der Abschnittskarte begrenzt.
   function portalGates(section){const n=campaign.levels[portalMapForSection(section)].paths.length;return [[2],[1,3],[1,2,3]][section-1].map(g=>((g%n)+n)%n);}
-  function portalWaveSetup(run=portalRun){game.waveSpawned=0;game.waveKilled=0;game.waveTotal=run.section===3&&run.waveInSection===2?12:10+run.section*3;game.spawnTimer=.6;game.intermission=999999;game.enemies=[];game.bullets=[];game.loot=[];if(run.section===run.maxSections&&run.waveInSection===2)saga.say?.('portalBoss');}
+  function portalWaveSetup(run=portalRun){game.waveSpawned=0;game.developerBossesThisWave=0;game.waveKilled=0;game.waveTotal=run.section===3&&run.waveInSection===2?12:10+run.section*3;game.spawnTimer=.6;game.intermission=999999;game.enemies=[];game.bullets=[];game.loot=[];if(run.section===run.maxSections&&run.waveInSection===2)saga.say?.('portalBoss');}
   function setupPortalSection(run=portalRun){
     const mapLevel=portalMapForSection(run.section),request=++levelLoadRequest;
     if(assetLevel!==mapLevel){globalThis.DenkmalAssets?.level(mapLevel);if(assetLevel)releaseLevelArt(assetLevel);assetLevel=mapLevel;}
@@ -646,10 +646,13 @@
     const el=$('waveBanner');if(!el)return;setText(el,label);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
     clearTimeout(showWaveBanner.timer);showWaveBanner.timer=setTimeout(()=>el.classList.remove('show'),1250);
   }
+  // Injected bosses count towards wave completion but occupy no slot in the wave plan.
+  function nextWaveSpawnIndex(){return game.waveSpawned-game.developerBossesThisWave;}
   function spawnEnemy(typeOverride){
     if(countAlive()>=40)return;
-    const level=campaign.levels[game.level],activeGates=inPortal()?portalGates(portalRun.section):game.mode==='campaign-pilot'?(game.wave<=2?[2]:game.wave<=5?[1,3]:[0,1,2,3]):campaign.getWaveGates(game.level,game.wave,game.mode),gateIndex=activeGates[game.waveSpawned%activeGates.length];
-    const type=enemySpecs[typeOverride]?typeOverride:enemyTypeForSpawn(game.wave,game.waveSpawned),base=enemySpecs[type],plan=applyWavePlan(type,base,game.wave);
+    const spawnIndex=nextWaveSpawnIndex();
+    const level=campaign.levels[game.level],activeGates=inPortal()?portalGates(portalRun.section):game.mode==='campaign-pilot'?(game.wave<=2?[2]:game.wave<=5?[1,3]:[0,1,2,3]):campaign.getWaveGates(game.level,game.wave,game.mode),gateIndex=activeGates[spawnIndex%activeGates.length];
+    const type=enemySpecs[typeOverride]?typeOverride:enemyTypeForSpawn(game.wave,spawnIndex),base=enemySpecs[type],plan=applyWavePlan(type,base,game.wave);
     const spawn=base.flying&&level.airGate?level.airGate:level.gates[gateIndex],{x,y}=spawn;
     // Later chapters use global wave IDs, but enemy scaling must remain relative to the chapter.
     const chapterWave=campaign20Plan(game.wave),combatWave=chapterWave?.localWave??game.wave;
@@ -901,7 +904,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     {name:'Festungsplan',icon:'fortress',desc:'Ein zusätzlicher Turmplatz und 20 Essenz.',apply:g=>{g.maxTowers++;g.essence+=20}},
     {name:'Marschtritt',icon:'boots',desc:'+15 % Bewegungstempo.',apply:g=>g.hero.speed*=1.15}
   ];for(let i=pool.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[pool[i],pool[k]]=[pool[k],pool[i]]}return pool.slice(0,3)}
-  function selectPerk(p){if(state!=='perk')return;if(inPortal()){choosePortalPerk(typeof p==='string'?p:p.id);return;}p.apply(game);game.wave++;game.waveSpawned=0;game.waveKilled=0;game.waveTotal=waveSize(game.wave);game.spawnTimer=1.2;game.intermission=6;game.hero.hp=Math.min(game.hero.maxHp,game.hero.hp+12);if(campaignWaveLabel(game.wave)===4||campaignWaveLabel(game.wave)===8){game.essence+=35;showToast(`${chapter().name} · +35 ESSENZ`)}else showToast(`WELLE ${campaignWaveLabel(game.wave)}`);state='playing';ui.perk.classList.add('hidden');focusGame();saga.chapter(game.wave);updateUI()}
+  function selectPerk(p){if(state!=='perk')return;if(inPortal()){choosePortalPerk(typeof p==='string'?p:p.id);return;}p.apply(game);game.wave++;game.waveSpawned=0;game.developerBossesThisWave=0;game.waveKilled=0;game.waveTotal=waveSize(game.wave);game.spawnTimer=1.2;game.intermission=6;game.hero.hp=Math.min(game.hero.maxHp,game.hero.hp+12);if(campaignWaveLabel(game.wave)===4||campaignWaveLabel(game.wave)===8){game.essence+=35;showToast(`${chapter().name} · +35 ESSENZ`)}else showToast(`WELLE ${campaignWaveLabel(game.wave)}`);state='playing';ui.perk.classList.add('hidden');focusGame();saga.chapter(game.wave);updateUI()}
   function gameOver(){if(state==='gameover')return;if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';ui.gameoverStats.textContent=`${campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1} Wellen überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}ui.gameover.classList.remove('hidden');focusModal(ui.gameover);fx.sfx?.('defeat',game.hero.hp<=0?game.hero.character:undefined);}
 
 
@@ -1111,7 +1114,8 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(game.level===7)globalThis.DenkmalWesthofenArt?.drawAirLane(ctx,level,game.intermission>0);
     if(game.level===8)globalThis.DenkmalWittenHevenArt?.drawAirLane(ctx,level,game.intermission>0);
     for(const p of level.slots){if(!visible(p,35))continue;if(game.towers.some(t=>dist(t,p)<20))continue;if(globalThis.Style2Markers?.drawPad(ctx,p))continue;ctx.strokeStyle='#d6c38c';ctx.fillStyle='#14201fdd';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,25,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#e1cc8d';ctx.font='22px sans-serif';ctx.textAlign='center';ctx.fillText('+',p.x,p.y+8);}
-    level.gates.forEach((p,i)=>{if(!visible(p))return;const gates=campaign.getWaveGates(game.level,game.wave,game.mode),active=game.intermission<=0&&game.waveSpawned<game.waveTotal&&i===gates[game.waveSpawned%gates.length]&&!(level.airGate&&enemySpecs[enemyTypeForSpawn(game.wave,game.waveSpawned)]?.flying);if(game.level===3||game.level===4||game.level===5||game.level===6||game.level===7||game.level===8){ctx.fillStyle=active?'#efce8a':'#bfb897';ctx.font='700 15px sans-serif';ctx.textAlign='center';ctx.fillText((level.gateLabels?level.gateLabels:['FUSSWEG','DORFWEG LINKS','DORFWEG RECHTS','KIRCHWEG'])[i],p.x,p.y-30);if(!globalThis.Style2Markers?.drawGate(ctx,p,level.paths[i]?.[1]||campaign.center,active)){ctx.strokeStyle=active?'#efce8a':'#bfb89755';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,35,0,7);ctx.stroke();}return;}ctx.strokeStyle=active?'#f0b873cc':'#bda66c55';ctx.lineWidth=active?4:2;ctx.beginPath();ctx.arc(p.x,p.y,54+(active?Math.sin(time*4)*5:0),0,Math.PI*2);ctx.stroke();ctx.fillStyle=active?'#f0c982':'#b9aa7a';ctx.font='700 13px sans-serif';ctx.textAlign='center';ctx.fillText(game.level===1?`TOR ${i+1}`:'EINGANG',p.x,p.y+72);if(active){ctx.strokeStyle='#d6886388';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,48+Math.sin(time*4)*4,0,Math.PI*2);ctx.stroke();}if(globalThis.DenkmalArt?.draw(ctx,'gate',p.x,p.y,116)){ctx.fillStyle='#d7c8a1';ctx.textAlign='center';ctx.font='600 16px sans-serif';ctx.fillText(game.level===1?['NORDTOR','OSTTOR','SÜDTOR','WESTTOR'][i]:'MAZE-EINGANG',p.x,p.y-115);return;}ctx.fillStyle='#171719';ctx.strokeStyle='#cf8d52';ctx.lineWidth=5;ctx.fillRect(p.x-38,p.y-38,76,76);ctx.strokeRect(p.x-38,p.y-38,76,76);ctx.fillStyle='#a64b2b';ctx.fillRect(p.x-23,p.y-29,46,58);ctx.fillStyle='#ffe0a1';ctx.textAlign='center';ctx.font='bold 15px sans-serif';ctx.fillText(game.level===1?['NORDTOR','OSTTOR','SÜDTOR','WESTTOR'][i]:'MAZE-EINGANG',p.x,p.y-52);});
+    const spawnIndex=nextWaveSpawnIndex();
+    level.gates.forEach((p,i)=>{if(!visible(p))return;const gates=campaign.getWaveGates(game.level,game.wave,game.mode),active=game.intermission<=0&&game.waveSpawned<game.waveTotal&&i===gates[spawnIndex%gates.length]&&!(level.airGate&&enemySpecs[enemyTypeForSpawn(game.wave,spawnIndex)]?.flying);if(game.level===3||game.level===4||game.level===5||game.level===6||game.level===7||game.level===8){ctx.fillStyle=active?'#efce8a':'#bfb897';ctx.font='700 15px sans-serif';ctx.textAlign='center';ctx.fillText((level.gateLabels?level.gateLabels:['FUSSWEG','DORFWEG LINKS','DORFWEG RECHTS','KIRCHWEG'])[i],p.x,p.y-30);if(!globalThis.Style2Markers?.drawGate(ctx,p,level.paths[i]?.[1]||campaign.center,active)){ctx.strokeStyle=active?'#efce8a':'#bfb89755';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,35,0,7);ctx.stroke();}return;}ctx.strokeStyle=active?'#f0b873cc':'#bda66c55';ctx.lineWidth=active?4:2;ctx.beginPath();ctx.arc(p.x,p.y,54+(active?Math.sin(time*4)*5:0),0,Math.PI*2);ctx.stroke();ctx.fillStyle=active?'#f0c982':'#b9aa7a';ctx.font='700 13px sans-serif';ctx.textAlign='center';ctx.fillText(game.level===1?`TOR ${i+1}`:'EINGANG',p.x,p.y+72);if(active){ctx.strokeStyle='#d6886388';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,48+Math.sin(time*4)*4,0,Math.PI*2);ctx.stroke();}if(globalThis.DenkmalArt?.draw(ctx,'gate',p.x,p.y,116)){ctx.fillStyle='#d7c8a1';ctx.textAlign='center';ctx.font='600 16px sans-serif';ctx.fillText(game.level===1?['NORDTOR','OSTTOR','SÜDTOR','WESTTOR'][i]:'MAZE-EINGANG',p.x,p.y-115);return;}ctx.fillStyle='#171719';ctx.strokeStyle='#cf8d52';ctx.lineWidth=5;ctx.fillRect(p.x-38,p.y-38,76,76);ctx.strokeRect(p.x-38,p.y-38,76,76);ctx.fillStyle='#a64b2b';ctx.fillRect(p.x-23,p.y-29,46,58);ctx.fillStyle='#ffe0a1';ctx.textAlign='center';ctx.font='bold 15px sans-serif';ctx.fillText(game.level===1?['NORDTOR','OSTTOR','SÜDTOR','WESTTOR'][i]:'MAZE-EINGANG',p.x,p.y-52);});
     ctx.restore();
   }
   // Hot path (once per actor per frame): no save()/restore() state-stack churn —
@@ -1204,7 +1208,8 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(!game||state!=='playing')return [];
     const out=[],level=campaign.levels[game.level];
     if(game.intermission<=0&&game.waveSpawned<game.waveTotal){
-      const activeGates=inPortal()?[[2],[1,3],[1,2,3]][portalRun.section-1]:game.mode==='campaign-pilot'?(game.wave<=2?[2]:game.wave<=5?[1,3]:[0,1,2,3]):campaign.getWaveGates(game.level,game.wave,game.mode),gateIndex=activeGates[game.waveSpawned%activeGates.length],air=level.airGate&&enemySpecs[enemyTypeForSpawn(game.wave,game.waveSpawned)]?.flying,gate=air?level.airGate:level.gates[gateIndex];
+      const spawnIndex=nextWaveSpawnIndex();
+      const activeGates=inPortal()?[[2],[1,3],[1,2,3]][portalRun.section-1]:game.mode==='campaign-pilot'?(game.wave<=2?[2]:game.wave<=5?[1,3]:[0,1,2,3]):campaign.getWaveGates(game.level,game.wave,game.mode),gateIndex=activeGates[spawnIndex%activeGates.length],air=level.airGate&&enemySpecs[enemyTypeForSpawn(game.wave,spawnIndex)]?.flying,gate=air?level.airGate:level.gates[gateIndex];
       if(!visible(gate,70))out.push({kind:'gate',label:air?'LUFTZULAUF':game.level===1?`TOR ${gateIndex+1}`:'EINGANG',x:gate.x,y:gate.y});
     }
     const boss=game.enemies.find(e=>isBoss(e)&&!e.dead);
@@ -1648,6 +1653,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
         const before=game.waveSpawned;
         spawnEnemy(game.level===3?'uprooted':'boss');
         if(game.waveSpawned===before)return false;
+        game.developerBossesThisWave++;
         game.waveTotal++;break;
       }
       case 'jump':{
@@ -1656,7 +1662,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
         game.wave=first+local-1;
         game.enemies.length=0;game.bullets.length=0;game.loot.length=0;
         game.deathFx.length=0;game.particles.length=0;game.damageTexts.length=0;
-        game.waveSpawned=0;game.waveKilled=0;game.waveTotal=waveSize(game.wave);
+        game.waveSpawned=0;game.developerBossesThisWave=0;game.waveKilled=0;game.waveTotal=waveSize(game.wave);
         game.spawnTimer=1.2;game.intermission=5;break;
       }
       default:return false;

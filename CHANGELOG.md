@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- „Boss erzeugen“ im Entwicklermodus fügt einen zusätzlichen Boss hinzu. Alle geplanten Gegner der Welle erscheinen, und das Spiel läuft nach dem letzten Spawn weiter.
 - Heven: Die seitlichen Mauern zeigen dunkleres, unregelmäßiges Steinmauerwerk nach der Fotoansicht.
 - Der Audiopuffer gibt bei Speicherknappheit fertige Effekte und ausgeblendete Musikspuren zur Bereinigung frei.
 - Acht Musik- und Atmosphärenschleifen führen gehaltene Töne und Hall über das Dateiende fort.
