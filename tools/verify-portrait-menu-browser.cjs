@@ -60,6 +60,20 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
         });
         await page.screenshot({path:path.join(output,`portrait-${width}.png`),animations:'disabled'});
       }
+      const journalToggle=page.locator('[data-menu-journal]');
+      const chronicle=page.locator('#portraitChronicle');
+      await journalToggle.tap();
+      await chronicle.waitFor({state:'visible'});
+      assert.equal(await journalToggle.getAttribute('aria-current'),'page');
+      assert.equal(await page.locator('#characterScreen').isVisible(),false);
+      assert.equal(await chronicle.locator('.chronicle-entry').count(),8);
+      assert.equal(await chronicle.locator('[data-state="locked"]').count(),7);
+      assert.equal(await chronicle.locator('.chronicle-featured h3').innerText(),'Einleitung');
+      assert.equal(await chronicle.locator('progress').getAttribute('value'),'0');
+      if(output)await page.screenshot({path:path.join(output,`chronicle-${width}.png`),animations:'disabled'});
+      await page.locator('[data-menu-target="menuCampaignBtn"]').tap();
+      await map.waitFor({state:'visible'});
+      assert.equal(await journalToggle.getAttribute('aria-current'),null);
       await page.locator('#portraitMenuOptions').tap();
       await page.locator('#menuSoundBtn').waitFor({state:'visible'});
       await page.locator('#menuBackBtn').tap();
@@ -77,13 +91,31 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       await page.waitForFunction(()=>['story','levelintro','playing'].includes(DenkmalTestHooks.getState()),null,{timeout:20000});
       assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().level),1);
       assert.deepEqual(errors,[]);assert.deepEqual(assetFailures,[]);
-      console.log(`PASS Android portrait ${width} × ${height}: landing, 8 chapters, 7 locked, options, inventory, gallery and level start`);
+      console.log(`PASS Android portrait ${width} × ${height}: landing, 8 chapters, 7 locked, chronicle, options, inventory, gallery and level start`);
       await context.close();
     }
+    const saved=await browser.newPage({...devices['Pixel 5'],viewport:{width:360,height:800}});
+    await saved.addInitScript(()=>{
+      localStorage.setItem('denkmal-level2-unlocked-v1','true');
+      localStorage.setItem('td2-developer-mode-v2','enabled');
+    });
+    await saved.goto(local,{waitUntil:'domcontentloaded'});await ready(saved);
+    assert.equal(await saved.locator('#level8Btn').isEnabled(),true,'developer map access is temporary');
+    await saved.locator('[data-menu-journal]').tap();
+    const savedBook=saved.locator('#portraitChronicle');
+    assert.equal(await savedBook.locator('.chronicle-entry[data-state="complete"]').count(),1);
+    assert.equal(await savedBook.locator('.chronicle-entry[data-state="open"] h3').innerText(),'Labyrinth');
+    assert.equal(await savedBook.locator('.chronicle-entry[data-state="locked"]').count(),6);
+    assert.equal(await savedBook.locator('progress').getAttribute('value'),'1');
+    await saved.close();
+    console.log('PASS saved campaign progress is separate from developer map access');
     const desktop=await browser.newPage({viewport:{width:1280,height:800}});
     await desktop.goto(local,{waitUntil:'domcontentloaded'});await ready(desktop);
     assert.equal(await desktop.locator('#startScreen.td2-portrait-menu').count(),0);
     assert.equal(await desktop.locator('#menuCampaignBtn').isVisible(),true);
+    await desktop.locator('[data-menu-journal]').click();
+    await desktop.locator('#characterScreen:not(.hidden) #journalPanel:not(.hidden)').waitFor({state:'visible'});
+    assert.equal(await desktop.locator('#portraitChronicle').isVisible(),false);
     console.log('PASS desktop keeps its existing landing');
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>server.close());

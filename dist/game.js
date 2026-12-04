@@ -337,6 +337,14 @@
     if(!developerMode&&style2Preview&&!campaign.level6Completed){const label=$('level7Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
     setMapStatus('level8Btn',campaign.level7Completed||campaign.level8Completed||style2Preview,campaign.level8Completed);
     if(!developerMode&&style2Preview&&!campaign.level7Completed){const label=$('level8Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
+    // The Chronik shows saved progress, not temporary developer/preview access.
+    const completed=[campaign.unlocked,lootModel.profile.level3,lootModel.profile.kirchendeCompleted,
+      campaign.level4Completed,campaign.level5Completed,campaign.level6Completed,campaign.level7Completed,campaign.level8Completed];
+    completed.forEach((done,i)=>{
+      const progress=$(i===0?'startBtn':`level${i+1}Btn`)?.dataset;
+      const next=done?'complete':i===0||completed[i-1]?'open':'locked';
+      if(progress&&progress.campaignProgress!==next)progress.campaignProgress=next;
+    });
     setMapStatus('endless5Btn',campaign.level5Completed);
     setMapStatus('endless6Btn',campaign.level6Completed);
     setMapStatus('endless7Btn',campaign.level7Completed);
@@ -1527,12 +1535,14 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   function showMenuPanel(panel,moveFocus=true){
     if(state!=='start')return;
     const previous=menuPanel;
-    menuPanel=panel in menuEntries?panel:'home';
+    const chronicle=$('portraitChronicle');
+    menuPanel=panel==='chronicle'&&chronicle&&ui.start.classList.contains('td2-portrait-menu')?panel:panel in menuEntries?panel:'home';
     ui.start.dataset.menuPanel=menuPanel;
     $('menuHomeActions').hidden=menuPanel!=='home';
     $('menuBackBtn').hidden=menuPanel==='home';
     for(const [name,id] of Object.entries({campaign:'campaignMenu',arcade:'endlessMenu',hero:'heroMenu',options:'optionsMenu'}))$(id).hidden=menuPanel!==name;
-    if(moveFocus)(menuPanel==='home'?$(menuEntries[previous]||'menuCampaignBtn'):$('menuBackBtn')).focus();
+    if(chronicle)chronicle.hidden=menuPanel!=='chronicle';
+    if(moveFocus)(menuPanel==='chronicle'?$('portraitChronicleTitle'):menuPanel==='home'?$(menuEntries[previous]||'menuCampaignBtn'):$('menuBackBtn')).focus();
   }
   function chooseCharacter(character){
     if(state!=='start'&&!(state==='inventory'&&inventoryReturn==='start'))return;
@@ -1675,7 +1685,8 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     return true;
   }
   for(const [panel,id] of Object.entries(menuEntries))$(id).onclick=()=>showMenuPanel(panel);
-  $('menuBackBtn').onclick=()=>showMenuPanel(menuPanel==='arcade'?'campaign':'home');
+  ui.start.addEventListener('td2:open-chronicle',()=>showMenuPanel('chronicle'));
+  $('menuBackBtn').onclick=()=>showMenuPanel(menuPanel==='arcade'||menuPanel==='chronicle'?'campaign':'home');
   $('chooseMarcel').onclick=()=>chooseCharacter('marcel');$('chooseKim').onclick=()=>chooseCharacter('kim');
   chooseCharacter(selectedCharacter);showMenuPanel('home',false);
   $('menuDeveloperBtn').onclick=toggleDeveloperMode;developerLabel();

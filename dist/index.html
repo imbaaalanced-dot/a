@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="audio-options.css?v=audio-095" />
   <link rel="stylesheet" href="menu-v4.css?v=menu-v4a1" />
   <link rel="stylesheet" href="visual-polish.css?v=visual-polish-20261202" />
-  <link rel="stylesheet" href="menu-portrait.css?v=portrait-art-20261204" />
+  <link rel="stylesheet" href="menu-portrait.css?v=portrait-chronik-20261204" />
 </head>
 <body>
   <div id="td2Loading" role="status" aria-live="polite" aria-label="Spielgrafiken werden geladen"><img id="td2LoadArt" class="td2-load-image" data-td2-asset="assets/loading/kim-marcel-loading-v8.webp" alt="" /><div class="td2-load-panel"><h2 class="td2-load-fallback-title">DENKMAL TD</h2><div id="td2LoadTrack" class="td2-load-track" role="progressbar" aria-label="Ladefortschritt der Startgrafiken" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="td2LoadBar"></div></div><div class="td2-load-caption"><span id="td2LoadStatus">Spielgrafiken werden geladen …</span><strong id="td2LoadPercent">0%</strong></div><small id="td2LoadVersion" class="td2-load-version"></small></div></div>
@@ -196,6 +196,14 @@
               </div>
             </section>
           </div>
+          <section id="portraitChronicle" hidden aria-labelledby="portraitChronicleTitle">
+            <h2 id="portraitChronicleTitle" tabindex="-1"><img src="assets/menu/portrait-v095/icon-chronicle.webp" width="38" height="38" alt=""/>Denkmal-Chronik</h2>
+            <div class="chronicle-book">
+              <p id="portraitChronicleProgress"></p>
+              <progress id="portraitChronicleMeter" aria-labelledby="portraitChronicleProgress" max="8" value="0"></progress>
+              <ol id="portraitChronicleEntries"></ol>
+            </div>
+          </section>
           <section id="heroMenu" class="menu-section" hidden aria-labelledby="heroMenuTitle">
             <h2 id="heroMenuTitle">Helden &amp; Ausrüstung</h2>
           <div class="hero-choice" role="group" aria-label="Spielfigur wählen">
@@ -243,7 +251,7 @@
         <nav class="v095-bottom-nav" aria-label="Menü-Schnellnavigation">
           <button type="button" data-menu-target="menuCampaignBtn"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3z M9 2v17 M15 5v17"/><path d="m5 13 3-3 3 4 4-5 4 2" stroke-width="1.2"/></svg></span>Karte</button>
           <button type="button" data-menu-target="collectionBtn"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 6h10l3 5 1 8-3 2H6l-3-2 1-8z M9 6 7 2h10l-2 4 M3.5 13h17 M10 13v4h4v-4"/></svg></span>Inventar</button>
-          <button type="button" data-menu-target="menuHeroBtn" data-menu-journal><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5C9 2 5 2 2 4v15c4-2 7-1 10 2 3-3 6-4 10-2V4c-3-2-7-2-10 1z M12 5v16 M5 7l4 1 M5 11l4 1 M15 8l4-1 M15 12l4-1"/></svg></span>Chronik</button>
+          <button type="button" data-menu-target="menuHeroBtn" data-menu-journal aria-controls="portraitChronicle"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5C9 2 5 2 2 4v15c4-2 7-1 10 2 3-3 6-4 10-2V4c-3-2-7-2-10 1z M12 5v16 M5 7l4 1 M5 11l4 1 M15 8l4-1 M15 12l4-1"/></svg></span>Chronik</button>
           <button type="button" data-menu-target="menuCharacterBtn"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21v-4c0-3 3-5 6-5s6 2 6 5v4z M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M16 12c3 0 5 2 5 5v4h-3 M15 3a4 4 0 0 1 0 8"/></svg></span>Helden</button>
           <button type="button" data-menu-target="menuOptionsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3-1-2 4 3 2v3l-2 2 2 4 3-1 3 1 1 3 4-1 1-3 3-1 3 1 1-4-3-2v-3l2-2-2-4-3 1-3-1-1-3z"/></svg>Optionen</button>
           <a class="portrait-ansturm" href="ansturm/" aria-label="Ansturm: eigenständiges Projekt"><span aria-hidden="true"></span>Ansturm</a>
@@ -410,9 +418,9 @@
   <script src="tower-art-v5.js?v=visual-polish-20261202"></script>
   <script src="barracks.js?v=audio2-militia-20261202"></script>
   <script src="level-intro.js?v=levelintro2"></script>
-  <script src="game.js?v=heven-integrated-20261203"></script>
+  <script src="game.js?v=portrait-chronik-20261204"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
-  <script src="menu-portrait.js?v=portrait-art-20261204"></script>
+  <script src="menu-portrait.js?v=portrait-chronik-20261204"></script>
   <script src="level-gallery.js?v=v095-map-status-dock-20261204"></script>
 <script id="td2-v095-navigation">
 document.querySelector('.v095-bottom-nav').addEventListener('click',function(event){
@@ -420,7 +428,9 @@ document.querySelector('.v095-bottom-nav').addEventListener('click',function(eve
   if(!button)return;
   const target=document.getElementById(button.dataset.menuTarget);
   if(!target||target.disabled)return;
-  if(button.hasAttribute('data-menu-journal')){
+  if(button.hasAttribute('data-menu-journal')&&button.closest('.td2-portrait-menu')){
+    button.dispatchEvent(new CustomEvent('td2:open-chronicle',{bubbles:true}));
+  }else if(button.hasAttribute('data-menu-journal')){
     document.getElementById('menuCharacterBtn').click();
     target.click();
     document.getElementById('journalTab').click();

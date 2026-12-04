@@ -20,6 +20,12 @@ jobs:
         run: node tests/game.test.cjs
       - name: Chapter transfer and persisted-state regressions
         run: node --test tests/chapter-transfer.test.cjs tests/persisted-state.test.cjs
+      - name: Campaign map, Heven and cache regression checks
+        run: |
+          node --test tests/campaign-navigation.test.cjs tests/level-gallery.test.cjs
+          node tests/heven-courtyard.test.cjs
+          node tests/cache-busting.test.cjs
+          node tests/version-menu.test.cjs
 
   mobile:
     name: Mobile baseline

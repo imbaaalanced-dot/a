@@ -24,3 +24,7 @@ percentages from the mockup are presented as actual game data.
   label. The isolated v0.95 preview remains clearly marked as a preview.
 - Chromium QA: `node tools/verify-portrait-menu-browser.cjs`. Physical Android
   visual and performance reviews are distinct from browser emulation.
+
+### Denkmal-Chronik
+- Eigenständige Android-Menüseite mit illustriertem Pergament, Kapitelliste, hervorgehobener Erinnerung und echtem Kampagnenfortschritt (`abgeschlossene Kapitel / 8`). Test- und Dev-Zugriff gelten nicht als Fortschritt. Der vorhandene Helden-Dialog bleibt separat.
+- Das Pergament wurde als leere, frontale Buchseite generiert (1024×1536), unverändert als Original aufbewahrt und für die Auslieferung als lokales 560×840-WebP exportiert. Kapitelillustrationen werden aus der bestehenden Kartengalerie wiederverwendet; kein CDN und keine neue Speicherung.
