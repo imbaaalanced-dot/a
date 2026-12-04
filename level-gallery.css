@@ -94,3 +94,63 @@
 #startScreen .v095-bottom-nav button span{font-size:23px;line-height:1}
 #startScreen .v095-bottom-nav button:focus-visible{outline:2px solid #f7d58b;outline-offset:-3px}
 #startScreen[data-menu-panel="campaign"] .v095-bottom-nav [data-menu-target="menuCampaignBtn"],#startScreen[data-menu-panel="hero"] .v095-bottom-nav [data-menu-target="menuCharacterBtn"]{background:linear-gradient(#73542b,#302819);border-color:#f0c77c}
+
+/* v0.95 artwork-first map: reuse local gallery previews; no new asset requests for locked chapters. */
+#startScreen:not(.td2-portrait-menu) #campaignMenu .level-gallery.world-map .map-card .level-gallery-visual img{
+  display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;
+}
+#startScreen:not(.td2-portrait-menu) #campaignMenu .level-gallery.world-map .map-card[aria-expanded="true"] .level-gallery-visual{
+  border-color:#ffe8a6;box-shadow:0 0 0 2px #8f5a1f,0 0 0 4px #f4c66b,0 0 18px #f3ac40b0;
+}
+#startScreen:not(.td2-portrait-menu) #campaignMenu .level-gallery.world-map .map-card[aria-expanded="true"] .level-gallery-title{
+  border-color:#ffe8a6;background:linear-gradient(#745027,#2e241a);color:#fff0c8;
+}
+#startScreen:not(.td2-portrait-menu) #campaignMenu .world-map:not([hidden]) ~ .world-map-detail:not([hidden]){
+  grid-template-columns:minmax(0,30%) minmax(0,1fr);
+  align-items:start;gap:6px 10px;
+  border:1px solid #b88d48;background:linear-gradient(145deg,#2c2b23,#151b19);
+}
+#startScreen:not(.td2-portrait-menu) #campaignMenu .world-map:not([hidden]) ~ .world-map-detail > img,
+#startScreen:not(.td2-portrait-menu) #campaignMenu .world-map:not([hidden]) ~ .world-map-detail > .level-detail-art-status{
+  grid-column:1;grid-row:1/5;aspect-ratio:3/4;max-height:none;align-self:stretch;
+  box-sizing:border-box;min-width:0;
+}
+#startScreen:not(.td2-portrait-menu) #campaignMenu .world-map:not([hidden]) ~ .world-map-detail > :is(h3,p:not(.level-detail-art-status),.world-map-detail-actions){
+  grid-column:2;min-width:0;overflow-wrap:anywhere;
+}
+#startScreen:not(.td2-portrait-menu) #campaignMenu .world-map:not([hidden]) ~ .world-map-detail .world-map-detail-actions{
+  grid-template-columns:1fr;
+}
+#startScreen:not(.td2-portrait-menu) #campaignMenu .world-map:not([hidden]) ~ .world-map-detail .world-map-detail-actions button:last-child{
+  order:-1;font-size:16px;box-shadow:inset 0 0 0 1px #e6c47766;
+}
+@media(max-width:360px){
+  #startScreen:not(.td2-portrait-menu) #campaignMenu .world-map:not([hidden]) ~ .world-map-detail:not([hidden]){padding:8px;gap:5px 8px}
+  #startScreen:not(.td2-portrait-menu) #campaignMenu .world-map:not([hidden]) ~ .world-map-detail h3{font-size:16px}
+}
+
+/* Regional map depth: local basemap, static atmospheric shading and truthful chapter status. */
+#startScreen:not(.td2-portrait-menu) #campaignMenu .map-card-list.level-gallery.world-map{
+  border:2px solid #ac8b50;
+  box-shadow:0 0 0 2px #30281b,inset 0 0 24px #080f0bc9,0 6px 16px #0008;
+}
+#startScreen:not(.td2-portrait-menu) #campaignMenu .world-map .map-card[data-chapter-state="completed"] .level-gallery-visual::after{
+  content:"✓";position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;
+  width:20px;height:20px;border:1px solid #f4d184;border-radius:50%;
+  color:#fff1b4;background:#344b28;font:700 13px/1 system-ui;box-shadow:0 2px 6px #0009;
+}
+#startScreen:not(.td2-portrait-menu) #campaignMenu .world-map .map-card[data-chapter-state="locked"] .level-gallery-visual::before{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at 25% 35%,#d1d6ce33,transparent 65%),radial-gradient(ellipse at 75% 65%,#c1c9c547,transparent 67%);
+}
+#startScreen:not(.td2-portrait-menu) #campaignMenu .world-map .gallery-locked .level-gallery-visual{filter:saturate(.6)}
+#startScreen:not(.td2-portrait-menu) .v095-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
+  background:linear-gradient(180deg,#302b24,#131a18);border:2px solid #9c7b43;
+  box-shadow:inset 0 0 0 1px #e6bd7833,0 -4px 14px #0009;
+}
+#startScreen:not(.td2-portrait-menu) .v095-bottom-nav button{background:linear-gradient(160deg,#493b28,#201e19 50%,#171e1a);font-size:clamp(10px,2.7vw,12px);min-height:54px}
+#startScreen:not(.td2-portrait-menu) .v095-bottom-nav button svg{width:24px;height:24px;filter:drop-shadow(0 1px 1px #000)}
+#startScreen:not(.td2-portrait-menu)[data-menu-panel="options"] .v095-bottom-nav [data-menu-target="menuOptionsBtn"]{background:linear-gradient(#73542b,#302819);border-color:#f0c77c}
+
+/* Preserve the illustrated Android dock and its separate Ansturm link. */
+#startScreen.td2-portrait-menu .v095-bottom-nav button span svg,#startScreen.td2-portrait-menu .v095-bottom-nav [data-menu-target="menuOptionsBtn"]{display:none!important}

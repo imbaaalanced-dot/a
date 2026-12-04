@@ -107,7 +107,7 @@
     path.setAttribute('vector-effect','non-scaling-stroke');
     route.append(path);list.prepend(route);
     const detail=doc.createElement('section');detail.className='world-map-detail';detail.hidden=true;
-    detail.setAttribute('aria-label','Levelvorschau');
+    detail.id='campaignLevelDetail';detail.setAttribute('aria-label','Levelvorschau');
     const picture=doc.createElement('img'),artStatus=doc.createElement('p'),heading=doc.createElement('h3'),info=doc.createElement('p'),state=doc.createElement('p');
     picture.alt='';picture.decoding='async';
     artStatus.className='level-detail-art-status';artStatus.setAttribute('role','status');
@@ -120,8 +120,9 @@
     picture.addEventListener('error',()=>{if(selected){picture.hidden=true;artStatus.hidden=false;artStatus.textContent='Vorschau nicht verfügbar · Das Level bleibt spielbar.';}});
     function updateView(){
       list.classList.toggle('world-map',worldMap);
-      list.hidden=views.hidden=note.hidden=!!selected&&!cardOnMap();
+      list.hidden=views.hidden=note.hidden=!!selected&&!worldMap;
       for(const button of buttons){
+        button.setAttribute('aria-expanded',String(button===selected));button.setAttribute('aria-controls','campaignLevelDetail');
         if(cardOnMap())button.setAttribute('aria-current',button===selected?'true':'false');
         else button.removeAttribute('aria-current');
       }
@@ -193,6 +194,7 @@
         const artCard=cardOnMap();
         button.hidden=!worldMap&&Math.floor(i/4)!==page;
         button.classList.toggle('gallery-locked',data.locked);button.classList.toggle('gallery-unlocked',!data.locked);
+        button.dataset.chapterState=data.locked?'locked':progress==='ABGESCHLOSSEN'?'completed':'available';
         button.setAttribute('aria-label',data.locked?(artCard?levelMeta[i].name:data.city)+', gesperrt':`Level ${data.id}: ${data.name}, ${data.city}, ${progress.toLowerCase()}`);
         title.textContent=data.locked?(artCard?levelMeta[i].name:data.city):data.name;
         city.textContent=data.locked?'':data.city;city.hidden=data.locked;
@@ -206,7 +208,7 @@
             visual.replaceChildren(icon);
             if(worldMap&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
           };
-          if(image&&(!worldMap||artCard)){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
+          if(image){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
             img.addEventListener('error',()=>{if(visual.dataset.image===visualKey)symbol();});img.src=artCard?'assets/menu/portrait-v095/'+image:imageUrl(image);visual.append(img);
             if(artCard&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
           }else symbol();
