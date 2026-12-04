@@ -66,7 +66,8 @@
     volumes[key] = clamp(value, 0, 1);
     mix();
     if (persist) save();
-    if (key === 'music' || key === 'ambient') syncTrack(key);
+    if (key === 'master') syncTracks();
+    else if (key === 'music' || key === 'ambient') syncTrack(key);
   }
   function mute(value, persist = true) {
     if (volumes.muted === !!value) {
