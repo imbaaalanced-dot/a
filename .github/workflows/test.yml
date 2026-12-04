@@ -18,6 +18,8 @@ jobs:
           node-version: "22"
       - name: Gameplay baseline
         run: node tests/game.test.cjs
+      - name: Chapter transfer and persisted-state regressions
+        run: node --test tests/chapter-transfer.test.cjs tests/persisted-state.test.cjs
 
   mobile:
     name: Mobile baseline
@@ -51,6 +53,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Check game startup in Chromium
         run: node tools/verify-game-cold-start-browser.cjs
+      - name: Verify chapter transfer in desktop and touch Chromium
+        run: node tools/verify-chapter-transfer-browser.cjs
       - name: Check Android portrait menu in Chromium
         run: node tools/verify-portrait-menu-browser.cjs
 
