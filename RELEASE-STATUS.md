@@ -1,22 +1,22 @@
 # Denkmal TD2 – Release-Status
 
-- **Stand:** 01.12.2026
+- **Stand:** 04.12.2026
 - **Aktuelle Version im Fahrplan:** **v0.90 – konsolidierte stabile Ausgangsversion**
-- **Status:** **NO-GO / Integrationsbranch in Prüfung**
+- **Status:** **NO-GO / Restblocker: GitLab-Parität, manuelle Vollregression, erweiterte Spielabnahme, physisches Android** (Kapiteltransfer-CI und Veröffentlichung sind seit dem 04.12.2026 erledigt)
 
 ## Aktueller Integrationsstand
 
-- Geschützter Ausgangspunkt: `main` = `3a7b3ffc17353b255363233fd45f759de2679cfe`.
-- `release/v0.90` wurde von genau diesem Stand ohne Force-Push angelegt.
-- Der dokumentierte GitLab-Fehlbestand aus !24 wird als separater Kapiteltransfer nachgezogen: Format `denkmal-td2/chapter-flags/v1`, ausschließlich `level2`, `level4`, `level5`, `level6`, `level7` und `level8`.
+- Aktueller `main` = `4aa807b2ce07a860dba0bdf56fe04795a4068911` (04.12.2026, PR #538: Versionskennung `v0.90-alpha`, Desktop-Steuerungshilfe 1–5, Taste-6-Kaserne-Alias entfernt).
+- Der Integrationsbranch `release/v0.90` existiert nicht mehr; der Kapiteltransfer wurde über normale PRs auf `main` integriert.
+- Der dokumentierte GitLab-Fehlbestand aus !24 ist als separater Kapiteltransfer umgesetzt: Format `denkmal-td2/chapter-flags/v1`, ausschließlich `level2`, `level4`, `level5`, `level6`, `level7` und `level8`.
 - Der Import ist nur über die editierbare Hauptmenü-Rüstkammer vorgesehen, bestätigungspflichtig und additiv. Vorhandene Kapitel-Freischaltungen bleiben per logischem ODER erhalten.
 - Beute, Loot-Sicherungsformate, laufende Ausrüstung und DEV-Einstellungen werden weder exportiert noch importiert oder ersetzt.
 - Ungültige/inkompatible Dateien, beschädigte oder neuere Speicherstände, Quota-/Schreibfehler und veraltete Tabs werden abgelehnt. Ein Schreibfehler verändert auch den sichtbaren Sitzungsfortschritt nicht.
-- Cache-Schlüssel für `levels.js` und `loot-ui.js` wurden angehoben. Die neuen Regressionen sind als Testdateien auf diesem Branch enthalten und lokal bestanden. Die geplanten zusätzlichen Schritte in `.github/workflows/test.yml` sind dagegen nicht remote integriert: Die Repository-Verbindung darf Workflow-Dateien ohne die erforderliche `workflow`-Berechtigung nicht verändern (HTTP 403). Die unveränderte PR-CI prüft diese neuen Kapiteltransfer-Schritte daher nicht automatisch.
+- Cache-Schlüssel für `levels.js` und `loot-ui.js` wurden angehoben. Die Kapiteltransfer-Schritte sind seit `2f3317b` (PR #529, 04.12.2026) remote in `.github/workflows/test.yml` integriert: `node --test tests/chapter-transfer.test.cjs tests/persisted-state.test.cjs` und `node tools/verify-chapter-transfer-browser.cjs` laufen in der normalen PR-CI. Der frühere 403-Blocker (fehlende `workflow`-Berechtigung) ist damit behoben.
 
-Der Branch-/PR-Bestand und jede Integrationsentscheidung stehen in [BRANCH-AUDIT.md](BRANCH-AUDIT.md). Der parallel geöffnete Draft-PR #483 bleibt eine getrennte v0.95-QA-Vorarbeit und ist nicht Bestandteil dieses Integrationsstands.
+Der Branch-/PR-Bestand und jede Integrationsentscheidung stehen in [BRANCH-AUDIT.md](BRANCH-AUDIT.md). Der frühere Draft-PR #483 (v0.95-QA-Vorarbeit) wurde als `c6f100b` gemergt. Veröffentlichter Build: `gh-pages` = `b31233e` trägt `v0.90-alpha` und den Cache-Schlüssel `tower-keys-1to5-20261204`; die Live-Seite (https://imbaaalanced-dot.github.io/a/) lädt und rendert (Prüfung 04.12.2026).
 
-## Nachweise auf dem aktuellen Integrationsstand
+## Nachweise des Kapiteltransfer-Integrationsstands (01.12.2026, historisch)
 
 | Prüfung | Ergebnis | Aussagegrenze |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ Der Branch-/PR-Bestand und jede Integrationsentscheidung stehen in [BRANCH-AUDIT
 - Im ersten Lauf auf `05a2463a` schlugen `Five-tower build shop and desktop/touch HUD` und der `browser`-Job aus `TD2 HUD 2.0 Chromium QA` bereits in ihren statischen Schritten fehl. Die exakten Workflow-Kommandos reproduzierten lokal die veralteten Assertions in `tests/touch-build.test.cjs`: Der Test verlangte noch die alten Cache-Schlüssel für `levels.js` und `loot-ui.js`.
 - Commit `8ff1e8fbd076be4a5c52475356895cabaf4ae2e7` gleicht ausschließlich diese beiden Assertions an `chapter-transfer-v090-20261201` an. Alle sechs betroffenen statischen Prüfungen bestanden danach lokal.
 - Auf diesem reparierten Codekopf sind alle 20 gemeldeten PR-Checks abgeschlossen: **19 erfolgreich, 0 fehlgeschlagen, 1 übersprungen**. Die beiden zuvor fehlgeschlagenen Jobs sind nun einschließlich ihrer Chromium-/Touch-Schritte erfolgreich (Runs `46532247215` und `46532247264`). Der übersprungene Job ist ausschließlich die manuelle `Full regression suite` und kein bestandener Test.
-- Diese vorhandene PR-CI enthält weiterhin nicht die neuen Kapiteltransfer-Schritte aus der nur lokal vorbereiteten Workflow-Erweiterung. Deren Node- und Chromium-Ergebnisse bleiben daher als lokale Nachweise gekennzeichnet.
+- Nachtrag 04.12.2026: Die Kapiteltransfer-Schritte laufen seit `2f3317b` (PR #529) in der normalen PR-CI. Dieser Abschnitt beschreibt den historischen Stand vom 01.12.2026.
 
 ## Bereits verifizierter Hauptbranch vor diesem Integrationsbranch
 
@@ -51,9 +51,9 @@ PR #478 wurde historisch trotz damals fehlgeschlagener PR-Checks und einer über
 ## Release-Blocker
 
 1. **Aktuelle GitLab-Parität fehlt.** Der historische Bericht vom 30.11.2026 ist kein aktueller Vollständigkeitsnachweis. Git-Zugriff verlangt Authentifizierung; die Projekt-API antwortet ohne Berechtigung mit 404. Ein vollständiger lesbarer Stand oder Export einschließlich Branches und MR-Refs ist erforderlich. Keine Tokens im Chat oder Repository.
-2. **Erweiterte Kapiteltransfer-CI blockiert.** Die vorhandene PR-CI für den reparierten Codekopf ist erfolgreich, führt aber die geplanten neuen Kapiteltransfer-Schritte nicht aus, solange `.github/workflows/test.yml` unverändert bleibt. Für deren Remote-Übertragung fehlt der Verbindung die `workflow`-Berechtigung (HTTP 403). Lokale Tests ersetzen die entfernte Pflicht-CI nicht.
+2. **Erweiterte Kapiteltransfer-CI – behoben am 04.12.2026.** Seit `2f3317b` (PR #529) führen die normalen PR- und Main-Workflows die Kapiteltransfer-Schritte aus (`tests/chapter-transfer.test.cjs`, `tests/persisted-state.test.cjs`, `tools/verify-chapter-transfer-browser.cjs`). Kein offener Blocker mehr.
 3. **Manuelle Vollregression ausstehend.** Der Workflow `Full regression suite` läuft nur über `workflow_dispatch`; der dokumentierte `skipped`-Zustand ist kein bestandener Test.
-4. **Veröffentlichung des neuen Stands ausstehend.** Nach einem etwaigen Merge müssen Pages-Lauf und die tatsächlich veröffentlichte HTTPS-Version geprüft werden.
+4. **Veröffentlichung – erfüllt am 04.12.2026.** Für `main` = `4aa807b` wurde der Pages-Stand `gh-pages` = `b31233e` mit der Kennung `v0.90-alpha` verifiziert; die Live-Seite lädt und rendert. Kein offener Blocker mehr für diesen Stand.
 5. **Erweiterte Spielabnahme offen.** Alle acht Level im Browser, Kampagnennavigation über den vollständigen Verlauf, Turmbau/Upgrades und Heldensteuerung in jedem relevanten Level, Live-Cloudinary/CDN und lokale Fallbacks sowie Langzeitläufe sind noch nicht vollständig für diesen Stand abgenommen.
 6. **Physisches Android mit 4 GB RAM nicht getestet.** Desktop-/Touch-Emulation und Mobile-Node-Tests werden ausdrücklich nicht als physische RAM-, FPS- oder Langzeitmessung ausgegeben.
 
