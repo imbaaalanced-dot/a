@@ -120,3 +120,16 @@ test('world map stays visible during selection and only selected chapter is expa
   f.buttons[0].click();assert.equal(f.list.hidden,true);
  }finally{f.restore();}
 });
+
+test('map shows actual completion state and never marks an unlocked chapter as won',()=>{
+ const f=fixture();try{
+  const first=f.buttons[0],second=f.buttons[1];
+  assert.equal(first.dataset.chapterState,'available');
+  assert.equal(second.dataset.chapterState,'locked');
+  first.status.textContent='ABGESCHLOSSEN';second.disabled=false;second.status.textContent='FREIGESCHALTET';f.notify();
+  assert.equal(first.dataset.chapterState,'completed');
+  assert.equal(second.dataset.chapterState,'available');
+  second.disabled=true;f.notify();
+  assert.equal(second.dataset.chapterState,'locked');
+ }finally{f.restore();}
+});

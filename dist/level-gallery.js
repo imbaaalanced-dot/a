@@ -175,6 +175,7 @@
         const data=visibleLevel(i+1,!button.disabled),progress=statusText(button);
         button.hidden=!worldMap&&Math.floor(i/4)!==page;
         button.classList.toggle('gallery-locked',data.locked);button.classList.toggle('gallery-unlocked',!data.locked);
+        button.dataset.chapterState=data.locked?'locked':progress==='ABGESCHLOSSEN'?'completed':'available';
         button.setAttribute('aria-label',data.locked?data.city+', gesperrt':`Level ${data.id}: ${data.name}, ${data.city}, ${progress.toLowerCase()}`);
         title.textContent=data.locked?data.city:data.name;
         city.textContent=data.locked?'':data.city;city.hidden=data.locked;
