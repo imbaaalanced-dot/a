@@ -201,7 +201,7 @@ test('temporary audio failures retry only after backoff; permanent failures stay
 test('a scene track recovers after a transient fault without another gesture', async () => {
   let failed = false;
   const { manager, requests, advance } = setup(url => {
-    if (url.endsWith('battle.mp3') && !failed) {
+    if (url.includes('/battle.mp3') && !failed) {
       failed = true;
       return {ok:false, status:503};
     }
@@ -243,5 +243,55 @@ test('automatic track retries are bounded, respect pause and stop on scene chang
   manager.setTrack('ambient', 'ambient/missing.mp3');
   await advance(0);
   await advance(30000);
-  assert.deepEqual(requests.slice(3), ['assets/audio/ambient/forest.mp3', 'assets/audio/ambient/missing.mp3']);
+  assert.deepEqual(requests.slice(3), ['assets/audio/ambient/forest.mp3?v=loops-20261204', 'assets/audio/ambient/missing.mp3']);
+});
+
+test('only the eight revised loops receive the new asset cache key', async () => {
+  const {manager, requests} = setup(() => ({ok:true, arrayBuffer:async () => new ArrayBuffer(4)}));
+  const files = ['music/menu', 'music/watch', 'music/battle', 'music/boss',
+    'ambient/wind', 'ambient/forest', 'ambient/church', 'ambient/village'];
+  await manager.unlock();
+  await manager.preload([...files, 'music/victory', 'music/defeat', 'ui/ui-click'].map(file => file + '.mp3'));
+  assert.deepEqual(requests.sort(), [...files.map(file => 'assets/audio/' + file + '.mp3?v=loops-20261204'),
+    'assets/audio/music/victory.mp3', 'assets/audio/music/defeat.mp3', 'assets/audio/ui/ui-click.mp3'].sort());
+});
+
+test('ending a crossfade trims the cache and retains the playing tracks', async () => {
+  const {manager, requests} = setup(() => ({ok:true, arrayBuffer:async () => new ArrayBuffer(4)}));
+  await manager.unlock();
+  const context = manager.context();
+  const budget = 24 * 1024 * 1024;
+  context.decodeAudioData = async () => ({length:budget / 32, numberOfChannels:2});
+  const createSource = context.createBufferSource.bind(context);
+  context.createBufferSource = () => {
+    const source = createSource();
+    const stop = source.stop;
+    source.stop = when => { if (when === undefined) stop(); };
+    return source;
+  };
+  for (const [bus, file] of [['ambient','ambient/forest.mp3'], ['music','music/menu.mp3'],
+      ['music','music/watch.mp3'], ['music','music/battle.mp3'], ['music','music/boss.mp3']]) {
+    manager.setTrack(bus, file);
+    await manager.preload([file]);
+    assert.ok(manager.diagnostics().trackFiles.includes(file));
+  }
+  assert.equal(manager.diagnostics().tails, 2);
+  assert.equal(manager.diagnostics().decodedBytes, budget, 'the retired tail releases its cached buffer');
+  await manager.preload(['music/boss.mp3', 'ambient/forest.mp3']);
+  assert.equal(requests.length, 5, 'playing music and ambience are reused');
+});
+
+test('a finished effect releases its buffer under cache pressure', async () => {
+  const {manager, sources} = setup(() => ({ok:true, arrayBuffer:async () => new ArrayBuffer(4)}));
+  await manager.unlock();
+  const budget = 24 * 1024 * 1024;
+  manager.context().decodeAudioData = async () => ({length:budget / 24, numberOfChannels:2});
+  for (const file of ['first', 'second', 'third', 'fourth'].map(name => 'combat/' + name + '.mp3')) {
+    await manager.preload([file]);
+    assert.ok(manager.play(file, [file]));
+  }
+  assert.ok(manager.diagnostics().decodedBytes > budget, 'temporarily pinned by active playback');
+  sources[0].onended();
+  assert.equal(manager.diagnostics().decodedBytes, budget);
+  assert.equal(manager.diagnostics().active, 3);
 });

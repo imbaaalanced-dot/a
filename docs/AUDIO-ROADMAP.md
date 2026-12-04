@@ -36,6 +36,10 @@ Laufzeitdateien liegen unter `dist/assets/audio/`. Das Spiel lädt sie bedarfsge
 
 Das Asset-Gate läuft mit `python3 tools/audit-td2-audio.py --decode`. Neue oder geänderte Dateien aktualisieren das Inventar über `--write`.
 
+Die vier Musik- und vier Atmosphärenschleifen tragen ausklingende Töne und Hall über die Dateigrenze. Menü, Bauphase, Kampf und Bossmusik nutzen einen gehaltenen Grundton am Phrasenende. `python3 tests/audio-loops.test.py` prüft die MP3s nach dem Dekodieren auf die ursprüngliche Dauer, Pegelspitzen und den Übergang zwischen den letzten und ersten 50 Millisekunden. Das Hörurteil und das Verhalten auf physischer Android-Hardware bleiben eigene Prüfpunkte.
+
+Im Chromium 156 mit Touch-Hochformat und 44,1-kHz-Audiokontext blieb der dekodierte Puffer nach einem schnellen Wechsel über Menü, Bauphase, Kampf und Boss von `cf4c6de` bei 26.107.176 Byte. Mit der Bereinigung beim Ende von Spuren und Effekten lag der Wert bei 20.462.384 Byte. Beide Messungen enthielten eine laufende Waldatmosphäre. Die Wiedergabe behielt Bossmusik und Waldatmosphäre ohne erneuten Download im Puffer.
+
 ## Nachprüfung mit aktiver Steuerung
 
 `TD2_BALANCE_SEEDS=23 node tools/verify-campaign-balance.cjs` spielt acht Kapitel mit drei Turmaufstellungen pro Karte durch. Die Simulation nutzt Joystickbewegung, Ausweichen, Seelenruf, die regulären Startressourcen und verdiente Essenz. Die Karte wird zu Beginn im isolierten Test geladen. Der taktische Algorithmus wählt Bauplätze und klickt auf einen der drei tatsächlich angebotenen Perks. Die Ergebnisse sind reproduzierbare Vergleiche für diese Aufstellungen.

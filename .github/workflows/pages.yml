@@ -23,6 +23,8 @@ jobs:
           node-version: "22"
       - name: Gameplay baseline
         run: node tests/game.test.cjs
+      - name: Tester and preview version metadata
+        run: node tests/version-menu.test.cjs
 
   mobile:
     name: Mobile baseline
@@ -70,6 +72,9 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Publish main tester at root
         if: github.ref_name == 'main'
@@ -83,6 +88,7 @@ jobs:
           # Every historical or future preview directory must survive this main publish.
           find /tmp/denkmal-gh-pages -mindepth 1 -maxdepth 1 ! -name .git \( -type f -o -type l -o -name assets -o -name ansturm \) -exec rm -rf {} +
           cp -R dist/. /tmp/denkmal-gh-pages/
+          node tools/stamp-build-metadata.cjs /tmp/denkmal-gh-pages/index.html
           touch /tmp/denkmal-gh-pages/.nojekyll
           cd /tmp/denkmal-gh-pages
           git add -A

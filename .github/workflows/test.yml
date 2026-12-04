@@ -55,6 +55,8 @@ jobs:
         run: node tools/verify-game-cold-start-browser.cjs
       - name: Verify chapter transfer in desktop and touch Chromium
         run: node tools/verify-chapter-transfer-browser.cjs
+      - name: Check Android portrait menu in Chromium
+        run: node tools/verify-portrait-menu-browser.cjs
 
   full-regression:
     name: Full regression suite

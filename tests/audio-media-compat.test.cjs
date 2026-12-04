@@ -18,6 +18,7 @@ function fixture(search, activation) {
   const base = {
     settings:() => ({ ...values }),
     hasSavedMix:() => true,
+    fileUrl:file => 'assets/audio/' + file + (file === 'music/menu.mp3' ? '?v=test-loop' : ''),
     mute(value) { values.muted = !!value; },
     setVolume(key,value) { values[key] = value; }
   };
@@ -41,7 +42,7 @@ test('compatibility mode uses local media only after interaction and honors mute
   audio.unlock();
   await new Promise(setImmediate);
   const [music] = elements;
-  assert.equal(music.src, 'assets/audio/music/menu.mp3');
+  assert.equal(music.src, 'assets/audio/music/menu.mp3?v=test-loop');
   assert.equal(music.paused, false);
   assert.equal(audio.context(), undefined);
   audio.setVolume('music', .25);
@@ -72,7 +73,7 @@ test('touch before browser activation waits for the subsequent click', () => {
   assert.equal(elements.length, 0);
   activation.isActive = true;
   audio.unlock();
-  assert.equal(elements[0].src, 'assets/audio/music/menu.mp3');
+  assert.equal(elements[0].src, 'assets/audio/music/menu.mp3?v=test-loop');
 });
 
 test('compatibility mode caps concurrent effects and releases old tracks', () => {

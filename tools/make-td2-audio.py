@@ -13,14 +13,18 @@ RATE = 24000
 
 
 class Sound:
-    def __init__(self, duration, name):
+    def __init__(self, duration, name, loop=False):
         self.data = np.zeros(round(RATE * duration))
+        self.loop = loop
         self.rng = np.random.default_rng(int.from_bytes(hashlib.sha256(name.encode()).digest()[:8]))
 
     def layer(self, at, duration, volume, frequencies=(150,), noise=None, attack=.006,
               decay=4, bend=0, ratios=(1, 2.01, 3.17), weights=(1, .32, .12)):
         start = round(at * RATE)
-        size = min(round(duration * RATE), len(self.data) - start)
+        remaining = len(self.data) - start
+        if remaining <= 0:
+            return
+        size = min(round(duration * RATE), len(self.data) if self.loop else remaining)
         if size <= 0:
             return
         t = np.arange(size) / RATE
@@ -33,7 +37,11 @@ class Sound:
             phase = 2 * np.pi * frequency * (t + .5 * bend * t * t / duration)
             for ratio, weight in zip(ratios, weights):
                 signal += weight * np.sin(phase * ratio + self.rng.uniform(-np.pi, np.pi)) * np.exp(-ratio * t / duration)
-        self.data[start:start+size] += volume * envelope * signal
+        layer = volume * envelope * signal
+        before_end = min(remaining, size)
+        self.data[start:start+before_end] += layer[:before_end]
+        if self.loop and size > remaining:
+            self.data[:size-remaining] += layer[remaining:]
 
     def write(self, name, stereo=False, peak=.64):
         dry = self.data
@@ -42,12 +50,16 @@ class Sound:
             mix = dry.copy()
             for delay, gain in zip(delays, (.17, .11, .073)):
                 offset = round(delay * RATE)
-                mix[offset:] += dry[:-offset] * gain
+                if self.loop:
+                    mix += np.roll(dry, offset) * gain
+                else:
+                    mix[offset:] += dry[:-offset] * gain
             channels.append(mix)
         pcm = np.stack(channels, axis=1)
-        fade = min(round(RATE * .045), len(pcm) // 2)
-        pcm[:fade] *= np.linspace(0, 1, fade)[:, None] ** .5
-        pcm[-fade:] *= np.linspace(1, 0, fade)[:, None]
+        if not self.loop:
+            fade = min(round(RATE * .045), len(pcm) // 2)
+            pcm[:fade] *= np.linspace(0, 1, fade)[:, None] ** .5
+            pcm[-fade:] *= np.linspace(1, 0, fade)[:, None]
         pcm *= peak / max(.001, np.max(np.abs(pcm)))
         target = ROOT / (name + ".mp3")
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -209,7 +221,7 @@ def music():
     }
     for cue, (duration, beat, notes) in scores.items():
         name = "music/" + cue
-        sound = Sound(duration, name)
+        sound = Sound(duration, name, loop=cue not in {"victory", "defeat"})
         combat = cue in {"battle", "boss"}
         for n in range(round(duration / beat)):
             root = notes[n % len(notes)]
@@ -223,6 +235,10 @@ def music():
                             attack=.006, decay=5.1, bend=-.24)
             if combat and n % 4 == 3:
                 sound.layer(n * beat, .35, .39, (), (390, 3200), decay=5)
+        if sound.loop:
+            # A sustained tonic carries the end of the phrase into the next downbeat.
+            sound.layer(duration - .95, 2.1, .48 if combat else .312, (notes[0] * .5,),
+                        attack=.24, decay=.55, ratios=(1, 2, 3), weights=(1, .2, .08))
         sound.write(name, stereo=True, peak=.56)
 
 
@@ -231,7 +247,7 @@ def ambient():
                         ("church", (130, 1700)), ("village", (210, 1920))):
         duration = 14
         name = "ambient/" + scene
-        sound = Sound(duration, name)
+        sound = Sound(duration, name, loop=True)
         for i in range(7):
             sound.layer(2 * i, 4.2, .60 if scene in {"wind", "forest"} else .45, (), band,
                         attack=.85, decay=1.6)
