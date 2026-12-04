@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- AGENTS.md: Regeln gelockert (Erweiterung der Freigabe vom 04.12.2026) – keine Freigaben, Bestätigungen oder Rückfragen mehr; eigenständiges Aufräumen gemergter Branches und PRs sowie begründete Schwerpunktumstellungen erlaubt; technische Grenzen (CI-Pflichtchecks, Branch-Schutz, Datenintegrität, P0/P1-Blocker) bleiben bestehen.
 - Nach dem Anheben des gespeicherten Masterpegels von 0 starten Musik und Level-Atmosphäre sofort wieder.
 - Heven: Die seitlichen Mauern zeigen dunkleres, unregelmäßiges Steinmauerwerk nach der Fotoansicht.
 - Der Audiopuffer gibt bei Speicherknappheit fertige Effekte und ausgeblendete Musikspuren zur Bereinigung frei.
