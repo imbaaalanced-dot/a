@@ -193,7 +193,8 @@ function simulate(level, name, seed) {
       assert.equal(perks.length,3,'all three offered perks rendered');
       const names = [monument.hp < monument.maxHp * .75 ? 'Steinmetzsegen' : 'Runenmeister',
         'Kraft des Stabes','Eiserner Eid','Festungsplan','Runenmeister','Marschtritt','Steinmetzsegen'];
-      names.map(title => perks.find(perk => perk.name === title)).find(Boolean).select();
+      const choice = names.map(title => perks.find(perk => perk.name === title)).find(Boolean) || perks[0];
+      choice.select();
       continue;
     }
     assert.equal(playing,'playing');

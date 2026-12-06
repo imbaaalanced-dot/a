@@ -54,7 +54,7 @@ for(let w=141;w<=160;w++){
 assert.equal(t.state,'levelcomplete','wave 160 completes level 8');
 assert.equal(t.game.wave,160);
 assert.match(element('levelCompleteInfo').textContent,/Kampagne abgeschlossen/);
-element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'perk');t.selectPerk({name:'Test',apply(){}});assert.equal(t.game.wave,33,'continued Heven endless retains legacy numbering');
+element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'playing');assert.equal(t.game.wave,33,'continued Heven endless retains legacy numbering');
 assert.equal(sandbox.DenkmalLevels.levels[8].slots.length,17,'continuing retains the built map');
 t.startGame(8,'endless');assert.equal(sandbox.DenkmalLevels.levels[8].slots.length,13,'fresh endless restores legacy pads');
 // Boss wave renders without throwing.

@@ -129,10 +129,10 @@ expect(['enemyDie','bossLoot'],'Boss-Kill mit Beute-Anspruch');
 
 // Wellenabschluss -> Perk-Screen; Levelabschluss -> Sieg-Fanfare.
 t.startGame(1);saga.continueStory();
-t.game.loot=[{},{}];t.endWave();
+t.game.heroProgress.xp=18;t.game.loot=[{},{}];t.endWave();
 assert.equal(t.state,'perk');
 expect(['gameStart','waveCleared'],'Wellenabschluss');
-t.selectPerk({name:'Test',apply(){}});
+t.selectPerk(t.getPerks()[0]);
 assert.equal(t.state,'playing');
 expect([],'Perk-Wahl bleibt still');
 t.game.wave=5;t.endWave();
