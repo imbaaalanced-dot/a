@@ -1,8 +1,8 @@
 # Denkmal TD2 – Release-Status
 
-- **Stand:** 04.12.2026
+- **Stand:** 06.12.2026
 - **Aktuelle Version im Fahrplan:** **v0.90 – konsolidierte stabile Ausgangsversion**
-- **Status:** **NO-GO / Restblocker: GitLab-Parität, manuelle Vollregression, erweiterte Spielabnahme, physisches Android** (Kapiteltransfer-CI und Veröffentlichung sind seit dem 04.12.2026 erledigt)
+- **Status:** **NO-GO / Restblocker: GitLab-Parität, erweiterte Spielabnahme, physisches Android** (Vollregression am 06.12.2026 bestanden)
 
 ## Aktueller Integrationsstand
 
@@ -52,7 +52,7 @@ PR #478 wurde historisch trotz damals fehlgeschlagener PR-Checks und einer über
 
 1. **Aktuelle GitLab-Parität fehlt.** Der historische Bericht vom 30.11.2026 ist kein aktueller Vollständigkeitsnachweis. Git-Zugriff verlangt Authentifizierung; die Projekt-API antwortet ohne Berechtigung mit 404. Ein vollständiger lesbarer Stand oder Export einschließlich Branches und MR-Refs ist erforderlich. Keine Tokens im Chat oder Repository.
 2. **Erweiterte Kapiteltransfer-CI – behoben am 04.12.2026.** Seit `2f3317b` (PR #529) führen die normalen PR- und Main-Workflows die Kapiteltransfer-Schritte aus (`tests/chapter-transfer.test.cjs`, `tests/persisted-state.test.cjs`, `tools/verify-chapter-transfer-browser.cjs`). Kein offener Blocker mehr.
-3. **Manuelle Vollregression ausstehend.** Der Workflow `Full regression suite` läuft nur über `workflow_dispatch`; der dokumentierte `skipped`-Zustand ist kein bestandener Test.
+3. **Vollregression – bestanden am 06.12.2026.** Der manuell gestartete Workflow auf `main` bei `4e43374` bestand in allen fünf Jobs, einschließlich `Full regression suite` und `Browser startup`. [GitHub Actions](https://github.com/imbaaalanced-dot/a/actions/runs/47706942667)
 4. **Veröffentlichung – erfüllt am 04.12.2026.** Für `main` = `4aa807b` wurde der Pages-Stand `gh-pages` = `b31233e` mit der Kennung `v0.90-alpha` verifiziert; die Live-Seite lädt und rendert. Kein offener Blocker mehr für diesen Stand.
 5. **Erweiterte Spielabnahme offen.** Alle acht Level im Browser, Kampagnennavigation über den vollständigen Verlauf, Turmbau/Upgrades und Heldensteuerung in jedem relevanten Level, Live-Cloudinary/CDN und lokale Fallbacks sowie Langzeitläufe sind noch nicht vollständig für diesen Stand abgenommen.
 6. **Physisches Android mit 4 GB RAM nicht getestet.** Desktop-/Touch-Emulation und Mobile-Node-Tests werden ausdrücklich nicht als physische RAM-, FPS- oder Langzeitmessung ausgegeben.
