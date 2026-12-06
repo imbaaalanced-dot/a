@@ -59,11 +59,10 @@ function primeLevel(level, mode, wave, towers) {
   return g;
 }
 
-const dummyPerk = () => ({name:'bench',icon:'◆',desc:'',apply(){}});
 function keepSteady(g) {
   g.monument.hp = g.monument.maxHp; g.hero.hp = g.hero.maxHp;
   if (g.enemies.length < 40) g.spawnTimer = Math.min(g.spawnTimer, .01);
-  if (t.state === 'perk') t.selectPerk(dummyPerk());
+  if (t.state === 'perk') t.selectPerk(t.getPerks()[0]);
   if (t.state === 'gameover') throw new Error('gameover');
 }
 function benchUpdate(label) {

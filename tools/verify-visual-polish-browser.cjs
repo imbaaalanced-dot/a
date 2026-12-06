@@ -55,7 +55,7 @@ const server=http.createServer((req,res)=>{
         assert.ok(a.y>=c.y+c.height+3&&a.height<=50&&c.height<=146,JSON.stringify({a,c}));
       }
       await page.screenshot({path:path.join(out,w+'-combat.png'),animations:'disabled'});
-      await page.evaluate(()=>DenkmalTestHooks.endWave());
+      await page.evaluate(()=>{DenkmalTestHooks.getGame().heroProgress.xp=18;DenkmalTestHooks.endWave();});
       await page.waitForFunction(()=>[...document.querySelectorAll('#perkScreen .perk-icon')].length===3&&
         [...document.querySelectorAll('#perkScreen .perk-icon')].every(e=>e.naturalWidth>0));
       for(const img of await page.locator('#perkScreen .perk-icon').all()){

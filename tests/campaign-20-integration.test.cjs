@@ -39,7 +39,8 @@ for(let level=1;level<=8;level++){
   g.wave=chapter.lastWave-1;
   T.state='playing'; // Simulate closing the opening story overlay before a wave completes.
   T.endWave();
-  assert.equal(T.state,'perk','chapter continues through wave 19');
+  assert.equal(g.wave,chapter.lastWave,'chapter continues through wave 19');
+  assert.notEqual(T.state,'perk','no XP earned in this fixture');
   T.startGame(1);
   T.resetGame(level,'campaign');
   const final=T.game;
@@ -60,7 +61,6 @@ T.state='playing';
 T.launchWave();
 assert.equal(T.openingCameraBias().y,0,'starting combat restores the hero camera');
 T.endWave();
-T.selectPerk(T.getPerks()[0]);
 assert.equal(T.game.wave,62);
 assert.ok(T.game.intermission>0);
 assert.equal(T.openingCameraBias().y,0,'the second build phase does not replay the establishing shot');
