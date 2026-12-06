@@ -43,5 +43,5 @@ assert.equal(sandbox.DenkmalLevels.level4Completed,false);assert.equal(sandbox.D
 t.game.wave=20;t.endWave();assert.equal(t.state,'levelcomplete');assert.equal(sandbox.DenkmalLevels.level5Completed,false);
 assert.equal(sandbox.localStorage.data.has('denkmal-level5-completed-v1'),false);
 assert.match(element('levelSaveNote').textContent,/Testvorschau/);
-element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'perk');
+element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'playing');
 console.log('Hohensyburg test preview plays without campaign completion writes');

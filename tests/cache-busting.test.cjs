@@ -7,7 +7,7 @@ const dist = path.resolve(__dirname, '../dist');
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 
 assert.ok(!html.includes('class="release-badge"'), 'main menu must not show a patch badge');
-assert.ok(html.includes('<meta name="application-version" content="v6-alpha"'), 'V6 version remains available as metadata');
+assert.ok(html.includes('<meta name="application-version" content="v0.90-alpha"'), 'v0.90-alpha version remains available as metadata');
 assert.match(html, /id="td2-version-label"/, 'menu version labels use the canonical metadata');
 
 // Asset versions are intentionally per-file, not one global version.
@@ -68,12 +68,12 @@ const expectedVersions = new Map([
   ['witten-heven.js','witten-heven-20261127'],
   ['witten-heven-art.js','heven-wall-stone-20261203'],
   ['audio-options.css','audio-095'],
-  ['audio-manager.js','audio-cache-release-20261204'],
+  ['audio-manager.js','audio-master-recovery-20261204'],
   ['audio-media-compat.js','media-loops-20261204'],
   ['audio-catalog.js','audio-099'],
   ['rift-shot-art.js','rift-art-20261202'],
   ['tower-art-v5.js','visual-polish-20261202'],
-  ['game.js', 'dev-boss-wave-20261204'],
+  ['game.js', 'dev-boss-wave-20261206'],
   ['level-intro.js', 'levelintro2'],
   ['level-intro.css', 'levelintro1'],
 

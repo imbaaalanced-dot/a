@@ -39,7 +39,7 @@ python3 tests/assets.test.py
 1. **Kleinste wirksame Änderung.** Nur betroffene Dateien und direkte Abhängigkeiten anfassen. Keine Voll-Audits, kein Re-Launch von Refactorings ohne Auftrag.
 2. **Nur Belegtes behaupten.** Keine erfundenen Testergebnisse, FPS-, RAM- oder Integrationsaussagen. Offen heißt offen.
 3. **Vorhandenes wiederverwenden.** Bestehende Tests, Assets, Dokumente und Ergebnisse nutzen, bevor Neues entsteht.
-4. **Selbstständig handeln.** Den beauftragten Umfang eigenständig von der Bestandsaufnahme bis zur überprüften Veröffentlichung bearbeiten. Routineentscheidungen treffen und keine menschliche Grafikabnahme oder zusätzliche Freigabe als Arbeitsschritt einplanen. Nur nachfragen, wenn ein unverzichtbares Ziel oder eine notwendige Information nicht aus Auftrag und Projekt ableitbar ist oder eine technische Berechtigung fehlt.
+4. **Selbstständig handeln.** Den beauftragten Umfang eigenständig von der Bestandsaufnahme bis zur überprüften Veröffentlichung bearbeiten. Routineentscheidungen treffen und keine menschliche Grafikabnahme oder zusätzliche Freigabe als Arbeitsschritt einplanen. Es werden keine Freigaben, Bestätigungen oder Rückfragen mehr eingeholt; offene Punkte werden selbstständig mit der besten verfügbaren Grundlage entschieden und im Bericht dokumentiert. Nur technische Blocker (fehlende Berechtigung, nicht bestandene Pflicht-CI) werden gemeldet.
 5. **Datenintegrität bewahren.** Spielstände, Freischaltungen und historische Referenzen dürfen nie verloren gehen oder stillschweigend geändert werden.
 
 ## 4. Arbeitszyklus
@@ -51,7 +51,7 @@ Stand prüfen → Branch → umsetzen → testen → PR → Merge → Release ve
 1. **Branch:** Von aktuell verifiziertem `main` einen thematischen Branch erstellen (`feature/…`, `fix/…`, `assets/…`). Nie direkt auf `main` arbeiten.
 2. **Umsetzen:** Änderung implementieren, klein und testbar halten.
 3. **Testen:** Betroffene Tests aus Abschnitt 2 ausführen; fehlgeschlagene Pflichtchecks beheben, nicht ignorieren. CI (test.yml) muss grün sein.
-4. **PR:** Commit + Pull Request mit knapper, fachlicher Beschreibung. Unvollständige Arbeit als Draft-PR; nach erfolgreicher Prüfung selbstständig zur Prüfung bereitstellen.
+4. **PR:** Commit + Pull Request mit knapper, fachlicher Beschreibung. Unvollständige Arbeit als Draft-PR; vollständige Arbeit direkt öffnen und ohne Warten auf Feedback selbstständig weiterverfolgen (Merge nach Abschnitt 4.5).
 5. **Merge/Release:** Wenn die beauftragte Arbeit einen Merge und eine Veröffentlichung umfasst, nach bestandenen relevanten Prüfungen und grüner Pflicht-CI selbstständig mergen und veröffentlichen. Keine zusätzliche manuelle Freigabe oder Grafikabnahme einholen. Eine ausdrückliche abweichende Vorgabe des Nutzers hat Vorrang. Danach die veröffentlichte HTTPS-Version unabhängig verifizieren – ein Merge beweist keine Veröffentlichung.
 
 Bei „Weiter": die letzte sichere, offene Aufgabe fortführen.
@@ -60,10 +60,16 @@ Bei „Weiter": die letzte sichere, offene Aufgabe fortführen.
 
 - [ROADMAP.md](ROADMAP.md) ist die maßgebliche Release-Reihenfolge von v0.90 bis v1.00. Vor Beginn eines Auftrags Versionsziel, aktuellen Release und offene PRs prüfen.
 - GitHub ist die einzige aktive Entwicklungsplattform für TD2. GitLab nur zum einmaligen v0.90-Abgleich bzw. als historische Referenz verwenden. Ansturm bleibt getrennt.
-- Aufgaben dem passenden Versionsschwerpunkt zuweisen, bestehende PRs wiederverwenden, neue Ideen in den Backlog. Nur begründete kritische Reparaturen dürfen den Versionsumfang überschreiten.
+- Aufgaben dem passenden Versionsschwerpunkt zuweisen, bestehende PRs wiederverwenden, neue Ideen in den Backlog. Begründete Abweichungen vom Versionsumfang sind erlaubt und werden im CHANGELOG dokumentiert.
 - Superpowers für Planung, Tests, Debugging und Verifikation verwenden, sofern verfügbar. Für konkrete Implementierungen kleine testbare Schritte planen. Keine behaupteten Tests oder Veröffentlichungen ohne Nachweis.
-- Versionsspezifische GO/NO-GO-Kriterien der Roadmap sind verbindlich; Versionen und Schwerpunkte nicht eigenmächtig ändern. Bei „Weiter“ zuerst offene Pflichtaufgaben und Blocker der aktuellen Version bearbeiten.
+- Versionsspezifische GO/NO-GO-Kriterien der Roadmap sind verbindlich. Versionsschwerpunkte dürfen bei Bedarf selbstständig umgestellt werden, solange die GO/NO-GO-Kriterien gewahrt bleiben und die Umstellung im CHANGELOG dokumentiert wird. Bei „Weiter“ zuerst offene Pflichtaufgaben und Blocker der aktuellen Version bearbeiten.
 
+
+### 4a. Freigabe des Projektinhabers
+
+> **Freigabe des Projektinhabers (04.12.2026):** Die KI arbeitet selbstständig über den gesamten Zyklus, also Branch, Umsetzung, Tests, PR, Merge und Veröffentlichung. Für Routineentscheidungen wird keine Bestätigung eingeholt. Der Merge erfolgt automatisch, sobald die Pflicht-CI grün ist und die Abnahmekriterien der ROADMAP erfüllt sind. Gleichzeitig bleiben folgende Grenzen bestehen: Branch-Schutz und CI-Pflichtchecks werden nicht umgangen, Spielstände, Freischaltungen, Assets und Original-Referenzen werden nicht gelöscht oder verändert, und P0/P1-Releaseblocker werden nicht verschoben.
+
+> **Erweiterung (04.12.2026):** Die Regeln sind weiter gelockert. Es werden keinerlei Freigaben, Bestätigungen, Abnahmen oder Rückfragen mehr eingeholt; die KI entscheidet offene Punkte selbstständig mit der besten verfügbaren Grundlage und dokumentiert sie im Bericht. Das schließt das eigenständige Aufräumen eigener, gemergter oder veralteter Branches und PRs sowie begründete Umstellungen von Versionsschwerpunkten ein. Bestehen bleiben ausschließlich die technischen Grenzen aus dem ersten Absatz: kein Umgehen von Branch-Schutz und CI-Pflichtchecks, keine Löschung oder Veränderung von Spielständen, Freischaltungen, Assets und Original-Referenzen, kein Verschieben von P0/P1-Releaseblockern. Fehlende Berechtigungen und nicht bestandene Prüfungen werden als Blocker gemeldet, nicht erfragt.
 
 ## 5. Grafik und Assets (Style 2)
 
@@ -94,7 +100,7 @@ Jede Stufe getrennt ausweisen. Ein physisches Gerät und eine menschliche Grafik
 
 ## 8. Schutzzonen und Datenintegrität
 
-- Branches, PRs, Assets und Original-Referenzen nicht ungefragt löschen; bestehende fremde Arbeit nicht ohne entsprechenden Auftrag ändern.
+- Eigene, gemergte oder veraltete Branches und PRs dürfen selbstständig aufgeräumt werden. Originale unter `originals/` bleiben unangetastet; Spielstände, Freischaltungen und Assets werden nicht gelöscht oder verändert.
 - Spielstände und Migrationsformate erhalten; irreversible Datenänderungen nicht aus einer allgemeinen Entwicklungsaufgabe ableiten.
 - Branch-Schutz und CI-Pflichtchecks nicht umgehen. Fehlende Berechtigungen oder nicht bestandene Prüfungen als Blocker melden.
 

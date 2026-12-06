@@ -29,7 +29,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'goethestrasse.js'),'utf8'),sandb
 vm.runInContext(fs.readFileSync(path.join(root,'westhofen.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(root,'witten-heven.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(root,'hohensyburg.js'),'utf8'),sandbox);
-let source=fs.readFileSync(path.join(root,'game.js'),'utf8');source=source.replace(/\}\)\(\);\s*$/,`globalThis.test={lootModel,drawMonument,enemySpecs,applyTowerTier,towerTierProfiles,waveSize,enemyTypeForSpawn,waveComposition,wavePreview,wavePlan,applyWavePlan,targetModes,targetLabels,mainMenu,draw,drawTower,screenToWorld,towerTarget,projectileSynergy,updateEnemyPressure,bossPhaseLabel,placementPreview,threatIndicators,portraitLayout,zoomForMode,cameraLead,openingCameraBias,joystickVector,launchWave,simulationStepsPerFrame:typeof simulationStepsPerFrame==='function'?simulationStepsPerFrame:null,toggleSpeed:typeof toggleSpeed==='function'?toggleSpeed:null,startGame,update,spawnEnemy,shoot,selectTower,upgradeTower,upgradeTowerStat,sellTower,buildTower,towerPosition,placementError,buildContextActive,cycleTargetMode,pauseGame,resumeGame,dodge,resize,selectPerk,endWave,gameOver,hurtEnemy,nearest,segmentDistance,getPerks,openInventory,closeInventory,get zoom(){return zoom},get speedMultiplier(){return typeof speedMultiplier==='undefined'?1:speedMultiplier},get game(){return game},get state(){return state},get shake(){return shake},get hitStop(){return hitStop},set facing(v){facing=v},set moveIntent(v){moveIntent=v}};})();`);
+let source=fs.readFileSync(path.join(root,'game.js'),'utf8');source=source.replace(/\}\)\(\);\s*$/,`globalThis.test={lootModel,drawMonument,enemySpecs,applyTowerTier,towerTierProfiles,waveSize,enemyTypeForSpawn,waveComposition,wavePreview,wavePlan,applyWavePlan,targetModes,targetLabels,mainMenu,draw,drawTower,screenToWorld,towerTarget,projectileSynergy,updateEnemyPressure,bossPhaseLabel,placementPreview,threatIndicators,portraitLayout,zoomForMode,cameraLead,openingCameraBias,joystickVector,launchWave,simulationStepsPerFrame:typeof simulationStepsPerFrame==='function'?simulationStepsPerFrame:null,toggleSpeed:typeof toggleSpeed==='function'?toggleSpeed:null,startGame,update,spawnEnemy,shoot,selectTower,upgradeTower,upgradeTowerStat,sellTower,buildTower,towerPosition,placementError,buildContextActive,cycleTargetMode,pauseGame,resumeGame,dodge,resize,selectPerk,endWave,gameOver,hurtEnemy,nearest,segmentDistance,campaignPerks,getPerks,openInventory,closeInventory,get zoom(){return zoom},get speedMultiplier(){return typeof speedMultiplier==='undefined'?1:speedMultiplier},get game(){return game},get state(){return state},get shake(){return shake},get hitStop(){return hitStop},set facing(v){facing=v},set moveIntent(v){moveIntent=v}};})();`);
 source=source.replace('lootModel,drawMonument,','lootModel,drawMonument,drawEnemy,');
 source=source.replace('lootModel,drawMonument,drawEnemy,','lootModel,completeLevel,drawMonument,drawEnemy,');
 vm.runInContext(source,sandbox);
@@ -111,7 +111,7 @@ check('Level 4 portrait opening reveals the church and releases the camera befor
   sandbox.innerWidth=1280;sandbox.innerHeight=800;t.game.intermission=5;t.resize(false);
   assert.deepEqual({...t.openingCameraBias()},{x:0,y:-340},'landscape preparation clears the church tower from the top HUD');
   t.game.intermission=0;assert.deepEqual({...t.openingCameraBias()},{x:0,y:0},'combat uses the normal hero camera');
-  t.endWave();t.selectPerk(t.getPerks()[0]);
+  t.endWave();
   assert.equal(t.game.wave,14);
   assert.ok(t.game.intermission>0);
   sandbox.innerWidth=390;sandbox.innerHeight=844;t.resize(false);
@@ -242,12 +242,51 @@ check('Tower upgrade toast disappears when perks open and can reappear',()=>{
   const toast=element('toast');
   assert.equal(toast.textContent,'TURM AUF STUFE 3');
   assert.ok(toast.classList.contains('show'));
-  t.endWave();
+  t.game.heroProgress.xp=18;t.endWave();
   assert.equal(t.state,'perk');assert.equal(toast.hidden,true);assert.equal(toast.classList.contains('show'),false);
-  t.selectPerk({name:'Test',apply(){}});t.upgradeTower(t.game.towers[0]);
+  t.selectPerk(t.getPerks()[0]);t.upgradeTower(t.game.towers[0]);
   assert.equal(toast.hidden,false);assert.ok(toast.classList.contains('show'));
 });
-check('Wave loot and perk apply once',()=>{t.game.loot=[{},{}];t.endWave();t.endWave();assert.equal(t.game.essence,98);let n=0;const perk={name:'Test',apply(){n++;}};t.selectPerk(perk);t.selectPerk(perk);assert.equal(t.game.wave,2);assert.equal(n,1);assert.equal(t.game.loot.length,0);});
+check('Hero XP carries across waves; each level offers three fresh choices exactly once',()=>{
+  const progress=t.game.heroProgress;
+  const kill=(type,impact={})=>{
+    const enemy={type,hp:1,x:0,y:0};
+    t.hurtEnemy(enemy,5,{...impact,fixedDamage:true});
+    t.hurtEnemy(enemy,5,{fixedDamage:true});
+  };
+  kill('wraith',{heroShot:true});kill('wraith',{towerShot:true});
+  assert.equal(progress.xp,2);
+  t.endWave();
+  assert.equal(t.game.wave,2);assert.equal(t.state,'playing');assert.equal(progress.level,1);
+  progress.xp=14;kill('boss');
+  assert.equal(progress.xp,19);
+  t.game.loot=[{},{}];const essence=t.game.essence;
+  t.endWave();t.endWave();
+  assert.equal(t.state,'perk');assert.equal(progress.xp,1);assert.equal(progress.level,2);
+  assert.equal(t.game.essence,essence+8);assert.equal(t.game.loot.length,0);
+  const first=t.getPerks();assert.equal(new Set(first).size,3);
+  assert.ok(first.every(p=>p.name!=='Steinmetzsegen'));
+  t.selectPerk(first[0]);t.selectPerk(first[0]);
+  assert.equal(t.game.wave,3);assert.equal(t.game.heroProgress.perks.size,1);
+  progress.xp=34;t.endWave();
+  const second=t.getPerks();assert.ok(second.every(p=>!first.includes(p)));
+  t.selectPerk(first[0]);assert.equal(t.state,'perk');
+  t.selectPerk(second[0]);assert.equal(progress.level,3);assert.equal(progress.xp,0);
+  assert.equal(t.game.wave,4);assert.equal(t.state,'story');
+  t.startGame();assert.equal(t.game.heroProgress.level,1);assert.equal(t.game.heroProgress.xp,0);assert.equal(t.game.heroProgress.perks.size,0);
+});
+check('New run perks affect range, monument, dodge, kill recovery and wave income',()=>{
+  const g=t.game,h=g.hero;
+  assert.equal(new Set(t.campaignPerks.map(p=>p.name)).size,12);
+  for(const name of ['Weitblick','Mauerkrone','Federtritt','Seelenernte','Lebensfunke','Nachschub']){
+    const p=t.campaignPerks.find(p=>p.name===name);g.heroProgress.perks.add(name);p.apply?.(g);
+  }
+  assert.equal(h.range,400);assert.equal(g.monument.maxHp,580);assert.equal(g.monument.hp,580);
+  t.dodge();assert.ok(Math.abs(h.dodgeCd-.96)<1e-8);
+  h.hp=60;h.soul=0;t.hurtEnemy({type:'wraith',hp:1,x:0,y:0},10,{fixedDamage:true});
+  assert.equal(h.hp,62);assert.equal(h.soul,11);
+  g.loot=[];const before=g.essence;t.endWave();assert.equal(g.essence,before+12);
+});
 check('Dead enemies cannot award duplicate kills or soul charge',()=>{const e={x:0,y:0,hp:1};t.game.enemies=[e];t.game.hero.soul=0;t.hurtEnemy(e,5);t.hurtEnemy(e,5);assert.equal(t.game.kills,1);assert.equal(t.game.hero.soul,8);assert.equal(t.nearest({x:0,y:0},100),null);});
 check('Enemy attacks start a cosmetic cue and kills leave a short-lived corpse effect',()=>{
   t.game.level=2;t.game.intermission=0;t.game.waveSpawned=t.game.waveTotal=0;t.launchWave();t.spawnEnemy();
@@ -311,7 +350,7 @@ check('Kim retains her existing Seelenruf behavior',()=>{
   t.mainMenu();element('chooseMarcel').onclick();
 });
 check('Soul call cannot trigger in pause or wardrobe',()=>{t.pauseGame();assert.equal(saga.unleash(),false);assert.equal(t.game.hero.soul,100);t.resumeGame();saga.openCharacter();assert.equal(saga.unleash(),false);});
-check('Story milestones pause and never repeat; final stand begins at wave 20',()=>{t.game.wave=3;t.endWave();t.selectPerk({name:'Test',apply(){}});assert.equal(t.state,'story');assert.match(element('storyTitle').textContent,/Siegel/);saga.continueStory();assert.equal(saga.chapter(4),false);t.game.wave=19;t.endWave();t.selectPerk({name:'Test',apply(){}});assert.equal(t.state,'story');assert.match(element('storyTitle').textContent,/Jetzt entscheidet sich alles/);saga.continueStory();assert.equal(t.state,'playing');assert.equal(element('sagaComplete').classList.contains('hidden'),false);});
+check('Story milestones pause and never repeat; final stand begins at wave 20',()=>{t.game.wave=3;t.endWave();assert.equal(t.state,'story');assert.match(element('storyTitle').textContent,/Siegel/);saga.continueStory();assert.equal(saga.chapter(4),false);t.game.wave=19;t.endWave();assert.equal(t.state,'story');assert.match(element('storyTitle').textContent,/Jetzt entscheidet sich alles/);saga.continueStory();assert.equal(t.state,'playing');assert.equal(element('sagaComplete').classList.contains('hidden'),false);});
 check('Marcel never uses an unrelated legacy sprite while V5b decodes',()=>{const h=t.game.hero;draws.length=0;saga.draw(context,h);assert.ok(!draws.some(d=>d[0].src?.includes('marcel-lantern-sprite-v1')));});
 check('Marcels dialogue replaces the old character and respects mute',()=>{assert.match(saga.lines.intro,/Marcel/);assert.equal(Object.values(saga.lines).some(s=>s.includes('Kael')),false);t.startGame();element('soundBtn').onclick();element('voiceBtn').onclick();saga.continueStory();assert.equal(t.state,'playing');element('soundBtn').onclick();});
 check('Four fixed gates ignore hero position and viewport',()=>{
@@ -583,7 +622,7 @@ check('Loading or failed tower upgrades never select a different historic design
   }
 });
 check('Zoom maps screen coordinates back to world coordinates',()=>{const point=t.screenToWorld(sandbox.innerWidth/2,sandbox.innerHeight/2);assert.ok(Math.abs(point.x-t.game.hero.x)<1e-8);assert.ok(Math.abs(point.y-t.game.hero.y)<1e-8);t.game.hero.x=26;t.game.hero.y=26;t.resize();const corner=t.screenToWorld(0,0);assert.equal(corner.x,0);assert.equal(corner.y,0);});
-check('Build pause is finite and can be skipped without duplicating waves',()=>{t.update(2);assert.equal(t.game.waveSpawned,0);assert.equal(t.game.intermission,3);t.launchWave();t.launchWave();t.update(.5);assert.equal(t.game.waveSpawned,1);t.endWave();t.selectPerk({apply(){}});assert.equal(t.game.intermission,6);});
+check('Build pause is finite and can be skipped without duplicating waves',()=>{t.update(2);assert.equal(t.game.waveSpawned,0);assert.equal(t.game.intermission,3);t.launchWave();t.launchWave();t.update(.5);assert.equal(t.game.waveSpawned,1);t.endWave();assert.equal(t.game.intermission,6);});
 check('New boss loot never changes active hero stats and survives defeat',()=>{const before=JSON.stringify(saga.stats(t.game.hero)),i=bossReward();assert.equal(JSON.stringify(saga.stats(t.game.hero)),before);t.gameOver();assert.ok(t.lootModel.find(i.id));});
 check('Final wave retains boss loot before unlocking level 2',()=>{const before=t.lootModel.profile.owned.length;t.game.wave=5;t.spawnEnemy('boss');t.hurtEnemy(t.game.enemies.at(-1),1e7,{fixedDamage:true});t.endWave();assert.equal(t.lootModel.profile.owned.length,before+1);assert.equal(t.state,'levelcomplete');});
 check('Towers choose the enemy closest to the monument within range',()=>{const m=t.game.monument,a={x:m.x+180,y:m.y},b={x:m.x+90,y:m.y},out={x:m.x+1,y:m.y};t.game.enemies=[a,b,out];const tower={x:m.x+190,y:m.y,range:150};assert.equal(t.towerTarget(tower),b);});
@@ -686,8 +725,8 @@ check('Westhofen gates progress, chapter opening, air pressure, completion and e
   assert.match(element('levelCompleteTitle').textContent,/WESTHOFEN/);
   element('nextLevelBtn').onclick();assert.equal(t.game.level,8);assert.equal(t.game.mode,'campaign');
   t.startGame(7);t.game.wave=28;t.endWave();
-  element('continueEndlessBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'perk');
-  t.selectPerk({name:'Test',apply(){}});assert.equal(t.game.wave,29);
+  element('continueEndlessBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'playing');
+  assert.equal(t.game.wave,29);
   const composition=t.waveComposition(29);
   assert.ok(composition.shadowwing>0||composition.gargoyle>0||composition.stormwing>0,'endless waves keep aerial pressure');
 });
@@ -716,7 +755,7 @@ console.log(`${tests.length} gameplay checks passed; local assets verified.\n`+t
 
 check('Barracks keyboard, recruitment, upgrade health and sell integration',()=>{
  const slot=sandbox.DenkmalLevels.levels[1].slots[0];t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};t.game.essence=500;
- listeners.keydown({code:'Digit6'});assert.equal(t.game.selectedTower,'barracks');t.buildTower();
+ listeners.keydown({code:'Digit5'});assert.equal(t.game.selectedTower,'barracks');t.buildTower();
  t.update(.05);assert.equal(t.game.militia.length,1);const u=t.game.militia[0];u.hp=32.5;
  t.upgradeTower();t.update(.05);assert.equal(u.level,2);assert.equal(u.hp,52.5);
  t.sellTower();t.update(.05);assert.equal(t.game.militia.length,0);
