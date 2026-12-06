@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta name="application-version" content="v0.90-alpha" />
-  <meta name="application-build" content="4e43374895635f9938e95921b4590045bda8d179" />
+  <meta name="application-build" content="e465e0d602753d4284df1c303bec27970fa39606" />
   <meta name="application-channel" content="alpha-test" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -57,13 +57,13 @@
         <span><small>WELLE</small><b id="compactWave">1</b></span>
       </div>
       <div class="compact-hud-bars"><span><i id="compactHpBar"></i></span><span><i id="compactMonumentBar"></i></span></div>
-      <div class="compact-hud-detail"><span id="compactEnemies">0 FEINDE</span><span id="compactTowers">0 / 4 TÜRME</span></div>
+      <div class="compact-hud-detail"><span id="compactEnemies">0 FEINDE</span><span id="compactHeroProgress"></span><span id="compactTowers">0 / 4 TÜRME</span></div>
       <div id="compactObjective" class="compact-objective hidden" aria-live="polite"></div>
       <button id="mobileNextWaveBtn" class="compact-next-wave hidden" type="button">WELLE STARTEN</button>
     </section>
 
     <section class="left-hud">
-      <div class="hero-hud-name"><span id="heroHudPortrait" class="hud-portrait" aria-hidden="true"></span><div><strong id="heroDisplayName">MARCEL</strong><small id="heroGearLabel">Abendrot · Erinnerungslicht</small></div></div>
+      <div class="hero-hud-name"><span id="heroHudPortrait" class="hud-portrait" aria-hidden="true"></span><div><strong id="heroDisplayName">MARCEL</strong><small id="heroGearLabel">Abendrot · Erinnerungslicht</small><small id="heroProgress"></small></div></div>
       <div class="hud-label"><span>LEBEN</span><b id="playerHpText">100 / 100</b></div>
       <div class="meter"><i id="playerHp"></i></div>
       <div class="hud-label soul-label"><span>SEELENRUF</span><b id="soulValue">100 / 100</b></div>
@@ -307,10 +307,10 @@
     </section>
 
     <section class="perk-screen modal hidden" id="perkScreen" role="dialog" aria-modal="true" aria-labelledby="perkTitle">
-      <p class="eyebrow">DIE WELLE IST GEBROCHEN</p>
+      <p class="eyebrow" id="perkReason">HELDENAUFSTIEG</p>
       <h2 id="perkTitle">WÄHLE EIN VERMÄCHTNIS</h2>
       <div class="perk-grid" id="perkGrid"></div>
-      <small>Drücke 1, 2 oder 3</small>
+      <small>Wähle eine Karte · Tastatur 1–3</small>
     </section>
 
     <section class="gameover modal hidden" id="gameover" role="dialog" aria-modal="true" aria-labelledby="gameoverTitle">
@@ -418,7 +418,7 @@
   <script src="tower-art-v5.js?v=visual-polish-20261202"></script>
   <script src="barracks.js?v=audio2-militia-20261202"></script>
   <script src="level-intro.js?v=levelintro2"></script>
-  <script src="game.js?v=tower-keys-1to5-20261204"></script>
+  <script src="game.js?v=heldenstufen-20261206"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
   <script src="menu-portrait.js?v=portrait-chronik-20261204"></script>
   <script src="level-gallery.js?v=v095-map-status-dock-20261204"></script>
