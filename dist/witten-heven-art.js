@@ -147,10 +147,6 @@
     q.restore();
     q.strokeStyle='#99927a';q.lineWidth=8;q.beginPath();q.ellipse(x,y,rx+4,ry+4,0,0,Math.PI*2);q.stroke();
   }
-  // A small raised stone dais under the memorial; the remaining clearing stays
-  // grass, leaves, and low undergrowth instead of an ornamental paved courtyard.
-  platform(C.x,C.y+12,220,120);
-
   const w=level.hevenWall;
   // Two low wings frame the monument, as in the reference view.
   masonry(C.x+w.left,C.y+w.top,-145-w.left,w.bottom-w.top);
@@ -172,6 +168,9 @@
       }
     }
   }
+  // The paths reach the memorial, but the raised stone base covers their last
+  // painted stretch. Keep the stair on top so its approach remains visible.
+  platform(C.x,C.y+12,220,120);
   // The actual southern approach is the staircase: no floating cutout.
   const s=level.hevenPlatform.stair,sx=C.x+s.x-s.width/2,sy=C.y+s.top;
   q.fillStyle='#68695d';q.fillRect(sx,sy,s.width,s.bottom-s.top);

@@ -42,6 +42,8 @@ function run(){
  const roads=ops.filter(o=>o.type==='stroke'&&o.color==='#6b6048');
  check(roads.length===level.paths.length,'each enemy lane is painted as an earthy forest track');
  for(let i=0;i<roads.length;i++)check(JSON.stringify(roads[i].shape)===JSON.stringify(level.paths[i].map((p,j)=>[j?'L':'M',p.x,p.y])),'forest tracks must follow actual lane coordinates');
+ check(ops.lastIndexOf(platform[0])>ops.lastIndexOf(roads.at(-1)),'stone base covers the final painted road stretch');
+ check(ops.some((o,i)=>i>ops.lastIndexOf(platform[0])&&o.type==='rect'&&o.color==='#68695d'),'stair remains visible over the stone base');
  check(![...requested].some(u=>u.includes('/treppe.webp')),'stairs are integrated into ground, never a floating sprite over the road');
  const count=ops.length;art.drawGround(ctx,level);
  check(canvases===1&&ops.length===count,'static courtyard is baked once, not redrawn each frame');
