@@ -77,16 +77,16 @@
     }
   }
   function sync() {
+    for (const clip of effects) {
+      const volume = level(clip);
+      if (volume && clip.media) clip.media.volume = volume;
+      else { stop(clip); effects.delete(clip); if (spoken === clip) { spoken = null; speech = false; } }
+    }
     for (const clip of tracks.values()) {
       const volume = level(clip);
       if (clip.media) clip.media.volume = volume;
       if (volume) start(clip);
       else if (clip.media) clip.media.pause();
-    }
-    for (const clip of effects) {
-      const volume = level(clip);
-      if (volume && clip.media) clip.media.volume = volume;
-      else { stop(clip); effects.delete(clip); if (spoken === clip) { spoken = null; speech = false; } }
     }
   }
   function setTrack(bus, file, loop = true, volume = .65) {
