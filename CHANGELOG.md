@@ -1,4 +1,4 @@
-# Changelog – Denkmal TD2
+successfully downloaded text file (SHA: cab7bee15dddbc9eb1785cf5fb2899fe91333de5)# Changelog – Denkmal TD2
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
@@ -35,6 +35,7 @@ Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versi
 - v0.92-Abnahmestand dokumentiert (docs/v092-helden-animationen-abnahmestand-20261207.md): Helden-Animationen (Lauf, Angriff, Treffer, Tod) sind in main code-seitig vorbereitet und CI-gesichert; künstlerische Freigabe, visuelle QA und Versionsfreigabe folgen der Fahrplan-Reihenfolge.
 
 - Geräte-Abnahme 07.12.2026 auf dem physischen 4-GB-Android-Gerät bestanden für die Sprint-Linien #540–#545 (docs/qa/android-4gb-abnahme-2026-12-07.md).
+- v0.90-Blockerbewertung aktualisiert: Erweiterte Spielabnahme und physisches Android vom Eigentümer am 07.12.2026 abgenommen (RELEASE-STATUS.md, Protokollverweis docs/qa/android-4gb-abnahme-2026-12-07.md); verbleibender v0.90-Restblocker ist die GitLab-Parität.
 
 ## Audio 2.0 und Turmsystem · Testerbuild vom 02.12.2026
 
