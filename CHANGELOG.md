@@ -32,6 +32,8 @@ Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versi
 
 - Riftlanze I–V: lila Kristallspitzen und lokale Grafiken für Abschuss, Geschoss, Spur, Einschlag und Kettenblitz. Schaden, Radius, Reichweite, Tempo und Audio bleiben unverändert.
 
+- v0.92-Abnahmestand dokumentiert (docs/v092-helden-animationen-abnahmestand-20261207.md): Helden-Animationen (Lauf, Angriff, Treffer, Tod) sind in main code-seitig vorbereitet und CI-gesichert; künstlerische Freigabe, visuelle QA und Versionsfreigabe folgen der Fahrplan-Reihenfolge.
+
 ## Audio 2.0 und Turmsystem · Testerbuild vom 02.12.2026
 
 - 25 lokale Turmgebäude mit Stufen I bis V, separaten Rangsternen, drei Spezialisierungen, eigenen Kasernenwerten und begrenztem Mehrzielschaden. Die Laufzeit nutzt den kanonischen Grafikbestand aus #490.
