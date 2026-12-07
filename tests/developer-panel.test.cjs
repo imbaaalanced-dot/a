@@ -75,6 +75,39 @@ t.resumeGame();
 t.game.wave=40;t.gameOver();
 assert.equal(box.localStorage.getItem('td2.endless.level2.record'),null);
 
+// Exercise the live 20-wave planner through the final scheduled spawn.
+const planned=make({developerMode:true,campaign20:true});
+const dev=planned.box.DenkmalTestHooks;
+planned.t.startGame(2);
+planned.t.pauseGame();
+dev.developerAction('jump',10);
+const wave=planned.t.game;
+const count=wave.waveTotal;
+const expected=Array.from({length:count},(_,i)=>planned.t.enemyTypeForSpawn(wave.wave,i));
+dev.developerAction('boss');
+planned.t.resumeGame();
+planned.t.launchWave();
+planned.t.spawnEnemy();
+planned.t.pauseGame();
+dev.developerAction('boss');
+planned.t.resumeGame();
+for(let i=1;i<count;i++)planned.t.spawnEnemy();
+assert.equal(wave.waveSpawned,wave.waveTotal);
+assert.equal(wave.waveTotal,count+2);
+assert.deepEqual(Array.from(wave.enemies,e=>e.type),['boss',expected[0],'boss',...expected.slice(1)]);
+for(const enemy of wave.enemies)planned.t.hurtEnemy(enemy,1e9,{fixedDamage:true});
+planned.t.update(1/60);
+assert.equal(planned.t.state,'perk');
+planned.t.selectPerk(planned.t.getPerks()[0]);
+planned.t.spawnEnemy();
+assert.equal(wave.enemies[0].type,planned.t.enemyTypeForSpawn(wave.wave,0));
+planned.t.pauseGame();
+dev.developerAction('boss');
+dev.developerAction('jump',1);
+planned.t.resumeGame();
+planned.t.spawnEnemy();
+assert.equal(wave.enemies[0].type,planned.t.enemyTypeForSpawn(wave.wave,0));
+
 const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
 assert.match(html,/<details id="developerPanel" hidden/);
 for(const id of ['developerEssenceBtn','developerHealBtn','developerSoulBtn','developerBossBtn','developerJumpBtn','developerWave','developerDropsBtn','developerLootStatus']){
