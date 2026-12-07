@@ -57,6 +57,18 @@
     spots.push({u:TREES[i%TREES.length],x,y,h:250+rand()*130});}
   for(let i=0;i<6;i++){const a=rand()*Math.PI*2,r=860+rand()*440,x=Math.cos(a)*r,y=Math.sin(a)*r;
     if(clear(x,y))spots.push({u:FELSEN[i%FELSEN.length],x,y,h:110+rand()*90});}
+  // Guarantee every committed felsen sprite is placed at least once: the CDN
+  // runtime inventory requires each active sprite to be drawn in-game, and a
+  // shifted random stream must not silently drop a rock from the scene.
+  for(const felsen of FELSEN){
+   if(spots.some(s=>s.u===felsen))continue;
+   for(let k=0;k<40;k++){
+    const a=rand()*Math.PI*2,r=860+rand()*440,x=Math.cos(a)*r,y=Math.sin(a)*r;
+    if(Math.sin(a)*r>620&&Math.abs(Math.cos(a)*r)<620)continue;
+    if(!clear(x,y))continue;
+    spots.push({u:felsen,x,y,h:110+rand()*90});break;
+   }
+  }
   return spots;
  }
  function loadSprite(url){
