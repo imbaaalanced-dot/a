@@ -24,6 +24,11 @@ const OUT=process.env.TD2_HEVEN_SHOT_DIR||'/tmp/heven-before-after';
    const page=await context.newPage(),errors=[],missing=[];
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(r.status()>=400&&r.url().includes('/assets/witten-heven/'))missing.push(r.url());});
+   await page.route('**/game.js*',async route=>{
+    const response=await route.fetch();let source=await response.text();
+    source=source.replace('globalThis.DenkmalTestHooks={','globalThis.DenkmalTestHooks={setComparisonCamera:()=>{camera.x=1114;camera.y=340;},');
+    await route.fulfill({response,body:source});
+   });
    await page.goto(variant.url);
    await page.waitForFunction(()=>!!globalThis.DenkmalTestHooks);
    await page.locator('#td2Loading').waitFor({state:'detached',timeout:60000});
@@ -33,7 +38,10 @@ const OUT=process.env.TD2_HEVEN_SHOT_DIR||'/tmp/heven-before-after';
    await page.waitForFunction(()=>DenkmalTestHooks.getGame().level===8&&DenkmalTestHooks.getState()==='playing');
    await page.waitForFunction(()=>DenkmalAssets.status('assets/witten-heven/monument-heven-style2.webp?v=witten-heven-monument1')==='ready');
    // Let the intro settle so both captures sit on the resting level camera.
-   await page.waitForTimeout(2500);
+   await page.evaluate(()=>{document.getElementById('pauseBtn').click();
+     DenkmalTestHooks.setComparisonCamera();
+   });
+   await page.waitForTimeout(500);
    const state=await page.evaluate(()=>{
     const t=DenkmalTestHooks,g=t.getGame();
     const view=t.getView();
@@ -46,12 +54,20 @@ const OUT=process.env.TD2_HEVEN_SHOT_DIR||'/tmp/heven-before-after';
    views[variant.label]=state.view;
    const png=await page.evaluate(()=>document.querySelector('#game').toDataURL().split(',')[1]);
    fs.writeFileSync(OUT+'/'+variant.label+'-mobile.png',Buffer.from(png,'base64'));
+   await page.evaluate(()=>{document.getElementById('resumeBtn').click();DenkmalTestHooks.launchWave();});
+   await page.waitForFunction(()=>DenkmalTestHooks.getGame().waveSpawned>=4);
+   await page.evaluate(()=>{document.getElementById('pauseBtn').click();DenkmalTestHooks.setComparisonCamera();});
+   await page.waitForTimeout(300);
+   const combat=await page.evaluate(()=>({spawned:DenkmalTestHooks.getGame().waveSpawned,png:document.querySelector('#game').toDataURL().split(',')[1]}));
+   assert.ok(combat.spawned>=4);assert.deepEqual(errors,[]);
+   fs.writeFileSync(OUT+'/'+variant.label+'-wave-mobile.png',Buffer.from(combat.png,'base64'));
    await context.close();
   }
   // Same viewport and same zoom basis keep the pair comparable frame for frame.
   assert.equal(views.before.width,views.after.width,'both captures use the same viewport width');
   assert.equal(views.before.height,views.after.height,'both captures use the same viewport height');
   assert.equal(views.before.zoom,views.after.zoom,'both captures use the same resting zoom');
+  assert.deepEqual(views.before.camera,views.after.camera);
   console.log(JSON.stringify({shots:{before:OUT+'/before-mobile.png',after:OUT+'/after-mobile.png'},views}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -36,7 +36,7 @@ function run(){
  check(roads.length===level.paths.length,'each enemy lane is painted as a narrow earthy track');
  for(let i=0;i<roads.length;i++)check(JSON.stringify(roads[i].shape)===JSON.stringify(level.paths[i].map((p,j)=>[j?'L':'M',p.x,p.y])),'tracks must follow actual lane coordinates');
  check(roads.every(r=>r.width<=60),'tracks read as narrow trodden paths, not streets');
- for(const under of ['#222b21','#453f33'])check(ops.filter(o=>o.type==='stroke'&&o.color===under).length===level.paths.length,'soft track underlayers painted');
+ for(const under of ['#222b2120','#453f3348'])check(ops.filter(o=>o.type==='stroke'&&o.color===under).length===level.paths.length,'soft track underlayers painted');
  // Deciduous forest pulled closer around the clearing.
  const forest=ops.filter(o=>o.type==='fill'&&(o.color==='#16241cdd'||o.color==='#1c2f24d8')&&o.shape[0]?.[0]==='E');
  const dist=(o)=>Math.hypot(o.shape[0][1]-c.x,o.shape[0][2]-c.y);
@@ -52,7 +52,7 @@ function run(){
  }
  box.DenkmalLevels.configureHeven('campaign');
  // Stairs baked into the southern embankment with grass closing on the edges.
- const s=level.hevenPlatform.stair;
+ const s={x:125,top:65,bottom:225,width:142};
  check(ops.filter(o=>o.type==='rect'&&o.color==='#61604f').length===7,'seven wide low steps as in the reference photos');
  check(ops.filter(o=>o.type==='fill'&&o.color==='#46533d66').length>=2,'moss traces on the steps');
  const grassAtStairs=ops.filter(o=>o.type==='fill'&&/^#(3c4d36|4a5c3e|546445)/.test(o.color)&&o.shape[0]?.[0]==='E'&&
