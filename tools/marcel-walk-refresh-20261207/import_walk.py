@@ -1,10 +1,11 @@
-"""Materialize the 2026-12-07 walk refresh (trigger re-arm). Marcel walk refresh from staged base64 payloads.
+"""Materialize the 2026-12-07 walk refresh (trigger re-arm, gate-aligned keying).
 
 Decodes tools/marcel-walk-refresh-20261207/staged/*.png.b64 into
 source-art/hero/walk-v5/marcel/{down,up,left,right}/{00,01,02}.png and verifies
 the walk-atlas contract before anything is written: RGBA 256x256 frames,
 alpha bounding boxes pinned to the approved production run, safe cell margins
-(>= 2 px) and zero chroma-key magenta residue.
+(>= 2 px) and zero chroma-key magenta residue using the same detection box
+as tests/marcel-wand-sheets-pixels.test.py.
 """
 import base64
 from io import BytesIO
@@ -16,7 +17,6 @@ STAGED = ROOT / "tools/marcel-walk-refresh-20261207/staged"
 TARGET = ROOT / "source-art/hero/walk-v5/marcel"
 CELL = 256
 
-# (x0, y0, x1, y1) alpha>=32 bounding boxes of the approved 2026-12-07 frames
 EXPECTED_BBOX = {
     ("down", "00"): (75, 7, 220, 250),
     ("down", "01"): (62, 7, 189, 249),
@@ -34,14 +34,14 @@ EXPECTED_BBOX = {
 
 
 def magenta_pixels(frame):
-    count = 0
-    px = frame.load()
-    for y in range(frame.size[1]):
-        for x in range(frame.size[0]):
-            r, g, b, a = px[x, y]
-            if a >= 32 and r > 200 and b > 200 and g < 90:
-                count += 1
-    return count
+    """Same box as the marcel-wand-sheets-pixels gate."""
+    hits = 0
+    for r, g, b, a in frame.getdata():
+        if a >= 96 and r > 170 and b > 170 and g < 110 and abs(r - b) < 80:
+            hits += 1
+            if hits:
+                break
+    return hits
 
 
 def main():
