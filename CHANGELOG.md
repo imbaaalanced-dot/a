@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Der HTML-Audio-Ersatzmodus hebt die Absenkung von Musik und Atmosphäre auf, sobald eine laufende Stimme über den Stimmenregler stummgeschaltet wird.
 - Heldenfortschritt pro Lauf: Besiegte Gegner geben Erfahrung. Heldenaufstiege bieten in der Baupause drei von zwölf Vermächtnissen zur Wahl. Stufe und Erfahrung sind im Kampf sichtbar.
 - RELEASE-STATUS und BRANCH-AUDIT auf Stand 04.12.2026: Kapiteltransfer-Schritte laufen in der normalen PR-CI (früherer 403-Blocker behoben, PR #529), release/v0.90-Integration abgeschlossen, veröffentlichter Build mit v0.90-alpha verifiziert; Restblocker (GitLab-Parität, manuelle Vollregression, erweiterte Spielabnahme, physisches Android) dokumentiert.
 - Versionskennung: Metadaten und Ladebildschirm zeigen v0.90-alpha statt der überholten v6-alpha-Kennung; die vier betroffenen Testdateien folgen dem Fahrplan-Schema (ROADMAP v0.90 bis v1.00).
