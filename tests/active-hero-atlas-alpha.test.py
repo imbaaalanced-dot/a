@@ -16,8 +16,10 @@ registry = (dist / "canonical-hero-art-v5.js").read_text(encoding="utf-8")
 expected = {"walk": (3, 4, 256), "actions": (6, 6, 128)}
 live_rows = {2, 4, 5}
 versions = {
-    "marcel": "?v=v5b-wand-20261119",
-    "kim": "?v=v5b-alpha-20261112",
+    ("marcel", "walk"): "?v=v5b-walk-20261207",
+    ("marcel", "actions"): "?v=v5b-wand-20261119",
+    ("kim", "walk"): "?v=v5b-alpha-20261112",
+    ("kim", "actions"): "?v=v5b-alpha-20261112",
 }
 
 for actor in ("marcel", "kim"):
@@ -27,7 +29,7 @@ for actor in ("marcel", "kim"):
         match = re.search(rf"\b{kind}:'([^']+)'", block.group(1))
         assert match, f"{actor}/{kind}: missing asset path"
         url = match.group(1)
-        assert url.endswith(versions[actor]), (actor, kind, url)
+        assert url.endswith(versions[(actor, kind)]), (actor, kind, url)
         path = dist / url.split("?", 1)[0]
         assert path.is_file(), f"Missing active atlas: {path}"
         with Image.open(path) as image:
