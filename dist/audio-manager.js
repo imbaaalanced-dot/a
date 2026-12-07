@@ -117,8 +117,11 @@
         fallback.connect(buses.sfx);
         mix();
       }
-      if (context.state !== 'running' && !resume) {
-        resume = Promise.resolve(context.resume()).then(syncTracks).catch(() => {}).finally(() => { resume = null; });
+      if (context.state !== 'running') {
+        const attempt = Promise.resolve(context.resume()).then(syncTracks).catch(() => {}).finally(() => {
+          if (resume === attempt) resume = null;
+        });
+        resume = attempt;
       }
       if (context.state === 'running') syncTracks();
       return resume;
