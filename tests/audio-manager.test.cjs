@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
-function setup(respond, navigator, nativeRateOnly = false, clock) {
+function setup(respond, navigator, nativeRateOnly = false, clock, resumeSequence = []) {
   const contextOptions = [];
   const values = new Map();
   const requests = [];
@@ -30,9 +30,15 @@ function setup(respond, navigator, nativeRateOnly = false, clock) {
       }
     }
     state = 'suspended';
+    resumeCalls = 0;
     currentTime = 0;
     destination = node();
-    resume() { this.state = 'running'; return Promise.resolve(); }
+    resume() {
+      this.resumeCalls++;
+      if (resumeSequence[this.resumeCalls - 1] === 'pending') return new Promise(() => {});
+      this.state = 'running';
+      return Promise.resolve();
+    }
     suspend() { this.state = 'suspended'; return Promise.resolve(); }
     createGain() { return { ...node(), gain: parameter() }; }
     createBufferSource() {
@@ -74,6 +80,15 @@ test('desktop keeps the 24 kHz decoded-audio setting', async () => {
   const { manager, contextOptions } = setup(() => ({}), { userAgent: 'Mozilla/5.0 (X11; Linux x86_64)' });
   await manager.unlock();
   assert.deepEqual(contextOptions, [24000]);
+});
+
+test('retries AudioContext resume after an early activation attempt stays pending', async () => {
+  const { manager } = setup(() => ({}), { userAgent: 'Mozilla/5.0 (Linux; Android 15; Device)' }, false, undefined, ['pending', 'running']);
+  manager.unlock();
+  assert.equal(manager.context().state, 'suspended');
+  manager.unlock();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(manager.context().state, 'running');
 });
 
 test('loads only after unlock, deduplicates requests, and uses the immediate fallback while loading', async () => {
