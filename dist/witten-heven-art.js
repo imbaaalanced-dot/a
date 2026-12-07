@@ -17,11 +17,11 @@
  // baseline as the neutral name-plate wall and connect directly to it,
  // replacing the former duplicated painted wall layer.
  const ENV=[
-  ['assets/witten-heven/gedenkwand-neutral.webp?v=witten-heven-env2',0,-345,100]
+  ['assets/witten-heven/gedenkwand-neutral.webp?v=witten-heven-env2',0,18,55]
  ];
  const DETAIL=[
-  ['mauer-gebogen-mitte',1024,473,76,19,885,454,155,-345,100],
-  ['mauer-gebogen-links',2560,960,0,0,2560,960,-185,-345,100],
+  ['mauer-gebogen-mitte',1024,473,76,19,885,454,155,18,55],
+  ['mauer-gebogen-links',2560,960,0,0,2560,960,-185,18,55],
   ['rest-busch-gruen',768,768,69,93,628,605,460,740,100],
   ['rest-busch-gruen',768,768,69,93,628,605,-460,740,100]
  ];
@@ -69,6 +69,10 @@
     spots.push({u:felsen,x,y,h:110+rand()*90});break;
    }
   }
+  // Right-hand deciduous frame, with its crown outside the combat corridor.
+  spots.push({u:TREES[0],x:510,y:-45,h:340});
+  spots.push({u:TREES[3],x:430,y:-330,h:240});
+  spots.push({u:BUSHES[3],x:345,y:-180,h:95});
   return spots;
  }
  function loadSprite(url){
@@ -107,6 +111,11 @@
   const clearing=q.createRadialGradient(C.x,C.y,120,C.x,C.y,760);
   clearing.addColorStop(0,'#3d4a3a');clearing.addColorStop(.62,'#2c3d31');clearing.addColorStop(1,'#1d2c2600');
   q.fillStyle=clearing;q.beginPath();q.arc(C.x,C.y,760,0,Math.PI*2);q.fill();
+  // Broad lit crest and shaded downhill face make one continuous grassy bank.
+  q.save();q.translate(C.x,C.y+95);q.scale(1,.58);
+  const hill=q.createRadialGradient(-100,-100,30,0,0,490);
+  hill.addColorStop(0,'#78845b99');hill.addColorStop(.52,'#53644288');hill.addColorStop(1,'#34452c00');
+  q.fillStyle=hill;q.beginPath();q.arc(0,0,490,0,Math.PI*2);q.fill();q.restore();
   // Grassy hill texture: small tufts instead of bare leaf speckle only.
   for(let i=0;i<260;i++){
     const a=rand()*Math.PI*2,r=90+rand()*680,x=C.x+Math.cos(a)*r,y=C.y+Math.sin(a)*r*.9;
@@ -138,8 +147,7 @@
   // Small simple stone ledge under the memorial (reference -3): a plain low
   // ledge with a few irregular slabs - no round paved plaza, no flagstone ring.
   function ledge(x,y){
-    oval(x,y+14,168,96,'#232b23');
-    oval(x,y,150,80,'#6b6754');
+    oval(x,y+8,142,38,'#232b23');
     const plates=[['#5e5c4f',-118,-40,150,64],['#66614f',-34,-58,120,70],['#565446',44,-34,100,58]];
     for(const [color,px,py,pw,ph] of plates){
       q.fillStyle=color;
@@ -159,7 +167,7 @@
   // the former second painted masonry layer is deliberately gone.
   // Enemy lanes: narrow trodden earth paths with soft edges (reference -0/-1),
   // muted and recessed against the grass; lane coordinates stay in levels.js.
-  for(const [color,width] of [['#222b21',102],['#453f33',82],['#5f5745',56]]){
+  for(const [color,width] of [['#222b2120',86],['#453f3348',62],['#5f5745',38]]){
     for(const lane of level.paths)stroke(q,lane,color,width);
   }
   for(const lane of level.paths){
@@ -175,7 +183,7 @@
   // Southern staircase baked into the embankment (reference -1 / treppe.webp):
   // seven wide low steps with irregular edges, moss patches, and grass
   // closing directly against both stair edges - never a floating cutout.
-  const s=level.hevenPlatform.stair,sx=C.x+s.x-s.width/2,sy=C.y+s.top,b=s.bottom-s.top;
+  const s={x:125,top:65,bottom:225,width:142},sx=C.x+s.x-s.width/2,sy=C.y+s.top,b=s.bottom-s.top;
   q.beginPath();
   q.moveTo(sx-14+(rand()-.5)*8,sy-6);
   q.lineTo(sx+s.width+14+(rand()-.5)*8,sy-10);
@@ -249,7 +257,8 @@
    const w=h*img.naturalWidth/img.naturalHeight;
    ctx.drawImage(img,C.x+ox-w/2,C.y+oy-h,w,h);
   }
-  for(const entry of DETAIL)detailSprite(ctx,entry);
+  const wallOrigin=level.paths===level.hevenLegacyPaths?{x:C.x,y:C.y-198}:C;
+  for(const entry of DETAIL)detailSprite(ctx,entry,entry[0].startsWith('mauer-')?wallOrigin:C);
  }
  function drawBoss(ctx,e,time=0){
   const img=bossImage();if(!img)return false;
