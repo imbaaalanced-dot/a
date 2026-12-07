@@ -242,7 +242,7 @@ check('Tower upgrade toast disappears when perks open and can reappear',()=>{
   const toast=element('toast');
   assert.equal(toast.textContent,'TURM AUF STUFE 3');
   assert.ok(toast.classList.contains('show'));
-  t.game.heroProgress.xp=18;t.endWave();
+  t.game.heroProgress.xp=8;t.endWave();
   assert.equal(t.state,'perk');assert.equal(toast.hidden,true);assert.equal(toast.classList.contains('show'),false);
   t.selectPerk(t.getPerks()[0]);t.upgradeTower(t.game.towers[0]);
   assert.equal(toast.hidden,false);assert.ok(toast.classList.contains('show'));
@@ -258,23 +258,43 @@ check('Hero XP carries across waves; each level offers three fresh choices exact
   assert.equal(progress.xp,2);
   t.endWave();
   assert.equal(t.game.wave,2);assert.equal(t.state,'playing');assert.equal(progress.level,1);
-  progress.xp=14;kill('boss');
-  assert.equal(progress.xp,19);
+  progress.xp=7;kill('boss');
+  assert.equal(progress.xp,12);
   t.game.loot=[{},{}];const essence=t.game.essence;
   t.endWave();t.endWave();
-  assert.equal(t.state,'perk');assert.equal(progress.xp,1);assert.equal(progress.level,2);
+  assert.equal(t.state,'perk');assert.equal(progress.xp,4);assert.equal(progress.level,2);
   assert.equal(t.game.essence,essence+8);assert.equal(t.game.loot.length,0);
   const first=t.getPerks();assert.equal(new Set(first).size,3);
   assert.ok(first.every(p=>p.name!=='Steinmetzsegen'));
   t.selectPerk(first[0]);t.selectPerk(first[0]);
   assert.equal(t.game.wave,3);assert.equal(t.game.heroProgress.perks.size,1);
-  progress.xp=34;t.endWave();
+  progress.xp=10;t.endWave();
   const second=t.getPerks();assert.ok(second.every(p=>!first.includes(p)));
   t.selectPerk(first[0]);assert.equal(t.state,'perk');
   t.selectPerk(second[0]);assert.equal(progress.level,3);assert.equal(progress.xp,0);
   assert.equal(t.game.wave,4);assert.equal(t.state,'story');
   t.startGame();assert.equal(t.game.heroProgress.level,1);assert.equal(t.game.heroProgress.xp,0);assert.equal(t.game.heroProgress.perks.size,0);
 });
+check('Every level-up offer keeps one core run perk',()=>{
+  t.game.mode='endless';
+  const progress=t.game.heroProgress;let offers=0,oneTime=0;
+  for(let n=0;n<120;n++){
+    progress.xp=999;t.endWave();
+    while(t.state==='perk'){
+      const offer=t.getPerks();
+      assert.equal(offer.length,3);
+      assert.ok(offer.some(p=>['Eiserner Eid','Runenmeister','Kraft des Stabes','Mauerkrone'].includes(p.name)),'offer without core perk: '+offer.map(p=>p.name).join(' / '));
+      oneTime+=offer.filter(p=>p.once).length;offers++;
+      progress.xp=0;
+      t.selectPerk(offer[offer.length-1]);
+    }
+    if(t.state==='story')saga.continueStory();
+    assert.equal(t.state,'playing');
+  }
+  assert.ok(offers>=120,'every simulated level-up opened an offer');
+  assert.ok(oneTime>0,'one-time perks still appear among the offers');
+});
+
 check('New run perks affect range, monument, dodge, kill recovery and wave income',()=>{
   const g=t.game,h=g.hero;
   assert.equal(new Set(t.campaignPerks.map(p=>p.name)).size,12);

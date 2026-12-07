@@ -98,7 +98,7 @@ assert.deepEqual(Array.from(wave.enemies,e=>e.type),['boss',expected[0],'boss',.
 for(const enemy of wave.enemies)planned.t.hurtEnemy(enemy,1e9,{fixedDamage:true});
 planned.t.update(1/60);
 assert.equal(planned.t.state,'perk');
-planned.t.selectPerk(planned.t.getPerks()[0]);
+while(planned.t.state==='perk')planned.t.selectPerk(planned.t.getPerks()[0]);
 planned.t.spawnEnemy();
 assert.equal(wave.enemies[0].type,planned.t.enemyTypeForSpawn(wave.wave,0));
 planned.t.pauseGame();

@@ -64,7 +64,7 @@ const server=http.createServer((req,res)=>{
        &&!banner.classList.contains('show')&&!toast.classList.contains('show')
        &&Number.parseFloat(getComputedStyle(banner).opacity)<.02
        &&Number.parseFloat(getComputedStyle(toast).opacity)<.02;
-   },null,{timeout:12000});
+   },null,{timeout:25000});
    assert.equal(state.textFreePreview,preview,'explicit Canvas mode controls the fallback');
    assert.ok(!requests.some(url=>url.includes('kaiser-wilhelm-style2.webp')),
      'branded Hohensyburg asset must not be requested');

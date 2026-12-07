@@ -916,12 +916,12 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     finishWaveBreak();
   }
 
-  function xpForLevel(level){return 18+(level-1)*16;}
+  function xpForLevel(level){return 8+(level-1)*2;}
 
   const campaignPerks=[
-    {name:'Eiserner Eid',icon:'shield',desc:'+25 maximale Lebenspunkte und 25 Heilung für deinen Helden.',apply:g=>{g.hero.maxHp+=25;g.hero.hp+=25}},
-    {name:'Runenmeister',available:g=>g.hero.fireRate>.09,icon:'rune',desc:'Dein Held greift 30 % schneller an.',apply:g=>g.hero.fireRate=Math.max(.09,g.hero.fireRate/1.3)},
-    {name:'Kraft des Stabes',icon:'staff',desc:'+6 Schaden pro Geschoss.',apply:g=>g.hero.damage+=6},
+    {name:'Eiserner Eid',core:true,icon:'shield',desc:'+25 maximale Lebenspunkte und 25 Heilung für deinen Helden.',apply:g=>{g.hero.maxHp+=25;g.hero.hp+=25}},
+    {name:'Runenmeister',core:true,available:g=>g.hero.fireRate>.09,icon:'rune',desc:'Dein Held greift 30 % schneller an.',apply:g=>g.hero.fireRate=Math.max(.09,g.hero.fireRate/1.3)},
+    {name:'Kraft des Stabes',core:true,icon:'staff',desc:'+6 Schaden pro Geschoss.',apply:g=>g.hero.damage+=6},
     {name:'Steinmetzsegen',available:g=>g.monument.hp<g.monument.maxHp,icon:'masonry',desc:'Stellt 140 Lebenspunkte des Denkmals wieder her.',apply:g=>g.monument.hp=Math.min(g.monument.maxHp,g.monument.hp+140)},
     {name:'Festungsplan',icon:'fortress',desc:'Ein zusätzlicher Turmplatz und 20 Essenz.',apply:g=>{g.maxTowers++;g.essence+=20}},
     {name:'Marschtritt',icon:'boots',desc:'+15 % Bewegungstempo.',apply:g=>g.hero.speed*=1.15},
@@ -930,7 +930,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     {name:'Lebensfunke',icon:'shield',once:true,desc:'Jeder besiegte Gegner heilt deinen Helden um 2 Lebenspunkte.'},
     {name:'Seelenernte',icon:'rune',once:true,desc:'Jeder besiegte Gegner lädt den Seelenruf um 3 zusätzliche Punkte auf.'},
     {name:'Nachschub',icon:'fortress',once:true,desc:'Ab der nächsten abgeschlossenen Welle erhältst du jedes Mal 12 zusätzliche Essenz.'},
-    {name:'Mauerkrone',icon:'masonry',desc:'Erhöht die maximalen Lebenspunkte des Denkmals um 80 und stellt 80 Punkte wieder her.',apply:g=>{g.monument.maxHp+=80;g.monument.hp+=80}}
+    {name:'Mauerkrone',core:true,icon:'masonry',desc:'Erhöht die maximalen Lebenspunkte des Denkmals um 80 und stellt 80 Punkte wieder her.',apply:g=>{g.monument.maxHp+=80;g.monument.hp+=80}}
   ];
 
   function drawPerks(){
@@ -940,7 +940,12 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
       [pool[i],pool[k]]=[pool[k],pool[i]];
     }
     const fresh=pool.filter(p=>!game.heroProgress.offer.includes(p));
-    return fresh.concat(pool.filter(p=>game.heroProgress.offer.includes(p))).slice(0,3);
+    const offer=fresh.concat(pool.filter(p=>game.heroProgress.offer.includes(p))).slice(0,3);
+    if(offer.length&&!offer.some(p=>p.core)){
+      const core=pool.filter(p=>p.core&&!offer.includes(p)),freshCore=core.filter(p=>!game.heroProgress.offer.includes(p)),pick=freshCore.length?freshCore:core;
+      if(pick.length)offer[offer.length-1]=pick[Math.floor(Math.random()*pick.length)];
+    }
+    return offer;
   }
 
   function getPerks(){return game.heroProgress.offer;}
