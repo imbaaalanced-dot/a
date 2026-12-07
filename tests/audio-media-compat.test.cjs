@@ -76,6 +76,24 @@ test('touch before browser activation waits for the subsequent click', () => {
   assert.equal(elements[0].src, 'assets/audio/music/menu.mp3?v=test-loop');
 });
 
+test('silencing a playing voice restores the music and ambience levels immediately', () => {
+  const { audio, elements } = fixture('?audio-compat=1');
+  audio.unlock();
+  audio.setTrack('music', 'music/menu.mp3');
+  audio.setTrack('ambient', 'ambient/forest.mp3');
+  const [music, ambient] = elements;
+  assert.equal(audio.speak('heroes/voice/chapter3.mp3'), true);
+  const voice = elements[2];
+  assert.equal(music.volume, .72 * .65 * .35);
+  assert.equal(ambient.volume, .72 * .65 * .35);
+
+  audio.setVolume('voices', 0);
+
+  assert.equal(voice.paused, true);
+  assert.equal(music.volume, .72 * .65);
+  assert.equal(ambient.volume, .72 * .65);
+});
+
 test('compatibility mode caps concurrent effects and releases old tracks', () => {
   const { audio, elements } = fixture('?audio-compat=1');
   audio.unlock();
