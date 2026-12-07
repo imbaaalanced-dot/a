@@ -1,4 +1,4 @@
-"""Materialize the 2026-12-07 Marcel walk refresh from staged base64 payloads.
+"""Materialize the 2026-12-07 walk refresh (trigger re-arm). Marcel walk refresh from staged base64 payloads.
 
 Decodes tools/marcel-walk-refresh-20261207/staged/*.png.b64 into
 source-art/hero/walk-v5/marcel/{down,up,left,right}/{00,01,02}.png and verifies
