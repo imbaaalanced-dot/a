@@ -1,12 +1,12 @@
-# Denkmal TD2 – Release-Status
+successfully downloaded text file (SHA: c3312ec9e18d6f2e3e9b6f854d53a97eb2d1dc80)successfully downloaded text file (SHA: 1aff774a6c61cead36b466358cfaa33ce58fbd25)# Denkmal TD2 – Release-Status
 
-- **Stand:** 06.12.2026
+- **Stand:** 07.12.2026
 - **Aktuelle Version im Fahrplan:** **v0.90 – konsolidierte stabile Ausgangsversion**
-- **Status:** **NO-GO / Restblocker: GitLab-Parität, erweiterte Spielabnahme, physisches Android** (Vollregression am 06.12.2026 bestanden)
+- **Status:** **NO-GO / Restblocker: GitLab-Parität** (erweiterte Spielabnahme und physisches Android am 07.12.2026 vom Eigentümer abgenommen; Vollregression am 06.12.2026 bestanden)
 
 ## Aktueller Integrationsstand
 
-- Aktueller `main` = `4aa807b2ce07a860dba0bdf56fe04795a4068911` (04.12.2026, PR #538: Versionskennung `v0.90-alpha`, Desktop-Steuerungshilfe 1–5, Taste-6-Kaserne-Alias entfernt).
+- Aktueller `main` = `c51ea87b4178811a9aa61779ca7e30df5bd0ed39` (07.12.2026, PR #547: 4-GB-Android-Abnahme der Sprint-Linien #540–#545). Seit dem 04.12.-Stand `4aa807b2ce07a860dba0bdf56fe04795a4068911` (PR #538: Versionskennung `v0.90-alpha`, Desktop-Steuerungshilfe 1–5, Taste-6-Kaserne-Alias entfernt) wurden u. a. Heven Level 8 (Gedenkplatz, PR #544), Heldenaufstiege/Vermächtnisse (PR #540) und die Abnahme-Protokolle #545/#547 integriert.
 - Der Integrationsbranch `release/v0.90` existiert nicht mehr; der Kapiteltransfer wurde über normale PRs auf `main` integriert.
 - Der dokumentierte GitLab-Fehlbestand aus !24 ist als separater Kapiteltransfer umgesetzt: Format `denkmal-td2/chapter-flags/v1`, ausschließlich `level2`, `level4`, `level5`, `level6`, `level7` und `level8`.
 - Der Import ist nur über die editierbare Hauptmenü-Rüstkammer vorgesehen, bestätigungspflichtig und additiv. Vorhandene Kapitel-Freischaltungen bleiben per logischem ODER erhalten.
@@ -14,7 +14,7 @@
 - Ungültige/inkompatible Dateien, beschädigte oder neuere Speicherstände, Quota-/Schreibfehler und veraltete Tabs werden abgelehnt. Ein Schreibfehler verändert auch den sichtbaren Sitzungsfortschritt nicht.
 - Cache-Schlüssel für `levels.js` und `loot-ui.js` wurden angehoben. Die Kapiteltransfer-Schritte sind seit `2f3317b` (PR #529, 04.12.2026) remote in `.github/workflows/test.yml` integriert: `node --test tests/chapter-transfer.test.cjs tests/persisted-state.test.cjs` und `node tools/verify-chapter-transfer-browser.cjs` laufen in der normalen PR-CI. Der frühere 403-Blocker (fehlende `workflow`-Berechtigung) ist damit behoben.
 
-Der Branch-/PR-Bestand und jede Integrationsentscheidung stehen in [BRANCH-AUDIT.md](BRANCH-AUDIT.md). Der frühere Draft-PR #483 (v0.95-QA-Vorarbeit) wurde als `c6f100b` gemergt. Veröffentlichter Build: `gh-pages` = `b31233e` trägt `v0.90-alpha` und den Cache-Schlüssel `tower-keys-1to5-20261204`; die Live-Seite (https://imbaaalanced-dot.github.io/a/) lädt und rendert (Prüfung 04.12.2026).
+Der Branch-/PR-Bestand und jede Integrationsentscheidung stehen in [BRANCH-AUDIT.md](BRANCH-AUDIT.md). Der frühere Draft-PR #483 (v0.95-QA-Vorarbeit) wurde als `c6f100b` gemergt. Veröffentlichter Build: `gh-pages` = `b31233e` trägt `v0.90-alpha` und den Cache-Schlüssel `tower-keys-1to5-20261204`; die Live-Seite (https://imbaaalanced-dot.github.io/a/) lädt und rendert (Prüfung 04.12.2026). Die Geräte-Abnahme vom 07.12.2026 lief auf dieser Live-Site zum `main`-Stand `26b5ade` (Protokoll: docs/qa/android-4gb-abnahme-2026-12-07.md). Der Publish-Workflow aktualisiert `gh-pages` bei jedem main-Push; eine formale Live-Verifikation des 07.12.-Tips (`c51ea87`) bleibt der nächsten Prüfung vorbehalten.
 
 ## Nachweise des Kapiteltransfer-Integrationsstands (01.12.2026, historisch)
 
@@ -54,8 +54,8 @@ PR #478 wurde historisch trotz damals fehlgeschlagener PR-Checks und einer über
 2. **Erweiterte Kapiteltransfer-CI – behoben am 04.12.2026.** Seit `2f3317b` (PR #529) führen die normalen PR- und Main-Workflows die Kapiteltransfer-Schritte aus (`tests/chapter-transfer.test.cjs`, `tests/persisted-state.test.cjs`, `tools/verify-chapter-transfer-browser.cjs`). Kein offener Blocker mehr.
 3. **Vollregression – bestanden am 06.12.2026.** Der manuell gestartete Workflow auf `main` bei `4e43374` bestand in allen fünf Jobs, einschließlich `Full regression suite` und `Browser startup`. [GitHub Actions](https://github.com/imbaaalanced-dot/a/actions/runs/47706942667)
 4. **Veröffentlichung – erfüllt am 04.12.2026.** Für `main` = `4aa807b` wurde der Pages-Stand `gh-pages` = `b31233e` mit der Kennung `v0.90-alpha` verifiziert; die Live-Seite lädt und rendert. Kein offener Blocker mehr für diesen Stand.
-5. **Erweiterte Spielabnahme offen.** Alle acht Level im Browser, Kampagnennavigation über den vollständigen Verlauf, Turmbau/Upgrades und Heldensteuerung in jedem relevanten Level, Live-Cloudinary/CDN und lokale Fallbacks sowie Langzeitläufe sind noch nicht vollständig für diesen Stand abgenommen.
-6. **Physisches Android mit 4 GB RAM nicht getestet.** Desktop-/Touch-Emulation und Mobile-Node-Tests werden ausdrücklich nicht als physische RAM-, FPS- oder Langzeitmessung ausgegeben.
+5. **Erweiterte Spielabnahme – vom Eigentümer abgenommen am 07.12.2026.** Marcel Schneider hat die erweiterte Spielabnahme mit der Geräte-Abnahme vom 07.12.2026 abgeschlossen und bestätigt (Protokoll: docs/qa/android-4gb-abnahme-2026-12-07.md; geprüfter Umfang: alle Sprint-Linien seit der letzten Abnahme, PR #540–#545, inkl. Reload- und Sitzungsstabilität auf dem physischen Gerät über die Live-Site). Je-Level-Overlay-Messwerte wurden in dieser Runde nicht tabellarisch erfasst und werden nicht behauptet. Kein offener Blocker mehr.
+6. **Physisches Android mit 4 GB RAM – getestet am 07.12.2026.** Abnahme auf dem physischen 4-GB-Android-Gerät über die Live-Site zum `main`-Stand `26b5ade`: BESTANDEN, vom Eigentümer am 07.12.2026 bestätigt (Protokoll: docs/qa/android-4gb-abnahme-2026-12-07.md, Katalog: docs/android-4gb-abnahme-2026-11-20.md). Physische RAM-, FPS- und Langzeitbeobachtung sind damit für den geprüften Umfang abgedeckt; eine je-Szenario-Overlay-Aufzeichnung der Runde liegt nicht vor und wird nicht behauptet. Kein offener Blocker mehr.
 
 ## Weitere Release-Bedingungen
 
