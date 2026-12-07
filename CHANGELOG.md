@@ -3,8 +3,6 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
-- Heven: Der steinerne Denkmalfuß wird über den einmündenden Waldwegen gezeichnet; die Treppe bleibt davor sichtbar.
-- „Boss erzeugen“ im Entwicklermodus fügt einen zusätzlichen Boss hinzu. Alle geplanten Gegner der Welle erscheinen, und das Spiel läuft nach dem letzten Spawn weiter.
 - Der HTML-Audio-Ersatzmodus hebt die Absenkung von Musik und Atmosphäre auf, sobald eine laufende Stimme über den Stimmenregler stummgeschaltet wird.
 - Heldenfortschritt pro Lauf: Besiegte Gegner geben Erfahrung. Heldenaufstiege bieten in der Baupause drei von zwölf Vermächtnissen zur Wahl. Stufe und Erfahrung sind im Kampf sichtbar.
 - RELEASE-STATUS und BRANCH-AUDIT auf Stand 04.12.2026: Kapiteltransfer-Schritte laufen in der normalen PR-CI (früherer 403-Blocker behoben, PR #529), release/v0.90-Integration abgeschlossen, veröffentlichter Build mit v0.90-alpha verifiziert; Restblocker (GitLab-Parität, manuelle Vollregression, erweiterte Spielabnahme, physisches Android) dokumentiert.
@@ -30,6 +28,8 @@ Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versi
 - Grafikpass: illustrierte Ruhrtal-Kampagnenkarte, sechs Vermächtnis-Piktogramme, ruhige Wegränder für Kapitel 1, bessere Turmfüße, bereinigter Marcel-Porträtrand und kompakteres Hochformat-HUD.
 
 - Riftlanze I–V: lila Kristallspitzen und lokale Grafiken für Abschuss, Geschoss, Spur, Einschlag und Kettenblitz. Schaden, Radius, Reichweite, Tempo und Audio bleiben unverändert.
+
+- Heven: Der steinerne Denkmalfuß wird über den einmündenden Waldwegen gezeichnet; die Treppe bleibt davor sichtbar.
 
 ## Audio 2.0 und Turmsystem · Testerbuild vom 02.12.2026
 
