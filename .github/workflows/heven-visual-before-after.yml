@@ -1,0 +1,63 @@
+name: TD2 Heven visual before/after QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'dist/witten-heven-art.js'
+      - 'dist/index.html'
+      - 'tests/heven-courtyard.test.cjs'
+      - 'tools/verify-heven-before-after.cjs'
+      - '.github/workflows/heven-visual-before-after.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  heven-before-after:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: after
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: before
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Heven environment regression tests
+        working-directory: after
+        run: |
+          node --check dist/witten-heven-art.js
+          node --check tools/verify-heven-before-after.cjs
+          node tests/heven-courtyard.test.cjs
+          node tests/heven-memorial-decor.test.cjs
+          node tests/heven-air-marker.test.cjs
+          node tests/heven-loop-paths.test.cjs
+          node tests/heven-inner-pads.test.cjs
+          node tests/witten-art-lifecycle.test.cjs
+          node tests/level-reference-inventory.test.cjs
+      - name: Install Chromium
+        working-directory: after
+        run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install chromium
+      - name: Capture mobile level start from main and this branch
+        working-directory: after
+        run: |
+          (cd "$GITHUB_WORKSPACE/before/dist" && python3 -m http.server 8778 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          (cd dist && python3 -m http.server 8777 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          sleep 2
+          TD2_BEFORE_URL=http://127.0.0.1:8778/index.html \
+          TD2_AFTER_URL=http://127.0.0.1:8777/index.html \
+          node tools/verify-heven-before-after.cjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: level8-heven-before-after-mobile
+          path: /tmp/heven-before-after/
+          if-no-files-found: warn
+          retention-days: 7
