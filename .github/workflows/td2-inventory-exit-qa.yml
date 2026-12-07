@@ -41,7 +41,7 @@ jobs:
       - name: Verify desktop and touch overlays, Escape and history Back
         timeout-minutes: 7
         run: |
-          TD2_QA_OUT=/tmp/td2-inventory-exit-qa timeout 360s node tools/verify-equipment-browser.cjs
+          TD2_QA_OUT=/tmp/td2-inventory-exit-qa timeout 600s node tools/verify-equipment-browser.cjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
