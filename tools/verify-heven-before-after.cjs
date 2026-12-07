@@ -55,7 +55,12 @@ const OUT=process.env.TD2_HEVEN_SHOT_DIR||'/tmp/heven-before-after';
    const png=await page.evaluate(()=>document.querySelector('#game').toDataURL().split(',')[1]);
    fs.writeFileSync(OUT+'/'+variant.label+'-mobile.png',Buffer.from(png,'base64'));
    await page.evaluate(()=>{document.getElementById('resumeBtn').click();DenkmalTestHooks.launchWave();});
-   await page.waitForFunction(()=>DenkmalTestHooks.getGame().waveSpawned>=4);
+   await page.waitForFunction(()=>{
+    const t=DenkmalTestHooks,g=t.getGame(),v=t.getView();
+    return g.waveSpawned>=4&&g.enemies.some(e=>!e.dead&&
+      e.x>1114+35/v.zoom&&e.x<1114+(390-35)/v.zoom&&
+      e.y>340+35/(v.zoom*v.viewDepth)&&e.y<340+(844-35)/(v.zoom*v.viewDepth));
+   },null,{timeout:60000,polling:100});
    await page.evaluate(()=>{document.getElementById('pauseBtn').click();DenkmalTestHooks.setComparisonCamera();});
    await page.waitForTimeout(300);
    const combat=await page.evaluate(()=>({spawned:DenkmalTestHooks.getGame().waveSpawned,png:document.querySelector('#game').toDataURL().split(',')[1]}));
