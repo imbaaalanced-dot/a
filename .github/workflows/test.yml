@@ -28,6 +28,8 @@ jobs:
           node tests/heven-courtyard.test.cjs
           node tests/cache-busting.test.cjs
           node tests/version-menu.test.cjs
+      - name: Heven balance baseline
+        run: node tests/heven-active-balance.test.cjs
 
   mobile:
     name: Mobile baseline
