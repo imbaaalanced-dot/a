@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: 1aff774a6c61cead36b466358cfaa33ce58fbd25)# Denkmal TD2 – Release-Status
+successfully downloaded text file (SHA: c3312ec9e18d6f2e3e9b6f854d53a97eb2d1dc80)successfully downloaded text file (SHA: 1aff774a6c61cead36b466358cfaa33ce58fbd25)# Denkmal TD2 – Release-Status
 
 - **Stand:** 07.12.2026
 - **Aktuelle Version im Fahrplan:** **v0.90 – konsolidierte stabile Ausgangsversion**

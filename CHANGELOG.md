@@ -1,4 +1,4 @@
-successfully downloaded text file (SHA: cab7bee15dddbc9eb1785cf5fb2899fe91333de5)# Changelog – Denkmal TD2
+successfully downloaded text file (SHA: 46ba197ee43bd8589a9bfda3db0c13bfef408ea3)successfully downloaded text file (SHA: cab7bee15dddbc9eb1785cf5fb2899fe91333de5)# Changelog – Denkmal TD2
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
