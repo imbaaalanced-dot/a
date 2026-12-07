@@ -3,6 +3,8 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Heven (Level 8): Gedenkplatz nach den Originalfotos überarbeitet – rundes Pflasterpodest und zweite Mauerlage entfernt, dafür ein kleiner schlichter Steinabsatz unter dem Denkmal, eine niedrige geschwungene Bruchstein-Einfassung auf der Grundlinie der Gedenkwand, sieben breite Stufen in die Südböschung integriert mit Gras an den Stufenkanten, schmalere ausgetretene Erdpfade und dichter Laubwald näher am Gedenkplatz. Laufwege, Bauplätze, Spawns und Balancing bleiben unverändert (levels.js unangetastet).
+- Heven: Neuer QA-Workflow „heven-visual-before-after“ startet Level 8 im emulierten Android-Hochformat gegen main und den Branch und legt Vorher/Nachher-Screenshots als Artifact ab; Cache-Schlüssel von witten-heven-art.js auf heven-hang-ledge-20261207 angehoben.
 - „Boss erzeugen“ im Entwicklermodus fügt einen zusätzlichen Boss hinzu. Alle geplanten Gegner der Welle erscheinen, und das Spiel läuft nach dem letzten Spawn weiter.
 - Der HTML-Audio-Ersatzmodus hebt die Absenkung von Musik und Atmosphäre auf, sobald eine laufende Stimme über den Stimmenregler stummgeschaltet wird.
 - Heldenfortschritt pro Lauf: Besiegte Gegner geben Erfahrung. Heldenaufstiege bieten in der Baupause drei von zwölf Vermächtnissen zur Wahl. Stufe und Erfahrung sind im Kampf sichtbar.
