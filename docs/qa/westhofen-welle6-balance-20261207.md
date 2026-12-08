@@ -58,10 +58,37 @@ Gesundheit. Nach #546 brechen fünf Läufe in Welle 6 ab.
   Sie kann die Verteidigung dadurch verlassen; ein menschlicher Spieler kehrt
   mit dem Helden zurück. Eine Spielerregression ist damit nicht belegt.
 
+## Nachtrag: Ursache eingegrenzt (Drohne, keine Wellenlast)
+
+Welle 6 ist kompositorisch kein Ausreißer: Kapitel 6 hat 21, Kapitel 7 hat 22
+und Kapitel 8 hat 23 Gegner in lokaler Welle 6, jeweils Wraith/Runner/Guardian
+(Level 8 zusätzlich zwei Flieger). Die Lastkurve ist über die Kapitel stetig.
+
+Statt die Welle zu ändern, wurde die Diagnose-Drohne an das Denkmal gebunden:
+`tools/verify-campaign-balance.cjs` akzeptiert nur noch Positionen bis
+`DEFENSE_RADIUS = 320` px Abstand zum Denkmal (vorher 620). Der Held bleibt
+damit im Feuerbereich, statt die Lane hinaufzukiten.
+
+| Messung | vorher (620 px) | nachher (320 px) |
+| --- | --- | --- |
+| Kapitel 7, `garrison`, 8 Seeds | 3/8 levelcomplete, 5 Abbrüche in Welle 6 | **8/8 levelcomplete**, Welle 6 mit 100 % Denkmal |
+| 72 Läufe (8 Kapitel × 3 Seeds × 3 Lastouts) | 57 abgeschlossen | **60 abgeschlossen** |
+| höchste erreichte Welle je Kapitel | Kapitel 5 nur Welle 16 | alle Kapitel Welle 20 |
+
+Einzige Verschlechterung im 72er-Lauf: Kapitel 4, Seed 777, `mixed`
+(levelcomplete → gameover). Verbesserungen: Kapitel 4 (Seed 23 und 777,
+`garrison`), Kapitel 5 (Seed 451, `ranged`) und Kapitel 7 (Seed 451,
+`garrison`, der ursprüngliche Ausreißer).
+
+**Ergebnis:** Für Welle 6 auf Westhofen ist keine Überlastung belegt; Level-,
+Turm- und Wellendaten bleiben unverändert. Der frühere Befund war ein Artefakt
+der Drohne.
+
 ## Nächster Schritt
 
-- Kandidat für v0.93 (Türme und Gameplay-Balance): Welle 6 auf Westhofen
-  gezielt prüfen (22 Gegner, schwere Endgruppe) und bei Bedarf Anzahl oder
-  Spawn-Intervall anpassen.
-- Alternativ die Diagnose-Drohne auf einen engeren Abstand zum Denkmal
-  begrenzen; das ändert alle Referenzläufe und gehört in eine eigene Aufgabe.
+- Die Leine von 320 px gilt als Referenz für alle künftigen Kapitel-Läufe;
+  frühere Vergleichszahlen aus `tools/verify-campaign-balance.cjs` sind damit
+  nicht mehr direkt vergleichbar und werden bei der nächsten v0.93-Messung neu
+  erhoben.
+- Offen bleibt eine echte Spielerabnahme von Westhofen (Chromium/Touch) sowie
+  das physische 4-GB-Android-Gerät.

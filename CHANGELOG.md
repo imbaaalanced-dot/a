@@ -1,8 +1,10 @@
-successfully downloaded text file (SHA: 46ba197ee43bd8589a9bfda3db0c13bfef408ea3)successfully downloaded text file (SHA: cab7bee15dddbc9eb1785cf5fb2899fe91333de5)# Changelog – Denkmal TD2
+# Changelog – Denkmal TD2
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Balance-Diagnose: `tools/verify-campaign-balance.cjs` hält den Helden jetzt innerhalb von 320 px am Denkmal (vorher 620) und verteidigt damit, statt die Lane hinaufzukiten. Kapitel 7, Lastout `garrison`: 8/8 Seeds abgeschlossen (vorher 3/8, fünf Abbrüche in Welle 6); 72 Kapitel-Läufe: 60 statt 57 abgeschlossen, alle Kapitel erreichen Welle 20. Welle 6 auf Westhofen ist damit als Ursache ausgeschlossen, [Befund](docs/qa/westhofen-welle6-balance-20261207.md).
+- Dokumente: `CHANGELOG.md` und `RELEASE-STATUS.md` begannen mit einer versehentlich eingecheckten git-lfs-Meldung; diese Zeile ist entfernt, der Inhalt bleibt unverändert.
 - Der Audio-Manager versucht einen hängenden ersten mobilen AudioContext-Resume beim nächsten Nutzerkontakt erneut. Dadurch bleiben Effekte und Musik nach einer zu frühen Aktivierung nicht dauerhaft stumm.
 - Heven: zusammenhängende beleuchtete Böschung, kurze rechts versetzte Stufen und Einfassung auf Höhe der Pfeilersockel; schmalere Erdpfade und seitliche Laubbäume.
 - Heldenaufstiege: Die Erfahrungskurve verlangt wieder rund einen Aufstieg pro Welle (8 + 2 × (Stufe − 1) besiegte Gegner statt 18 + 16 × (Stufe − 1)). In einem Heven-Kapitel stehen damit 20 statt 5–10 Vermächtnisse zur Wahl, wie vor der Umstellung auf Erfahrungspunkte (PR #540). Jedes Angebot enthält zusätzlich mindestens ein Kernvermächtnis (Eiserner Eid, Runenmeister, Kraft des Stabes, Mauerkrone).

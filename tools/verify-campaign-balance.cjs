@@ -45,6 +45,7 @@ const directions = Array.from({length: 16}, (_, index) => {
   const angle = index * Math.PI / 8;
   return {x:Math.cos(angle), y:Math.sin(angle)};
 });
+const DEFENSE_RADIUS = 320;
 
 function choosePosition(hero, monument, enemies, canWalk) {
   if (!enemies.length) return hero;
@@ -55,7 +56,7 @@ function choosePosition(hero, monument, enemies, canWalk) {
     const point = {x:hero.x + radius*direction.x, y:hero.y + radius*direction.y};
     if (!canWalk(point.x,point.y) || !canWalk((hero.x+point.x)/2,(hero.y+point.y)/2)) continue;
     const fromMonument = distance(point,monument);
-    if (fromMonument > 620) continue;
+    if (fromMonument > DEFENSE_RADIUS) continue;
     let score = -(radius * .016 + Math.abs(fromMonument - 180) * .013);
     for (const {enemy, fromMonument:pressure} of threats) {
       const d = distance(point, enemy);
