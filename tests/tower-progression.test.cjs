@@ -13,11 +13,41 @@ const KINDS = ['bow', 'cannon', 'mage', 'rift', 'barracks'];
 const DAMAGE_TOWERS = ['bow', 'cannon', 'mage', 'rift'];
 const STAT_COSTS = [18, 28, 42, 60];
 
-function barracksLevels() {
+function loadBarracks() {
   const scope = { console, Math };
   scope.globalThis = scope;
   vm.runInNewContext(fs.readFileSync(path.join(root, 'barracks.js'), 'utf8'), scope, { filename: 'barracks.js' });
-  return scope.DenkmalBarracks.LEVELS;
+  return scope.DenkmalBarracks;
+}
+
+const BARRACKS = loadBarracks();
+const CORRIDOR = 82;
+
+function militiaStrike(tower, distance) {
+  const probe = Object.assign({}, tower, { recruitCd: 0 });
+  const game = { towers: [probe], enemies: [{ x: probe.x + distance, y: probe.y, r: 12, hp: 1e9, dead: false }], militia: [] };
+  BARRACKS.update(game, 1 / 60, { paths: [] });
+  const unit = game.militia[0];
+  assert.ok(unit, 'barracks tier ' + probe.level + ' recruits militia');
+  Object.assign(unit, { x: probe.x, y: probe.y, rally: { x: probe.x, y: probe.y }, aliveTime: 2, attackCd: 0 });
+  let strike = null;
+  BARRACKS.update(game, 1 / 60, { paths: [], hurtEnemy: (target, amount) => { strike = { damage: amount, cooldown: unit.attackCd }; } });
+  return strike;
+}
+
+function militiaSquad(tower) {
+  const game = { towers: [Object.assign({}, tower, { recruitCd: 0 })], enemies: [], militia: [] };
+  for (let step = 0; step < 7200; step++) BARRACKS.update(game, 1 / 60, { paths: [] });
+  return game.militia.length;
+}
+
+function militiaHitDistance(tower) {
+  let low = 1, high = CORRIDOR + 0.5;
+  while (high - low > 0.001) {
+    const middle = (low + high) / 2;
+    if (militiaStrike(tower, middle)) low = middle; else high = middle;
+  }
+  return (low + high) / 2;
 }
 
 function audioProfiles() {
@@ -148,7 +178,7 @@ const chilled = { type: 'wraith', hp: 1e6, r: 12, armor: 0, slow: 0.5 };
 hooks.hurtEnemy(chilled, 100, { fixedDamage: true });
 assert.equal(1e6 - chilled.hp, 125, 'a slowed target takes the 25 % frost combo');
 
-const militia = barracksLevels();
+const militia = BARRACKS.LEVELS;
 assert.deepEqual(Object.keys(militia).map(Number), [1, 2, 3, 4, 5], 'five militia tiers');
 for (let tier = 2; tier <= 5; tier++) {
   assert.ok(militia[tier].hp > militia[tier - 1].hp, 'militia tier ' + tier + ' is tougher');
@@ -158,6 +188,57 @@ for (let tier = 2; tier <= 5; tier++) {
 }
 assert.deepEqual([1, 2, 3, 4, 5].map(tier => militia[tier].max), [1, 2, 2, 2, 2], 'militia squad sizes');
 assert.deepEqual(ladders.barracks.map(row => row.mechanic.length), [0, 0, 0, 0, 0], 'the barracks tiers carry no tower projectile mechanic');
+
+const CLOSE = 1e-9;
+const barracksTower = build('barracks');
+for (let level = 1; level <= 5; level++) {
+  const spec = militia[level];
+  assert.equal(barracksTower.level, level, 'barracks tier ' + level + ' reached');
+  const strike = militiaStrike(barracksTower, 1);
+  assert.ok(strike, 'barracks tier ' + level + ' militia lands a hit');
+  assert.equal(strike.damage, spec.damage, 'tier ' + level + ' militia damage follows the tier table');
+  assert.equal(strike.cooldown, spec.cooldown, 'tier ' + level + ' militia cooldown follows the tier table');
+  assert.equal(militiaSquad(barracksTower), spec.max, 'tier ' + level + ' militia squad size is enforced by the recruit loop');
+  const distance = militiaHitDistance(barracksTower);
+  const expected = Math.min(spec.reach + 12, CORRIDOR);
+  assert.ok(Math.abs(distance - expected) < 0.01, 'tier ' + level + ' militia engages at ' + expected + ' px, measured ' + distance);
+  if (level < 5) { hooks.game.essence = 1e6; hooks.upgradeTower(barracksTower); }
+}
+
+const baseMilitia = militia[1];
+for (const stat of ['damage', 'range', 'speed']) {
+  const tower = build('barracks');
+  const baseStrike = militiaStrike(tower, 1);
+  let previousDps = baseStrike.damage / baseStrike.cooldown;
+  for (let rank = 1; rank <= 4; rank++) {
+    hooks.game.essence = 1e6;
+    const essenceBefore = hooks.game.essence;
+    assert.equal(hooks.upgradeTowerStat(tower, stat), true, 'barracks/' + stat + ' rank ' + rank + ' is purchasable');
+    assert.equal(essenceBefore - hooks.game.essence, STAT_COSTS[rank - 1], 'barracks/' + stat + ' rank ' + rank + ' costs the shared stat price');
+    const strike = militiaStrike(tower, 1);
+    const dps = strike.damage / strike.cooldown;
+    if (stat === 'damage') {
+      assert.ok(Math.abs(strike.damage - baseMilitia.damage * (1 + 0.12 * rank)) < CLOSE, 'barracks damage rank ' + rank + ' lifts the militia hit by 12 %');
+      assert.ok(Math.abs(strike.cooldown - baseMilitia.cooldown) < CLOSE, 'barracks damage rank ' + rank + ' leaves the militia cooldown untouched');
+      assert.ok(dps > previousDps, 'barracks damage rank ' + rank + ' raises the militia DPS');
+    } else if (stat === 'speed') {
+      assert.ok(Math.abs(strike.cooldown - baseMilitia.cooldown * Math.pow(0.94, rank)) < CLOSE, 'barracks speed rank ' + rank + ' shortens the militia cooldown by 6 %');
+      assert.ok(Math.abs(strike.damage - baseMilitia.damage) < CLOSE, 'barracks speed rank ' + rank + ' leaves the militia hit untouched');
+      assert.ok(dps > previousDps, 'barracks speed rank ' + rank + ' raises the militia DPS');
+    } else {
+      assert.ok(Math.abs(strike.damage - baseMilitia.damage) < CLOSE, 'barracks range rank ' + rank + ' leaves the militia hit untouched');
+      assert.ok(Math.abs(strike.cooldown - baseMilitia.cooldown) < CLOSE, 'barracks range rank ' + rank + ' leaves the militia cooldown untouched');
+      assert.ok(Math.abs(dps - previousDps) < CLOSE, 'barracks range rank ' + rank + ' leaves the militia DPS untouched');
+    }
+    previousDps = dps;
+  }
+  if (stat === 'range') {
+    const distance = militiaHitDistance(tower);
+    const expected = Math.min(baseMilitia.reach * (1 + 0.06 * 4) + 12, CORRIDOR);
+    assert.ok(Math.abs(distance - expected) < 0.01, 'four range ranks extend the militia engagement to ' + expected + ' px, measured ' + distance);
+  }
+  assert.equal(hooks.upgradeTowerStat(tower, stat), false, 'barracks/' + stat + ' stops after four ranks');
+}
 
 const audio = audioProfiles();
 for (const kind of KINDS) {
