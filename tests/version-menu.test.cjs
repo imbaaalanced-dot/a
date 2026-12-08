@@ -39,7 +39,7 @@ function verifyBadge(html, expected) {
     assert.equal(elements[id].textContent, expected, id);
     assert.equal(elements[id].attributes['aria-label'], 'Spielversion ' + expected, id);
   }
-  assert.equal(readMeta(html, 'application-version'), 'v0.90-alpha', 'keep the machine-readable lineage');
+  assert.equal(readMeta(html, 'application-version'), 'v0.93', 'keep the machine-readable lineage');
 }
 
 assert.equal(readMeta(source, 'application-build'), 'local');
