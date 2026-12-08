@@ -32,6 +32,8 @@ jobs:
         run: node tests/heven-active-balance.test.cjs
       - name: Tower progression contract
         run: node tests/tower-progression.test.cjs
+      - name: Boss FX atlas and wiring contract
+        run: node tests/boss-fx-v5.test.cjs
 
   mobile:
     name: Mobile baseline
