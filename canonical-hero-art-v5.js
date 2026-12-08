@@ -4,7 +4,7 @@
 (()=>{'use strict';
   const art={
     marcel:{
-      walk:'assets/hero/marcel-walk-v5b.webp?v=v5b-walk-20261207',
+      walk:'assets/hero/marcel-walk-v5b.webp?v=v5b-walk-20261208-r1',
       actions:'assets/hero/marcel-side-actions-v5b.webp?v=v5b-wand-20261119',
       /* 2026-11-22: armory/story projection switches to the wand portrait (v7), cut
          from the locked 2026-11-15 full-body reference; the menu keeps its own illustration. */
