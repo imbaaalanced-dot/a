@@ -95,9 +95,7 @@ Damit ist für jeden der 72 nicht abstammungsintegrierten Alt-PRs eine Integrati
 
 ## GitLab-Abgleich
 
-Der Bericht `docs/v0.90-gitlab-consolidation-20261130.md` bleibt ein historischer Zwischenstand. Er dokumentiert den fehlenden Kapiteltransfer aus !24, der nun auf der aktuellen GitHub-Architektur nachgezogen wird. Ein aktueller vollständiger GitLab-Abgleich ist weiterhin blockiert: Git-Zugriff verlangt Authentifizierung und die Projekt-API antwortet ohne Berechtigung mit 404. Das ist ein Berechtigungsblocker, kein leeres Repository.
-
-Bis ein aktueller lesbarer Stand oder vollständiger Export einschließlich Branches und MR-Referenzen vorliegt, bleibt die vollständige Übertragung unbestätigt. **GitLab nicht archivieren und v0.90 nicht auf GO setzen.**
+Der Inhaltsabgleich ist am 08.12.2026 abgeschlossen: [docs/v0.90-gitlab-parity-final-20261208.md](docs/v0.90-gitlab-parity-final-20261208.md). Konsolidiert die Audits aus `docs/v0.90-gitlab-consolidation-20261130.md` (PR #476) und `docs/v0.90-gitlab-branch-followup-20261201.md` (PR #485). Alle 43 GitLab-exklusiven Dateien klassifiziert, alle 59 abweichenden Pfade entschieden, alle 25 MRs geprüft; der fehlende Kapiteltransfer aus !24 wurde über PR #484 auf der aktuellen GitHub-Architektur nachgezogen. GitLab bleibt unverändert als historisches Archiv. **GitLab nicht archivieren; v0.90-GO bleibt der formalen Freigabe vorbehalten.**
 
 ## Tags und Releases
 

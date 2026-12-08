@@ -1,8 +1,8 @@
 # Denkmal TD2 – Release-Status
 
-- **Stand:** 07.12.2026
+- **Stand:** 08.12.2026
 - **Aktuelle Version im Fahrplan:** **v0.90 – konsolidierte stabile Ausgangsversion**
-- **Status:** **NO-GO / Restblocker: GitLab-Parität** (erweiterte Spielabnahme und physisches Android am 07.12.2026 vom Eigentümer abgenommen; Vollregression am 06.12.2026 bestanden)
+- **Status:** **NO-GO / keine offenen technischen Restblocker** (GitLab-Inhaltsabgleich am 08.12.2026 abgeschlossen: [docs/v0.90-gitlab-parity-final-20261208.md](docs/v0.90-gitlab-parity-final-20261208.md); erweiterte Spielabnahme und physisches Android am 07.12.2026 vom Eigentümer abgenommen; Vollregression am 06.12.2026 bestanden)
 
 ## Aktueller Integrationsstand
 
@@ -50,7 +50,7 @@ PR #478 wurde historisch trotz damals fehlgeschlagener PR-Checks und einer über
 
 ## Release-Blocker
 
-1. **Aktuelle GitLab-Parität fehlt.** Über den lesenden Connector waren am 06.12.2026 GitLab-`main` bei `3890a622`, alle 19 Branchspitzen und die Quellstände aller 25 Merge Requests zugänglich. Der Inhaltsabgleich der Abweichungen bleibt offen. [Konsolidierungs-Issue](https://github.com/imbaaalanced-dot/a/issues/474)
+1. **GitLab-Parität – abgeschlossen am 08.12.2026.** Der vollständige Inhaltsabgleich ist in [docs/v0.90-gitlab-parity-final-20261208.md](docs/v0.90-gitlab-parity-final-20261208.md) dokumentiert: 851 identische Paare, 43 GitLab-exklusive Dateien klassifiziert, 59 abweichende Pfade entschieden (GitHub authoritative), alle 25 MRs geprüft, Kapiteltransfer (!24) über PR #484 integriert. [Konsolidierungs-Issue #474](https://github.com/imbaaalanced-dot/a/issues/474) geschlossen. Kein offener Blocker mehr.
 2. **Erweiterte Kapiteltransfer-CI – behoben am 04.12.2026.** Seit `2f3317b` (PR #529) führen die normalen PR- und Main-Workflows die Kapiteltransfer-Schritte aus (`tests/chapter-transfer.test.cjs`, `tests/persisted-state.test.cjs`, `tools/verify-chapter-transfer-browser.cjs`). Kein offener Blocker mehr.
 3. **Vollregression – bestanden am 06.12.2026.** Der manuell gestartete Workflow auf `main` bei `4e43374` bestand in allen fünf Jobs, einschließlich `Full regression suite` und `Browser startup`. [GitHub Actions](https://github.com/imbaaalanced-dot/a/actions/runs/47706942667)
 4. **Veröffentlichung – erfüllt am 04.12.2026.** Für `main` = `4aa807b` wurde der Pages-Stand `gh-pages` = `b31233e` mit der Kennung `v0.90-alpha` verifiziert; die Live-Seite lädt und rendert. Kein offener Blocker mehr für diesen Stand.
