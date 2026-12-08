@@ -33,3 +33,23 @@ Chromium/Android oder dem physischen Gerät.
 
 Diese Matrix erhebt keinen Abnahmestatus jenseits des Codebestands: Nur
 Belegtes wird behauptet.
+
+## Aktualisierung 08.12.2026 (main = `00085f4`)
+
+- **P0 behoben (PR #560):** 7 Hot-Pink-Chroma-Key-Pixel in
+  `marcel-walk-v5b.webp` (eingeschleppt durch PR #549) entfernt;
+  `tests/hero-art-magenta-gate.test.py` (#330) ist wieder grün (22 geprüfte
+  Runtime-Bilder clean). Cache-Buster `v5b-walk-20261208-r1`.
+- **Stufe 1 lokal bestanden:** `node tests/game.test.cjs`,
+  `TEST_MOBILE=1 node tests/game.test.cjs`, komplette Hero-Suite
+  (hero-sprites-v5b, active-hero-atlas-alpha, marcel-wand-*, hero-direction-*,
+  hero-runtime-visibility, directional-actions-v410, pixel-marcel-atlas),
+  `assets.test.py`, `static-404-gate.test.py`, `cache-busting.test.cjs`.
+- **PR-CI auf #560 grün**, einschließlich der Chromium-Jobs `hero-chroma-audit`,
+  `hero-duo-browser`, `Browser startup` und `Mobile baseline` (Stufe 2/3 im
+  emulierten Browser).
+- **Künstlerische Freigabe entfällt** gemäß AGENTS.md Abschnitt 4a
+  (Freigabe des Projektinhabers vom 04.12.2026): keine menschlichen
+  Freigaben/Abnahmen mehr erforderlich.
+- **Weiter offen:** physisches 4-GB-Android-Gerät (Stufe 4, optional laut
+  AGENTS.md Abschnitt 6) und die formale Versionsfreigabe v0.92.

@@ -60,6 +60,7 @@ PR #478 wurde historisch trotz damals fehlgeschlagener PR-Checks und einer über
 ## Weitere Release-Bedingungen
 
 - Alle Blocker beseitigt (08.12.2026); v0.90 ist GO. Ein v0.90-Tag/Release kann nach formaler Freigabe erzeugt werden.
+- **v0.92 (Helden und Animationen), Stand 08.12.2026 (`main` = `00085f4`):** Code-Abnahme vorbereitet, Stufe-1-Tests und PR-CI grün (inkl. Chromium-Jobs `hero-chroma-audit`/`hero-duo-browser`); P0-Magenta-Gate #330 via PR #560 behoben. Offen: physisches Android (Stufe 4, optional) und formale Versionsfreigabe. Details: [docs/v092-helden-animationen-abnahmestand-20261207.md](docs/v092-helden-animationen-abnahmestand-20261207.md).
 - Boss-FX aus `feature/td2-v5-boss-fx-20261125` bleibt für v0.94 reserviert und wird nicht vorzeitig integriert.
 - Historische Pages-Snapshots, Tags, Original-Assets und Branches bleiben erhalten.
 - GitLab erst archivieren, nachdem die vollständige aktuelle Übertragung nachgewiesen und v0.90 freigegeben ist. Derzeit wurde GitLab weder verändert noch archiviert.
