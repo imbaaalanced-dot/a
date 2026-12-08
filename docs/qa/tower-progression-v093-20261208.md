@@ -1,6 +1,7 @@
 # Turm-Ausbaustufen v0.93 – reproduzierbare Messung
 
-Stand: 2026-12-08. Erhoben mit `node tools/audit-tower-progression.cjs`; die
+Stand: 2026-12-08 (Magie-Stufen IV/V am 08.12.2026 angehoben, siehe unten).
+Erhoben mit `node tools/audit-tower-progression.cjs`; die
 gleichen Verträge prüft `tests/tower-progression.test.cjs` in der PR-CI.
 Gemessen wird über den echten Bau- und Aufwertungspfad (`buildTowerAt`,
 `upgradeTower`, `upgradeTowerStat`) auf einem freien Bauplatz von Kapitel 1.
@@ -17,7 +18,7 @@ der Kaserne und die fünf Auditstufen je Turm.
 | --- | --- | --- | --- | --- | --- |
 | Bogen | 25 | 215 | 60,7 | 28,2 | +25,2 % / 55 · +22,5 % / 80 |
 | Kanone | 35 | 238 | 68,2 | 28,7 | +18,8 % / 60 · +17,8 % / 88 |
-| Magie | 46 | 236 | 52,8 | 22,4 | +11,7 % / 55 · +14,6 % / 80 |
+| Magie | 46 | 236 | 58,9 | 25,0 | +20,2 % / 55 · +18,9 % / 80 |
 | Riftlanze | 58 | 267 | 98,7 | 36,9 | +13,1 % / 62 · +15,8 % / 92 |
 | Kaserne | 55 | 233 | 35,4 (Trupp) | 15,2 | +18,5 % / 50 · +21,1 % / 73 |
 
@@ -28,13 +29,18 @@ nur die Reichweite (+6 % der Basis je Rang) und lässt die DPS unverändert.
 
 ## Befunde
 
-1. **Magie ist die schwächste Investition ab Stufe IV.** Stufe IV bringt
-   +11,7 % DPS für 55 Essenz, während Bogen (+25,2 %), Kaserne (+18,5 %) und
-   Kanone (+18,8 %) bei ähnlichem Preis deutlich mehr liefern. Ursache ist die
-   Tabelle `lateDamage` in `dist/game.js` (Magie 1,58 / 1,72 gegenüber Bogen
-   1,77 / 2,06). Ausgleich sind Verlangsamung (0,58 → 0,38) und Flächenslow ab
-   Stufe III; ob das reicht, ist eine Balancing-Entscheidung für v0.93.
-   **Keine Zahlen geändert** – der Hebel ist bekannt und jetzt messbar.
+1. **Magie war die schwächste Investition ab Stufe IV – behoben am 08.12.2026.**
+   Zuvor brachte Stufe IV nur +11,7 % DPS für 55 Essenz (Bogen +25,2 %, Kaserne
+   +18,5 %, Kanone +18,8 %). Ursache war die Tabelle `lateDamage` in
+   `dist/game.js` (Magie 1,58 / 1,72 gegenüber Bogen 1,77 / 2,06).
+   **Entscheidung:** `lateDamage.mage` auf 1,70 / 1,92 angehoben. Stufe IV
+   liefert jetzt +20,2 % DPS (28,9 Schaden, 49,57 DPS), Stufe V +18,9 %
+   (32,64 Schaden, 58,93 DPS, 25,0 DPS je 100 Essenz) – im Wettbewerbsband
+   unterhalb des Bogens, der die stärkste Verlangsamung (0,58 → 0,38) als
+   Ausgleich behält. Verifiziert: `tools/verify-campaign-balance.cjs` liefert
+   identische Ergebnisse wie zuvor (48 Szenarien, 40 Abschlüsse, alle Kapitel
+   erreichen Welle 20), `tests/heven-active-balance.test.cjs` bleibt bei 16/16
+   `levelcomplete`.
 2. **Riftlanze ist der stärkste reine Schadenspfad** (36,9 DPS je 100 Essenz,
    Kettenblitz bis 6 Ziele), hat aber die schwächste Stufe IV (+13,1 % für 62).
 3. **Kaserne skaliert über die Miliz, nicht über Projektile:** Stufe II
@@ -49,11 +55,14 @@ nur die Reichweite (+6 % der Basis je Rang) und lässt die DPS unverändert.
 
 ## Offene v0.93-Entscheidungen
 
-- Magie-Stufe IV/V anheben (`lateDamage.mage`) oder die Verlangsamung stärker
-  vergüten? Beides braucht einen neuen 72-Lauf über
-  `tools/verify-campaign-balance.cjs` und die Heven-Baseline.
-- Reichweitenpfad ist reine Reichweitenverbesserung ohne DPS-Gewinn; das ist
-  bewusst, sollte aber im Turm-Menü klar benannt bleiben.
+- ~~Magie-Stufe IV/V anheben~~ – entschieden und umgesetzt am 08.12.2026
+  (siehe Befund 1); Kampagnen-Balance und Heven-Baseline unverändert grün.
+- ~~Reichweitenpfad im Turm-Menü klar benennen~~ – umgesetzt am 08.12.2026:
+  Der Kaufbestäigungs-Toast des Reichweitenpfads heißt jetzt
+  „REICHWEITE · NUR ZIELFLÄCHE · STUFE n“ und benennt damit, dass der Pfad nur
+  die Zielfläche vergrößert und keinen Schaden erhöht. Die Menü-Buttons
+  bleiben aus Platzgründen unverändert kurz; die Bezeichnung „REICHWEITE ·
+  Kosten“ ist durch den Toast eindeutig zugeordnet.
 
 ## Messausgabe
 
@@ -104,8 +113,8 @@ Baukosten 46 · Audio-Stufen 0.87 / 0.94 / 1 / 1.09 / 1.18
 | 1 | 17 | 282 | 0.68 | 25 | 0 | 46 | {"slow":0.58} |
 | 2 | 20.74 | 296 | 0.65 | 32.11 | 20 | 66 | {"slow":0.5} |
 | 3 | 25.3 | 310 | 0.61 | 41.23 | 35 | 101 | {"slow":0.44} |
-| 4 | 26.86 | 324 | 0.58 | 46.07 | 55 | 156 | {"slow":0.41} |
-| 5 | 29.24 | 338 | 0.55 | 52.79 | 80 | 236 | {"slow":0.38} |
+| 4 | 28.9 | 324 | 0.58 | 49.57 | 55 | 156 | {"slow":0.41} |
+| 5 | 32.64 | 338 | 0.55 | 58.93 | 80 | 236 | {"slow":0.38} |
 
 Statpfad damage: +1 28 DPS (19.04/0.68) · +2 31 DPS (21.08/0.68) · +3 34 DPS (23.12/0.68) · +4 37 DPS (25.16/0.68)
 
