@@ -1,16 +1,23 @@
 # Turm-Ausbaustufen v0.93 – reproduzierbare Messung
 
-Stand: 2026-12-08 (Magie-Stufen IV/V am 08.12.2026 angehoben, siehe unten).
+Stand: 2026-12-08 (Magie-Stufen IV/V am 08.12.2026 angehoben, siehe unten;
+Kaserne am 08.12.2026 auf den echten Miliz-Kampfpfad umgestellt).
 Erhoben mit `node tools/audit-tower-progression.cjs`; die
 gleichen Verträge prüft `tests/tower-progression.test.cjs` in der PR-CI.
 Gemessen wird über den echten Bau- und Aufwertungspfad (`buildTowerAt`,
 `upgradeTower`, `upgradeTowerStat`) auf einem freien Bauplatz von Kapitel 1.
 Die Essenz wird für die Messung hochgesetzt, damit Kosten und Werte isoliert
 bleiben; die Wirtschaftsgeschwindigkeit ist nicht Teil dieser Messung.
+Die Kaserne feuert keine Projektile und stand deshalb zuvor mit 0 DPS in dieser
+Tabelle. Ihre Werte kommen jetzt aus dem echten Miliz-Kampfpfad
+(`DenkmalBarracks.update`): ein Angriffsschritt gegen einen stehenden Zieleimer
+liefert Trefferschaden und Angriffsintervall, eine Intervallhalbierung über die
+Angriffsdistanz die größte Trefferdistanz, und eine stille Simulation die
+Truppgröße, wie sie der Rekrutierungsloop tatsächlich zulässt.
 
 Geprüft: fünf aktive Türme (Bogen, Kanone, Magie/Frost, Riftlanze, Kaserne),
 25 Ausbaustufen, drei individuelle Statpfade je Turm, Frost-Kombo, Milizstufen
-der Kaserne und die fünf Auditstufen je Turm.
+und Miliz-Statpfade der Kaserne sowie die fünf Auditstufen je Turm.
 
 ## Kennzahlen
 
@@ -19,13 +26,18 @@ der Kaserne und die fünf Auditstufen je Turm.
 | Bogen | 25 | 215 | 60,7 | 28,2 | +25,2 % / 55 · +22,5 % / 80 |
 | Kanone | 35 | 238 | 68,2 | 28,7 | +18,8 % / 60 · +17,8 % / 88 |
 | Magie | 46 | 236 | 58,9 | 25,0 | +20,2 % / 55 · +18,9 % / 80 |
-| Riftlanze | 58 | 267 | 98,7 | 36,9 | +13,1 % / 62 · +15,8 % / 92 |
+| Riftlanze | 58 | 267 | 98,7 | 37,0 | +13,1 % / 62 · +15,8 % / 92 |
 | Kaserne | 55 | 233 | 35,4 (Trupp) | 15,2 | +18,5 % / 50 · +21,1 % / 73 |
 
 Alle 25 Stufen sind monoton: Schaden und Reichweite steigen, das Angriffs-
 intervall sinkt, die DPS wachsen in jeder Stufe. Die Statpfade kosten einheitlich
-18 / 28 / 42 / 60 Essenz: Schaden und Tempo erhöhen die DPS, Reichweite erhöht
-nur die Reichweite (+6 % der Basis je Rang) und lässt die DPS unverändert.
+18 / 28 / 42 / 60 Essenz und wirken in allen fünf Türmen gleich, bei der Kaserne
+deshalb am Miliztrupp statt am Turm selbst: Schaden hebt den Treffer um 12 % je
+Rang (+12 % DPS), Tempo verkürzt das Angriffsintervall auf ×0,94 je Rang
+(+6,4 % DPS), Reichweite verlängert nur die Reichweite um 6 % der Basis je Rang
+und lässt die DPS unverändert. Der Schadenspfad ist damit je Rang fast doppelt
+so DPS-stark wie der Tempopfad bei gleichem Preis; das ist Bestand und in dieser
+Version bewusst nicht geändert.
 
 ## Befunde
 
@@ -41,17 +53,26 @@ nur die Reichweite (+6 % der Basis je Rang) und lässt die DPS unverändert.
    identische Ergebnisse wie zuvor (48 Szenarien, 40 Abschlüsse, alle Kapitel
    erreichen Welle 20), `tests/heven-active-balance.test.cjs` bleibt bei 16/16
    `levelcomplete`.
-2. **Riftlanze ist der stärkste reine Schadenspfad** (36,9 DPS je 100 Essenz,
+2. **Riftlanze ist der stärkste reine Schadenspfad** (37,0 DPS je 100 Essenz,
    Kettenblitz bis 6 Ziele), hat aber die schwächste Stufe IV (+13,1 % für 62).
 3. **Kaserne skaliert über die Miliz, nicht über Projektile:** Stufe II
    verdoppelt die Truppgröße (+188,8 % Trupp-DPS für 20 Essenz), danach wachsen
-   Lebenspunkte (65 → 208) und Schaden (8 → 28) je Miliz.
+   Lebenspunkte (65 → 208) und Schaden (8 → 28) je Miliz. Die drei Statpfade
+   greifen am Trupp: Schaden 8 → 11,84 je Treffer (Trupp-DPS 6,67 → 9,87), Tempo
+   1,2 s → 0,94 s (Trupp-DPS 6,67 → 8,54), Reichweite 47 px → 55,4 px
+   (Trefferdistanz Mitte zu Mitte) ohne DPS-Gewinn.
 4. **Frost-Kombo ist exakt ×1,25** und wirkt nur auf bereits verlangsamte Ziele;
    allein der Magieturm verlangsamt. Die Kombination ist damit an einen
    Turmtyp gebunden und nicht auf andere Türme übertragbar.
 5. **Auditstufen sind vollständig:** jede der fünf Türme hat fünf
    Wiedergabestufen (Bogen/Magie/Riftlanze steigend, Kanone/Kaserne fallend),
    passend zur schwereren Wirkung höherer Stufen.
+6. **Der Wachkorridor begrenzt die Milizreichweite:** Die Miliz greift nur
+   Gegner innerhalb von 82 px um ihren Lane-Posten an. Stufe V kommt mit 72 px
+   Milizreichweite plus 12 px Zielradius auf 84 px und läuft damit 2 px über den
+   Korridor hinaus; die gemessene Trefferdistanz endet bei 82 px. Die übrigen
+   Stufen bleiben innerhalb des Korridors. Kein Fehler, aber der Grund, warum
+   höhere Kaserne-Stufen nicht weiter reichen als 82 px.
 
 ## Offene v0.93-Entscheidungen
 
@@ -63,6 +84,9 @@ nur die Reichweite (+6 % der Basis je Rang) und lässt die DPS unverändert.
   die Zielfläche vergrößert und keinen Schaden erhöht. Die Menü-Buttons
   bleiben aus Platzgründen unverändert kurz; die Bezeichnung „REICHWEITE ·
   Kosten“ ist durch den Toast eindeutig zugeordnet.
+- ~~Kaserne ohne belastbare DPS-Messung~~ – behoben am 08.12.2026: Audit und
+  PR-CI-Vertrag messen die Kaserne über den echten Miliz-Kampfpfad. Offen bleibt
+  nur die formale Versionsfreigabe von v0.93.
 
 ## Messausgabe
 
@@ -70,7 +94,7 @@ Frost-Kombo: 100 → 125 Schaden (×1.25)
 
 ## BOGENTURM (`bow`)
 
-Baukosten 25 · Audio-Stufen 0.89 / 0.95 / 1 / 1.08 / 1.16
+Baukosten 25 · Audio-Stufen 0.89 / 0.95 / 1 / 1.08 / 1.16 · DPS Stufe V 60.7 · 28.23 DPS je 100 Essenz
 
 | Stufe | Schaden | Reichweite | Intervall | DPS | Stufenkosten | Gesamt | Mechanik |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -88,7 +112,7 @@ Statpfad speed: +1 25.53 DPS (12/0.47) · +2 27.16 DPS (12/0.44) · +3 28.9 DPS 
 
 ## KANONENTURM (`cannon`)
 
-Baukosten 35 · Audio-Stufen 1.12 / 1.05 / 1 / 0.94 / 0.88
+Baukosten 35 · Audio-Stufen 1.12 / 1.05 / 1 / 0.94 / 0.88 · DPS Stufe V 68.24 · 28.67 DPS je 100 Essenz
 
 | Stufe | Schaden | Reichweite | Intervall | DPS | Stufenkosten | Gesamt | Mechanik |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -106,7 +130,7 @@ Statpfad speed: +1 31.45 DPS (34/1.08) · +2 33.46 DPS (34/1.02) · +3 35.6 DPS 
 
 ## MAGIETURM (`mage`)
 
-Baukosten 46 · Audio-Stufen 0.87 / 0.94 / 1 / 1.09 / 1.18
+Baukosten 46 · Audio-Stufen 0.87 / 0.94 / 1 / 1.09 / 1.18 · DPS Stufe V 58.93 · 24.97 DPS je 100 Essenz
 
 | Stufe | Schaden | Reichweite | Intervall | DPS | Stufenkosten | Gesamt | Mechanik |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -124,7 +148,7 @@ Statpfad speed: +1 26.6 DPS (17/0.64) · +2 28.29 DPS (17/0.6) · +3 30.1 DPS (1
 
 ## RIFTLANZE (`rift`)
 
-Baukosten 58 · Audio-Stufen 0.82 / 0.91 / 1 / 1.1 / 1.2
+Baukosten 58 · Audio-Stufen 0.82 / 0.91 / 1 / 1.1 / 1.2 · DPS Stufe V 98.65 · 36.95 DPS je 100 Essenz
 
 | Stufe | Schaden | Reichweite | Intervall | DPS | Stufenkosten | Gesamt | Mechanik |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -142,18 +166,20 @@ Statpfad speed: +1 48.57 DPS (21/0.43) · +2 51.67 DPS (21/0.41) · +3 54.96 DPS
 
 ## KASERNE (`barracks`)
 
-Baukosten 55 · Audio-Stufen 1.14 / 1.07 / 1 / 0.92 / 0.85
+Baukosten 55 · Audio-Stufen 1.14 / 1.07 / 1 / 0.92 / 0.85 · DPS Stufe V 35.44 · 15.21 DPS je 100 Essenz
+
+Milizwerte aus dem echten Kampfpfad (`DenkmalBarracks.update`): Schaden je Treffer, Truppgröße, Angriffsintervall und größte Trefferdistanz (Mitte zu Mitte) gegen einen stehenden Zieleimer. Die Trefferdistanz endet spätestens am 82-px-Wachkorridor der Miliz.
 
 | Stufe | Schaden | Reichweite | Intervall | DPS | Stufenkosten | Gesamt | Mechanik |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 0 | 140 | 999 | 6.67 | 0 | 55 | {"militia":"Schwertmiliz","hp":65,"damage":8,"cooldown":1.2,"reach":35,"max":1} |
-| 2 | 0 | 154 | 949.05 | 19.26 | 20 | 75 | {"militia":"Speerträger","hp":105,"damage":13,"cooldown":1.35,"reach":57,"max":2} |
-| 3 | 0 | 168 | 901.6 | 24.71 | 35 | 110 | {"militia":"Elite-Hellebardier","hp":150,"damage":21,"cooldown":1.7,"reach":65,"max":2} |
-| 4 | 0 | 182 | 856.52 | 29.27 | 50 | 160 | {"militia":"Schildwache","hp":178,"damage":24,"cooldown":1.64,"reach":68,"max":2} |
-| 5 | 0 | 196 | 813.69 | 35.44 | 73 | 233 | {"militia":"Denkmalgarde","hp":208,"damage":28,"cooldown":1.58,"reach":72,"max":2} |
+| 1 | 8 | 47 | 1.2 | 6.67 | 0 | 55 | {"militia":"Schwertmiliz","hp":65,"damage":8,"cooldown":1.2,"reach":35,"max":1} |
+| 2 | 13 | 69 | 1.35 | 19.26 | 20 | 75 | {"militia":"Speerträger","hp":105,"damage":13,"cooldown":1.35,"reach":57,"max":2} |
+| 3 | 21 | 77 | 1.7 | 24.71 | 35 | 110 | {"militia":"Elite-Hellebardier","hp":150,"damage":21,"cooldown":1.7,"reach":65,"max":2} |
+| 4 | 24 | 80 | 1.64 | 29.27 | 50 | 160 | {"militia":"Schildwache","hp":178,"damage":24,"cooldown":1.64,"reach":68,"max":2} |
+| 5 | 28 | 82 (Korridor) | 1.58 | 35.44 | 73 | 233 | {"militia":"Denkmalgarde","hp":208,"damage":28,"cooldown":1.58,"reach":72,"max":2} |
 
-Statpfad damage: +1 0 DPS (0/999) · +2 0 DPS (0/999) · +3 0 DPS (0/999) · +4 0 DPS (0/999)
+Statpfad damage: +1 7.47 DPS (8.96/1.2) · +2 8.27 DPS (9.92/1.2) · +3 9.07 DPS (10.88/1.2) · +4 9.87 DPS (11.84/1.2)
 
-Statpfad range: +1 0 DPS (0/999) · +2 0 DPS (0/999) · +3 0 DPS (0/999) · +4 0 DPS (0/999)
+Statpfad range: +1 6.67 DPS (8/1.2) · +2 6.67 DPS (8/1.2) · +3 6.67 DPS (8/1.2) · +4 6.67 DPS (8/1.2)
 
-Statpfad speed: +1 0 DPS (0/939.06) · +2 0 DPS (0/882.72) · +3 0 DPS (0/829.75) · +4 0 DPS (0/779.97)
+Statpfad speed: +1 7.09 DPS (8/1.13) · +2 7.54 DPS (8/1.06) · +3 8.03 DPS (8/1) · +4 8.54 DPS (8/0.94)
