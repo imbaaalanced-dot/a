@@ -30,6 +30,8 @@ jobs:
           node tests/version-menu.test.cjs
       - name: Heven balance baseline
         run: node tests/heven-active-balance.test.cjs
+      - name: Tower progression contract
+        run: node tests/tower-progression.test.cjs
 
   mobile:
     name: Mobile baseline
