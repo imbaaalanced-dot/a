@@ -16,7 +16,7 @@ registry = (dist / "canonical-hero-art-v5.js").read_text(encoding="utf-8")
 expected = {"walk": (3, 4, 256), "actions": (6, 6, 128)}
 live_rows = {2, 4, 5}
 versions = {
-    ("marcel", "walk"): "?v=v5b-walk-20261207",
+    ("marcel", "walk"): "?v=v5b-walk-20261208-r1",
     ("marcel", "actions"): "?v=v5b-wand-20261119",
     ("kim", "walk"): "?v=v5b-alpha-20261112",
     ("kim", "actions"): "?v=v5b-alpha-20261112",
