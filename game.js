@@ -839,7 +839,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     cannon: [0,20,35,60,88], mage: [0,20,35,55,80],
     rift: [0,20,35,62,92], barracks: [0,20,35,50,73]
   };
-  const lateDamage = { bow:[1.77,2.06], cannon:[1.68,1.88], mage:[1.58,1.72], rift:[1.60,1.76] };
+  const lateDamage = { bow:[1.77,2.06], cannon:[1.68,1.88], mage:[1.70,1.92], rift:[1.60,1.76] };
   const tierCost=t=> (towerSpending[t.kind]||TOWER_UPGRADE_COSTS)[t.level];
   function normalizeTowerUpgrades(t){
     t.upgrades??={};
@@ -865,7 +865,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     if(rank>=4)return showToast('PFAD AUSGEREIZT'),false;
     const cost=STAT_UPGRADE_COSTS[rank+1];if(game.essence<cost)return showToast('NICHT GENUG ESSENZ'),false;
     game.essence-=cost;t.spent+=cost;u[stat]=rank+1;applyTowerStats(t);
-    spark(t.x,t.y,stat==='range'?'#76c9ff':stat==='speed'?'#d8e98b':'#edc575',18);showToast(`${stat==='damage'?'SCHADEN':stat==='range'?'REICHWEITE':'TEMPO'} · STUFE ${u[stat]}`);fx.sfx?.('towerUpgrade');updateUI();return true;
+    spark(t.x,t.y,stat==='range'?'#76c9ff':stat==='speed'?'#d8e98b':'#edc575',18);showToast(`${stat==='damage'?'SCHADEN':stat==='range'?'REICHWEITE · NUR ZIELFLÄCHE':'TEMPO'} · STUFE ${u[stat]}`);fx.sfx?.('towerUpgrade');updateUI();return true;
   }
   function upgradeTower(t=nearbyTower()){
     if(inPortal()&&!['build','combat'].includes(portalRun.phase)||state!=='playing')return;
