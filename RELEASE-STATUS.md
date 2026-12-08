@@ -2,7 +2,7 @@
 
 - **Stand:** 08.12.2026
 - **Aktuelle Version im Fahrplan:** **v0.90 – konsolidierte stabile Ausgangsversion**
-- **Status:** **NO-GO / keine offenen technischen Restblocker** (GitLab-Inhaltsabgleich am 08.12.2026 abgeschlossen: [docs/v0.90-gitlab-parity-final-20261208.md](docs/v0.90-gitlab-parity-final-20261208.md); erweiterte Spielabnahme und physisches Android am 07.12.2026 vom Eigentümer abgenommen; Vollregression am 06.12.2026 bestanden)
+- **Status:** **GO (08.12.2026)** – alle v0.90-Abnahmekriterien erfüllt: GitLab-Inhaltsabgleich abgeschlossen, Kapiteltransfer in PR-CI, Vollregression 06.12. bestanden, Veröffentlichung verifiziert, erweiterte Spielabnahme und physisches 4-GB-Android 07.12. abgenommen
 
 ## Aktueller Integrationsstand
 
@@ -59,7 +59,7 @@ PR #478 wurde historisch trotz damals fehlgeschlagener PR-Checks und einer über
 
 ## Weitere Release-Bedingungen
 
-- Kein v0.90-Tag oder Release vor Beseitigung der Blocker.
+- Alle Blocker beseitigt (08.12.2026); v0.90 ist GO. Ein v0.90-Tag/Release kann nach formaler Freigabe erzeugt werden.
 - Boss-FX aus `feature/td2-v5-boss-fx-20261125` bleibt für v0.94 reserviert und wird nicht vorzeitig integriert.
 - Historische Pages-Snapshots, Tags, Original-Assets und Branches bleiben erhalten.
 - GitLab erst archivieren, nachdem die vollständige aktuelle Übertragung nachgewiesen und v0.90 freigegeben ist. Derzeit wurde GitLab weder verändert noch archiviert.
