@@ -62,7 +62,7 @@
 #startScreen.td2-portrait-menu #campaignMenu .map-card-list.level-gallery.world-map{
   width:100%;aspect-ratio:auto;height:clamp(325px,56dvh,604px);min-height:0;
   border:1px solid #bc9252;border-radius:10px;
-  background:linear-gradient(#0b140f05 62%,#09110db8 100%),url('assets/menu/portrait-v095/ruhr-valley.webp') center / cover no-repeat,#283a2b;
+  background:linear-gradient(#0b140f05 62%,#09110db8 100%),var(--td2-worldmap-bg,url('assets/menu/portrait-v095/ruhr-valley.webp')) center / cover no-repeat,#283a2b;
   box-shadow:inset 0 0 0 2px #1519119c,inset 0 0 28px #08130b91;
 }
 #startScreen.td2-portrait-menu #campaignMenu .world-map::before{content:none}
