@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 6729a6c5424242dc7cf14771d37e4f08413cbbf2)
 /* TD2 release label and static asset cache regression. Run: node tests/cache-busting.test.cjs */
 'use strict';
 const assert = require('node:assert/strict');

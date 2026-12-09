@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 272a3569298d4d902a5121003bef22eec08eb672)
 /* Campaign gallery skin – all gameplay state remains in game.js. */
 #campaignMenu .map-card-list.level-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #campaignMenu .level-gallery .map-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;aspect-ratio:0.93;min-height:180px;margin:0;padding:10% 10% 9%;border:0;border-radius:0;background:transparent!important;color:#f5dfb6;opacity:1;text-align:center;isolation:isolate}

@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: d38684ae033a32a4cb00e5edf042b58b0cadba2f)
 /* v3.6 persistent collection — mobile-first, all controls work without dragging. */
 #inventoryScreen{padding:18px;overflow:auto;display:block;background:var(--td2-inventory-bg,none) center/cover no-repeat,radial-gradient(ellipse at top,#1d262b 0,#090d10 75%);text-align:left}
 #inventoryScreen.hidden{display:none}
