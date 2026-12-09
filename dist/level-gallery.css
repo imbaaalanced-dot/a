@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: 272a3569298d4d902a5121003bef22eec08eb672)
 /* Campaign gallery skin – all gameplay state remains in game.js. */
 #campaignMenu .map-card-list.level-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #campaignMenu .level-gallery .map-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;aspect-ratio:0.93;min-height:180px;margin:0;padding:10% 10% 9%;border:0;border-radius:0;background:transparent!important;color:#f5dfb6;opacity:1;text-align:center;isolation:isolate}
@@ -23,7 +24,7 @@
 
 /* Opt-in schematic map prototype. No new texture requests; legacy gallery is untouched. */
 #campaignMenu .world-map-note{margin:8px 0;color:#d9c294;font:600 12px/1.4 system-ui;text-align:center}
-#campaignMenu .map-card-list.level-gallery.world-map{position:relative;display:block;width:100%;max-width:680px;aspect-ratio:3/4;min-height:340px;margin:0 auto;border:1px solid #a68b56;border-radius:12px;background:radial-gradient(ellipse at 48% 40%,#20352d66,#071014cc),url('assets/menu/level-gallery/menu-background.webp') center/cover;isolation:isolate}
+#campaignMenu .map-card-list.level-gallery.world-map{position:relative;display:block;width:100%;max-width:680px;aspect-ratio:3/4;min-height:340px;margin:0 auto;border:1px solid #a68b56;border-radius:12px;background:radial-gradient(ellipse at 48% 40%,#20352d66,#071014cc),var(--td2-worldmap-bg,url('assets/menu/level-gallery/menu-background.webp'));background-size:auto,cover;background-position:center;isolation:isolate}
 #campaignMenu .level-gallery.world-map .map-card{position:absolute;left:var(--wm-x);top:var(--wm-y);transform:translate(-50%,-50%);width:25%;max-width:150px;aspect-ratio:auto;min-height:0;max-height:none;margin:0;padding:0;align-items:center;gap:3px;border:0;border-radius:0}
 #campaignMenu .level-gallery.world-map .map-card::before{display:none}
 #campaignMenu .world-map .level-gallery-visual{flex:none;width:clamp(44px,13vw,96px);max-width:100%;aspect-ratio:1;overflow:hidden;border:2px solid #d5b675;border-radius:50%;box-shadow:0 3px 12px #000b}

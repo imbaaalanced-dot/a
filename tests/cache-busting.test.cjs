@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: 6729a6c5424242dc7cf14771d37e4f08413cbbf2)
 /* TD2 release label and static asset cache regression. Run: node tests/cache-busting.test.cjs */
 'use strict';
 const assert = require('node:assert/strict');
@@ -22,9 +23,9 @@ const expectedVersions = new Map([
   ['styles.css', 'lesbarkeit-20261125'],
   ['hero.css', 'v400a4merge1'],
   ['polish.css', 'portrait-v7-20261122'],
-  ['loot.css', 'setboni-20261126'],
+  ['loot.css', 'v095-genart-20261209'],
   ['menu.css', 'menu-v4base-20261122'],
-  ['level-gallery.css', 'v095-map-status-dock-20261204'],
+  ['level-gallery.css', 'v095-genart-20261209'],
   ['menu-v4.css', 'menu-v4a1'],
   ['visual-polish.css','visual-polish-20261202'],
   ['portrait-avatars-v5.css', 'duo-v5a1'],
@@ -35,7 +36,9 @@ const expectedVersions = new Map([
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
   ['level-gallery.js', 'v095-map-status-dock-20261204'],
   ['menu-portrait.js', 'portrait-chronik-20261204'],
-  ['menu-portrait.css', 'portrait-chronik-20261204'],
+  ['menu-portrait.css', 'v095-genart-20261209'],
+  ['menu-v095-art.css', 'menu-v095-art-20261209'],
+  ['menu-v095-art.js', 'menu-v095-art-20261209'],
   ['preloader.css', 'preloader-v8-20261127'],
   ['portrait-patch.css', 'lesbarkeit-20261125'],
   ['asset-manager.js', 'westhofen-alpha-20261203'],
