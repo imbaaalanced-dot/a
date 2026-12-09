@@ -1,33 +1,23 @@
-# Feedback und Fehlermeldungen zu Denkmal TD2
+# Beiträge und Feedback zu Denkmal TD2
 
-**Denkmal TD2 ist ein allein von [imbaaalanced-dot](https://github.com/imbaaalanced-dot) entwickeltes Projekt.** Der Quellcode ist öffentlich einsehbar und steht unter der im Repository angegebenen MIT-Lizenz. **Externe Pull Requests, Codebeiträge und Grafik-Assets werden derzeit nicht zur Übernahme angenommen.** Bitte eröffne deshalb keine PRs mit neuen Funktionen oder Änderungen.
+**Denkmal TD2 ist ein allein von [imbaaalanced-dot](https://github.com/imbaaalanced-dot) entwickeltes Projekt.** Der Quellcode ist öffentlich einsehbar und steht unter der im Repository angegebenen MIT-Lizenz. **Externe Pull Requests, Codebeiträge und Grafik-Assets werden nicht zur Übernahme angenommen.** Bitte eröffne deshalb keine PRs mit neuen Funktionen oder Änderungen.
 
-Fehlerberichte, nachvollziehbare Testergebnisse, sachliches Feedback und Ideen sind weiterhin willkommen. Ob und wann etwas umgesetzt wird, entscheidet der Projektinhaber.
+## Fehler melden und Ideen einreichen (für alle)
 
-## Fehler melden
+- **Fehler:** Nutze das [Bug-Report-Formular](https://github.com/imbaaalanced-dot/a/issues/new/choose) mit reproduzierbaren Schritten, Spielversion, Level, Welle, Modus, Gerät, Betriebssystem und Browser bzw. WebView.
+- **Tester-Berichte** aus dem laufenden Build: Formular „TD2 Tester-Report“ im selben Issue-Dialog.
+- **Ideen:** Feature-Request-Formular. **Fragen:** [GitHub Discussions](https://github.com/imbaaalanced-dot/a/discussions).
+- Screenshots oder **gemessene** FPS-/RAM-Werte sind willkommen; geschätzte Werte helfen niemandem.
+- Sicherheitslücken **nicht öffentlich** melden; dafür die [Security Policy](SECURITY.md) nutzen.
+- Für den Umgang gilt der [Verhaltenskodex](CODE_OF_CONDUCT.md). Die [MIT-Lizenz](LICENSE) erlaubt Forks, begründet aber keinen Anspruch auf Übernahme externer Änderungen.
 
-Öffne ein [Bug-Report-Issue](https://github.com/imbaaalanced-dot/a/issues/new/choose). Bitte nenne möglichst:
+## Am Repository arbeiten (Projektinhaber und KI-Agenten)
 
-- Tatsächliches und erwartetes Verhalten
-- Reproduzierbare Schritte, Spielversion, Level, Welle und Spielmodus
-- Gerät, Betriebssystem und Browser beziehungsweise WebView
-- Screenshots oder gemessene FPS-/RAM-Werte, sofern vorhanden (keine Werte schätzen)
+Maßgeblich sind das [Agent-Rollenprofil](AGENTS.md) und das [Agent-Handbuch](docs/AGENT-HANDBUCH.md). Der Arbeitszyklus in Kurzform:
 
-## Ideen und Fragen
-
-Nutze das [Feature-Request-Formular](https://github.com/imbaaalanced-dot/a/issues/new/choose) für Vorschläge oder [GitHub Discussions](https://github.com/imbaaalanced-dot/a/discussions) für offene Fragen. Das ist eine Feedback-Möglichkeit und keine Einladung zur Mitentwicklung.
-
-## Spiel lokal prüfen (optional)
-
-Das statische Spiel lässt sich mit Python 3 starten:
-
-```bash
-git clone https://github.com/imbaaalanced-dot/a.git
-cd a
-python3 -m http.server 8777 --directory dist
-```
-
-Danach `http://localhost:8777/` aufrufen. Für nachvollziehbare technische Meldungen existieren folgende Tests (Node.js 22 und Python 3):
+1. Stand auf GitHub prüfen: `main`, offene PRs, Versionsziel in [ROADMAP.md](ROADMAP.md).
+2. Thematischen Branch erstellen (`feature/…`, `fix/…`, `assets/…`); nie direkt auf `main` arbeiten.
+3. Umsetzen und Pflicht-Tests lokal grün bringen:
 
 ```bash
 node tests/game.test.cjs
@@ -35,12 +25,17 @@ TEST_MOBILE=1 node tests/game.test.cjs
 python3 tests/assets.test.py
 ```
 
-Ein bestandener lokaler oder CI-Test ist **keine** bestätigte Android-Abnahme auf einem realen Gerät.
+4. Pull Request nach Vorlage öffnen; Merge erst nach grüner Pflicht-CI (`test.yml`, `codeql.yml`).
+5. Nach dem Merge die veröffentlichte HTTPS-Version verifizieren; ein Merge beweist keine Veröffentlichung.
 
-## Sicherheit, Rechte und Umgang
+CI-Kern-Set: `test.yml` (Pflicht-PR-CI), `codeql.yml` (Security), `pages.yml` (Live-Publish nach gh-pages), `td2-release.yml` (Release aus Notes). Änderungen werden in [CHANGELOG.md](CHANGELOG.md) festgehalten; der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
-- Keine Zugangsdaten, privaten Informationen oder personenbezogenen Dateien in Issues und Discussions veröffentlichen.
-- Sicherheitslücken **nicht öffentlich** melden; dafür die [Security Policy](SECURITY.md) nutzen.
-- Referenzfotos, fremde Grafiken und Assets nur unter Beachtung ihrer jeweiligen Rechte verwenden.
-- Die [MIT-Lizenz](LICENSE) erlaubt die dort beschriebenen Nutzungen und Forks des Projektcodes; sie begründet **keinen Anspruch auf Übernahme externer Änderungen**.
-- Für den Austausch gilt der [Verhaltenskodex](CODE_OF_CONDUCT.md).
+## Spiel lokal ansehen (optional)
+
+```bash
+git clone https://github.com/imbaaalanced-dot/a.git
+cd a
+python3 -m http.server 8777 --directory dist
+```
+
+Danach `http://localhost:8777/` aufrufen. Ein bestandener lokaler oder CI-Test ist **keine** bestätigte Abnahme auf einem realen Android-Gerät.

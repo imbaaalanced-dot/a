@@ -1,6 +1,6 @@
 ## Zusammenfassung
 
-<!-- Was ändert sich und warum? -->
+<!-- Was ändert sich und warum? Kurzer, natürlicher Fließtext. -->
 
 ## Art der Änderung
 
@@ -12,15 +12,15 @@
 
 ## Checkliste
 
-- [ ] Relevante Tests / Build geprüft (Ergebnisse unten angeben)
-- [ ] Android-/Touch-Abnahme separat ausgewiesen, falls relevant
-- [ ] Dokumentation aktualisiert, falls nötig
+- [ ] Pflicht-Tests grün; Ergebnisse unten nach Teststufen ausgewiesen
+- [ ] Android-/Touch-Bezug separat ausgewiesen, falls relevant
+- [ ] Spielstände, Freischaltungen, Assets und Originale (`originals/`) unangetastet
 - [ ] Keine Secrets oder fremden Assets ohne Nutzungsrechte enthalten
-- [ ] `CHANGELOG.md`-Eintrag ergänzt (falls vorhanden)
+- [ ] `CHANGELOG.md`-Eintrag ergänzt
 
 ## Tests und Nachweise
 
-<!-- Lokale Tests, CI, Preview und echter Android-Test strikt unterscheiden. -->
+<!-- Stufen getrennt ausweisen (Agent-Handbuch, Abschnitt „Testen“): Stufe 1 Node-/Python-Tests, Stufe 2 Chromium-Smoke, Stufe 3 Mobile-/Touch-Emulation, Stufe 4 echtes Android-Gerät. Offen heißt offen; keine erfundenen Werte. -->
 
 ## Verwandte Issues
 
