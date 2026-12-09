@@ -27,13 +27,6 @@
       "problemMatcher": []
     },
     {
-      "label": "TD2: Ansturm Tests",
-      "type": "shell",
-      "command": "npm test --prefix ansturm-alpha1-5",
-      "group": "test",
-      "problemMatcher": []
-    },
-    {
       "label": "TD2: Alle JavaScript Tests",
       "type": "shell",
       "command": "for test_file in tests/*.test.cjs; do node \"$test_file\" || exit 1; done",
