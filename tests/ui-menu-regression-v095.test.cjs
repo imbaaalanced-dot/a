@@ -74,7 +74,7 @@ assert.match(artCss, /var\(--td2-menu-bg/, 'menu background uses the CSS variabl
 
 // --- 8) README references real artwork and the live build --------------------
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-assert.ok(readme.includes('https://imbaaalanced-dot.github.io/a/'), 'README links the live build');
+assert.match(readme, /\]\(https:\/\/imbaaalanced-dot\.github\.io\/a\/\)/, 'README links the live build');
 const imgRefs = [...readme.matchAll(/\]\(([^)]+\.(?:png|webp|jpg))\)/gi)].map(m => m[1]);
 assert.ok(imgRefs.length >= 2, 'README embeds at least title and gameplay artwork');
 for (const ref of imgRefs) {
