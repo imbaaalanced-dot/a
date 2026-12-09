@@ -1,7 +1,7 @@
 # Denkmal TD2 – Release-Status
 
-- **Stand:** 08.12.2026
-- **Aktuelle Version im Fahrplan:** **v0.93 – Türme und Gameplay-Balance**
+- **Stand:** 09.12.2026
+- **Aktuelle Version im Fahrplan:** **v0.94 – Gegner und Bosskämpfe** (begonnen 09.12.2026; Versionskennung im Build auf v0.94 angehoben und im Hauptmenü sichtbar)
 - **Status:** **v0.90 GO (08.12.2026)** – alle v0.90-Abnahmekriterien erfüllt: GitLab-Inhaltsabgleich abgeschlossen ([docs/v0.90-gitlab-parity-final-20261208.md](docs/v0.90-gitlab-parity-final-20261208.md)), Kapiteltransfer in PR-CI, Vollregression 06.12. bestanden, Veröffentlichung verifiziert, erweiterte Spielabnahme und physisches 4-GB-Android 07.12. abgenommen. **v0.92 und v0.93 freigegeben (08.12.2026)** – Release Notes: [docs/RELEASE_v0.92.md](docs/RELEASE_v0.92.md), [docs/RELEASE_v0.93.md](docs/RELEASE_v0.93.md); Versionskennung `v0.93` im Build, Live-Verifikation der Kennung nach dem Publish dieses Stands nachzuweisen
 
 ## Aktueller Integrationsstand
