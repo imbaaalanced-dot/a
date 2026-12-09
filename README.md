@@ -24,7 +24,7 @@
 - JavaScript, HTML und CSS – ohne Installation im Browser spielbar
 - Android-/Touch-Optimierung in Arbeit (4-GB-Gerät als wichtiges Prüfziel)
 
-**Status:** fortlaufende Alpha-Entwicklung nach dem [verbindlichen Versionsfahrplan v0.90 bis v1.00 Beta](ROADMAP.md). Ein veröffentlichter Build ist nicht automatisch auf einem echten Android-Gerät abgenommen.
+**Status:** fortlaufende Alpha-Entwicklung nach dem [verbindlichen Versionsfahrplan v0.90 bis v1.00 Beta](ROADMAP.md); aktuell freigegeben ist **v0.93** (08.12.2026, Details im [Release-Status](RELEASE-STATUS.md)). Ein veröffentlichter Build ist nicht automatisch auf einem echten Android-Gerät abgenommen.
 
 ## Schnellstart
 
@@ -44,7 +44,7 @@ TEST_MOBILE=1 node tests/game.test.cjs
 python3 tests/assets.test.py
 ```
 
-Die CI-Konfiguration steht in [test.yml](.github/workflows/test.yml). Der reguläre Browser-Build wird aus `dist/` veröffentlicht.
+Das CI-Kern-Set: [test.yml](.github/workflows/test.yml) (Pflicht-PR-CI), [codeql.yml](.github/workflows/codeql.yml) (Security), [pages.yml](.github/workflows/pages.yml) (Live-Publish nach GitHub Pages) und [td2-release.yml](.github/workflows/td2-release.yml) (Release aus Notes). Der reguläre Browser-Build wird aus `dist/` veröffentlicht.
 
 ## Entwicklung und Feedback
 
@@ -53,6 +53,7 @@ Die CI-Konfiguration steht in [test.yml](.github/workflows/test.yml). Der regul�
 - [Fehler melden oder eine Idee vorschlagen](https://github.com/imbaaalanced-dot/a/issues/new/choose)
 - [Fragen und Diskussionen](https://github.com/imbaaalanced-dot/a/discussions)
 - [Hinweise für gute Fehlermeldungen](CONTRIBUTING.md)
+- [Agent-Rollenprofil](AGENTS.md) und [Agent-Handbuch](docs/AGENT-HANDBUCH.md) – wie KI-Agenten am Repository arbeiten
 - [Roadmap](ROADMAP.md)
 - [Verhaltenskodex](CODE_OF_CONDUCT.md) und [Sicherheitsmeldungen](SECURITY.md)
 
