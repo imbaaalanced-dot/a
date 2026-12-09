@@ -43,11 +43,15 @@ plus Dokumentation.
 Keine. Die konsolidierte Regression lief auf Anhieb grün; es waren keine Code-Fixes
 nötig.
 
-## Offene Punkte
-- Teststufe 2 (Chromium-Smoke) läuft in der PR-CI (`Browser startup`), Stufe 3
-  (Mobile/Touch) lokal via `TEST_MOBILE=1` bestanden, im PR-CI zusätzlich
-  `Mobile baseline`.
-- Stufe 4 (physisches Android 4 GB): offen, bis tatsächlich gemessen.
-- Visuelle In-Game-Prüfung der Boss-FX-Strips (Decode im echten Renderpfad)
-  bleibt Aufgabe der Spielabnahme; der Vertrag (Lazy-Load, Rückfall, Pivot) ist
-  per Test belegt.
+## Offene Punkte — Stand 09.12.2026 (nachträglich)
+- Teststufe 2 (Chromium-Smoke) in der PR-CI von #576 bestanden (`Browser startup`),
+  Stufe 3 lokal via `TEST_MOBILE=1` und in der PR-CI (`Mobile baseline`) bestanden.
+- Stufe 4 (physisches Android 4 GB) und erweiterte Spielabnahme (inkl. visueller
+  Boss-FX-Prüfung im echten Renderpfad): vom Projektinhaber am 09.12.2026 als
+  erfolgreich gemeldet („Abnahme erfolgreich und Messung auch“). Keine Messwerte
+  übermittelt — es werden keine FPS-/RAM-Zahlen behauptet.
+- Veröffentlicht und verifiziert: `main` = `545ca5c` (PR #576) wurde vom Publish-Lauf
+  `48305297917` auf `gh-pages` = `0df453a` veröffentlicht; der Pages-Stand trägt
+  `application-version = v0.94`, `game.js?v=v094-boss-fx-20261208`,
+  `boss-fx-v5.js?v=v094-boss-fx-20261208`; die Live-Seite lädt und rendert
+  (geprüft 09.12.2026).
