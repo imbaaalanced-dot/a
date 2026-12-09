@@ -25,6 +25,7 @@ Wichtig: Aktuelle Stände und offene PRs **vor jeder Arbeit auf GitHub prüfen**
 - `docs/` – Level-Dokumentation, Style-2-Pässe, QA- und Abnahmeprotokolle, Performance-Benchmarks. **Historische Dokumente können überholt sein.**
 - `docs/STYLE2_*.md` – verbindliche Style-2-Referenzen und Abnahmestände.
 - `tools/`, `source-art/`, `originals/` – Werkzeuge und Original-Referenzen (Originale niemals überschreiben).
+- `.github/workflows/` – aktive CI/Deploy-Workflows (Pflicht: `test.yml` auf PRs; `pages.yml`/`td2-release.yml` auf `main`). `.github/workflows-archive/` – archivierte Einmal-Previews (werden nicht ausgeführt; zum Reaktivieren zurück nach `.github/workflows/` verschieben).
 
 Schnellstart zum lokalen Prüfen:
 ```bash
