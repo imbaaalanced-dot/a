@@ -1,0 +1,3 @@
+/* v0.95 generated menu artwork hooks. Variables are set by menu-v095-art.js;
+   empty variables keep the previous backgrounds untouched. */
+#startScreen{background-image:var(--td2-menu-bg,none);background-size:cover;background-position:center}

@@ -1,5 +1,5 @@
 /* v3.6 persistent collection — mobile-first, all controls work without dragging. */
-#inventoryScreen{padding:18px;overflow:auto;display:block;background:radial-gradient(ellipse at top,#1d262b 0,#090d10 75%);text-align:left}
+#inventoryScreen{padding:18px;overflow:auto;display:block;background:var(--td2-inventory-bg,none) center/cover no-repeat,radial-gradient(ellipse at top,#1d262b 0,#090d10 75%);text-align:left}
 #inventoryScreen.hidden{display:none}
 .loot-shell{max-width:1300px;margin:auto;color:#dedaca;font-family:Inter,system-ui,sans-serif}
 .loot-header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #b9a06a55;padding:10px 0 20px}
