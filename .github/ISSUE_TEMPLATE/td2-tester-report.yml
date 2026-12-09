@@ -1,0 +1,66 @@
+name: TD2 Tester-Report
+description: Melde ein Gameplay-, Touch-, Performance- oder Grafikproblem aus dem Tester-Build.
+title: "[Tester] "
+labels: ["tester"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Bereich
+      options:
+        - Touch / Steuerung
+        - Performance / FPS
+        - Türme / Bau
+        - Gegner / Wellen
+        - Level / Pfadfindung
+        - UI / HUD
+        - Grafik / Assets
+        - Audio
+        - Spielstand / Einstellungen
+        - Sonstiges
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Gerät
+      placeholder: "z. B. Android 13, 4 GB RAM, Chrome 140 / WebView"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Spielversion, Modus, Level und Welle
+      description: Versionskennung der Build-Seite (z. B. v0.93) sowie Modus (Kampagne/Endlos/Ansturm).
+      placeholder: "v0.93, Kampagne, Level 3, Welle 7"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Schritte zum Reproduzieren
+      placeholder: |
+        1. Starte Level ...
+        2. Tippe auf ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Verhalten
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Tatsächliches Verhalten
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Belege (optional)
+      description: Screenshot, Video oder konkrete FPS-/RAM-Messung; bitte keine geschätzten Werte.
+    validations:
+      required: false
