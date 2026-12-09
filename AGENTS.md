@@ -24,7 +24,8 @@ Wichtig: Aktuelle Stände und offene PRs **vor jeder Arbeit auf GitHub prüfen**
 - `tests/` – Node-Tests (`game.test.cjs`), Mobile-Suite (`TEST_MOBILE=1`), Python-Asset-Tests (`assets.test.py`).
 - `docs/` – Level-Dokumentation, Style-2-Pässe, QA- und Abnahmeprotokolle, Performance-Benchmarks. **Historische Dokumente können überholt sein.**
 - `docs/STYLE2_*.md` – verbindliche Style-2-Referenzen und Abnahmestände.
-- `tools/`, `source-art/`, `originals/` – Werkzeuge und Original-Referenzen (Originale niemals überschreiben).
+- `docs/releases/` – Release-Archiv: `docs/releases/archive/` hält ältere Release Notes (v3.x–v4.0.0-Alpha) und V3-Dokumente; aktuelle Release Notes liegen unter `docs/RELEASE_v0.9x.md`. **Nur Dateien direkt in `docs/releases/*.md` lösen `td2-release.yml` aus – das Archiv-Unterordner bewusst nicht.**
+- `tools/` – Werkzeuge inkl. `td2-videoanalyse.sh` (ehemals `Td2.sh` im Root, Android-Videoanalyse per ffmpeg); `source-art/`, `originals/` – Original-Referenzen (Originale niemals überschreiben).
 
 Schnellstart zum lokalen Prüfen:
 ```bash
