@@ -1,0 +1,20 @@
+/* Denkmal TD2 v0.95: generierte Menue-Grafiken (09.12.2026)
+   Hauptmenue, Weltkarte und Inventar (Ruestkammer) als Hintergrundbilder.
+   Quer (16:9) fuer Desktop und Android landscape, Hochformat (9:16) via Media Query <=700px.
+   Lokale Fallback-Layer bleiben als unterste Ebene erhalten. */
+#campaignMenu{
+  --td2-worldmap-bg:url('assets/menu/v095-gen/worldmap-bg-landscape.jpg?v=menu-v095-art-20261209');
+  background:linear-gradient(#0b141ac9,#0b141ad9),url('assets/menu/v095-gen/menu-bg-landscape.jpg?v=menu-v095-art-20261209') center/cover,url('assets/menu/level-gallery/menu-background.webp') center/cover;
+}
+.loot-shell{
+  background:linear-gradient(#0b141ac9,#0b141ad9),url('assets/menu/v095-gen/inventory-bg-landscape.jpg?v=menu-v095-art-20261209') center/cover;
+}
+@media (max-width:700px){
+  #campaignMenu{
+    --td2-worldmap-bg:url('assets/menu/v095-gen/worldmap-bg-portrait.jpg?v=menu-v095-art-20261209');
+    background:linear-gradient(#0b141ac9,#0b141ad9),url('assets/menu/v095-gen/menu-bg-portrait.jpg?v=menu-v095-art-20261209') center/cover,url('assets/menu/portrait-v095/ruhr-valley.webp') center/cover;
+  }
+  .loot-shell{
+    background:linear-gradient(#0b141ac9,#0b141ad9),url('assets/menu/v095-gen/inventory-bg-portrait.jpg?v=menu-v095-art-20261209') center/cover;
+  }
+}
