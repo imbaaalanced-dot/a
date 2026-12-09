@@ -1,7 +1,10 @@
 /* TD2 campaign enemy art V5 — live Cloudinary CDN, cosmetic only.
- * Replaces the look of every campaign monster (runner, archer, wraith, brute,
- * guardian, sapper, rootrunner, stoneguard, mistcaller, uprooted, boss) while
- * names, values and behavior stay untouched. Lazy per-strip loading with a
+ * 09.12.2026: alle 13 KI-Klassen als V5-Strips (unversionierte Public-IDs,
+ * zeigen immer den neuesten Upload): runner, archer, wraith, brute, guardian,
+ * sapper, stoneguard, mistcaller, uprooted, shadowwing, gargoyle, stormwing.
+ * boss (Hauptmann) bleibt auf den versionierten V5-URLs. stormwing-death-8f
+ * folgt nach Kontingent-Reset, bis dahin faellt der Tod auf FlightEnemies zurueck.
+ * Namen, Werte und Verhalten bleiben unberuehrt. Lazy per-strip loading with a
  * 5 s error retry; cold/failed art returns false so the previous renderers
  * (directional actions, V2 expansion, walk-style2 atlas) stay available
  * unchanged. Pixel contract of the V5 strips: 160 px cells, RGBA alpha,
@@ -10,41 +13,76 @@
 const CDN='https://res.cloudinary.com/xs5rd7mt/image/upload',CELL=160,RETRY_MS=5000,IN_FLIGHT_MAX=3;
 const STRIPS={
  runner:{
-  idle:['v1795726915/td2-gegner-v5-runner-idle-6f.webp',6],
-  walk:['v1795726914/td2-gegner-v5-runner-walk-6f.webp',6],
-  attack:['v1795726906/td2-gegner-v5-runner-attack-6f.webp',6],
-  hit:['v1795726935/td2-gegner-v5-runner-hit-4f.webp',4],
-  death:['v1795726904/td2-gegner-v5-runner-death-8f.webp',8]},
+  idle:['td2-gegner-v5-runner-idle-6f.webp',6],
+  walk:['td2-gegner-v5-runner-walk-6f.webp',6],
+  attack:['td2-gegner-v5-runner-attack-6f.webp',6],
+  hit:['td2-gegner-v5-runner-hit-4f.webp',4],
+  death:['td2-gegner-v5-runner-death-8f.webp',8]},
  archer:{
-  idle:['v1795726938/td2-gegner-v5-archer-idle-6f.webp',6],
-  walk:['v1795726938/td2-gegner-v5-archer-walk-6f.webp',6],
-  attack:['v1795726934/td2-gegner-v5-archer-attack-6f.webp',6],
-  hit:['v1795726932/td2-gegner-v5-archer-hit-4f.webp',4],
-  death:['v1795726941/td2-gegner-v5-archer-death-8f.webp',8]},
+  idle:['td2-gegner-v5-archer-idle-6f.webp',6],
+  walk:['td2-gegner-v5-archer-walk-6f.webp',6],
+  attack:['td2-gegner-v5-archer-attack-6f.webp',6],
+  hit:['td2-gegner-v5-archer-hit-4f.webp',4],
+  death:['td2-gegner-v5-archer-death-8f.webp',8]},
  wraith:{
-  idle:['v1795726925/td2-gegner-v5-wraith-idle-6f.webp',6],
-  walk:['v1795726940/td2-gegner-v5-wraith-walk-6f.webp',6],
-  attack:['v1795726895/td2-gegner-v5-wraith-attack-6f.webp',6],
-  hit:['v1795726938/td2-gegner-v5-wraith-hit-4f.webp',4],
-  death:['v1795726927/td2-gegner-v5-wraith-death-8f.webp',8]},
+  idle:['td2-gegner-v5-wraith-idle-6f.webp',6],
+  walk:['td2-gegner-v5-wraith-walk-6f.webp',6],
+  attack:['td2-gegner-v5-wraith-attack-6f.webp',6],
+  hit:['td2-gegner-v5-wraith-hit-4f.webp',4],
+  death:['td2-gegner-v5-wraith-death-8f.webp',8]},
  brute:{
-  idle:['v1795726928/td2-gegner-v5-brute-idle-6f.webp',6],
-  walk:['v1795726921/td2-gegner-v5-brute-walk-6f.webp',6],
-  attack:['v1795726920/td2-gegner-v5-brute-attack-6f.webp',6],
-  hit:['v1795726899/td2-gegner-v5-brute-hit-4f.webp',4],
-  death:['v1795726920/td2-gegner-v5-brute-death-8f.webp',8]},
+  idle:['td2-gegner-v5-brute-idle-6f.webp',6],
+  walk:['td2-gegner-v5-brute-walk-6f.webp',6],
+  attack:['td2-gegner-v5-brute-attack-6f.webp',6],
+  hit:['td2-gegner-v5-brute-hit-4f.webp',4],
+  death:['td2-gegner-v5-brute-death-8f.webp',8]},
  guardian:{
-  idle:['v1795726893/td2-gegner-v5-guardian-idle-6f.webp',6],
-  walk:['v1795726928/td2-gegner-v5-guardian-walk-6f.webp',6],
-  attack:['v1795726933/td2-gegner-v5-guardian-attack-6f.webp',6],
-  hit:['v1795726894/td2-gegner-v5-guardian-hit-4f.webp',4],
-  death:['v1795726923/td2-gegner-v5-guardian-death-8f.webp',8]},
+  idle:['td2-gegner-v5-guardian-idle-6f.webp',6],
+  walk:['td2-gegner-v5-guardian-walk-6f.webp',6],
+  attack:['td2-gegner-v5-guardian-attack-6f.webp',6],
+  hit:['td2-gegner-v5-guardian-hit-4f.webp',4],
+  death:['td2-gegner-v5-guardian-death-8f.webp',8]},
  sapper:{
-  idle:['v1795726910/td2-gegner-v5-sapper-idle-6f.webp',6],
-  walk:['v1795726929/td2-gegner-v5-sapper-walk-6f.webp',6],
-  attack:['v1795726911/td2-gegner-v5-sapper-attack-6f.webp',6],
-  hit:['v1795726900/td2-gegner-v5-sapper-hit-4f.webp',4],
-  death:['v1795726918/td2-gegner-v5-sapper-death-8f.webp',8]},
+  idle:['td2-gegner-v5-sapper-idle-6f.webp',6],
+  walk:['td2-gegner-v5-sapper-walk-6f.webp',6],
+  attack:['td2-gegner-v5-sapper-attack-6f.webp',6],
+  hit:['td2-gegner-v5-sapper-hit-4f.webp',4],
+  death:['td2-gegner-v5-sapper-death-8f.webp',8]},
+ stoneguard:{
+  idle:['td2-gegner-v5-stoneguard-idle-6f.webp',6],
+  walk:['td2-gegner-v5-stoneguard-walk-6f.webp',6],
+  attack:['td2-gegner-v5-stoneguard-attack-6f.webp',6],
+  hit:['td2-gegner-v5-stoneguard-hit-4f.webp',4],
+  death:['td2-gegner-v5-stoneguard-death-8f.webp',8]},
+ mistcaller:{
+  idle:['td2-gegner-v5-mistcaller-idle-6f.webp',6],
+  walk:['td2-gegner-v5-mistcaller-walk-6f.webp',6],
+  attack:['td2-gegner-v5-mistcaller-attack-6f.webp',6],
+  hit:['td2-gegner-v5-mistcaller-hit-4f.webp',4],
+  death:['td2-gegner-v5-mistcaller-death-8f.webp',8]},
+ uprooted:{
+  idle:['td2-gegner-v5-uprooted-idle-6f.webp',6],
+  walk:['td2-gegner-v5-uprooted-walk-6f.webp',6],
+  attack:['td2-gegner-v5-uprooted-attack-6f.webp',6],
+  hit:['td2-gegner-v5-uprooted-hit-4f.webp',4],
+  death:['td2-gegner-v5-uprooted-death-8f.webp',8]},
+ shadowwing:{
+  idle:['td2-gegner-v5-shadowwing-idle-6f.webp',6],
+  walk:['td2-gegner-v5-shadowwing-walk-6f.webp',6],
+  attack:['td2-gegner-v5-shadowwing-attack-6f.webp',6],
+  hit:['td2-gegner-v5-shadowwing-hit-4f.webp',4],
+  death:['td2-gegner-v5-shadowwing-death-8f.webp',8]},
+ gargoyle:{
+  idle:['td2-gegner-v5-gargoyle-idle-6f.webp',6],
+  walk:['td2-gegner-v5-gargoyle-walk-6f.webp',6],
+  attack:['td2-gegner-v5-gargoyle-attack-6f.webp',6],
+  hit:['td2-gegner-v5-gargoyle-hit-4f.webp',4],
+  death:['td2-gegner-v5-gargoyle-death-8f.webp',8]},
+ stormwing:{
+  idle:['td2-gegner-v5-stormwing-idle-6f.webp',6],
+  walk:['td2-gegner-v5-stormwing-walk-6f.webp',6],
+  attack:['td2-gegner-v5-stormwing-attack-6f.webp',6],
+  hit:['td2-gegner-v5-stormwing-hit-4f.webp',4]},
  boss:{
   idle:['v1795726934/td2-boss-v5-hauptmann-idle-6f.webp',6],
   walk:['f_webp/q_auto/v1795726918/td2-boss-v5-hauptmann-move-6f.webp',6],
@@ -54,14 +92,9 @@ const STRIPS={
   hit:['f_webp/q_auto/v1795726925/td2-boss-v5-hauptmann-hit-6f.webp',6],
   death:['v1795726939/td2-boss-v5-hauptmann-death-6f.webp',6]}
 };
-/* New V5 monsters with single master art: stoneguard/mistcaller/uprooted
- * keep their gameplay identity and get procedural walk (bob), matching the
- * approved mapping steinwaechter/waldwyrm/grubenriese. */
-const MASTERS={
- stoneguard:'e_background_removal/c_scale,w_512/f_webp/q_auto/v1795732364/td2-gegner-v5-steinwaechter-idle-master.webp',
- mistcaller:'e_background_removal/c_scale,w_512/f_webp/q_auto/v1795732359/td2-gegner-v5-waldwyrm-idle-master.webp',
- uprooted:'e_background_removal/c_scale,w_512/f_webp/q_auto/v1795732360/td2-gegner-v5-grubenriese-idle-master.webp'
-};
+/* 09.12.2026: stoneguard/mistcaller/uprooted haben eigene V5-Strips und laufen
+ * wie alle anderen Klassen ueber STRIPS. MASTERS bleibt als leerer Fallback. */
+const MASTERS={};
 /* rootrunner: runner V5 art with an earthy root tint instead of new art. */
 const ROOT_FILTER='hue-rotate(55deg) saturate(1.25) brightness(.92)';
 /* Boss "Der Belagerer": Hauptmann in 4 color variants across the levels. */
@@ -69,7 +102,8 @@ const BOSS_VARIANTS=['','hue-rotate(115deg) saturate(1.05)','hue-rotate(215deg) 
 const LEVEL_VARIANT={1:0,2:1,3:2,4:3,5:2,6:1};
 /* Identical silhouettes to the legacy renderer: same heights, same 1.2 scale. */
 const heights={wraith:62,runner:54,brute:80,archer:62,guardian:80,sapper:64,
- rootrunner:60,stoneguard:86,mistcaller:72,boss:116,uprooted:140};
+ rootrunner:60,stoneguard:86,mistcaller:72,boss:116,uprooted:140,
+ shadowwing:86,gargoyle:100,stormwing:94};
 const VISUAL_SCALE=1.2;
 const cache=new Map();let loading=0;const queue=[];
 function warm(url){
@@ -117,7 +151,7 @@ function stripFor(e,options){
  const type=e.type==='rootrunner'?'runner':e.type;
  const set=STRIPS[type];
  if(!set)return null;
- if(options.deathProgress!=null)return set.death;
+ if(options.deathProgress!=null)return set.death||null;
  if(e.hit>0)return set.hit;
  if(e.attackAnim>0){
   if(type==='boss')return (e.phase>=3)?set.special:(e.phase>=2)?set.attackB:set.attack;
