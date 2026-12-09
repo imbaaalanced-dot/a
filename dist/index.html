@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta name="application-version" content="v0.93" />
+  <meta name="application-version" content="v0.94" />
   <meta name="application-build" content="local" />
   <meta name="application-channel" content="local" />
   <meta charset="UTF-8" />
@@ -446,8 +446,9 @@ document.querySelector('.v095-bottom-nav').addEventListener('click',function(eve
   const build=document.querySelector('meta[name="application-build"]')?.content;
   const channel=document.querySelector('meta[name="application-channel"]')?.content;
   const short=/^[0-9a-f]{40}$/i.test(build||'')?build.slice(0,7):'';
+  const version=document.querySelector('meta[name="application-version"]')?.content||'';
   const label=channel==='v095-preview'?'v0.95 · VORSCHAU · '+(short||'LOKAL'):
-    channel==='alpha-test'&&short?'ALPHA · BUILD '+short:'ALPHA · LOKAL';
+    (version?version+' · ':'')+(channel==='alpha-test'&&short?'ALPHA · BUILD '+short:'ALPHA · LOKAL');
   function paint(id){
     const element=document.getElementById(id);
     if(element){element.textContent=label;element.setAttribute('aria-label','Spielversion '+label);if(short)element.setAttribute('title',build);}
