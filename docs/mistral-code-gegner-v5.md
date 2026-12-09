@@ -17,7 +17,7 @@ Format im STRIPS-Objekt: `action: ['<version>/<public_id>', <frames>]`.
 
 - shadowwing: idle v1796824362/td2-gegner-v5-shadowwing-idle-6f.webp (6), walk v1796824365/...-walk-6f.webp (6), attack v1796824367/...-attack-6f.webp (6), hit v1796824370/...-hit-4f.webp (4), death v1796824373/...-death-8f.webp (8)
 - gargoyle: idle v1796824587/td2-gegner-v5-gargoyle-idle-6f.webp (6), walk v1796824590/... (6), attack v1796824593/... (6), hit v1796824596/...-hit-4f.webp (4), death v1796824599/...-death-8f.webp (8)
-- stormwing: idle v1796825408/td2-gegner-v5-stormwing-idle-6f.webp (6), walk v1796825411/... (6), attack v1796825414/... (6), hit v1796825417/...-hit-4f.webp (4), **death fehlt noch** (kommt nach Kontingent-Reset 09.12.2026 16:12 MEZ als td2-gegner-v5-stormwing-death-8f.webp)
+- stormwing (vollstaendig): idle v1796825408/td2-gegner-v5-stormwing-idle-6f.webp (6), walk v1796825411/... (6), attack v1796825414/... (6), hit v1796825417/...-hit-4f.webp (4), death v1796853636/td2-gegner-v5-stormwing-death-8f.webp (8)
 - rootrunner (echte Strips statt runner-Tint optional): idle v1796674908, walk v1796674910, attack v1796674913, hit v1796674915, death v1796674918 (je -6f/-4f/-8f)
 - stoneguard: idle v1796682066, walk v1796682075, attack v1796682077, hit v1796682080, death v1796675937/td2-gegner-v5-stoneguard-death-master (Master! bis death-8f nachgereicht wird)
 - mistcaller: idle v1796823823, walk v1796823826, attack v1796823828, hit v1796823831, death v1796824019/td2-gegner-v5-uprooted-death-master (Platzhalter, siehe unten)
