@@ -40,6 +40,8 @@ jobs:
         run: |
           node tests/ui-menu-regression-v095.test.cjs
           node tests/touch-build.test.cjs
+      - name: v0.95 menu genart asset gate (fallback until WebP delivery)
+        run: node tests/v095-menu-genart-gate.test.cjs
 
   mobile:
     name: Mobile baseline
