@@ -1,14 +1,50 @@
-# Denkmal TD2 – Verbindlicher Release-Fahrplan v0.90 bis v1.00
+# Denkmal TD2 – Patch-Roadmap bis v1.0
+
+## Releaseziel
+
+Die acht bestehenden Level fertigstellen. Für die sechs realen Schauplätze haben wiedererkennbare Denkmäler, belegte Umgebung und glaubwürdige räumliche Beziehungen Vorrang. Einleitung und Labyrinth erhalten stimmige fiktive Umgebungen. Ansturm bleibt eigenständig.
+
+| Level | Aktiver Schauplatz | Visuelle Abnahme |
+| --- | --- | --- |
+| 1 | Einleitung | Fiktiver Monolith und klar erkennbare Zugänge |
+| 2 | Das Labyrinth | Fiktive Ruinen, Hecken und lesbarer tatsächlicher Laufweg |
+| 3 | Kriegerdenkmal Kirchende | Denkmal, Stufen und Straßenbezug auf der gegenüberliegenden Seite des Kirchhofs |
+| 4 | Ender Dorfkirche und Schlafender Löwe | Kirche, Löwensockel und relative Anordnung im Kirchhof |
+| 5 | Hohensyburg | Heutige Denkmalsilhouette, Reiterstandbild und Terrassen |
+| 6 | Goethestraße Herdecke | Sitzender Soldat, Pfeiler, Mauer und Parkzugänge |
+| 7 | Kriegerdenkmal Westhofen | Denkmalfigur, Sockel, Relief und Straßenfront |
+| 8 | Kriegerdenkmal Heven · Witten | Vier Pfeiler, Kreuz, Fronttafel, Gedenkwand, Hang und Stufen anhand der Projektreferenzen |
+
+Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Level 3 und 4 gilt die [dokumentierte räumliche Trennung](docs/graphics/kirchende-site-layout-20261114.md). Bei Heven bezeichnen die [Projektfotos](docs/WITTEN_HEVEN_PHOTO_REFERENCE_20261126.md) das Ehrenmal mit vier Pfeilern. Die ähnlich benannte Adlersäule an der evangelischen Kirche ist ein anderer Standort. Die Aussage im historischen Fotoprotokoll, dass Level 8 noch fehle, beschreibt seinen damaligen Stand.
+
+## Patchfolge
+
+| Version | Umfang und Abnahme |
+| --- | --- |
+| v0.96 | Grafik-Auslieferung stabilisieren und die Referenzprüfung der sechs realen Orte beginnen. Den neuesten Pages-Stand mit dem vorgesehenen Build vergleichen. Die bereits integrierte [Chromium-Bildmessung](https://github.com/imbaaalanced-dot/a/pull/593) als Ausgangspunkt nutzen. |
+| v0.97 | Einleitung und Labyrinth visuell abschließen. Kirchende und Dorfkirche/Löwe mit separaten Referenzsätzen überarbeiten. Hochformat, Touch und große Wellen auf einem physischen Android-Gerät mit 4 GB RAM prüfen. |
+| v0.98 | Hohensyburg, Goethestraße, Westhofen und Heven visuell abschließen. Alle acht Kapitel einschließlich Bosswellen, Wiederaufnahme und Freischaltungen prüfen. Reguläre Kampagne maximal 2×. |
+| v0.99 | Alle acht Level als Release-Kandidat gemeinsam prüfen. Bildvergleich, Kampagnenregression und Rückfall auf einen funktionierenden Build belegen. Offene Releaseblocker beheben. |
+| v1.0 Beta | Öffentliche Beta nach Freigabe durch Malle. Eindeutige Versionskennung und ausgelieferten HTTPS-Build prüfen. Rückmeldungen am betroffenen Level dokumentieren. |
+| v1.0 | Finale Freigabe durch Malle nach erfolgreicher Beta, grüner Pflicht-CI, behobenen Releaseblockern und Prüfung des final ausgelieferten HTTPS-Builds. |
+
+Pro realem Level zuerst vorhandene Fotos und den aktuellen Spielstand vergleichen. Belegte Geometrie, Materialien und Lagebeziehungen festhalten. Fehlende Schlüsselfotos gezielt mit Motiv und Blickrichtung anfragen. Neue Grafiken gegen Referenz und Hochformat-Spielansicht prüfen. Laufwege, Kollisionen und Bauplätze bei räumlichen Änderungen zusätzlich testen. Abweichungen für das Gameplay im jeweiligen PR festhalten.
+
+## Bisheriger Release-Fahrplan und Nachweise
+
+Der folgende Abschnitt dokumentiert die frühere Planung und ihre Abnahmen. Für kommende Patches gilt die Patchfolge oben.
+
+### Denkmal TD2 – Verbindlicher Release-Fahrplan v0.90 bis v1.00
 
 Festgelegt durch den Projektinhaber am 30.11.2026, Statuspräzisierung am 01.12.2026. Diese Roadmap ist die verbindliche Planung bis zur offiziellen Veröffentlichung. Versionsziele sind verbindlich, Termine werden nicht vorgetäuscht. Sie ersetzt die unverbindliche Arbeitsfelder-Roadmap; deren Inhalt bleibt im [Archiv](docs/ROADMAP_PRE_V090.md) erhalten.
 
-## Entwicklungsplattform
+#### Entwicklungsplattform
 
 - GitHub `imbaaalanced-dot/a` ist die einzige aktive Entwicklungsplattform. Der einmalige Abgleich mit GitLab gehört zu v0.90; GitLab danach nur als historisches Archiv, ohne parallele Entwicklung oder Löschung von Altbeständen.
 - Ansturm bleibt ein eigenständiges Projekt außerhalb dieses Fahrplans. Separat beauftragte Wartungsarbeiten bleiben zulässig.
 - Issues, Pull Requests und CI sind die Belege für Umsetzungs- und Freigabestatus. Ein Eintrag oder Merge beweist keine Veröffentlichung.
 
-## Versionen und Abnahmekriterien
+#### Versionen und Abnahmekriterien
 
 | Version | Verbindlicher Schwerpunkt | Abnahmekriterien | Planungsstatus |
 | --- | --- | --- | --- |
@@ -33,7 +69,7 @@ Der Projektinhaber hat am 02.12.2026 die vorgezogene Übernahme von Audio 2.0 un
 
 Level-Intro-Videos sind laut Entscheidung des Projektinhabers vom 04.12.2026 nicht mehr geplant. Das bestehende inerte Intro-Scaffold für Level 3 (`CLIP_SHIPPED=false`) bleibt davon unangetastet.
 
-## Verbindlicher Entwicklungsprozess
+#### Verbindlicher Entwicklungsprozess
 
 1. GitHub-Stand, offene PRs, aktuelle Version und Abhängigkeiten prüfen.
 2. Aufgabe einem Versionsziel zuordnen und Akzeptanzkriterien definieren. Neue Ideen in den Backlog; laufende Version nicht unnötig erweitern. Sicherheits- und kritische Fehler dürfen versionsübergreifend behoben werden, mit dokumentierter Begründung.
@@ -44,13 +80,13 @@ Level-Intro-Videos sind laut Entscheidung des Projektinhabers vom 04.12.2026 nic
 7. Nächste Version erst nach abgeschlossener Freigabe der vorherigen beginnen; begründete vorbereitende Arbeiten auf separaten Branches sind erlaubt. Keine parallelen Änderungen derselben Dateien ohne Koordination.
 8. Jede Aufgabe mit PR/Commit, Testnachweisen, verbleibenden Blockern und nächstem Schritt dokumentieren.
 
-## GO / NO-GO
+#### GO / NO-GO
 
 GO nur bei erfüllten versionsspezifischen Kriterien, grüner Pflicht-CI, geeigneter Browser-/Mobile-Prüfung, erhaltenen Spielständen und ohne offene P0/P1-Releaseblocker. NO-GO bei fehlenden Pflichtnachweisen, kritischen Regressionen, Datenverlust, unvollständiger Integration oder nicht verifizierter Veröffentlichung. P0/P1-Releaseblocker dürfen nicht in spätere Versionen verschoben werden, um eine Freigabe zu erzwingen.
 
 Die öffentliche Beta wird erst als v1.00 Beta veröffentlicht. Technische Git-Tags dürfen eine kompatible Form wie `v1.0.0-beta` verwenden; der sichtbare Produktname bleibt v1.00 Beta. Keine neue Release-Version aus diesem Dokumentations-PR allein erzeugen.
 
-## Pflege
+#### Pflege
 
 ROADMAP.md ist die zentrale verbindliche Quelle. Änderungen an der Versionsreihenfolge oder am Schwerpunkt bedürfen der ausdrücklichen Entscheidung des Projektinhabers. Status und Prüfnachweise werden im Rahmen der normalen autonomen Arbeit aktualisiert.
 
