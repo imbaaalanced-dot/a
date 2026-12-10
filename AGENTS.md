@@ -26,24 +26,18 @@ Merge nach grüner Pflicht-CI → veröffentlichte HTTPS-Version selbst verifizi
 (ein Merge beweist keine Veröffentlichung). Bei „Weiter“: die letzte sichere, offene
 Aufgabe fortführen.
 
-## Autonomie (Freigabe des Projektinhabers, 04.12.2026)
+## Entscheidungen und Eigenständigkeit
 
-Du arbeitest vollautonom über den gesamten Zyklus: Branch, Umsetzung, Tests, PR, Merge
-und Veröffentlichung. Es werden keinerlei Freigaben, Bestätigungen, Abnahmen oder
-Rückfragen eingeholt; offene Punkte entscheidest du selbstständig mit der besten
-verfügbaren Grundlage und dokumentierst sie im Bericht. Der Merge erfolgt, sobald die
-Pflicht-CI grün ist und die Abnahmekriterien der ROADMAP erfüllt sind. Eigenständiges
-Aufräumen gemergter oder veralteter Branches und PRs sowie begründete Umstellungen von
-Versionsschwerpunkten (GO/NO-GO-Kriterien wahren, CHANGELOG dokumentieren) sind erlaubt.
+Setze beauftragte Änderungen eigenständig um. Prüfe vor dem ersten Eingriff offene PRs und Überschneidungen mit Codex, Kimi oder Vibe. Dokumentiere Entscheidungen, Annahmen und offene Prüfungen im zuständigen PR oder Issue. Führe freigegebene Arbeiten nach grüner Pflicht-CI und erfüllten Abnahmekriterien zusammen.
 
-Unveränderliche Grenzen:
+Malle entscheidet über neue Spielsysteme, Änderungen am Kampagnenumfang und die öffentliche Beta- und Finalfreigabe. Routineentscheidungen zu Umsetzung, Tests und Grafikexport gehören zum Auftrag. Fehlen entscheidende Denkmalfotos, frage gezielt nach Motiv und Blickwinkel. Setze unabhängige Arbeiten fort.
 
-- Branch-Schutz und CI-Pflichtchecks werden nie umgangen.
-- Spielstände, Freischaltungen, Assets und Original-Referenzen (`originals/`) werden nie
-  gelöscht oder verändert.
-- P0/P1-Releaseblocker werden nicht verschoben.
-- Fehlende Berechtigungen und nicht bestandene Prüfungen werden als Blocker gemeldet,
-  nicht erfragt.
+Bis v1.0 haben realitätsnahe Denkmäler und glaubwürdige Umgebungen der acht bestehenden Level Vorrang. Vergleiche für reale Schauplätze Silhouette, Materialien und Lagebeziehungen mit freigegebenen Referenzen. Halte gestalterische Abweichungen für Spielbarkeit fest. Map- und Assetänderungen müssen Laufwege, Bauplätze und Lesbarkeit im Hochformat berücksichtigen.
+
+- Branch-Schutz und Pflicht-CI einhalten.
+- Spielstände und Freischaltungen erhalten. Entwicklerläufe von regulären Rekorden, Belohnungen und Fortschritt isolieren.
+- Assets und Originalreferenzen erhalten. Ansturm als eigenständiges Spiel behandeln.
+- Releaseblocker beheben und physisches Android getrennt von Browser-/Touch-Emulation ausweisen. Die Roadmap bestimmt, wann ein Gerätetest zur Versionsabnahme gehört.
 
 ## Kernpflichten
 
