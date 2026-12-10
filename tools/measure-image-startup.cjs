@@ -51,6 +51,7 @@ const server = http.createServer((req, res) => {
         runs.push({optionalMissing, imageAttempts, menuReadyMs, imageRequests:images.length, encodedBytes:images.reduce((n,r)=>n+r.encodedBytes,0), transferBytes:images.reduce((n,r)=>n+r.transferBytes,0), images});
       } finally { await context.close(); }
     }
+    console.error(JSON.stringify({summary:runs.map(({menuReadyMs,imageRequests,encodedBytes,transferBytes,optionalMissing}) => ({menuReadyMs,imageRequests,encodedBytes,transferBytes,optionalMissing}))}));
     console.log(JSON.stringify({chromium:browser.version(), root, scenario:'fresh portrait menu, 412x915, DPR 1, CDN off, external HTTPS blocked, no-store', physicalAndroidTested:false, timingScope:'menu-ready wall time; resource durations include fetch, not image decode; no memory claim', runs}, null, 2));
   } finally { if(browser) await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => server.close());
