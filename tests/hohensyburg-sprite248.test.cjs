@@ -30,7 +30,7 @@ function scene(search,{pending=false,failed=false,invalid=false}={}){
   constructor(){this.complete=true;this.naturalWidth=361;this.naturalHeight=550;images.push(this);}
   set src(url){
    this.loadedFrom=url;
-   if(/qa-v[12]-2x\.webp/.test(url)){
+   if(/(?:qa-v[12]-2x|kaiser-wilhelm-links)\.webp/.test(url)){
     this.naturalWidth=invalid?511:512;this.naturalHeight=608;
     if(failed){this.complete=false;this.onerror?.();}
     else if(pending){this.complete=false;}
@@ -53,7 +53,7 @@ const normal=scene('');
 assert.equal(normal.art.candidate248Preview,true,'approved V2 is the Level 5 default');
 assert.equal(normal.art.candidate248V2,true);
 assert.equal(normal.images.length,1,'default decodes exactly one V2 sprite');
-assert.match(normal.images[0].loadedFrom,/kaiser-wilhelm-style2-qa-v2-2x.webp/);
+assert.match(normal.images[0].loadedFrom,/kaiser-wilhelm-links\.webp/);
 assert.equal(normal.canvases(),0);
 const legacy=scene('?td2SyburgLegacy=1');
 assert.equal(legacy.art.candidate248Preview,false,'legacy bypasses V2');
@@ -81,7 +81,7 @@ assert.equal(upgraded.art.candidate248Preview,true,'V2 activates the common prev
 assert.equal(upgraded.art.candidate248V2,true,'V2 selection is exposed for browser QA');
 assert.equal(upgraded.art.candidate248Ready,true,'V2 decodes through the common loader');
 assert.equal(upgraded.images.length,1,'V2 loads only one artwork');
-assert.match(upgraded.images[0].loadedFrom,/qa-v2-2x\.webp\?v=syburg-248b1/);
+assert.match(upgraded.images[0].loadedFrom,/kaiser-wilhelm-links\.webp\?v=syburg-angles1/);
 assert.equal(upgraded.canvases(),0,'V2 ready sprite avoids fallback Canvas');
 assert.equal(upgraded.draws[0][2],upgraded.mark.y-500,'V2 retains original foot anchor');
 const pendingV2=scene('?td2SyburgArt248=2',{pending:true});
