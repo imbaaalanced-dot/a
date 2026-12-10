@@ -1,6 +1,6 @@
 # DENKMAL TD2 – Agent-Handbuch
 
-Detailnachweis zum [Agent-Rollenprofil](../AGENTS.md) (AGENTS.md 4.0). Bei Widerspruch
+Detailnachweis zum [Agent-Rollenprofil](../AGENTS.md) (AGENTS.md). Bei Widerspruch
 zwischen Handbuch und AGENTS.md gilt die AGENTS.md. Stand: 09.12.2026.
 
 ## Repo-Landkarte
@@ -26,7 +26,7 @@ python3 tests/assets.test.py
 ## Versionen und Planung (seit 30.11.2026)
 
 - [ROADMAP.md](../ROADMAP.md) ist die maßgebliche Release-Reihenfolge von v0.90 bis v1.00. Vor Beginn eines Auftrags Versionsziel, aktuellen Release und offene PRs prüfen.
-- Versionsspezifische GO/NO-GO-Kriterien der Roadmap sind verbindlich. Versionsschwerpunkte dürfen bei Bedarf selbstständig umgestellt werden, solange die Kriterien gewahrt bleiben und die Umstellung im CHANGELOG dokumentiert wird. Bei „Weiter“ zuerst offene Pflichtaufgaben und Blocker der aktuellen Version bearbeiten.
+- Versionsspezifische GO/NO-GO-Kriterien der Roadmap sind verbindlich. Routineänderungen im Patchumfang im PR dokumentieren. Änderungen am Kampagnenumfang und die öffentliche Beta- und Finalfreigabe entscheidet Malle. Bei „Weiter“ zuerst offene Pflichtaufgaben und Blocker der aktuellen Version bearbeiten.
 - GitHub ist die einzige aktive Entwicklungsplattform für TD2. GitLab nur zum einmaligen v0.90-Abgleich bzw. als historische Referenz verwenden. Ansturm bleibt getrennt.
 - Aufgaben dem passenden Versionsschwerpunkt zuweisen, bestehende PRs wiederverwenden, neue Ideen in den Backlog. Begründete Abweichungen vom Versionsumfang sind erlaubt und werden im CHANGELOG dokumentiert.
 - Superpowers für Planung, Tests, Debugging und Verifikation verwenden, sofern verfügbar. Für konkrete Implementierungen kleine testbare Schritte planen. Keine behaupteten Tests oder Veröffentlichungen ohne Nachweis.
@@ -38,9 +38,9 @@ python3 tests/assets.test.py
 | 1 | Node-/Python-Tests (`node tests/game.test.cjs` etc.) | Logik und Assets – **keine** Browser-/Android-Abnahme |
 | 2 | Chromium-Smoke-Test (Desktop) | UI/Runtime-Grundfunktion |
 | 3 | Mobile Tests (`TEST_MOBILE=1`) und Chromium-Touch-Emulation | Logik bzw. Layout und Touch im emulierten Browser |
-| 4 | Physisches Android-Gerät (optional, keine Pflicht) | Zusatzprüfung bei Bedarf; Stufe 1–3 genügen als Nachweis |
+| 4 | Physisches Android-Gerät | Für Versionsabnahmen nach ROADMAP.md und als Zusatzprüfung bei Bedarf |
 
-- Jede Stufe getrennt ausweisen. Ein physisches Gerät und eine menschliche Grafikabnahme sind keine pauschalen Voraussetzungen.
+- Jede Stufe getrennt ausweisen. Die Roadmap legt die Pflicht zur physischen Geräteabnahme je Version fest.
 - Bei Änderungen an Spielständen, Kernarchitektur oder großen Gameplay-Systemen eigenständig passende zusätzliche Regressionen und Datenintegritätsprüfungen ausführen; nicht verfügbare Tests und ihre Auswirkungen konkret benennen.
 - Unvollständige Arbeit als Draft-PR; vollständige Arbeit direkt als PR öffnen und selbstständig weiterverfolgen.
 
