@@ -15,13 +15,19 @@ für Vergleiche verwenden; Zeitwerte schwanken mit der CI-Last.
 
 `TD2_IMAGE_ROOT=/absoluter/pfad/dist` wählt einen anderen Checkout;
 `TD2_CHROMIUM_EXECUTABLE` optional einen installierten Chromium-Browser.
-Die Einbindung in den bestehenden Browser-PR-Job ist vorbereitet, aber der
-Connector-Aufruf zum Aktualisieren von `.github/workflows/test.yml` ist mit
-internem Fehler gescheitert. Im Remote-Branch ist der Workflow unverändert.
-Erforderlich nach der Chromium-Installation: `node tools/measure-image-startup.cjs
-> /tmp/td2-image-startup.json` ausführen und das JSON mit
-`actions/upload-artifact@v4` als `v096-image-startup` aufbewahren. Unbehandelte JS-Fehler, lokale HTTP-Fehler
-und ein leerer Bildbestand lassen die Messung scheitern.
+Die CI-Anbindung ist in Folge-PR #593 als separater Job `Portrait image baseline`
+ergänzt (Workflow über die angemeldete GitHub-Weboberfläche gespeichert).
+Er führt drei frische Profile aus und bewahrt das JSON als `v096-image-startup`
+auf. Die Kurzfassung steht zusätzlich im Job-Log.
+
+Der erste echte CI-Lauf schlug bei drei HTTP-404-Probes der noch nicht
+gelieferten v095-Menügrafiken fehl. Das bestehende Asset-Gate bestätigt den
+Fallback-Vertrag. Deshalb werden ausschließlich die drei exakten Portrait-
+Pfade als optional gemeldet, solange die jeweilige Datei im Checkout fehlt.
+Sobald sie existiert, ist auch ihr Ladefehler fatal. Fehlgeschlagene optionale
+Probes bleiben in `imageAttempts` und `optionalMissing` sichtbar; die
+Summen `encodedBytes` und `transferBytes` zählen nur geladene Bilder.
+Unerwartete HTTP-Fehler, JS-Fehler und ein leerer Bildbestand bleiben fatal.
 
 Dies misst weder Bilddekodierung noch RAM oder tatsächliche Android-Leistung.
 Es ist ausschließlich die kalte Menü-Messbasis, keine Kampagnenmessung und

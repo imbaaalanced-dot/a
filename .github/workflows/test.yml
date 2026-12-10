@@ -291,3 +291,24 @@ jobs:
           node tests/v410-balance.test.cjs
           python tests/v410-source-extraction.test.py
           python tests/v410-directional-assets.test.py
+
+
+  image-baseline:
+    name: Portrait image baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Measure three fresh portrait profiles
+        run: node tools/measure-image-startup.cjs > /tmp/td2-image-startup.json
+      - name: Preserve image measurement
+        uses: actions/upload-artifact@v4
+        with:
+          name: v096-image-startup
+          path: /tmp/td2-image-startup.json
+          if-no-files-found: error
