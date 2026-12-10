@@ -1,8 +1,8 @@
 # Denkmal TD2 – Release-Status
 
-- **Stand:** 09.12.2026 (aktualisiert nach PR #576)
-- **Aktuelle Version im Fahrplan:** **v0.94 – Gegner und Bosskämpfe** (begonnen 09.12.2026; Versionskennung im Build auf v0.94 angehoben und im Hauptmenü sichtbar; konsolidierte Regression in `main` = `545ca5c`, PR #576)
-- **Status:** **v0.90 GO (08.12.2026)** – alle v0.90-Abnahmekriterien erfüllt: GitLab-Inhaltsabgleich abgeschlossen ([docs/v0.90-gitlab-parity-final-20261208.md](docs/v0.90-gitlab-parity-final-20261208.md)), Kapiteltransfer in PR-CI, Vollregression 06.12. bestanden, Veröffentlichung verifiziert, erweiterte Spielabnahme und physisches 4-GB-Android 07.12. abgenommen. **v0.92 und v0.93 freigegeben (08.12.2026)** – Release Notes: [docs/RELEASE_v0.92.md](docs/RELEASE_v0.92.md), [docs/RELEASE_v0.93.md](docs/RELEASE_v0.93.md); Versionskennung `v0.93` im Build, Live-Verifikation der Kennung nach dem Publish dieses Stands nachzuweisen
+- **Stand:** 10.12.2026 (v0.94 formal freigegeben; v0.95 in Arbeit)
+- **Aktuelle Version im Fahrplan:** **v0.95 – Hauptmenü und Benutzeroberfläche** (in Arbeit; Menügrafiken mit Fallback verdrahtet, konsolidierte UI-Regression grün). **v0.94 – Gegner und Bosskämpfe** wurde am **10.12.2026 formal freigegeben** – Release Notes: [docs/RELEASE_v0.94.md](docs/RELEASE_v0.94.md); Versionskennung `v0.94` im Build und auf `gh-pages` verifiziert.
+- **Status:** **v0.90 GO (08.12.2026)** – alle v0.90-Abnahmekriterien erfüllt: GitLab-Inhaltsabgleich abgeschlossen ([docs/v0.90-gitlab-parity-final-20261208.md](docs/v0.90-gitlab-parity-final-20261208.md)), Kapiteltransfer in PR-CI, Vollregression 06.12. bestanden, Veröffentlichung verifiziert, erweiterte Spielabnahme und physisches 4-GB-Android 07.12. abgenommen. **v0.92 und v0.93 freigegeben (08.12.2026)** – Release Notes: [docs/RELEASE_v0.92.md](docs/RELEASE_v0.92.md), [docs/RELEASE_v0.93.md](docs/RELEASE_v0.93.md); Versionskennung `v0.93` im Build, Live-Verifikation der Kennung nach dem Publish dieses Stands nachzuweisen. **v0.94 freigegeben (10.12.2026)** – Release Notes: [docs/RELEASE_v0.94.md](docs/RELEASE_v0.94.md); PR-CI von #576 9/9 grün, Veröffentlichung verifiziert (`gh-pages` = `0df453a`, danach `69fc0bd`, Kennung `v0.94`), Spielabnahme und physisches Android 4 GB vom Projektinhaber am 09.12.2026 als erfolgreich gemeldet
 
 ## Aktueller Integrationsstand
 
