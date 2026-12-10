@@ -148,7 +148,7 @@
     q.fillStyle=globalThis.TD2GroundV3?.patternFor?.(q,5,'forecourt')||'#a9a18b';q.fillRect(c.x+f.left-24,c.y+f.top-10,
       f.right-f.left+48,f.bottom-f.top+10);
     weatheredPaving(q,c.x+f.left+22,c.y+f.top+20,
-      f.right-f.left-44,f.bottom-f.top-45,76,48,1902);
+      f.right-f.left-44,f.bottom-f.top-45,44,24,1902);
     // Viewpoint balustrade follows the southern edge, with stone-capped posts.
     q.fillStyle='#52564d';q.fillRect(c.x+f.left-20,c.y+f.bottom-12,f.right-f.left+40,45);
     q.fillStyle='#c1b49b';q.fillRect(c.x+f.left-24,c.y+f.bottom-20,f.right-f.left+48,13);
@@ -168,6 +168,18 @@
       q.strokeStyle=courses[Math.abs(Math.floor(y/31))%4];q.lineWidth=3;
       q.beginPath();q.moveTo(c.x+r.left,y);q.lineTo(c.x+r.right,y);q.stroke();
     }
+    // Stagger the joints across the exposed face of the retaining wall.
+    const wallRandom=randomGenerator(1936);
+    for(let row=0,y=c.y+r.bottom;y+2<wallBottom;y+=14,row++){
+      const end=c.x+r.right;
+      let x=c.x+r.left;
+      while(x<end){
+        const length=Math.min(end-x, row%2&&x===c.x+r.left?16:27+wallRandom()*14);
+        q.fillStyle=courses[Math.floor(wallRandom()*courses.length)];
+        q.fillRect(x,y,Math.max(1,length-2),Math.min(12,wallBottom-y));
+        x+=length;
+      }
+    }
     // Recess the stairs into the southern face instead of drawing solid wall over them.
     for(const stair of t.stairs){
       q.fillStyle='#a69a83';q.fillRect(c.x+stair.x-stair.width*.5,
@@ -176,7 +188,7 @@
     q.fillStyle='#a99d84';q.fillRect(c.x+r.left,c.y+r.top,
       r.right-r.left,r.bottom-r.top);
     weatheredPaving(q,c.x+r.left+24,c.y+r.top+20,
-      r.right-r.left-48,r.bottom-r.top-45,74,45,1936);
+      r.right-r.left-48,r.bottom-r.top-45,32,16,1936);
     // Plinth coping is interrupted where the two stair flights meet the deck.
     q.fillStyle='#c8bba2';q.fillRect(c.x+r.left-10,c.y+r.top-12,r.right-r.left+20,21);
     q.fillRect(c.x+r.left-12,c.y+r.top,22,r.bottom-r.top);
@@ -194,6 +206,7 @@
       for(let y=stair.top;y<stair.bottom;y+=21){
         q.fillStyle=((y-stair.top)/21)%2?'#988e7d':'#afa28a';
         q.fillRect(left,c.y+y,w,18);
+        q.fillStyle='#57554b';q.fillRect(left,c.y+y+16,w,4);
         q.fillStyle='#d3c5a7';q.fillRect(left,c.y+y,w,4);
       }
       // Narrow side masonry, no invisible gap between stairs and terrace.
