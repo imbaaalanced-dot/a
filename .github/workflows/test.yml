@@ -42,6 +42,8 @@ jobs:
           node tests/touch-build.test.cjs
       - name: v0.95 menu genart asset gate (fallback until WebP delivery)
         run: node tests/v095-menu-genart-gate.test.cjs
+      - name: v0.96 consolidated asset/CDN regression
+        run: node tests/asset-cdn-regression-v096.test.cjs
 
   mobile:
     name: Mobile baseline
