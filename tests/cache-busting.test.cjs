@@ -87,7 +87,7 @@ const expectedVersions = new Map([
   ['campaign-balance.js','portal1'],
   ['portal-ui.css','expansion2'],
   ['hohensyburg.js', 'syburg-balance2'],
-  ['hohensyburg-art.js','syburg-terrasse1'],
+  ['hohensyburg-art.js','syburg-umgebung1'],
   ['style2-ambience.js', 'alpha9a5-vegetation-20261123'],
   ['vegetation.js', 'vegetation-pass-20261123'],
   ['size-grid.js', 'sizegrid-20261123'],

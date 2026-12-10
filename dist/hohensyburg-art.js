@@ -55,9 +55,34 @@
     ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
   }
   function randomGenerator(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+  let terrainAtlas=null;
+  const terrainTiles=[];
+  function loadTerrainAtlas(){
+    if(terrainAtlas||typeof Image!=='function')return;
+    terrainAtlas=new Image();
+    terrainAtlas.onload=()=>{
+      if(terrainAtlas.naturalWidth!==576||terrainAtlas.naturalHeight!==384)return;
+      for(let i=0;i<4;i++){
+        const tile=document.createElement('canvas');
+        tile.width=tile.height=192;
+        tile.getContext('2d').drawImage(terrainAtlas,i%3*192,Math.floor(i/3)*192,192,192,0,0,192,192);
+        terrainTiles.push(tile);
+      }
+      ground=null;
+    };
+    terrainAtlas.src='assets/hohensyburg/umgebung-v1.webp';
+  }
+  function material(q,index,x,y,w,h,opacity=1){
+    if(!terrainTiles[index])return false;
+    const pattern=q.createPattern(terrainTiles[index],'repeat');
+    if(!pattern)return false;
+    q.save();q.globalAlpha=opacity;q.fillStyle=pattern;q.fillRect(x,y,w,h);q.restore();
+    return true;
+  }
   // Subtle offset joints replace the two alternating rectangular checkerboards.
   // Tiles are baked into the existing level-ground canvas, never per frame.
   function weatheredPaving(q,x,y,w,h,stoneW,stoneH,seed){
+    if(material(q,seed===1902?0:1,x,y,w,h))return;
     const random=randomGenerator(seed);
     const stones=['#898a7d','#8c8c7f','#929083','#85877b','#8f8f82','#8b8d80'];
     q.save();q.beginPath();q.rect(x,y,w,h);q.clip();
@@ -99,6 +124,7 @@
       const pattern=q.createPattern(texture,'repeat');
       if(pattern){q.save();q.globalAlpha=.2;q.fillStyle=pattern;q.fillRect(0,0,SIZE,SIZE);q.restore();}
     }
+    material(q,3,0,0,SIZE,SIZE,.65);
     for(let i=0;i<1600;i++){
       const x=rand()*SIZE,y=rand()*SIZE,rx=15+rand()*92;
       q.fillStyle=['#74826417','#354f3b30','#a5a1810f','#172a233a'][i%4];
@@ -133,6 +159,10 @@
       if(level.paths.some(path=>globalThis.DenkmalLevels.pathDistance(p,path)<rad+60))continue;
       if(level.slots.some(slot=>Math.hypot(slot.x-x,slot.y-y)<rad+50))continue;
       q.fillStyle='#0b1819a8';q.beginPath();q.ellipse(x+18,y+23,rad,rad*.62,0,0,Math.PI*2);q.fill();
+      if(terrainTiles.length===4){
+        q.drawImage(terrainAtlas,(1+i%2)*192,192,192,192,x-rad,y-rad*.8,rad*2,rad*1.6);
+        continue;
+      }
       if(globalThis.DenkmalForest?.drawCrown){globalThis.DenkmalForest.drawCrown(q,x,y,rad,i);continue;}
       q.fillStyle=['#38503b','#324a3a','#455945','#2c4238','#4c6247'][i%5];
       q.beginPath();q.arc(x,y,rad,0,Math.PI*2);q.fill();
@@ -180,6 +210,7 @@
         x+=length;
       }
     }
+    material(q,2,c.x+r.left,c.y+r.bottom,r.right-r.left,wallBottom-c.y-r.bottom);
     // Recess the stairs into the southern face instead of drawing solid wall over them.
     for(const stair of t.stairs){
       q.fillStyle='#a69a83';q.fillRect(c.x+stair.x-stair.width*.5,
@@ -227,7 +258,7 @@
     }
     return canvas;
   }
-  function drawGround(ctx,level){requestSharedEnvironment();
+  function drawGround(ctx,level){loadTerrainAtlas();requestSharedEnvironment();
  const revision=globalThis.TD2GroundV3?.revision||0;
  if(!ground||materialRevision!==revision){ground=createGround(level);materialRevision=revision;}
  ctx.drawImage(ground,0,0,SIZE,SIZE);}
