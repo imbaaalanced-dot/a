@@ -116,6 +116,24 @@
     const play=doc.createElement('button'),back=doc.createElement('button');
     play.type=back.type='button';play.textContent='Level starten';
     actions.append(back,play);detail.append(picture,artStatus,heading,info,state,actions);list.after(detail);
+    const angleSwitch=doc.createElement('div');
+    actions.before(angleSwitch);
+    const angles=['links','rechts'];
+    function showAngle(side){
+      picture.alt='Kaiser-Wilhelm-Denkmal von '+side;
+      picture.src='assets/hohensyburg/kaiser-wilhelm-'+side+'.webp';
+      for(const button of angleSwitch.children){
+        button.setAttribute('aria-pressed',String(button.dataset.side===side));
+      }
+    }
+    for(const side of angles){
+      const button=doc.createElement('button');
+      button.type='button';
+      button.dataset.side=side;
+      button.textContent='Von '+side;
+      button.addEventListener('click',()=>showAngle(side));
+      angleSwitch.append(button);
+    }
     picture.addEventListener('load',()=>{if(selected){picture.hidden=false;artStatus.hidden=true;}});
     picture.addEventListener('error',()=>{if(selected){picture.hidden=true;artStatus.hidden=false;artStatus.textContent='Vorschau nicht verfügbar · Das Level bleibt spielbar.';}});
     function updateView(){
@@ -160,7 +178,11 @@
       info.textContent=[data.city,description].filter(Boolean).join(' · ');
       state.textContent=statusText(button)==='ABGESCHLOSSEN'?'Abgeschlossen · Jederzeit erneut spielbar':statusText(button);
       picture.hidden=false;artStatus.hidden=false;artStatus.textContent='Levelvorschau wird geladen …';
-      picture.src=imageUrl(data.image);play.disabled=false;updateView();
+      angleSwitch.hidden=data.id!==5;
+      picture.style.objectFit=data.id===5?'contain':'';
+      if(data.id===5)showAngle('links');
+      else {picture.alt='';picture.src=imageUrl(data.image);}
+      play.disabled=false;updateView();
       if(!automatic&&!cardOnMap()){play.focus();detail.scrollIntoView?.({block:'nearest'});}
     }
     list.addEventListener('click',event=>{
