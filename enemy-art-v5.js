@@ -52,7 +52,49 @@ const STRIPS={
   attackB:['v1795726931/td2-boss-v5-hauptmann-attack-b-6f.webp',6],
   special:['v1795726916/td2-boss-v5-hauptmann-special-6f.webp',6],
   hit:['f_webp/q_auto/v1795726925/td2-boss-v5-hauptmann-hit-6f.webp',6],
-  death:['v1795726939/td2-boss-v5-hauptmann-death-6f.webp',6]}
+  death:['v1795726939/td2-boss-v5-hauptmann-death-6f.webp',6]},
+ shadowwing:{
+  idle:['v1796824362/td2-gegner-v5-shadowwing-idle-6f.webp',6],
+  walk:['v1796824365/td2-gegner-v5-shadowwing-walk-6f.webp',6],
+  attack:['v1796824367/td2-gegner-v5-shadowwing-attack-6f.webp',6],
+  hit:['v1796824370/td2-gegner-v5-shadowwing-hit-4f.webp',4],
+  death:['v1796824373/td2-gegner-v5-shadowwing-death-8f.webp',8]},
+ gargoyle:{
+  idle:['v1796824587/td2-gegner-v5-gargoyle-idle-6f.webp',6],
+  walk:['v1796824590/td2-gegner-v5-gargoyle-walk-6f.webp',6],
+  attack:['v1796824593/td2-gegner-v5-gargoyle-attack-6f.webp',6],
+  hit:['v1796824596/td2-gegner-v5-gargoyle-hit-4f.webp',4],
+  death:['v1796824599/td2-gegner-v5-gargoyle-death-8f.webp',8]},
+ stormwing:{
+  idle:['v1796825408/td2-gegner-v5-stormwing-idle-6f.webp',6],
+  walk:['v1796825411/td2-gegner-v5-stormwing-walk-6f.webp',6],
+  attack:['v1796825414/td2-gegner-v5-stormwing-attack-6f.webp',6],
+  hit:['v1796825417/td2-gegner-v5-stormwing-hit-4f.webp',4],
+  death:['v1796853636/td2-gegner-v5-stormwing-death-8f.webp',8]},
+ rootrunner:{
+  idle:['v1796674908/td2-gegner-v5-rootrunner-idle-6f.webp',6],
+  walk:['v1796674910/td2-gegner-v5-rootrunner-walk-6f.webp',6],
+  attack:['v1796674913/td2-gegner-v5-rootrunner-attack-6f.webp',6],
+  hit:['v1796674915/td2-gegner-v5-rootrunner-hit-4f.webp',4],
+  death:['v1796674918/td2-gegner-v5-rootrunner-death-8f.webp',8]},
+ stoneguard:{
+  idle:['v1796682066/td2-gegner-v5-stoneguard-idle-6f.webp',6],
+  walk:['v1796682075/td2-gegner-v5-stoneguard-walk-6f.webp',6],
+  attack:['v1796682077/td2-gegner-v5-stoneguard-attack-6f.webp',6],
+  hit:['v1796682080/td2-gegner-v5-stoneguard-hit-4f.webp',4],
+  death:['v1796675937/td2-gegner-v5-stoneguard-death-master.png',1]},
+ mistcaller:{
+  idle:['v1796823823/td2-gegner-v5-mistcaller-idle-6f.webp',6],
+  walk:['v1796823826/td2-gegner-v5-mistcaller-walk-6f.webp',6],
+  attack:['v1796823828/td2-gegner-v5-mistcaller-attack-6f.webp',6],
+  hit:['v1796823831/td2-gegner-v5-mistcaller-hit-4f.webp',4],
+  death:['v1796824019/td2-gegner-v5-uprooted-death-master.png',1]},
+ uprooted:{
+  idle:['v1796824011/td2-gegner-v5-uprooted-idle-6f.webp',6],
+  walk:['v1796824013/td2-gegner-v5-uprooted-walk-6f.webp',6],
+  attack:['v1796824016/td2-gegner-v5-uprooted-attack-6f.webp',6],
+  hit:['v1796824029/td2-gegner-v5-uprooted-hit-4f.webp',4],
+  death:['v1796824019/td2-gegner-v5-uprooted-death-master.png',1]}
 };
 /* New V5 monsters with single master art: stoneguard/mistcaller/uprooted
  * keep their gameplay identity and get procedural walk (bob), matching the
@@ -69,7 +111,8 @@ const BOSS_VARIANTS=['','hue-rotate(115deg) saturate(1.05)','hue-rotate(215deg) 
 const LEVEL_VARIANT={1:0,2:1,3:2,4:3,5:2,6:1};
 /* Identical silhouettes to the legacy renderer: same heights, same 1.2 scale. */
 const heights={wraith:62,runner:54,brute:80,archer:62,guardian:80,sapper:64,
- rootrunner:60,stoneguard:86,mistcaller:72,boss:116,uprooted:140};
+ rootrunner:60,stoneguard:86,mistcaller:72,boss:116,uprooted:140,
+ shadowwing:86,gargoyle:100,stormwing:94};
 const VISUAL_SCALE=1.2;
 const cache=new Map();let loading=0;const queue=[];
 function warm(url){
@@ -114,7 +157,7 @@ function bake(img,frames,filter){
 const clamp=(v,min,max)=>Math.max(min,Math.min(1,v));
 function variant(e){return Math.abs(Math.floor(Number(e.visualVariant)||0));}
 function stripFor(e,options){
- const type=e.type==='rootrunner'?'runner':e.type;
+ const type=STRIPS[e.type]?e.type:(e.type==='rootrunner'?'runner':e.type);
  const set=STRIPS[type];
  if(!set)return null;
  if(options.deathProgress!=null)return set.death;
@@ -127,14 +170,14 @@ function stripFor(e,options){
  return moving?set.walk:set.idle;
 }
 function filterFor(e,options){
- if(e.type==='rootrunner')return ROOT_FILTER;
+ if(e.type==='rootrunner'&&!STRIPS.rootrunner)return ROOT_FILTER;
  if(e.type==='boss')return BOSS_VARIANTS[LEVEL_VARIANT[options.level]??0]||'';
  return '';
 }
 function draw(ctx,e,face=1,time=0,options={}){
  if(!e)return false;
  const type=e.type;
- if(!STRIPS[type==='rootrunner'?'runner':type]&&!MASTERS[type])return false;
+ if(!STRIPS[type]&&!MASTERS[type])return false;
  const reduced=!!(options.reduced||options.low);
  const clock=Number.isFinite(time)?Math.max(0,time):0;
  const attack=clamp(options.attack||0,0,1),hit=clamp(options.hitKick||0,0,1);
@@ -151,21 +194,12 @@ function draw(ctx,e,face=1,time=0,options={}){
    if(!reduced&&death>0)ctx.scale(1,1-death*.78);
   }else if(attack>0)ctx.scale(1+attack*.07,1-attack*.025);
   ctx.scale(face<0?-1:1,1);
-  if(master){
-   const img=ready(master);
-   if(!img)return false;
-   const h=size*148/CELL,w=h*img.naturalWidth/img.naturalHeight;
-   const moving=Math.hypot(e.velX||0,e.velY||0)>.5;
-   const bob=(!reduced&&moving&&options.deathProgress==null)?Math.sin(clock*10+variant(e))*size*.025:0;
-   ctx.drawImage(img,-w/2,-h+size*.075-bob,w,h);
-   return true;
-  }
   const spec=stripFor(e,options);
-  if(!spec)return false;
-  const [path,frames]=spec;
-  const img=ready(path);
-  if(!img)return false;
-  let source=img,sx;
+  const img=spec?ready(spec[0]):null;
+  if(img){
+   const frames=spec[1];
+   if(frames===1){ctx.drawImage(img,-size/2,-size*148/CELL,size,size);return true;}
+   let source=img,sx;
   const live=ctx.filter&&ctx.filter!=='none'?ctx.filter:null;
   const own=filterFor(e,options);
   const eff=[own,live].filter(Boolean).join(' ');
@@ -183,6 +217,17 @@ function draw(ctx,e,face=1,time=0,options={}){
   sx=frame*CELL;
   ctx.drawImage(source,sx,0,CELL,CELL,-size/2,-size*148/CELL,size,size);
   return true;
+  }
+  if(master){
+   const m=ready(master);
+   if(!m)return false;
+   const h=size*148/CELL,w=h*m.naturalWidth/m.naturalHeight;
+   const moving=Math.hypot(e.velX||0,e.velY||0)>.5;
+   const bob=(!reduced&&moving&&options.deathProgress==null)?Math.sin(clock*10+variant(e))*size*.025:0;
+   ctx.drawImage(m,-w/2,-h+size*.075-bob,w,h);
+   return true;
+  }
+  return false;
  }finally{ctx.restore();}
 }
 globalThis.DenkmalEnemyArtV5={draw,stats:()=>({images:cache.size,bakes:bakeCache.size})};
