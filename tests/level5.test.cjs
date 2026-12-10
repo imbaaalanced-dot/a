@@ -131,7 +131,7 @@ const beforeV2=creations;
 box.DenkmalHohensyburgArt.drawMonument(paint,center);
 assert.equal(creations,beforeV2,'ready default V2 avoids a new Canvas');
 assert.equal(unwantedImages,1,'V2 decode is singleton');
-assert.match(loadedUrl,/kaiser-wilhelm-style2-qa-v2-2x\.webp\?v=syburg-248b1/);
+assert.match(loadedUrl,/kaiser-wilhelm-frontal\.webp\?v=syburg-front1/);
 const v2Draw=drawArgs.at(-1);
 assert.equal(v2Draw[2],center.y-500,'V2 foot anchor is unchanged');
 assert.ok(Math.abs(v2Draw[1]+v2Draw[3]/2-center.x)<.01,'V2 objective center unchanged');
@@ -139,7 +139,7 @@ const html=fs.readFileSync('dist/index.html','utf8'),game=fs.readFileSync('dist/
 for(const id of ['level5Btn','endless5Btn'])assert.ok(html.includes('id="'+id+'"'));
 assert.ok(html.includes('hohensyburg.js?v=syburg-balance2'));
 assert.ok(html.includes('levels.js?v=heven-wall-alignment-20261203'));
-assert.ok(html.includes('hohensyburg-art.js?v=lesbarkeit-20261125'));
+assert.ok(html.includes('hohensyburg-art.js?v=syburg-front1'));
 assert.match(game,/campaign.completeLevel5\(\)/);
 assert.ok(game.includes('game.level===5&&game.wave===20'));
 assert.ok(game.includes('DenkmalHohensyburgArt?.drawGround'));

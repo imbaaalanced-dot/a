@@ -34,7 +34,7 @@
   const candidate248V2=!textFreePreview&&!candidate248V1;
   const candidate248Preview=candidate248V1||candidate248V2;
   const candidate248Url=candidate248V2
-    ?'assets/hohensyburg/kaiser-wilhelm-style2-qa-v2-2x.webp?v=syburg-248b1'
+    ?'assets/hohensyburg/kaiser-wilhelm-frontal.webp?v=syburg-front1'
     :'assets/hohensyburg/kaiser-wilhelm-style2-qa-v1-2x.webp?v=syburg-248a1';
   let candidate248Sprite=null,candidate248Failed=false;
   function candidate248Image(){
