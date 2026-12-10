@@ -15,8 +15,12 @@ für Vergleiche verwenden; Zeitwerte schwanken mit der CI-Last.
 
 `TD2_IMAGE_ROOT=/absoluter/pfad/dist` wählt einen anderen Checkout;
 `TD2_CHROMIUM_EXECUTABLE` optional einen installierten Chromium-Browser.
-Der bestehende Browser-PR-Job führt die Messung aus und bewahrt das JSON als
-Artifact `v096-image-startup` auf. Unbehandelte JS-Fehler, lokale HTTP-Fehler
+Die Einbindung in den bestehenden Browser-PR-Job ist vorbereitet, aber der
+Connector-Aufruf zum Aktualisieren von `.github/workflows/test.yml` ist mit
+internem Fehler gescheitert. Im Remote-Branch ist der Workflow unverändert.
+Erforderlich nach der Chromium-Installation: `node tools/measure-image-startup.cjs
+> /tmp/td2-image-startup.json` ausführen und das JSON mit
+`actions/upload-artifact@v4` als `v096-image-startup` aufbewahren. Unbehandelte JS-Fehler, lokale HTTP-Fehler
 und ein leerer Bildbestand lassen die Messung scheitern.
 
 Dies misst weder Bilddekodierung noch RAM oder tatsächliche Android-Leistung.
