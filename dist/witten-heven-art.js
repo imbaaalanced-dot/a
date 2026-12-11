@@ -4,11 +4,12 @@
    one low curved broken-stone enclosure (neutral name-plate wall plus two
    local WebP wings), forest pulled closer around the clearing, and the
    southern staircase baked into the embankment with grass closing directly
-   against its edges. Ground is baked once into a cached canvas; all enemy
+   against its edges. Ground is baked into a cached canvas; all enemy
    lanes, build pads, spawns and wave data stay defined in levels.js. */
 (()=>{'use strict';
  const SIZE=3072,C={x:1536,y:1536};
- let ground=null,materialRevision=-1,allocations=0,monument=null;
+ let ground=null,groundPaths=null,groundStairs=null,materialRevision=-1,allocations=0,monument=null;
+ const STAIR_URL='assets/witten-heven/treppe-heven-v2.webp';
  let monumentSprite=null,monumentRequested=false;
  const MONUMENT_URL='assets/witten-heven/monument-heven-style2.webp?v=witten-heven-monument1';
  const BOSS_URL='assets/witten-heven/boss-pfeilerwaechter-v1.webp?v=witten-heven-boss1';
@@ -99,7 +100,7 @@
   q.strokeStyle=color;q.lineWidth=width;q.lineJoin='round';q.lineCap='round';q.stroke();
  }
  function randomGenerator(seed){let s=seed>>>0;return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};}
- function createGround(level){
+ function createGround(level,stairs){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=1536;allocations++;
   const q=canvas.getContext('2d');q.scale(.5,.5);
   const rand=randomGenerator(4711);
@@ -167,6 +168,12 @@
   // the former second painted masonry layer is deliberately gone.
   // Enemy lanes: narrow trodden earth paths with soft edges (reference -0/-1),
   // muted and recessed against the grass; lane coordinates stay in levels.js.
+  // Extend the grassy bank toward the southeast stair landing.
+  const stair=level.hevenPlatform.stair;
+  q.save();q.translate(C.x+stair.x*.65,C.y+stair.top-20);q.scale(1,.72);
+  const bank=q.createRadialGradient(0,-35,20,0,0,245);
+  bank.addColorStop(0,'#67774e88');bank.addColorStop(.56,'#586b4866');bank.addColorStop(1,'#34452c00');
+  q.fillStyle=bank;q.beginPath();q.arc(0,0,245,0,Math.PI*2);q.fill();q.restore();
   for(const [color,width] of [['#222b2120',86],['#453f3348',62],['#5f5745',38]]){
     for(const lane of level.paths)stroke(q,lane,color,width);
   }
@@ -180,24 +187,27 @@
       }
     }
   }
-  // Southern staircase baked into the embankment (reference -1 / treppe.webp):
-  // seven wide low steps with irregular edges, moss patches, and grass
-  // closing directly against both stair edges - never a floating cutout.
-  const s={x:125,top:65,bottom:225,width:142},sx=C.x+s.x-s.width/2,sy=C.y+s.top,b=s.bottom-s.top;
+  // The actual lane crosses the center of the upper half of the stair zone.
+  // The lower half is the grassy approach visible below the shallow stone steps.
+  const s=stair,sx=C.x+s.x-s.width/2,sy=C.y+s.top,b=(s.bottom-s.top)/2;
   q.beginPath();
   q.moveTo(sx-14+(rand()-.5)*8,sy-6);
   q.lineTo(sx+s.width+14+(rand()-.5)*8,sy-10);
   q.lineTo(sx+s.width+22+(rand()-.5)*10,sy+b+16);
   q.lineTo(sx-22+(rand()-.5)*10,sy+b+12);
   q.closePath();q.fillStyle='#2a332a';q.fill();
-  const steps=7,sh=b/steps;
-  for(let i=0;i<steps;i++){
-    const yy=sy+i*sh;
-    q.fillStyle='#61604f';q.fillRect(sx-6+(rand()-.5)*4,yy+2,s.width+12,sh-5);
-    q.fillStyle='#3a4038';q.fillRect(sx-6,yy+sh-7,s.width+12,5);
-    q.fillStyle='#77735d';q.fillRect(sx-2,yy+5,s.width+4,3);
-    if(rand()<.6){q.fillStyle='#46533d66';q.beginPath();
-      q.ellipse(sx+10+rand()*(s.width-20),yy+sh*.6,6+rand()*8,3+rand()*2,rand()*.4,0,Math.PI*2);q.fill();}
+  if(stairs){
+    q.drawImage(stairs,sx,sy,s.width,b);
+  }else{
+    const steps=7,sh=b/steps;
+    for(let i=0;i<steps;i++){
+      const yy=sy+i*sh;
+      q.fillStyle='#61604f';q.fillRect(sx-6+(rand()-.5)*4,yy+2,s.width+12,sh-5);
+      q.fillStyle='#3a4038';q.fillRect(sx-6,yy+sh-7,s.width+12,5);
+      q.fillStyle='#77735d';q.fillRect(sx-2,yy+5,s.width+4,3);
+      if(rand()<.6){q.fillStyle='#46533d66';q.beginPath();
+        q.ellipse(sx+10+rand()*(s.width-20),yy+sh*.6,6+rand()*8,3+rand()*2,rand()*.4,0,Math.PI*2);q.fill();}
+    }
   }
   for(let k=0;k<26;k++){
     const side=k%2?1:-1,yy=sy+8+rand()*(b-16),off=s.width/2+6+rand()*16;
@@ -243,7 +253,12 @@
  }
  function drawGround(ctx,level){
   const revision=globalThis.TD2GroundV3?.revision||0;
-  if(!ground||materialRevision!==revision){ground=createGround(level);materialRevision=revision;}
+  const stairs=loadSprite(STAIR_URL);
+  if(groundPaths!==level.paths)envSpots=null;
+  if(!ground||materialRevision!==revision||groundPaths!==level.paths||groundStairs!==stairs){
+   ground=createGround(level,stairs);
+   groundPaths=level.paths;groundStairs=stairs;materialRevision=revision;
+  }
   ctx.drawImage(ground,0,0,SIZE,SIZE);
   if(!envSpots)envSpots=computeSpots(level);
   for(const spot of envSpots){
@@ -287,6 +302,6 @@
   }finally{ctx.restore();}
  }
  globalThis.DenkmalWittenHevenArt={drawGround,drawMonument,drawAirLane,drawBoss,
-  release(){globalThis.DenkmalAssets?.release?.('witten-heven-art');ownedSprites.clear();ground=null;monument=null;monumentSprite=null;monumentRequested=false;bossSprite=null;bossRequested=false;envSpots=null;},
+  release(){globalThis.DenkmalAssets?.release?.('witten-heven-art');ownedSprites.clear();ground=null;groundPaths=null;groundStairs=null;monument=null;monumentSprite=null;monumentRequested=false;bossSprite=null;bossRequested=false;envSpots=null;},
   get allocations(){return allocations;}};
 })();
