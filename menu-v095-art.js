@@ -1,29 +1,50 @@
-/* v0.95 generated menu artwork (worldmap / main menu / inventory backgrounds).
-   Loads the generated masters from assets/menu/v095-gen/ when present and exposes
-   them as CSS variables; otherwise the shipped v095 assets remain active as fallback.
-   Orientation-aware: portrait picks the 9:16 masters, landscape the 16:9 masters. */
+/* Only request art when its panel becomes visible. Keep the shipped CSS
+   fallback until the current orientation has loaded successfully. */
 (() => {
   'use strict';
-  const root = document.documentElement;
   const dir = ['assets', 'menu', 'v095-gen'].join('/');
-  function pick(base) {
-    const portrait = typeof matchMedia === 'function' && matchMedia('(orientation: portrait)').matches;
-    return dir + '/' + base + '-' + (portrait ? 'portrait' : 'landscape') + '.webp';
-  }
-  function apply(name, base) {
-    const url = pick(base);
+  const orientation = window.matchMedia?.('(orientation: portrait)');
+  const panels = new Map([
+    [document.getElementById('startScreen'), 'menu'],
+    [document.getElementById('campaignMenu'), 'worldmap'],
+    [document.getElementById('inventoryScreen'), 'inventory']
+  ]);
+  const active = new Set();
+  const requested = new Map();
+  function load(panel) {
+    const name = panels.get(panel);
+    const url = dir + '/' + name + '-bg-' + (orientation?.matches ? 'portrait' : 'landscape') + '.webp';
+    if (requested.get(name) === url) return;
+    requested.set(name, url);
     const probe = new Image();
-    probe.onload = () => root.style.setProperty('--td2-' + name, 'url("' + url + '")');
+    probe.decoding = 'async';
+    probe.onload = () => {
+      if (requested.get(name) !== url) return;
+      if (!url.endsWith(orientation?.matches ? '-portrait.webp' : '-landscape.webp')) {
+        requested.delete(name);
+        return;
+      }
+      panel.style.setProperty('--td2-' + name + '-bg', 'url("' + url + '")');
+      panel.classList.add('td2-backdrop-ready');
+    };
+    probe.onerror = () => {
+      if (requested.get(name) === url) requested.delete(name);
+    };
     probe.src = url;
   }
-  function applyAll() {
-    apply('worldmap-bg', 'worldmap-bg');
-    apply('menu-bg', 'menu-bg');
-    apply('inventory-bg', 'inventory-bg');
+  const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) active.delete(target);
+      else {
+        active.add(target);
+        load(target);
+      }
+    }
+  });
+  for (const panel of panels.keys()) {
+    if (!panel) continue;
+    if (observer) observer.observe(panel);
+    else { active.add(panel); load(panel); }
   }
-  applyAll();
-  if (typeof matchMedia === 'function') {
-    const mq = matchMedia('(orientation: portrait)');
-    if (mq.addEventListener) mq.addEventListener('change', applyAll);
-  }
+  orientation?.addEventListener?.('change', () => active.forEach(load));
 })();
