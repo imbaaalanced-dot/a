@@ -1,8 +1,5 @@
 'use strict';
-/* Smoke test for dist/enemy-art-v5.js (Gegner-Art V5): STRIPS must cover every
- * type from FlightEnemies.specs + enemySpecs, heights/MASTERS stay intact, and
- * draw() must render idle/walk/attack/hit/death with correct frame advance,
- * falling back to MASTERS or false (legacy renderers) when strips are cold. */
+/* Exercise both V5 and the local flight/failed-image path in the real renderer chain. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -19,14 +16,16 @@ const { t } = require('./helpers/game.cjs')({ developerMode: false, campaign20: 
 const allTypes = Object.keys(t.enemySpecs).sort();
 assert.deepEqual(allTypes, [...flightTypes, 'archer', 'boss', 'brute', 'guardian', 'mistcaller', 'rootrunner', 'runner', 'sapper', 'stoneguard', 'uprooted', 'wraith'].sort(), '13 classes + boss');
 
-function loadArt(imageClass) {
+function loadArt(imageClass, assets) {
   const box = { Math, Date, console, Image: imageClass, document: { createElement: () => ({ width: 0, height: 0, getContext: () => ({ filter: '', drawImage() {} }) }) } };
   box.globalThis = box;
+  box.DenkmalAssets = assets;
   vm.createContext(box);
-  const instrumented = src.replace('globalThis.DenkmalEnemyArtV5={draw,', 'globalThis.DenkmalEnemyArtV5={draw,STRIPS,MASTERS,heights,stripFor,filterFor,');
+  const instrumented = src.replace('globalThis.DenkmalEnemyArtV5={draw,', 'globalThis.DenkmalEnemyArtV5={draw,STRIPS,POSES,heights,stripFor,filterFor,');
   assert.notEqual(instrumented, src, 'instrumentation hook present');
   vm.runInContext(instrumented, box);
-  return box.DenkmalEnemyArtV5;
+  vm.runInContext(fs.readFileSync(path.join(dist, 'enemy-animations.js'), 'utf8'), box);
+  return { ...box.DenkmalEnemyArtV5, chain: box.DenkmalEnemyAnimations.draw };
 }
 function makeCtx() {
   const calls = { drawImage: [], translate: [] };
@@ -39,10 +38,27 @@ class OkImage {
   get src() { return this._src; }
 }
 
-// --- 1) STRIPS covers every spec type with all five actions ------------------
-const art = loadArt(OkImage);
+const local = ['stoneguard','uprooted','mistcaller'];
+const walk = { naturalWidth: 640, naturalHeight: 3360 };
+const retained = new Map();
+const assets = {
+  status: url => retained.has(url) ? 'ready' : 'unrequested',
+  retain(group, [url]) { retained.set(url, group); },
+  ready: url => url.includes('walk-style2') ? walk : url.includes('stormwing-style2') ? {src:url,naturalWidth:512,naturalHeight:512} : {
+    naturalWidth: url.includes('stoneguard') ? 160 : 384, naturalHeight: 640, src: url
+  }
+};
+const art = loadArt(OkImage, assets);
 const ACTIONS = ['idle', 'walk', 'attack', 'hit', 'death'];
 for (const type of allTypes) {
+  if (flightTypes.includes(type)) {
+    assert.equal(art.STRIPS[type], undefined, 'no dead CDN requests');
+    continue;
+  }
+  if (local.includes(type)) {
+    assert.ok(art.POSES[type].url.includes('/' + type + '-poses-v5.webp'));
+    continue;
+  }
   const set = art.STRIPS[type];
   assert.ok(set, 'STRIPS has ' + type);
   for (const a of ACTIONS) {
@@ -52,12 +68,9 @@ for (const type of allTypes) {
   }
   assert.ok(art.heights[type] > 0, 'heights has ' + type);
 }
-assert.equal(art.STRIPS.stormwing.death[0], 'v1796853636/td2-gegner-v5-stormwing-death-8f.webp', 'stormwing death-8f path');
-assert.equal(art.STRIPS.stormwing.death[1], 8, 'stormwing death-8f frames');
 assert.equal(art.heights.shadowwing, 86);
 assert.equal(art.heights.gargoyle, 100);
 assert.equal(art.heights.stormwing, 94);
-for (const m of ['stoneguard', 'mistcaller', 'uprooted']) assert.ok(art.MASTERS[m], 'MASTERS fallback kept for ' + m);
 assert.equal(art.filterFor({ type: 'rootrunner' }, {}), '', 'rootrunner uses own strips, no ROOT_FILTER');
 assert.ok(art.filterFor({ type: 'boss' }, { level: 2 }).length > 0, 'boss variant filter intact');
 assert.match(src, /IN_FLIGHT_MAX=3/, 'IN_FLIGHT_MAX=3');
@@ -73,39 +86,44 @@ for (const type of allTypes) {
     ['death', { type, x: 100, y: 100, r: 12 }, { deathProgress: 0.5 }]
   ]) {
     const ctx = makeCtx();
-    assert.equal(art.draw(ctx, e, 1, 1, { level: 1, ...opt }), true, type + ' draws ' + label);
+    assert.equal(art.chain(ctx, e, 1, 1, { level: 3, ...opt }), true, type + ' draws ' + label);
+    if (local.includes(type)) {
+      const [img, , sy] = ctx.calls.drawImage[0];
+      assert.equal(img.src, art.POSES[type].url);
+      assert.equal(sy, { idle:0, walk:160, attack:320, hit:0, death:480 }[label]);
+    }
+    if (type === 'stormwing') assert.match(ctx.calls.drawImage[0][0].src,/stormwing-style2/);
+    else if (flightTypes.includes(type)) assert.equal(ctx.calls.drawImage[0][0], walk);
     assert.ok(ctx.calls.drawImage.length === 1, type + ' ' + label + ' draws exactly one image');
   }
 }
 const w1 = makeCtx(), w2 = makeCtx();
 const flyer = { type: 'shadowwing', flying: true, x: 100, y: 100, r: 13, velX: 5, velY: 0 };
-art.draw(w1, flyer, 1, 0, {});
-art.draw(w2, flyer, 1, 0.5, {});
-assert.equal(w1.calls.drawImage[0][1], 0, 'walk starts at frame 0');
-assert.equal(w2.calls.drawImage[0][1], 3 * 160, 'walk advances frames with time');
+art.chain(w1, flyer, 1, 0, {});
+art.chain(w2, flyer, 1, 0.5, {});
+assert.equal(w1.calls.drawImage[0][1], 0);
+assert.equal(w2.calls.drawImage[0][1], 3 * 160);
 assert.ok(w1.calls.translate[0][1] < 100, 'flying type is raised (airborne), shadow stays on ground');
 const ground = makeCtx();
 art.draw(ground, { type: 'runner', x: 100, y: 100, r: 10, velX: 5 }, 1, 0, {});
 assert.equal(ground.calls.translate[0][1], 100, 'ground type stays at foot line');
-const sgDeath = makeCtx();
-art.draw(sgDeath, { type: 'stoneguard', x: 100, y: 100, r: 20 }, 1, 0, { deathProgress: 0.5 });
-assert.equal(sgDeath.calls.drawImage[0].length, 5, '1-frame death master drawn whole, not cropped to a cell');
-const swDeath = makeCtx();
-art.draw(swDeath, { type: 'stormwing', flying: true, x: 100, y: 100, r: 16 }, 1, 0, { deathProgress: 0.5 });
-assert.equal(swDeath.calls.drawImage[0][1], 4 * 160, 'stormwing death strip frame from deathProgress');
-
-// --- 3) Cold/failed art: false for legacy renderers, MASTERS fallback --------
-class ColdImage { constructor() { this.complete = false; this.naturalWidth = 0; } set src(v) { this._src = v; } get src() { return this._src; } }
+assert.equal(retained.size, 4);
+assert.deepEqual([...new Set(retained.values())], ['level:3']);
+const death = makeCtx();
+art.draw(death, {type:'runner',x:0,y:0}, 1, 0, {deathProgress:.5});
+assert.equal(death.calls.drawImage[0][1], 4 * 160);
+class ColdImage { constructor() { this.complete = false; this.naturalWidth = 0; } }
 const cold = loadArt(ColdImage);
-assert.equal(cold.draw(makeCtx(), { type: 'stormwing', flying: true, x: 0, y: 0, r: 16 }, 1, 0, {}), false, 'cold strip returns false');
-assert.equal(cold.draw(makeCtx(), { type: 'unknown-type', x: 0, y: 0 }, 1, 0, {}), false, 'unknown type returns false');
-class StripFailImage { constructor() { this.complete = false; this.naturalWidth = 0; this.naturalHeight = 160; } set src(v) { this._src = v; if (v.includes('-master')) { this.complete = true; this.naturalWidth = 512; if (this.onload) this.onload(); } else if (this.onerror) this.onerror(); } get src() { return this._src; } }
-const fbArt = loadArt(StripFailImage);
-const fbCtx = makeCtx();
-assert.equal(fbArt.draw(fbCtx, { type: 'stoneguard', x: 100, y: 100, r: 20 }, 1, 0, {}), true, 'MASTERS fallback draws when strip failed');
-assert.equal(fbCtx.calls.drawImage[0].length, 5, 'fallback uses whole master image');
-class FailImage { constructor() { this.complete = false; this.naturalWidth = 0; } set src(v) { this._src = v; if (this.onerror) this.onerror(); } get src() { return this._src; } }
-const failArt = loadArt(FailImage);
-assert.equal(failArt.draw(makeCtx(), { type: 'stoneguard', x: 100, y: 100, r: 20 }, 1, 0, {}), false, 'false when neither STRIPS nor MASTERS deliver');
-assert.ok(art.stats().images > 0, 'lazy cache populated on demand only');
+assert.equal(cold.draw(makeCtx(), { type: 'runner' }), false);
+assert.equal(cold.draw(makeCtx(), { type: 'unknown-type' }), false);
+for (const replacement of [null, {naturalWidth:160,naturalHeight:159}]) {
+  const failed = loadArt(ColdImage, { ...assets, ready:url => url.includes('walk-style2') ? walk : replacement });
+  for (const type of [...local, 'stormwing']) {
+    const ctx = makeCtx(), enemy = {type,x:0,y:0};
+    assert.equal(failed.draw(ctx, enemy), false);
+    assert.equal(failed.chain(ctx, enemy), true);
+    assert.equal(ctx.calls.drawImage[0][0], walk);
+  }
+}
+assert.ok(art.stats().images > 0);
 console.log('enemy-art-v5 strips: ' + allTypes.length + ' classes covered, all actions render, frame advance + airborne + fallbacks verified');

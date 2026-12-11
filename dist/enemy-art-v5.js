@@ -1,11 +1,8 @@
-/* TD2 campaign enemy art V5 — live Cloudinary CDN, cosmetic only.
- * Replaces the look of every campaign monster (runner, archer, wraith, brute,
- * guardian, sapper, rootrunner, stoneguard, mistcaller, uprooted, boss) while
- * names, values and behavior stay untouched. Lazy per-strip loading with a
- * 5 s error retry; cold/failed art returns false so the previous renderers
- * (directional actions, V2 expansion, walk-style2 atlas) stay available
- * unchanged. Pixel contract of the V5 strips: 160 px cells, RGBA alpha,
- * foot line at cell bottom, identical to the legacy walk atlas. */
+/* Campaign enemy art. Three Kirchende actors use local pose sheets.
+ * Shadowwing and gargoyle use the local directional and walk paths.
+ * Stormwing has its own blue sprite so it cannot be confused with either.
+ * The old single-extension CDN URLs returned 404 for all 15 actions.
+ * Other V5 strips load lazily. Cold art falls through to the local renderer. */
 (()=>{'use strict';
 const CDN='https://res.cloudinary.com/xs5rd7mt/image/upload',CELL=160,RETRY_MS=5000,IN_FLIGHT_MAX=3;
 const STRIPS={
@@ -53,57 +50,42 @@ const STRIPS={
   special:['v1795726916/td2-boss-v5-hauptmann-special-6f.webp',6],
   hit:['f_webp/q_auto/v1795726925/td2-boss-v5-hauptmann-hit-6f.webp',6],
   death:['v1795726939/td2-boss-v5-hauptmann-death-6f.webp',6]},
- shadowwing:{
-  idle:['v1796824362/td2-gegner-v5-shadowwing-idle-6f.webp',6],
-  walk:['v1796824365/td2-gegner-v5-shadowwing-walk-6f.webp',6],
-  attack:['v1796824367/td2-gegner-v5-shadowwing-attack-6f.webp',6],
-  hit:['v1796824370/td2-gegner-v5-shadowwing-hit-4f.webp',4],
-  death:['v1796824373/td2-gegner-v5-shadowwing-death-8f.webp',8]},
- gargoyle:{
-  idle:['v1796824587/td2-gegner-v5-gargoyle-idle-6f.webp',6],
-  walk:['v1796824590/td2-gegner-v5-gargoyle-walk-6f.webp',6],
-  attack:['v1796824593/td2-gegner-v5-gargoyle-attack-6f.webp',6],
-  hit:['v1796824596/td2-gegner-v5-gargoyle-hit-4f.webp',4],
-  death:['v1796824599/td2-gegner-v5-gargoyle-death-8f.webp',8]},
- stormwing:{
-  idle:['v1796825408/td2-gegner-v5-stormwing-idle-6f.webp',6],
-  walk:['v1796825411/td2-gegner-v5-stormwing-walk-6f.webp',6],
-  attack:['v1796825414/td2-gegner-v5-stormwing-attack-6f.webp',6],
-  hit:['v1796825417/td2-gegner-v5-stormwing-hit-4f.webp',4],
-  death:['v1796853636/td2-gegner-v5-stormwing-death-8f.webp',8]},
  rootrunner:{
   idle:['v1796674908/td2-gegner-v5-rootrunner-idle-6f.webp',6],
   walk:['v1796674910/td2-gegner-v5-rootrunner-walk-6f.webp',6],
   attack:['v1796674913/td2-gegner-v5-rootrunner-attack-6f.webp',6],
   hit:['v1796674915/td2-gegner-v5-rootrunner-hit-4f.webp',4],
   death:['v1796674918/td2-gegner-v5-rootrunner-death-8f.webp',8]},
- stoneguard:{
-  idle:['v1796682066/td2-gegner-v5-stoneguard-idle-6f.webp',6],
-  walk:['v1796682075/td2-gegner-v5-stoneguard-walk-6f.webp',6],
-  attack:['v1796682077/td2-gegner-v5-stoneguard-attack-6f.webp',6],
-  hit:['v1796682080/td2-gegner-v5-stoneguard-hit-4f.webp',4],
-  death:['v1796675937/td2-gegner-v5-stoneguard-death-master.png',1]},
- mistcaller:{
-  idle:['v1796823823/td2-gegner-v5-mistcaller-idle-6f.webp',6],
-  walk:['v1796823826/td2-gegner-v5-mistcaller-walk-6f.webp',6],
-  attack:['v1796823828/td2-gegner-v5-mistcaller-attack-6f.webp',6],
-  hit:['v1796823831/td2-gegner-v5-mistcaller-hit-4f.webp',4],
-  death:['v1796824019/td2-gegner-v5-uprooted-death-master.png',1]},
- uprooted:{
-  idle:['v1796824011/td2-gegner-v5-uprooted-idle-6f.webp',6],
-  walk:['v1796824013/td2-gegner-v5-uprooted-walk-6f.webp',6],
-  attack:['v1796824016/td2-gegner-v5-uprooted-attack-6f.webp',6],
-  hit:['v1796824029/td2-gegner-v5-uprooted-hit-4f.webp',4],
-  death:['v1796824019/td2-gegner-v5-uprooted-death-master.png',1]}
 };
-/* New V5 monsters with single master art: stoneguard/mistcaller/uprooted
- * keep their gameplay identity and get procedural walk (bob), matching the
- * approved mapping steinwaechter/waldwyrm/grubenriese. */
-const MASTERS={
- stoneguard:'e_background_removal/c_scale,w_512/f_webp/q_auto/v1795732364/td2-gegner-v5-steinwaechter-idle-master.webp',
- mistcaller:'e_background_removal/c_scale,w_512/f_webp/q_auto/v1795732359/td2-gegner-v5-waldwyrm-idle-master.webp',
- uprooted:'e_background_removal/c_scale,w_512/f_webp/q_auto/v1795732360/td2-gegner-v5-grubenriese-idle-master.webp'
+// Four 160 px rows per Kirchende actor, pivot X measured at the feet for each pose.
+// Keep extended staves and magic trails outside the body without shrinking it.
+const POSES={
+ stoneguard:{url:'assets/enemies/stoneguard-poses-v5.webp?v=20261211',width:160,x:[80,80,76,80]},
+ mistcaller:{url:'assets/enemies/mistcaller-poses-v5.webp?v=20261211',width:384,x:[190,242,134,124]},
+ uprooted:{url:'assets/enemies/uprooted-poses-v5.webp?v=20261211',width:384,x:[185,186,128,192]},
+ stormwing:{url:'assets/elemental/stormwing-style2.webp?v=style2a1',single:true}
 };
+function drawPose(ctx,e,pose,size,clock,reduced,options){
+ const assets=globalThis.DenkmalAssets;
+ if(!assets?.status||!assets.retain||!assets.ready)return false;
+ if(assets.status(pose.url)==='unrequested')assets.retain('level:'+options.level,[pose.url]);
+ const img=assets.ready(pose.url);
+ if(pose.single){
+  if(img?.naturalWidth!==512||img.naturalHeight!==512)return false;
+  const bob=reduced||options.deathProgress!=null?0:Math.sin(clock*4+variant(e))*3;
+  const side=size*136/CELL;
+  ctx.drawImage(img,-side/2,-side*.92+bob,side,side);
+  return true;
+ }
+ if(!img||img.naturalWidth!==pose.width||img.naturalHeight!==4*CELL)return false;
+ const moving=Math.hypot(e.velX||0,e.velY||0)>.5;
+ const row=options.deathProgress!=null?3:e.hit>0?0:e.attackAnim>0?2:moving?1:0;
+ // Hit flash, recoil, attack and death transforms come from the shared draw path.
+ const lift=row===1&&!reduced?Math.abs(Math.sin(clock*6+variant(e)))*3:0;
+ const scale=size/CELL;
+ ctx.drawImage(img,0,row*CELL,pose.width,CELL,-pose.x[row]*scale,-(148+lift)*scale,pose.width*scale,size);
+ return true;
+}
 /* rootrunner: runner V5 art with an earthy root tint instead of new art. */
 const ROOT_FILTER='hue-rotate(55deg) saturate(1.25) brightness(.92)';
 /* Boss "Der Belagerer": Hauptmann in 4 color variants across the levels. */
@@ -177,13 +159,13 @@ function filterFor(e,options){
 function draw(ctx,e,face=1,time=0,options={}){
  if(!e)return false;
  const type=e.type;
- if(!STRIPS[type]&&!MASTERS[type])return false;
+ if(!STRIPS[type]&&!POSES[type])return false;
  const reduced=!!(options.reduced||options.low);
  const clock=Number.isFinite(time)?Math.max(0,time):0;
  const attack=clamp(options.attack||0,0,1),hit=clamp(options.hitKick||0,0,1);
  const size=(heights[type]||62)*VISUAL_SCALE*CELL/136;
  const airborne=e.flying?12+(e.r||13)*.35:0;
- const master=MASTERS[type];
+ const pose=POSES[type];
  ctx.save();try{
   ctx.translate(e.x,e.y-airborne);
   if(!reduced&&attack>0&&options.deathProgress==null)ctx.translate((face<0?-1:1)*6*attack,0);
@@ -194,6 +176,7 @@ function draw(ctx,e,face=1,time=0,options={}){
    if(!reduced&&death>0)ctx.scale(1,1-death*.78);
   }else if(attack>0)ctx.scale(1+attack*.07,1-attack*.025);
   ctx.scale(face<0?-1:1,1);
+  if(pose)return drawPose(ctx,e,pose,size,clock,reduced,options);
   const spec=stripFor(e,options);
   const img=spec?ready(spec[0]):null;
   if(img){
@@ -217,15 +200,6 @@ function draw(ctx,e,face=1,time=0,options={}){
   sx=frame*CELL;
   ctx.drawImage(source,sx,0,CELL,CELL,-size/2,-size*148/CELL,size,size);
   return true;
-  }
-  if(master){
-   const m=ready(master);
-   if(!m)return false;
-   const h=size*148/CELL,w=h*m.naturalWidth/m.naturalHeight;
-   const moving=Math.hypot(e.velX||0,e.velY||0)>.5;
-   const bob=(!reduced&&moving&&options.deathProgress==null)?Math.sin(clock*10+variant(e))*size*.025:0;
-   ctx.drawImage(m,-w/2,-h+size*.075-bob,w,h);
-   return true;
   }
   return false;
  }finally{ctx.restore();}

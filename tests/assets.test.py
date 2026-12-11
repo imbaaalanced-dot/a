@@ -115,3 +115,21 @@ with Image.open(westhofen) as image:
     assert alpha.getpixel((450, 340)) == 255, 'Westhofen stonework must remain opaque'
     assert westhofen.stat().st_size <= 122880, 'Westhofen memorial WebP exceeds the mobile download budget'
     print(f'Westhofen memorial: {image.width}x{image.height} RGBA WebP, under 120 KiB')
+
+# A valid alpha mask alone cannot detect the black V5 exports.
+for actor, width in [('mistcaller', 384), ('stoneguard', 160), ('uprooted', 384)]:
+    sheet = root.parent / 'enemies' / f'{actor}-poses-v5.webp'
+    with Image.open(sheet) as image:
+        assert image.mode == 'RGBA' and image.size == (width, 640), actor
+        assert sheet.stat().st_size <= 60 * 1024, actor
+        for row in range(4):
+            pose = image.crop((0, row * 160, width, row * 160 + 160))
+            left, top, right, bottom = pose.getchannel('A').getbbox()
+            assert 0 < left < right < width and 0 < top < bottom <= 148, (actor, row)
+            for height in (64, 128):
+                thumb = pose.resize((width * height // 160, height))
+                rgba = thumb.tobytes()
+                colored = sum(a > 160 and max(r, g, b) - min(r, g, b) > 15
+                              for r, g, b, a in zip(*[iter(rgba)] * 4))
+                assert colored > 250 * (height / 160) ** 2, (actor, row, height, colored)
+    print(f'{actor}: four colored RGBA poses, gutters and mobile budget verified')
