@@ -38,7 +38,7 @@
  let bossSprite=null,bossRequested=false;
  // Environment cutouts placed with the Kirchende clearance rules
  // (>=150 px from paths, >=140 px from build slots, >=320 px from the monument).
- const TREES=['assets/witten-heven/baum1-herbst.webp?v=witten-heven-env1','assets/witten-heven/baum3-tanne.webp?v=witten-heven-env1','assets/witten-heven/baum4-tanne-klein.webp?v=witten-heven-env1','assets/witten-heven/baum5-birke.webp?v=witten-heven-env1'];
+ const AUTUMN_TREE='assets/witten-heven/baum1-herbst.webp?v=witten-heven-env1';
  const BUSHES=['assets/witten-heven/busch-efeu.webp?v=witten-heven-env1','assets/witten-heven/busch-farn.webp?v=witten-heven-env1','assets/witten-heven/busch-gras.webp?v=witten-heven-env1','assets/witten-heven/busch-kugel.webp?v=witten-heven-env1','assets/witten-heven/rest-efeu.webp?v=witten-heven-env1','assets/witten-heven/rest-laub.webp?v=witten-heven-env1','assets/witten-heven/rest-busch-gruen.webp?v=witten-heven-env1'];
  const PLATES=['assets/witten-heven/platte1.webp?v=witten-heven-env1','assets/witten-heven/platte2.webp?v=witten-heven-env1','assets/witten-heven/platte3.webp?v=witten-heven-env1','assets/witten-heven/platte4.webp?v=witten-heven-env1','assets/witten-heven/platte5.webp?v=witten-heven-env1','assets/witten-heven/platte6.webp?v=witten-heven-env1','assets/witten-heven/platte7.webp?v=witten-heven-env1','assets/witten-heven/platte8.webp?v=witten-heven-env1'];
  const FELSEN=['assets/witten-heven/mauer-felsen.webp?v=witten-heven-env1','assets/witten-heven/rest-felsen-gross.webp?v=witten-heven-env1','assets/witten-heven/rest-felsen-klein.webp?v=witten-heven-env1'];
@@ -53,10 +53,11 @@
     if(clear(x,y))spots.push({u:PLATES[i%PLATES.length],x,y,h:150+rand()*90,flat:true});}
   for(let i=0;i<26;i++){const a=rand()*Math.PI*2,r=420+rand()*620,x=Math.cos(a)*r,y=Math.sin(a)*r;
     if(clear(x,y))spots.push({u:BUSHES[i%BUSHES.length],x,y,h:80+rand()*80});}
-  // Deciduous forest pulled closer around the grassy clearing.
-  for(let i=0;i<30;i++){const a=rand()*Math.PI*2,r=780+rand()*440,x=Math.cos(a)*r,y=Math.sin(a)*r;
-    if(Math.abs(x)>1480||Math.abs(y)>1480||!clear(x,y))continue;
-    spots.push({u:TREES[i%TREES.length],x,y,h:250+rand()*130});}
+  // Keep the first row of the forest outside the southern view corridor.
+  for(let i=0;i<44;i++){const a=rand()*Math.PI*2,r=780+rand()*440,x=Math.cos(a)*r,y=Math.sin(a)*r;
+    if(Math.abs(x)>1480||Math.abs(y)>1480||(y>0&&Math.abs(x)<740)||!clear(x,y))continue;
+    if(spots.some(spot=>spot.u===AUTUMN_TREE&&Math.hypot(spot.x-x,spot.y-y)<190))continue;
+    spots.push({u:AUTUMN_TREE,x,y,h:230+rand()*125});}
   for(let i=0;i<6;i++){const a=rand()*Math.PI*2,r=860+rand()*440,x=Math.cos(a)*r,y=Math.sin(a)*r;
     if(clear(x,y))spots.push({u:FELSEN[i%FELSEN.length],x,y,h:110+rand()*90});}
   // Guarantee every committed felsen sprite is placed at least once: the CDN
@@ -71,10 +72,6 @@
     spots.push({u:felsen,x,y,h:110+rand()*90});break;
    }
   }
-  // Right-hand deciduous frame, with its crown outside the combat corridor.
-  spots.push({u:TREES[0],x:510,y:-45,h:340});
-  spots.push({u:TREES[3],x:430,y:-330,h:240});
-  spots.push({u:BUSHES[3],x:345,y:-180,h:95});
   return spots;
  }
  function loadSprite(url){
