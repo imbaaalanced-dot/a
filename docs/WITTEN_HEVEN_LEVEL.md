@@ -25,8 +25,10 @@ Westhofen, Wellen 29–32.
 Koordinaten wie üblich als Offsets vom Zentrumpunkt (0,0) = Denkmal
 (Welt 3072×3072, `point()` in `dist/levels.js`).
 
-**Sperrfläche Plattform** (Monument steht erhöht, Fotos `-3`): Block-Rechteck
-plus Treppenstreifen im Süden, analog `syburgTerrace`:
+**Hügel- und Treppenzone** (Monument steht erhöht, Fotos `-3`): Das breite
+Rechteck beschreibt den grasbewachsenen Hügel, nicht die Grundfläche des
+Denkmal-Sprites. Die echte Kernfläche bleibt separat als `hevenMonumentCore`
+markiert; südlich schließt sich der Treppenstreifen an:
 
 ```js
 hevenPlatform = { left:-300, right:300, top:-300, bottom:300,
@@ -36,7 +38,8 @@ hevenPlatform = { left:-300, right:300, top:-300, bottom:300,
 Slots werden mit 45 px Padding zur Plattform und 65 px zur Treppe ausgeschlossen.
 Der südliche Zugang läuft im Kampagnenmodus über die Treppe; die beiden
 Waldwege biegen um die erhöhte Anlage herum und treffen sich auf dem Vorplatz.
-Kein Turm darf auf der Plattform, vor der Inschrift oder auf dem Treppenlauf stehen.
+Die vier zusätzlichen Kampagnenplätze liegen auf dem äußeren Grasrand, seitlich
+außerhalb von `hevenMonumentCore`; der Treppenlauf bleibt frei.
 
 **Deko-Sperrband Mauer** (Gedenkwand im Norden, Fotos `-6`..`-11`): gebogener
 Mauerzug auf y≈-360 von x=-420..420 (`mauer_gebogen_links/mitte`, `mauer_L` an
@@ -64,15 +67,14 @@ Plattform/Mauer mit Padding):
 ```js
 [[-620,-160],[-560,120],[-420,330],[-240,420],[-700,-60],
  [700,-160],[560,120],[420,330],[240,420],[700,60],
- [0,660],[-260,660],[260,660],[-860,-240],[860,-300],
- [-100,420],[-480,20],[-460,180],[480,20],[460,180]]
+ [0,660],[-260,660],[260,660],[-860,-240],[860,-300]]
 ```
 
-Die Kandidatenliste ergibt nach den Geometriefiltern derzeit 18 gültige
-Außenplätze. Fünf Reservepositionen liegen an den westlichen und östlichen
-Flanken sowie südwestlich des Treppenbereichs. Im Kampagnen- und Endlosmodus ist die gleiche Außenliste
-aktiv; die früheren vier Zusatzplätze auf dem Denkmalhügel sind entfernt. So bleiben
-Pfeiler, Gedenkwand, Vorplatz und Treppenlauf sichtbar. `maxTowers: 12`,
+Die gefilterte Außenliste liefert 13 Plätze. Die Kampagne ergänzt vier
+getestete Positionen auf dem äußeren Grasrand: `(-210,-170)`, `(210,-170)`,
+`(-210,150)`, `(210,150)`. Sie liegen seitlich außerhalb der zentralen
+Denkmal-Sprite-Fläche (`hevenMonumentCore`) und halten die Figuren sichtbar.
+Damit hat die Kampagne 17, der Endlosmodus 13 Plätze; `maxTowers: 12`,
 `startEssence: 360`, `approximate: true`, `firstWave: 29, lastWave: 32`.
 
 `getWaveGates(8)`: Welle 29 → Gates `[0,1]` (reiner Bodenangriff auf die beiden
@@ -200,28 +202,28 @@ Cloudinary abgelegt:
 
 ## Turmplatzierungen (Empfehlung)
 
-Die Bauplätze liegen an den westlichen und östlichen Flanken sowie auf der
-südlichen Freifläche. Fünf zusätzliche Reserveplätze an den Wegkurven und südwestlich der Treppe
-halten die Verteidigungsstärke ohne Türme im Denkmalbereich. Die vier Plätze innerhalb der Denkmalplattform sind
-gestrichen. Einen Bauplatz direkt im Wegekreuz gibt es nicht: Der Kampagnenweg
-vereinigt sich südlich der Plattform, sodass Türme die Frontansicht und den
-Treppenaufgang nicht zustellen.
+Die Kampagne nutzt 17 Bauplätze, der Legacy-Endlosmodus 13. Vier zusätzliche
+Kampagnenplätze stehen auf dem äußeren Grasrand links und rechts vom Denkmal.
+Die zentrale Denkmal-Sprite-Fläche und der südliche Treppenlauf bleiben frei.
+Die seitlichen Positionen geben der Verteidigung nahe am Ziel Reichweite, ohne
+die vier Pfeiler und die Inschrift zu verdecken.
 
+- **Äußere Hügelplätze** (`(-210,-170)`, `(210,-170)`,
+  `(-210,150)`, `(210,150)`): seitliche Verteidigung; die nördlichen
+  Türme liegen in der Tiefe hinter dem Denkmal, die südlichen stehen außerhalb
+  der Sprite-Kernfläche.
 - **West-/Ostflanken** (unter anderem `(-700,-60)`, `(-560,120)`,
   `(700,-160)`, `(560,120)`): gute Positionen für Magie und Riftlanze,
-  um beide Waldwege und später Luftgegner abzudecken.
-- **Südliche Freifläche** (`(-260,660)`, `(260,660)`): sinnvoll für Bogen
-  und Kanone als Rückendeckung des Südzugangs. Der mittlere Kandidat
-  `(0,660)` fällt wegen der Treppenroute aus dem Filter.
-- **Innere Eckplätze** (`(-240,420)`, `(240,420)`): bleiben außerhalb
-  der Treppe und können als Nahverteidigung genutzt werden, ohne auf der
-  Denkmalplattform zu stehen.
-- **Freie Reserveplätze** bleiben für unterschiedliche Turm-Kombinationen
-  verfügbar; höchstens 12 Türme werden gleichzeitig gebaut.
+  um Waldwege und später Luftgegner abzudecken.
+- **Südliche Freifläche** (`(-260,660)`, `(260,660)`): Rückendeckung des
+  Südzugangs. Der mittlere Kandidat `(0,660)` wird wegen der Treppenroute
+  aus dem Filter genommen.
+- **Innere Eckplätze** (`(-240,420)`, `(240,420)`): Nahverteidigung
+  außerhalb des Treppenlaufs.
 
 Die finale Lesbarkeit muss im Hochformat geprüft werden: Von der unteren
-Kartenkante müssen die vier Pfeiler und Statuen zwischen den Bäumen erkennbar
-bleiben; die Treppe muss als südlicher Zugang lesbar sein.
+Kartenkante müssen die vier Pfeiler zwischen den Bäumen erkennbar bleiben.
+
 ## Integration — umgesetzt (PR #447, Branch `vibe/witten-heven-fotoreferenz-30c8c6`)
 
 Code-Stand: `levels.js` (Level 8 + Progress `level8`/Legacy-Key), `witten-heven.js`
