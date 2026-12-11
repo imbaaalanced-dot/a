@@ -1,10 +1,5 @@
 'use strict';
-/* v0.95 menu artwork gate (docs/v095-menu-genart-20261209.md).
- * Until the owner delivers the six generated WebP masters into
- * dist/assets/menu/v095-gen/ the shipped v095 fallback stays active and this
- * gate only locks the fallback contract. Once the files exist, each one is
- * validated: real WebP container, expected pixel dimensions per orientation
- * and the < 2.2 MB download budget. */
+/* Six production exports and the runtime fallback are both required. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -27,8 +22,8 @@ const BUDGET = 2.2 * 1024 * 1024;
 // shipped fallbacks, and index.html loads module + css with the current cache key.
 assert.ok(artJs.includes("['assets', 'menu', 'v095-gen']"), 'art module probes assets/menu/v095-gen');
 assert.match(artCss, /var\(--td2-menu-bg,none\)/, 'menu background keeps its fallback');
-assert.ok(html.includes('menu-v095-art.css?v=menu-v095-art-20261209'), 'art css cache key current');
-assert.ok(html.includes('menu-v095-art.js?v=menu-v095-art-20261209'), 'art js cache key current');
+assert.ok(html.includes('menu-v095-art.css?v=menu-v095-art-20261211'), 'art css cache key current');
+assert.ok(html.includes('menu-v095-art.js?v=menu-v095-art-20261211'), 'art js cache key current');
 
 function webpSize(buf) {
   assert.equal(buf.slice(0, 4).toString(), 'RIFF', 'webp container');
@@ -58,16 +53,12 @@ function webpSize(buf) {
 }
 
 const dir = path.join(dist, 'assets', 'menu', 'v095-gen');
-if (!fs.existsSync(dir)) {
-  console.log('v0.95 menu genart gate: v095-gen not delivered yet — fallback contract locked, asset checks pending delivery');
-} else {
-  for (const [file, w, h] of EXPECTED) {
-    const p = path.join(dir, file);
-    assert.ok(fs.existsSync(p), file + ' delivered');
-    const buf = fs.readFileSync(p);
-    assert.ok(buf.length > 10000, file + ' is a real payload');
-    assert.ok(buf.length <= BUDGET, file + ' within 2.2 MB budget (' + buf.length + ' bytes)');
-    assert.deepEqual(webpSize(buf), [w, h], file + ' dimensions ' + w + 'x' + h);
-  }
-  console.log('v0.95 menu genart gate: all six v095-gen masters validated (container, dimensions, budget)');
+for (const [file, w, h] of EXPECTED) {
+  const p = path.join(dir, file);
+  assert.ok(fs.existsSync(p), file + ' delivered');
+  const buf = fs.readFileSync(p);
+  assert.ok(buf.length > 10000, file + ' is a real payload');
+  assert.ok(buf.length <= BUDGET, file + ' within 2.2 MB budget (' + buf.length + ' bytes)');
+  assert.deepEqual(webpSize(buf), [w, h], file + ' dimensions ' + w + 'x' + h);
 }
+console.log('v0.95 menu genart gate: all six v095-gen masters validated (container, dimensions, budget)');
