@@ -8,7 +8,8 @@
    lanes, build pads, spawns and wave data stay defined in levels.js. */
 (()=>{'use strict';
  const SIZE=3072,C={x:1536,y:1536};
- let ground=null,groundPaths=null,groundStairs=null,materialRevision=-1,allocations=0,monument=null;
+ let ground=null,groundPaths=null,groundStairs=null,groundCourtyard=null,materialRevision=-1,allocations=0,monument=null;
+ const COURTYARD_URL='assets/witten-heven/denkmal-anlage-v3.webp';
  const STAIR_URL='assets/witten-heven/treppe-heven-v2.webp';
  let monumentSprite=null,monumentRequested=false;
  const MONUMENT_URL='assets/witten-heven/monument-heven-style2.webp?v=witten-heven-monument1';
@@ -100,17 +101,17 @@
   q.strokeStyle=color;q.lineWidth=width;q.lineJoin='round';q.lineCap='round';q.stroke();
  }
  function randomGenerator(seed){let s=seed>>>0;return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};}
- function createGround(level,stairs){
+ function createGround(level,stairs,courtyard){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=1536;allocations++;
   const q=canvas.getContext('2d');q.scale(.5,.5);
   const rand=randomGenerator(4711);
   const laneClear=(x,y,min)=>level.paths.every(p=>globalThis.DenkmalLevels.pathDistance({x,y},p)>=min);
   // Forest floor base (level 8 has no authored ground tiles yet -> shared palette).
-  q.fillStyle=globalThis.TD2GroundV3?.patternFor?.(q,8,'base')||globalThis.TD2Style2Materials?.forest||'#1d2c26';
+  q.fillStyle=globalThis.TD2GroundV3?.patternFor?.(q,4,'base')||globalThis.TD2Style2Materials?.forest||'#1d2c26';
   q.fillRect(0,0,SIZE,SIZE);
   // Open grassy clearing around the memorial hill.
   const clearing=q.createRadialGradient(C.x,C.y,120,C.x,C.y,760);
-  clearing.addColorStop(0,'#3d4a3a');clearing.addColorStop(.62,'#2c3d31');clearing.addColorStop(1,'#1d2c2600');
+  clearing.addColorStop(0,'#565b3b');clearing.addColorStop(.62,'#394733');clearing.addColorStop(1,'#1d2c2600');
   q.fillStyle=clearing;q.beginPath();q.arc(C.x,C.y,760,0,Math.PI*2);q.fill();
   // Broad lit crest and shaded downhill face make one continuous grassy bank.
   q.save();q.translate(C.x,C.y+95);q.scale(1,.58);
@@ -163,7 +164,7 @@
       q.beginPath();q.ellipse(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.55,9+rand()*12,4+rand()*3,a,0,Math.PI*2);q.fill();
     }
   }
-  ledge(C.x,C.y+12);
+  if(!courtyard)ledge(C.x,C.y+12);
   // ONE low enclosure comes from the local WebP wall sprites (ENV/DETAIL);
   // the former second painted masonry layer is deliberately gone.
   // Enemy lanes: narrow trodden earth paths with soft edges (reference -0/-1),
@@ -187,6 +188,7 @@
       }
     }
   }
+  if(courtyard)return canvas;
   // The actual lane crosses the center of the upper half of the stair zone.
   // The lower half is the grassy approach visible below the shallow stone steps.
   const s=stair,sx=C.x+s.x-s.width/2,sy=C.y+s.top,b=(s.bottom-s.top)/2;
@@ -253,11 +255,12 @@
  }
  function drawGround(ctx,level){
   const revision=globalThis.TD2GroundV3?.revision||0;
-  const stairs=loadSprite(STAIR_URL);
+  const courtyard=loadSprite(COURTYARD_URL);
+  const stairs=courtyard?null:loadSprite(STAIR_URL);
   if(groundPaths!==level.paths)envSpots=null;
-  if(!ground||materialRevision!==revision||groundPaths!==level.paths||groundStairs!==stairs){
-   ground=createGround(level,stairs);
-   groundPaths=level.paths;groundStairs=stairs;materialRevision=revision;
+  if(!ground||materialRevision!==revision||groundPaths!==level.paths||groundStairs!==stairs||groundCourtyard!==courtyard){
+   ground=createGround(level,stairs,courtyard);
+   groundPaths=level.paths;groundStairs=stairs;groundCourtyard=courtyard;materialRevision=revision;
   }
   ctx.drawImage(ground,0,0,SIZE,SIZE);
   if(!envSpots)envSpots=computeSpots(level);
@@ -266,6 +269,10 @@
    const w=spot.h*img.naturalWidth/img.naturalHeight;
    if(spot.flat)ctx.drawImage(img,C.x+spot.x-w/2,C.y+spot.y-spot.h/2,w,spot.h);
    else ctx.drawImage(img,C.x+spot.x-w/2,C.y+spot.y-spot.h,w,spot.h);
+  }
+  if(courtyard){
+   for(const entry of DETAIL)if(!entry[0].startsWith('mauer-'))detailSprite(ctx,entry,C);
+   return;
   }
   for(const [url,ox,oy,h] of ENV){
    const img=loadSprite(url);if(!img)continue;
@@ -282,7 +289,12 @@
   return true;
  }
  function drawMonument(ctx,m){
-  if(readyMonument()){
+  const courtyard=loadSprite(COURTYARD_URL);
+  if(courtyard){
+   const height=650,width=height*courtyard.naturalWidth/courtyard.naturalHeight;
+   // The stair foot sits at 63% of the sprite width and meets the center path.
+   ctx.drawImage(courtyard,m.x-width*.63,m.y-height+125,width,height);
+  }else if(readyMonument()){
    const height=520,width=height*monumentSprite.naturalWidth/monumentSprite.naturalHeight;
    ctx.drawImage(monumentSprite,m.x-width/2,m.y-height+20,width,height);
   }else{
@@ -302,6 +314,6 @@
   }finally{ctx.restore();}
  }
  globalThis.DenkmalWittenHevenArt={drawGround,drawMonument,drawAirLane,drawBoss,
-  release(){globalThis.DenkmalAssets?.release?.('witten-heven-art');ownedSprites.clear();ground=null;groundPaths=null;groundStairs=null;monument=null;monumentSprite=null;monumentRequested=false;bossSprite=null;bossRequested=false;envSpots=null;},
+  release(){globalThis.DenkmalAssets?.release?.('witten-heven-art');ownedSprites.clear();ground=null;groundPaths=null;groundStairs=null;groundCourtyard=null;monument=null;monumentSprite=null;monumentRequested=false;bossSprite=null;bossRequested=false;envSpots=null;},
   get allocations(){return allocations;}};
 })();
