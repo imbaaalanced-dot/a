@@ -100,6 +100,21 @@
   q.beginPath();points.forEach((p,i)=>i?q.lineTo(p.x,p.y):q.moveTo(p.x,p.y));
   q.strokeStyle=color;q.lineWidth=width;q.lineJoin='round';q.lineCap='round';q.stroke();
  }
+ function traceFootpath(ctx,points){
+  ctx.beginPath();
+  ctx.moveTo(points[0].x,points[0].y);
+  for(let i=1;i<points.length-1;i++){
+   const previous=points[i-1],corner=points[i],next=points[i+1];
+   const incoming=Math.hypot(previous.x-corner.x,previous.y-corner.y);
+   const outgoing=Math.hypot(next.x-corner.x,next.y-corner.y);
+   const cut=Math.min(24,incoming/2,outgoing/2);
+   if(!cut){ctx.lineTo(corner.x,corner.y);continue;}
+   ctx.lineTo(corner.x+(previous.x-corner.x)*cut/incoming,corner.y+(previous.y-corner.y)*cut/incoming);
+   ctx.quadraticCurveTo(corner.x,corner.y,corner.x+(next.x-corner.x)*cut/outgoing,corner.y+(next.y-corner.y)*cut/outgoing);
+  }
+  const end=points[points.length-1];
+  ctx.lineTo(end.x,end.y);
+ }
  function randomGenerator(seed){let s=seed>>>0;return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};}
  function createGround(level,stairs,courtyard){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=1536;allocations++;
@@ -176,11 +191,12 @@
   bank.addColorStop(0,'#67774e88');bank.addColorStop(.56,'#586b4866');bank.addColorStop(1,'#34452c00');
   q.fillStyle=bank;q.beginPath();q.arc(0,0,245,0,Math.PI*2);q.fill();q.restore();
   for(const [color,width] of [['#222b2120',86],['#453f3348',62],['#5f5745',38]]){
-    for(const lane of level.paths)stroke(q,lane,color,width);
+    q.strokeStyle=color;q.lineWidth=width;q.lineJoin='round';q.lineCap='round';
+    for(const lane of level.paths){traceFootpath(q,lane);q.stroke();}
   }
   for(const lane of level.paths){
     for(let i=1;i<lane.length;i++){
-      const a=lane[i-1],b=lane[i],length=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.floor(length/34);
+      const a=lane[i-1],b=lane[i],length=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.floor(length/19);
       for(let j=0;j<steps;j++){
         const t=(j+.5)/steps,x=a.x+(b.x-a.x)*t+(rand()-.5)*54,y=a.y+(b.y-a.y)*t+(rand()-.5)*54;
         q.fillStyle=['#9b895548','#36452d66','#b1a07a33'][Math.floor(rand()*3)];

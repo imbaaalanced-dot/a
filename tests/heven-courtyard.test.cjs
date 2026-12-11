@@ -8,7 +8,7 @@ function run(){
  let shape=[],canvases=0,stairsReady=false,courtyardReady=false;
  const ctx=new Proxy({
   beginPath(){shape=[];},moveTo(x,y){shape.push(['M',x,y]);},lineTo(x,y){shape.push(['L',x,y]);},
-  closePath(){},ellipse(x,y,rx,ry){shape.push(['E',x,y,rx,ry]);},arc(x,y,r){shape.push(['E',x,y,r,r]);},
+  quadraticCurveTo(...points){shape.push(['Q',...points]);},closePath(){},ellipse(x,y,rx,ry){shape.push(['E',x,y,rx,ry]);},arc(x,y,r){shape.push(['E',x,y,r,r]);},
   stroke(){ops.push({type:'stroke',color:this.strokeStyle,width:this.lineWidth,shape:[...shape]});},
   fill(){ops.push({type:'fill',color:this.fillStyle,shape:[...shape]});},
   fillRect(...rect){ops.push({type:'rect',color:this.fillStyle,rect});},
@@ -37,7 +37,17 @@ function run(){
  // Muted, narrower trodden earth paths on unchanged lane coordinates.
  const roads=ops.filter(o=>o.type==='stroke'&&o.color==='#5f5745');
  check(roads.length===level.paths.length,'each enemy lane is painted as a narrow earthy track');
- for(let i=0;i<roads.length;i++)check(JSON.stringify(roads[i].shape)===JSON.stringify(level.paths[i].map((p,j)=>[j?'L':'M',p.x,p.y])),'tracks must follow actual lane coordinates');
+ for(let i=0;i<roads.length;i++){
+  const path=level.paths[i],shape=roads[i].shape;
+  check(JSON.stringify(shape[0])===JSON.stringify(['M',path[0].x,path[0].y]),'track begins at the real spawn');
+  const end=path[path.length-1];
+  check(JSON.stringify(shape.at(-1))===JSON.stringify(['L',end.x,end.y]),'track reaches the real goal');
+  const bends=shape.filter(p=>p[0]==='Q');
+  check(bends.length===path.length-2,'each bend is rounded');
+  for(const [j,[,x,y,exitX,exitY]] of bends.entries()){
+   check(x===path[j+1].x&&y===path[j+1].y&&Math.hypot(x-exitX,y-exitY)<=24.001,'rounded bend stays near the matching waypoint');
+  }
+ }
  check(roads.every(r=>r.width<=60),'tracks read as narrow trodden paths, not streets');
  for(const under of ['#222b2120','#453f3348'])check(ops.filter(o=>o.type==='stroke'&&o.color===under).length===level.paths.length,'soft track underlayers painted');
  // Deciduous forest pulled closer around the clearing.
