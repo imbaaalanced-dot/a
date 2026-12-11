@@ -13,7 +13,7 @@ const nativeDuo=html.match(/<figure class="menu-hero-figure"[\s\S]*?<\/figure>/)
 assert.ok(nativeDuo,'home menu must include a native two-hero figure');
 assert.match(nativeDuo,/id="menuHeroBanner"[^>]*marcel-wand-menu-portrait-20261117-refined\.webp/);
 assert.match(nativeDuo,/id="menuHeroCompanion"[^>]*kim-marksman-v6\.webp/);
-assert.match(html,/menu\.css\?v=menu-v4base-20261122/);
+assert.match(html,/menu\.css\?v=menu-v4base-20261211/);
 assert.match(html,/hero-saga\.js\?v=[a-z0-9-]+/);
 
 const visibilityPatch=css.split('/* Hero visibility:')[1];
@@ -29,6 +29,11 @@ for(const file of ['canonical-hero-art-v5.js','directional-hero-assets-v5.js'])
   vm.runInNewContext(source(file),mapping,{filename:file});
 for(const actor of ['marcel','kim']){
   const canonical=mapping.TD2CanonicalHeroArt[actor];
+  for(const reference of (html+'\n'+css).match(/assets\/menu\/v5-avatars\/[^"'\s)]+/g)||[]){
+    if(reference.split('?')[0]===canonical.portrait.split('?')[0]){
+      assert.equal(reference,canonical.portrait,'use the same URL as the preloader for '+actor);
+    }
+  }
   // Prior *-style2.webp were opaque VP8 images: the black rectangle was
   // encoded in the file, not a bad CSS path. V6 must retain an alpha-capable
   // VP8X header so the menu background remains visible behind both figures.

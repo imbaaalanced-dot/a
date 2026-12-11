@@ -14,7 +14,9 @@
   const desktop='assets/menu/memorial-yard-v4.webp?v=menu-v4a1';
   const mobile='assets/menu/memorial-yard-mobile-v4.webp?v=menu-v4a1';
   const crest='assets/menu/crest-v4.webp?v=menu-v4a1';
-  const sceneUrl=()=>window.matchMedia(mobileQuery).matches?mobile:desktop;
+  const fallbackUrl=()=>window.matchMedia(mobileQuery).matches?mobile:desktop;
+  const sceneUrl=()=>window.matchMedia('(orientation: portrait)').matches
+    ? 'assets/menu/v095-gen/menu-bg-portrait.webp' : 'assets/menu/v095-gen/menu-bg-landscape.webp';
   let character='marcel';
   try {
     const saved=JSON.parse(localStorage.getItem('denkmal-preferences-v1')??'null');
@@ -51,10 +53,25 @@
     }).catch(()=>null);
     requests.set(url,promise);return promise;
   }
+  function applyFallback(){
+    const url=fallbackUrl();
+    const node=document.querySelector?.(url===mobile?'.menu-scene-mobile':'.menu-scene img:not(.menu-scene-mobile)');
+    if(node)load(url).then(asset=>{if(asset&&fallbackUrl()===url)node.src=asset.src||url;});
+  }
   function applyScene(){
     const url=sceneUrl();
-    const node=document.querySelector?.(url===mobile?'.menu-scene-mobile':'.menu-scene img:not(.menu-scene-mobile)');
-    if(node)load(url).then(asset=>{if(asset&&sceneUrl()===url)node.src=asset.src||url;});
+    load(url).then(asset=>{
+      if(url!==sceneUrl())return;
+      const panel=document.getElementById('startScreen');
+      if(!asset){
+        panel?.classList.remove?.('td2-backdrop-ready');
+        panel?.style.removeProperty?.('--td2-menu-bg');
+        return applyFallback();
+      }
+      if(!panel?.style.setProperty)return;
+      panel.style.setProperty('--td2-menu-bg','url("'+url+'")');
+      panel.classList.add('td2-backdrop-ready');
+    });
     const menuCrest=document.querySelector?.('.menu-crest');
     if(menuCrest)load(crest).then(asset=>{if(asset)menuCrest.src=asset.src||crest;});
   }
@@ -91,8 +108,11 @@
     const ready=await Promise.race([assets.then(()=>true),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),15000);})]);
     clearTimeout(timer);
     await dom;
+    if(!ready&&!document.getElementById('startScreen')?.classList.contains?.('td2-backdrop-ready'))applyFallback();
     if(status)status.textContent=!ready?'Menü öffnen · weitere Grafiken laden':failed?'Menü öffnen · Ersatzgrafiken aktiv':'Startgrafiken geladen';
     close();
   }
+  // The menu module handles only secondary panels when this loader owns the scene.
+  globalThis.TD2MenuSceneManaged=true;
   run().catch(()=>close(true));
 })();

@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Kaltstart – Menü und Heldenporträts verwenden dieselben Bildadressen wie der Vorlader. Die frühere Hofszene bleibt als Ersatz verfügbar. Symbole im Hauptmenü und am Videolink sind unabhängig von der installierten Schrift. Die Chromium-Messung verfolgt offene Anfragen und prüft das sichtbare Motiv.
 - Menü, Kampagnenkarte und Rüstkammer erhalten sechs lokale Hintergründe für Hoch- und Querformat. Bilder laden bei sichtbarem Bereich, die bisherigen Motive bleiben als Rückfall erhalten. [Hochformatansicht](docs/qa/menu-portrait-20261211.webp)
 - Kirchende – Steinpanzer, Nebelrufer und Entwurzelter nutzen farbige lokale Posen aus den V5-Originalen. Der Sturmgeist hat eine eigene blaue Silhouette. Die drei Fluggegner benötigen keine der 15 fehlerhaften CDN-Adressen mehr. [Bildvergleich und Prüfschritte](docs/qa/kirchende-actors-20261211.md).
 - Audio auf Mobilgeräten – Nach einem App-Wechsel kann erneutes Tippen Musik und Effekte wieder freigeben, auch wenn der erste Startversuch noch aussteht.

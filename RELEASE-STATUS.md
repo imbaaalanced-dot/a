@@ -1,5 +1,11 @@
 # Denkmal TD2 – Release-Status
 
+## Geräteabnahme vom 11.12.2026
+
+Der Projektinhaber meldet alle physischen Tests für den veröffentlichten Stand nach #603 und #604 (`cee051d`) als bestanden. Für diese Rückmeldung wurden keine Einzelmesswerte oder Gerätedaten übermittelt. Spätere Änderungen sind separat zu prüfen.
+
+## Vorheriger Stand
+
 - **Stand:** 10.12.2026 (v0.94 und v0.95 formal freigegeben; v0.95 via PR #583 gemergt, `main` = `5e0d50e`; aktuell `main` = `71513af` mit v0.96-Arbeit: Asset-/CDN-Regression PR #586, Gegner-Art V5 PR #587, Publish verifiziert `gh-pages` = `00f354d` nach PR #587, Kennung v0.95)
 - **Aktuelle Version im Fahrplan:** **v0.95 – Hauptmenü und Benutzeroberfläche** (freigegeben 10.12.2026; Versionskennung im Build auf v0.95 angehoben und im Hauptmenü sichtbar; konsolidierte UI-Regression in `main` = `55a3ec6`, PR #580). **v0.94 – Gegner und Bosskämpfe** wurde am **10.12.2026 formal freigegeben** – Release Notes: [docs/RELEASE_v0.94.md](docs/RELEASE_v0.94.md); Versionskennung `v0.94` im Build und auf `gh-pages` verifiziert.
 - **Status:** **v0.90 GO (08.12.2026)** – alle v0.90-Abnahmekriterien erfüllt: GitLab-Inhaltsabgleich abgeschlossen ([docs/v0.90-gitlab-parity-final-20261208.md](docs/v0.90-gitlab-parity-final-20261208.md)), Kapiteltransfer in PR-CI, Vollregression 06.12. bestanden, Veröffentlichung verifiziert, erweiterte Spielabnahme und physisches 4-GB-Android 07.12. abgenommen. **v0.92 und v0.93 freigegeben (08.12.2026)** – Release Notes: [docs/RELEASE_v0.92.md](docs/RELEASE_v0.92.md), [docs/RELEASE_v0.93.md](docs/RELEASE_v0.93.md); Versionskennung `v0.93` im Build, Live-Verifikation der Kennung nach dem Publish dieses Stands nachzuweisen. **v0.94 freigegeben (10.12.2026)** – Release Notes: [docs/RELEASE_v0.94.md](docs/RELEASE_v0.94.md); PR-CI von #576 9/9 grün, Veröffentlichung verifiziert (`gh-pages` = `0df453a`, danach `69fc0bd`, Kennung `v0.94`), Spielabnahme und physisches Android 4 GB vom Projektinhaber am 09.12.2026 als erfolgreich gemeldet
