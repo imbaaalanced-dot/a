@@ -8,7 +8,8 @@ function setup({mobile=true,hero='marcel',loading=false,hold=[],reject=[]}={}){
   const ids=new Map(),requests=[],waiting=new Map(),timers=new Map(),listeners=new Map();
   let nextTimer=0;
   const elt=id=>{
-    if(!ids.has(id))ids.set(id,{style:{},classList:{add(s){this[s]=true;}},textContent:'',src:'',attrs:new Map(),
+    if(!ids.has(id))ids.set(id,{style:{setProperty(k,v){this[k]=v;},removeProperty(k){delete this[k];}},
+      classList:{add(s){this[s]=true;},remove(s){delete this[s];},contains(s){return !!this[s];}},textContent:'',src:'',attrs:new Map(),
       setAttribute(k,v){this.attrs.set(k,v);},getAttribute(k){return this.attrs.get(k)||null;},
       hasAttribute(k){return this.attrs.has(k);},removeAttribute(k){this.attrs.delete(k);},remove(){this.removed=true;}});
     return ids.get(id);
@@ -16,7 +17,7 @@ function setup({mobile=true,hero='marcel',loading=false,hold=[],reject=[]}={}){
   elt('td2LoadArt').setAttribute('data-td2-asset','assets/loading/kim-marcel-loading-v8.webp');
   const doc={readyState:loading?'loading':'complete',getElementById(id){return loading&&this.readyState==='loading'&&id==='app'?null:elt(id);},
     addEventListener(name,fn){listeners.set(name,fn);},querySelector(q){return q.startsWith('meta')?{content:'v0.90-alpha'}:null;}};
-  const sandbox={document:doc,window:{matchMedia:q=>({matches:q.includes('reduced-motion')||mobile}),addEventListener(){}},
+  const sandbox={document:doc,window:{matchMedia:q=>({matches:q.includes('reduced-motion')||mobile}),addEventListener(name,fn){listeners.set(name,fn);}},
     localStorage:{getItem:key=>key==='denkmal-preferences-v1'?JSON.stringify({data:{character:hero}}):null},
     DenkmalAssets:{load(url){requests.push(url);
       if(reject.some(s=>url.includes(s)))return Promise.reject(Error('broken'));
@@ -26,6 +27,7 @@ function setup({mobile=true,hero='marcel',loading=false,hold=[],reject=[]}={}){
     Promise,console};
   vm.runInNewContext(source,sandbox);
   return {elt,requests,waiting,ready(){doc.readyState='interactive';listeners.get('DOMContentLoaded')?.();},
+    resize(portrait){mobile=portrait;listeners.get('resize')();},
     timeout(){for(const [id,t] of timers)if(t.ms===15000){timers.delete(id);t.fn();}}};
 }
 async function run(){
@@ -39,13 +41,13 @@ async function run(){
   assert.equal(s.elt('td2Loading').removed,true);
   assert.equal(s.elt('app').hasAttribute('inert'),false);
   assert.equal(s.requests.length,4,'one cover, selected viewport, crest and selected hero only');
-  assert.ok(s.requests.some(u=>u.includes('memorial-yard-mobile-v4')));
-  assert.ok(!s.requests.some(u=>u.includes('memorial-yard-v4.webp')));
+  assert.ok(s.requests.some(u=>u.includes('menu-bg-portrait.webp')));
+  assert.ok(!s.requests.some(u=>u.includes('memorial-yard')));
   assert.ok(s.requests.some(u=>u.includes('marcel-guardian-v7')));
   assert.ok(!s.requests.some(u=>u.includes('kim-marksman')));
   assert.equal(s.elt('td2LoadVersion').textContent,'v0.90-alpha');
 
-  s=setup({mobile:false,hero:'kim',loading:true,hold:['memorial-yard-v4']});await flush();
+  s=setup({mobile:false,hero:'kim',loading:true,hold:['menu-bg-landscape']});await flush();
   assert.ok(s.elt('td2LoadArt').src.includes('kim-marcel-loading-v8'),'cover is assigned while menu scene is pending');
   assert.ok(s.elt('td2Loading').classList['td2-art-ready']);
   assert.ok(!s.elt('td2Loading').removed);
@@ -70,7 +72,7 @@ async function run(){
   assert.match(s.elt('td2LoadStatus').textContent,/Ersatzgrafiken/);
   assert.equal(s.elt('app').hasAttribute('inert'),false);
 
-  s=setup({hold:['memorial-yard']});await flush();
+  s=setup({hold:['menu-bg-portrait']});await flush();
   assert.ok(s.elt('app').hasAttribute('inert'));
   s.timeout();await flush();
   assert.ok(s.elt('td2Loading').removed);
@@ -79,6 +81,21 @@ async function run(){
   const status=s.elt('td2LoadStatus').textContent;
   for(const [u,resolve] of s.waiting)resolve({src:u});await flush();
   assert.equal(s.elt('td2LoadStatus').textContent,status,'late assets cannot overwrite final status');
-  console.log('Preloader: 5 scenarios passed (success, early artwork, DOM gate, rejection, timeout)');
+  s=setup({hold:['menu-bg-portrait']});await flush();
+  s.resize(false);await flush();
+  const panel=s.elt('startScreen');
+  assert.match(panel.style['--td2-menu-bg'],/menu-bg-landscape/);
+  for(const [u,resolve] of s.waiting)resolve({src:u});await flush();
+  assert.match(panel.style['--td2-menu-bg'],/menu-bg-landscape/,'late portrait cannot replace landscape');
+  s.resize(true);await flush();
+  assert.match(panel.style['--td2-menu-bg'],/menu-bg-portrait/);
+  assert.equal(s.requests.length,5,'rotate back without fetching the same background twice');
+
+  s=setup({reject:['menu-bg-landscape']});await flush();
+  s.resize(false);await flush();
+  assert.ok(!s.elt('startScreen').classList.contains('td2-backdrop-ready'));
+  s.resize(true);await flush();
+  assert.ok(s.elt('startScreen').classList.contains('td2-backdrop-ready'));
+  console.log('Preloader: 7 scenarios passed (success, early artwork, DOM gate, rejection, timeout, rotation, fallback recovery)');
 }
 run().catch(err=>{console.error(err);process.exitCode=1;});

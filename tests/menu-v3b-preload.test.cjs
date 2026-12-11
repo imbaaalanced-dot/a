@@ -29,7 +29,7 @@ assert.match(scene, /data-td2-asset="assets\/menu\/memorial-yard-mobile-v4\.webp
 assert.doesNotMatch(scene, /src="assets\/menu\/memorial-yard-(?:mobile-)?v4\.webp/, 'menu scenery must not start a duplicate local request before preload');
 
 // Cache key bumped for the changed preloader.
-assert.match(html, /preloader\.js\?v=preloader-v8-art-20261127/);
+assert.match(html, /preloader\.js\?v=preloader-menu-20261211/);
 
 // The CSS swap breakpoint stays in sync with the preloader breakpoint.
 assert.match(css, /@media\s*\(max-width:\s*700px\)[\s\S]*?menu-scene-mobile/, 'CSS scenery swap at 700px');

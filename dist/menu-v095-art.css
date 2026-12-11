@@ -3,6 +3,13 @@
   background:linear-gradient(#07101540,#070d13a6),var(--td2-menu-bg,none) center/cover no-repeat,#090e12;
 }
 #startScreen.td2-backdrop-ready>.menu-scene{display:none}
+/* Reuse the scene behind the portraits without fetching the old yard under the cover. */
+#startScreen .menu-hero-figure{
+  background-image:linear-gradient(90deg,#0a1018ee,#0c141a99 55%,#131b21aa),var(--td2-menu-bg,none);
+}
+#startScreen[data-menu-panel="home"] .menu-hero-figure{
+  background-image:linear-gradient(0deg,#0a121acc,#0a121010 65%),var(--td2-menu-bg,none);
+}
 #campaignMenu.td2-backdrop-ready .map-card-list.level-gallery.world-map{
   background:linear-gradient(#121a1922,#09110d66),var(--td2-worldmap-bg) center/cover no-repeat,#1b2b26;
 }

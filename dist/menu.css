@@ -339,7 +339,7 @@ a.menu-art-button{text-decoration:none;color:inherit}
   pointer-events:none;
 }
 #startScreen .menu-command-primary::before{background-image:url("assets/menu/level-gallery/level-01-einleitung.webp")}
-#startScreen #menuCharacterBtn::before{background-image:url("assets/menu/v5-avatars/kim-marksman-v6.webp");background-position:88% 30%;background-size:auto 140%;background-repeat:no-repeat}
+#startScreen #menuCharacterBtn::before{background-image:url("assets/menu/v5-avatars/kim-marksman-v6.webp?v=portrait-v6-clean-20261117");background-position:88% 30%;background-size:auto 140%;background-repeat:no-repeat}
 #startScreen .menu-command-quiet::before{background-image:url("assets/menu/level-gallery/menu-background.webp")}
 #startScreen .menu-command-mark{
   width:50px;height:50px;font:700 23px/1 Cinzel,Georgia,serif;

@@ -11,6 +11,8 @@ async function run(){
     for(const mobile of [true,false]){
       const page=await browser.newPage(mobile?{...devices['Pixel 5'],viewport:{width:390,height:844},deviceScaleFactor:1}:{viewport:{width:1280,height:800}});
       const errors=[],requests=[];
+      const scenery=[];
+      page.on('request',r=>{if(r.url().includes('memorial-yard-'))scenery.push(r.url());});
       page.on('pageerror',e=>errors.push(e.message));
       page.on('request',r=>{if(r.url().includes('v095-gen/'))requests.push(r.url().split('/').pop());});
       const orientation=mobile?'portrait':'landscape';
@@ -24,6 +26,7 @@ async function run(){
       await page.goto(url,{waitUntil:'domcontentloaded'});
       await page.locator('#td2Loading').waitFor({state:'detached',timeout:60000});
       await check('#startScreen','menu');
+      assert.deepEqual(scenery,[],'no legacy yard downloads on a healthy start');
       if(!mobile)await page.locator('#menuCampaignBtn').click();
       await check('#campaignMenu .world-map','worldmap');
       assert.ok(!requests.some(r=>r.includes('inventory')));
@@ -53,6 +56,7 @@ async function run(){
     await fallback.goto(url,{waitUntil:'domcontentloaded'});
     await fallback.locator('#td2Loading').waitFor({state:'detached',timeout:60000});
     await menuFailed;
+    await fallback.waitForFunction(()=>document.querySelector('.menu-scene img:not(.menu-scene-mobile)')?.naturalWidth>0);
     await Promise.all([failed('worldmap'),fallback.locator('#menuCampaignBtn').click()]);
     await fallback.waitForFunction(()=>document.querySelector('#campaignMenu .world-map')?.offsetWidth);
     await Promise.all([failed('inventory'),fallback.keyboard.press('i')]);

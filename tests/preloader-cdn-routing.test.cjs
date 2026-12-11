@@ -19,7 +19,7 @@ async function run(){
    addEventListener:(name,fn)=>{if(name==='resize')resize=fn;}
   },
   Promise,console,setTimeout,clearTimeout,setInterval,clearInterval,
-  DenkmalAssets:{load:async url=>{requested.push(url);return {src:'https://res.cloudinary.com/xs5rd7mt/image/upload/test/'+url.replace(/^assets\//,'td2/runtime/')}}}
+  DenkmalAssets:{load:async url=>{requested.push(url);if(url.includes('v095-gen/'))return null;return {src:'https://res.cloudinary.com/xs5rd7mt/image/upload/test/'+url.replace(/^assets\//,'td2/runtime/')}}}
  };
  box.globalThis=box;vm.runInNewContext(source,box);
  await new Promise(resolve=>setTimeout(resolve,420));
@@ -31,10 +31,13 @@ async function run(){
  assert.match(mobileScene.src,/^https:\/\/res\.cloudinary\.com\//,'mobile menu scenery uses the decoded CDN image');
  assert.match(crest.src,/^https:\/\/res\.cloudinary\.com\//,'menu crest uses the decoded CDN image');
  assert.ok(requested.includes('assets/menu/memorial-yard-mobile-v4.webp?v=menu-v4a1'));
+ const primary=requested.indexOf('assets/menu/v095-gen/menu-bg-portrait.webp');
+ assert.ok(primary>=0&&primary<requested.indexOf('assets/menu/memorial-yard-mobile-v4.webp?v=menu-v4a1'));
  mobile=false;resize?.();
  for(let i=0;i<16;i++)await Promise.resolve();
  assert.match(selectors.get('.menu-scene img:not(.menu-scene-mobile)').src,/^https:\/\/res\.cloudinary\.com\//,'desktop scenery is fetched from CDN on orientation change');
  assert.ok(requested.includes('assets/menu/memorial-yard-v4.webp?v=menu-v4a1'));
+ assert.ok(requested.includes('assets/menu/v095-gen/menu-bg-landscape.webp'));
  console.log('CDN preloader: visible loading art, menu scenery, crest and orientation switch use decoded CDN URLs');
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

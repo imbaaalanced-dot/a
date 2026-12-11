@@ -5,10 +5,10 @@
   const dir = ['assets', 'menu', 'v095-gen'].join('/');
   const orientation = window.matchMedia?.('(orientation: portrait)');
   const panels = new Map([
-    [document.getElementById('startScreen'), 'menu'],
     [document.getElementById('campaignMenu'), 'worldmap'],
     [document.getElementById('inventoryScreen'), 'inventory']
   ]);
+  if (!globalThis.TD2MenuSceneManaged) panels.set(document.getElementById('startScreen'), 'menu');
   const active = new Set();
   const requested = new Map();
   function load(panel) {

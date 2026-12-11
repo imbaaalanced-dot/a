@@ -22,8 +22,8 @@ const BUDGET = 2.2 * 1024 * 1024;
 // shipped fallbacks, and index.html loads module + css with the current cache key.
 assert.ok(artJs.includes("['assets', 'menu', 'v095-gen']"), 'art module probes assets/menu/v095-gen');
 assert.match(artCss, /var\(--td2-menu-bg,none\)/, 'menu background keeps its fallback');
-assert.ok(html.includes('menu-v095-art.css?v=menu-v095-art-20261211'), 'art css cache key current');
-assert.ok(html.includes('menu-v095-art.js?v=menu-v095-art-20261211'), 'art js cache key current');
+assert.ok(html.includes('menu-v095-art.css?v=menu-startup-20261211'), 'art css cache key current');
+assert.ok(html.includes('menu-v095-art.js?v=menu-startup-20261211'), 'art js cache key current');
 
 function webpSize(buf) {
   assert.equal(buf.slice(0, 4).toString(), 'RIFF', 'webp container');
