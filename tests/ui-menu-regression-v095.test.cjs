@@ -67,8 +67,8 @@ assert.ok(hasId('controls'), 'touch controls container exists');
 // --- 7) v0.95 menu art patch degrades cleanly ---------------------------------
 const artJs = read('menu-v095-art.js');
 const artCss = read('menu-v095-art.css');
-assert.ok(html.includes('menu-v095-art.css?v=menu-v095-art-20261209'), 'v0.95 art css loaded with cache key');
-assert.ok(html.includes('menu-v095-art.js?v=menu-v095-art-20261209'), 'v0.95 art js loaded with cache key');
+assert.ok(html.includes('menu-v095-art.css?v=menu-v095-art-20261211'), 'v0.95 art css loaded with cache key');
+assert.ok(html.includes('menu-v095-art.js?v=menu-v095-art-20261211'), 'v0.95 art js loaded with cache key');
 assert.ok(artJs.includes('v095-gen') && artJs.includes('assets'), 'art module probes the v095-gen directory');
 assert.match(artCss, /var\(--td2-menu-bg/, 'menu background uses the CSS variable with shipped fallback');
 

@@ -1,3 +1,11 @@
-/* v0.95 generated menu artwork hooks. Variables are set by menu-v095-art.js;
-   empty variables keep the previous backgrounds untouched. */
-#startScreen{background-image:var(--td2-menu-bg,none);background-size:cover;background-position:center}
+/* Keep the original menu scene and inventory gradient available on failure. */
+#startScreen.td2-backdrop-ready{
+  background:linear-gradient(#07101540,#070d13a6),var(--td2-menu-bg,none) center/cover no-repeat,#090e12;
+}
+#startScreen.td2-backdrop-ready>.menu-scene{display:none}
+#campaignMenu.td2-backdrop-ready .map-card-list.level-gallery.world-map{
+  background:linear-gradient(#121a1922,#09110d66),var(--td2-worldmap-bg) center/cover no-repeat,#1b2b26;
+}
+#inventoryScreen.td2-backdrop-ready{
+  background:linear-gradient(#080e1466,#080e1444),var(--td2-inventory-bg,none) center/cover no-repeat,#0b1015;
+}
