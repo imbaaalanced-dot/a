@@ -159,7 +159,7 @@
   }
   // Four campaign pads follow the outer defense ring from the reference layout.
   // This keeps the monument face open while preserving all 17 balance-tested slots.
-  const hevenCampaignOuterSlots=[[-820,300],[820,300],[-400,620],[400,620]].map(([x,y])=>point(x,y));
+  const hevenCampaignOuterSlots=[[-190,-430],[190,-430],[-380,510],[380,510]].map(([x,y])=>point(x,y));
   const hevenCampaignSlots=hevenSlots.concat(hevenCampaignOuterSlots);
   const hevenMonumentCore={left:-145,right:145,top:-300,bottom:80};
   function configureHeven(mode){
