@@ -57,7 +57,7 @@ const expectedVersions = new Map([
   ['style2-impact-atlas.js', 'fx-v3-refresh-20261122'],
   ['style2-impact-atlas-v4.js', 'fx-v3-20261122'],
   ['style2-user-towers-v4.js', 'rift-art-20261202'],
-  ['enemy-art-v5.js', 'v5-gegner-20261210'],
+  ['enemy-art-v5.js', 'v5-poses-20261211'],
   ['enemy-animations.js', 'v5-cdn-20261127'],
   ['style2-markers.js', 'markers2'],
   ['ground-v3.js','lesbarkeit-20261125'],
