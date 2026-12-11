@@ -148,7 +148,7 @@
   ].map(route=>route.map(([x,y])=>point(x,y)));
   const hevenOriginalSouthPath=[[80,1060],[40,700],[0,540],[0,0]].map(([x,y])=>point(x,y));
   const hevenSlots=[];
-  for(const [x,y] of [[-620,-160],[-560,120],[-420,330],[-240,420],[-700,-60],[700,-160],[560,120],[420,330],[240,420],[700,60],[0,660],[-260,660],[260,660],[-860,-240],[860,-300],[-980,200],[-980,500],[980,200],[980,500]]){
+  for(const [x,y] of [[-620,-160],[-560,120],[-420,330],[-240,420],[-700,-60],[700,-160],[560,120],[420,330],[240,420],[700,60],[0,660],[-260,660],[260,660],[-860,-240],[860,-300],[-100,420],[-480,20],[-460,180],[480,20],[460,180]]){
     const p=point(x,y);
     const onPlatform=x>=hevenPlatform.left-45&&x<=hevenPlatform.right+45&&y>=hevenPlatform.top-45&&y<=hevenPlatform.bottom+45;
     const onStair=Math.abs(x-hevenPlatform.stair.x)<hevenPlatform.stair.width/2+65&&y>hevenPlatform.stair.top-65&&y<hevenPlatform.stair.bottom+65;
