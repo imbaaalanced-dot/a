@@ -1,6 +1,6 @@
 # Kriegerdenkmal Heven (Witten) — Level 8 „Witten-Heven“: Leveldesign-Entwurf
 
-Entwurfsstand: 26.11.2026. Dieses Dokument hält die ursprüngliche Layout- und Wellenidee fest; Produktionsintegration und aktualisierter Kampagnenumfang stehen in `docs/HEVEN-INTEGRATION-20261129.md`. Der visuelle Stand für v0.91 ist in `docs/RELEASE_v0.91.md` dokumentiert. Realbasis:
+Entwurfsstand: 26.11.2026, aktualisiert am 11.12.2026. Dieses Dokument hält die Originalgrundlage und den derzeitigen Produktionsstand fest; Produktionsintegration und aktualisierter Kampagnenumfang stehen in `docs/HEVEN-INTEGRATION-20261129.md`. Der visuelle Stand für v0.91 ist in `docs/RELEASE_v0.91.md` dokumentiert. Realbasis:
 Foto-Referenz `docs/WITTEN_HEVEN_PHOTO_REFERENCE_20261126.md` (12 Cloudinary-Fotos
 `kdwupper423048-0..11`) und 40 verbleibende Cutout-Assets im Cloudinary-Ordner
 `Witten heven` (`Meta_AI_*_cutout_*`; `monument_cutout` und 3 saisonale Assets
@@ -25,16 +25,21 @@ Westhofen, Wellen 29–32.
 Koordinaten wie üblich als Offsets vom Zentrumpunkt (0,0) = Denkmal
 (Welt 3072×3072, `point()` in `dist/levels.js`).
 
-**Sperrfläche Plattform** (Monument steht erhöht, Fotos `-3`): Block-Rechteck
-plus Treppenstreifen im Süden, analog `syburgTerrace`:
+**Hügel- und Treppenzone** (Monument steht erhöht, Fotos `-3`): Das breite
+Rechteck beschreibt den grasbewachsenen Hügel, nicht die Grundfläche des
+Denkmal-Sprites. Die echte Kernfläche bleibt separat als `hevenMonumentCore`
+markiert; südlich schließt sich der Treppenstreifen an:
 
 ```js
 hevenPlatform = { left:-300, right:300, top:-300, bottom:300,
-                  stair:{ x:0, top:300, bottom:540, width:150 } }
+                  stair:{ x:100, top:300, bottom:540, width:150 } }
 ```
 
-Slots werden mit 45 px Padding zur Plattform und 65 px zur Treppe ausgeschlossen;
-Pfade dürfen die Treppe queren (wie Terrassenwege bei Hohensyburg).
+Slots werden mit 45 px Padding zur Plattform und 65 px zur Treppe ausgeschlossen.
+Der südliche Zugang läuft im Kampagnenmodus über die Treppe; die beiden
+Waldwege biegen um die erhöhte Anlage herum und treffen sich auf dem Vorplatz.
+Die vier zusätzlichen Kampagnenplätze liegen auf dem äußeren Grasrand, seitlich
+außerhalb von `hevenMonumentCore`; der Treppenlauf bleibt frei.
 
 **Deko-Sperrband Mauer** (Gedenkwand im Norden, Fotos `-6`..`-11`): gebogener
 Mauerzug auf y≈-360 von x=-420..420 (`mauer_gebogen_links/mitte`, `mauer_L` an
@@ -50,8 +55,10 @@ den Enden); Slots zusätzlich ≥70 px zu diesem Band. Südeingang bleibt offen,
 | 2 | `ZUGANG SÜD` | `(80,1060) → (40,700) → (0,540) → (0,0)` (quert die Treppe) |
 | Luft | `HIMMEL NORD` | `airGate: point(0,-1020)` |
 
-Beide Waldwege münden nahe dem Plattformrand zusammen (Junction bei ca.
-(±300,-90)) — bewusstes Hot-Spot wie die Westhofener Straßenkreuzung.
+Die Legacy-Wege bleiben als gerade Anmarschlinien für den Endlosmodus erhalten.
+Im Kampagnenmodus biegen die West- und Ostwege vor der Plattform nach Süden
+und vereinigen sich auf dem Vorplatz bei etwa (0,285). Der dritte Weg kommt
+über die südliche Treppe hinzu. Das hält die Denkmalfront für die Spielenden frei.
 
 **Turm-Bauplätze (Slots):** Kandidatenliste, gefiltert wie Westhofen
 (≥90 px zu allen Pfaden, ≥190 px zum Zentrum, ≥115 px zueinander, außerhalb
@@ -63,9 +70,12 @@ Plattform/Mauer mit Padding):
  [0,660],[-260,660],[260,660],[-860,-240],[860,-300]]
 ```
 
-→ ca. 13–15 gültige Plätze; `maxTowers: 12`, `startEssence: 360`
-(Progression 180/245/300/320/340 → 360), `approximate: true`,
-`firstWave: 29, lastWave: 32`.
+Die gefilterte Außenliste liefert 13 Plätze. Die Kampagne ergänzt vier
+getestete Positionen auf dem äußeren Grasrand: `(-210,-170)`, `(210,-170)`,
+`(-210,150)`, `(210,150)`. Sie liegen seitlich außerhalb der zentralen
+Denkmal-Sprite-Fläche (`hevenMonumentCore`) und halten die Figuren sichtbar.
+Damit hat die Kampagne 17, der Endlosmodus 13 Plätze; `maxTowers: 12`,
+`startEssence: 360`, `approximate: true`, `firstWave: 29, lastWave: 32`.
 
 `getWaveGates(8)`: Welle 29 → Gates `[0,1]` (reiner Bodenangriff auf die beiden
 Waldwege), Wellen 30–32 → `[0,1,2]` (Südk corridor dazu), Endlos alle Gates.
@@ -192,21 +202,27 @@ Cloudinary abgelegt:
 
 ## Turmplatzierungen (Empfehlung)
 
-Freigeschaltete Türme: `bow` (25, RW 300, auch Luft), `cannon` (35, Splash 64,
-nur Boden), `mage` (46, Slow, RW 282), `rift` (58, Kette, RW 292), `barracks`
-(55, Milizen). Ausbaustufen I–III, Verkauf 80 %.
+Die Kampagne nutzt 17 Bauplätze, der Legacy-Endlosmodus 13. Vier zusätzliche
+Kampagnenplätze stehen auf dem äußeren Grasrand links und rechts vom Denkmal.
+Die zentrale Denkmal-Sprite-Fläche und der südliche Treppenlauf bleiben frei.
+Die seitlichen Positionen geben der Verteidigung nahe am Ziel Reichweite, ohne
+die vier Pfeiler und die Inschrift zu verdecken.
 
-- **Junction-Slots (±300,-90):** `cannon` — Splash deckt beide zusammenlaufenden
-  Waldwege gleichzeitig (wie Westhofener Kreuzungstürme).
-- **Lange West-/Ost-Flanken (-620,-160), (-560,120), (700,-160), (560,120):**
-  `mage` (Slow stapelt sich mit `rift`-Kette) + `rift` gegen Luft ab Welle 30.
-- **Süd-Treppe (0,660) bzw. (-260,660)/(260,660):** (0,660) ist der
-  **Premium-Slot** — deckt Gate 2 und das Zentrum doppelt ab; erster `bow`
-  (deckt Luftkorridor aus dem Norden und den Süddurchbruch), später `barracks`
-  nahe Zentrum (±240,420) zum Tanken.
-- Sinnvolle Build-Reihenfolge: bow (0,660) → mage (-620,-160) → cannon
-  (300,-90) → rift (560,120) vor Welle 30 → barracks (240,420) → Upgrades.
-  12 von ~14 Plätzen aktiv — die übrigen Plätze bleiben als Ausweichpositionen.
+- **Äußere Hügelplätze** (`(-210,-170)`, `(210,-170)`,
+  `(-210,150)`, `(210,150)`): seitliche Verteidigung; die nördlichen
+  Türme liegen in der Tiefe hinter dem Denkmal, die südlichen stehen außerhalb
+  der Sprite-Kernfläche.
+- **West-/Ostflanken** (unter anderem `(-700,-60)`, `(-560,120)`,
+  `(700,-160)`, `(560,120)`): gute Positionen für Magie und Riftlanze,
+  um Waldwege und später Luftgegner abzudecken.
+- **Südliche Freifläche** (`(-260,660)`, `(260,660)`): Rückendeckung des
+  Südzugangs. Der mittlere Kandidat `(0,660)` wird wegen der Treppenroute
+  aus dem Filter genommen.
+- **Innere Eckplätze** (`(-240,420)`, `(240,420)`): Nahverteidigung
+  außerhalb des Treppenlaufs.
+
+Die finale Lesbarkeit muss im Hochformat geprüft werden: Von der unteren
+Kartenkante müssen die vier Pfeiler zwischen den Bäumen erkennbar bleiben.
 
 ## Integration — umgesetzt (PR #447, Branch `vibe/witten-heven-fotoreferenz-30c8c6`)
 
