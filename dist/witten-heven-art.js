@@ -8,7 +8,8 @@
    lanes, build pads, spawns and wave data stay defined in levels.js. */
 (()=>{'use strict';
  const SIZE=3072,C={x:1536,y:1536};
- let ground=null,groundPaths=null,groundStairs=null,materialRevision=-1,allocations=0,monument=null;
+ let ground=null,groundPaths=null,groundStairs=null,groundCourtyard=null,materialRevision=-1,allocations=0,monument=null;
+ const COURTYARD_URL='assets/witten-heven/denkmal-anlage-v3.webp';
  const STAIR_URL='assets/witten-heven/treppe-heven-v2.webp';
  let monumentSprite=null,monumentRequested=false;
  const MONUMENT_URL='assets/witten-heven/monument-heven-style2.webp?v=witten-heven-monument1';
@@ -37,7 +38,7 @@
  let bossSprite=null,bossRequested=false;
  // Environment cutouts placed with the Kirchende clearance rules
  // (>=150 px from paths, >=140 px from build slots, >=320 px from the monument).
- const TREES=['assets/witten-heven/baum1-herbst.webp?v=witten-heven-env1','assets/witten-heven/baum3-tanne.webp?v=witten-heven-env1','assets/witten-heven/baum4-tanne-klein.webp?v=witten-heven-env1','assets/witten-heven/baum5-birke.webp?v=witten-heven-env1'];
+ const AUTUMN_TREE='assets/witten-heven/baum1-herbst.webp?v=witten-heven-env1';
  const BUSHES=['assets/witten-heven/busch-efeu.webp?v=witten-heven-env1','assets/witten-heven/busch-farn.webp?v=witten-heven-env1','assets/witten-heven/busch-gras.webp?v=witten-heven-env1','assets/witten-heven/busch-kugel.webp?v=witten-heven-env1','assets/witten-heven/rest-efeu.webp?v=witten-heven-env1','assets/witten-heven/rest-laub.webp?v=witten-heven-env1','assets/witten-heven/rest-busch-gruen.webp?v=witten-heven-env1'];
  const PLATES=['assets/witten-heven/platte1.webp?v=witten-heven-env1','assets/witten-heven/platte2.webp?v=witten-heven-env1','assets/witten-heven/platte3.webp?v=witten-heven-env1','assets/witten-heven/platte4.webp?v=witten-heven-env1','assets/witten-heven/platte5.webp?v=witten-heven-env1','assets/witten-heven/platte6.webp?v=witten-heven-env1','assets/witten-heven/platte7.webp?v=witten-heven-env1','assets/witten-heven/platte8.webp?v=witten-heven-env1'];
  const FELSEN=['assets/witten-heven/mauer-felsen.webp?v=witten-heven-env1','assets/witten-heven/rest-felsen-gross.webp?v=witten-heven-env1','assets/witten-heven/rest-felsen-klein.webp?v=witten-heven-env1'];
@@ -52,10 +53,11 @@
     if(clear(x,y))spots.push({u:PLATES[i%PLATES.length],x,y,h:150+rand()*90,flat:true});}
   for(let i=0;i<26;i++){const a=rand()*Math.PI*2,r=420+rand()*620,x=Math.cos(a)*r,y=Math.sin(a)*r;
     if(clear(x,y))spots.push({u:BUSHES[i%BUSHES.length],x,y,h:80+rand()*80});}
-  // Deciduous forest pulled closer around the grassy clearing.
-  for(let i=0;i<30;i++){const a=rand()*Math.PI*2,r=780+rand()*440,x=Math.cos(a)*r,y=Math.sin(a)*r;
-    if(Math.abs(x)>1480||Math.abs(y)>1480||!clear(x,y))continue;
-    spots.push({u:TREES[i%TREES.length],x,y,h:250+rand()*130});}
+  // Keep the first row of the forest outside the southern view corridor.
+  for(let i=0;i<44;i++){const a=rand()*Math.PI*2,r=780+rand()*440,x=Math.cos(a)*r,y=Math.sin(a)*r;
+    if(Math.abs(x)>1480||Math.abs(y)>1480||(y>0&&Math.abs(x)<740)||!clear(x,y))continue;
+    if(spots.some(spot=>spot.u===AUTUMN_TREE&&Math.hypot(spot.x-x,spot.y-y)<190))continue;
+    spots.push({u:AUTUMN_TREE,x,y,h:230+rand()*125});}
   for(let i=0;i<6;i++){const a=rand()*Math.PI*2,r=860+rand()*440,x=Math.cos(a)*r,y=Math.sin(a)*r;
     if(clear(x,y))spots.push({u:FELSEN[i%FELSEN.length],x,y,h:110+rand()*90});}
   // Guarantee every committed felsen sprite is placed at least once: the CDN
@@ -70,10 +72,6 @@
     spots.push({u:felsen,x,y,h:110+rand()*90});break;
    }
   }
-  // Right-hand deciduous frame, with its crown outside the combat corridor.
-  spots.push({u:TREES[0],x:510,y:-45,h:340});
-  spots.push({u:TREES[3],x:430,y:-330,h:240});
-  spots.push({u:BUSHES[3],x:345,y:-180,h:95});
   return spots;
  }
  function loadSprite(url){
@@ -99,18 +97,33 @@
   q.beginPath();points.forEach((p,i)=>i?q.lineTo(p.x,p.y):q.moveTo(p.x,p.y));
   q.strokeStyle=color;q.lineWidth=width;q.lineJoin='round';q.lineCap='round';q.stroke();
  }
+ function traceFootpath(ctx,points){
+  ctx.beginPath();
+  ctx.moveTo(points[0].x,points[0].y);
+  for(let i=1;i<points.length-1;i++){
+   const previous=points[i-1],corner=points[i],next=points[i+1];
+   const incoming=Math.hypot(previous.x-corner.x,previous.y-corner.y);
+   const outgoing=Math.hypot(next.x-corner.x,next.y-corner.y);
+   const cut=Math.min(24,incoming/2,outgoing/2);
+   if(!cut){ctx.lineTo(corner.x,corner.y);continue;}
+   ctx.lineTo(corner.x+(previous.x-corner.x)*cut/incoming,corner.y+(previous.y-corner.y)*cut/incoming);
+   ctx.quadraticCurveTo(corner.x,corner.y,corner.x+(next.x-corner.x)*cut/outgoing,corner.y+(next.y-corner.y)*cut/outgoing);
+  }
+  const end=points[points.length-1];
+  ctx.lineTo(end.x,end.y);
+ }
  function randomGenerator(seed){let s=seed>>>0;return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};}
- function createGround(level,stairs){
+ function createGround(level,stairs,courtyard){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=1536;allocations++;
   const q=canvas.getContext('2d');q.scale(.5,.5);
   const rand=randomGenerator(4711);
   const laneClear=(x,y,min)=>level.paths.every(p=>globalThis.DenkmalLevels.pathDistance({x,y},p)>=min);
   // Forest floor base (level 8 has no authored ground tiles yet -> shared palette).
-  q.fillStyle=globalThis.TD2GroundV3?.patternFor?.(q,8,'base')||globalThis.TD2Style2Materials?.forest||'#1d2c26';
+  q.fillStyle=globalThis.TD2GroundV3?.patternFor?.(q,4,'base')||globalThis.TD2Style2Materials?.forest||'#1d2c26';
   q.fillRect(0,0,SIZE,SIZE);
   // Open grassy clearing around the memorial hill.
   const clearing=q.createRadialGradient(C.x,C.y,120,C.x,C.y,760);
-  clearing.addColorStop(0,'#3d4a3a');clearing.addColorStop(.62,'#2c3d31');clearing.addColorStop(1,'#1d2c2600');
+  clearing.addColorStop(0,'#565b3b');clearing.addColorStop(.62,'#394733');clearing.addColorStop(1,'#1d2c2600');
   q.fillStyle=clearing;q.beginPath();q.arc(C.x,C.y,760,0,Math.PI*2);q.fill();
   // Broad lit crest and shaded downhill face make one continuous grassy bank.
   q.save();q.translate(C.x,C.y+95);q.scale(1,.58);
@@ -163,7 +176,7 @@
       q.beginPath();q.ellipse(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.55,9+rand()*12,4+rand()*3,a,0,Math.PI*2);q.fill();
     }
   }
-  ledge(C.x,C.y+12);
+  if(!courtyard)ledge(C.x,C.y+12);
   // ONE low enclosure comes from the local WebP wall sprites (ENV/DETAIL);
   // the former second painted masonry layer is deliberately gone.
   // Enemy lanes: narrow trodden earth paths with soft edges (reference -0/-1),
@@ -175,11 +188,12 @@
   bank.addColorStop(0,'#67774e88');bank.addColorStop(.56,'#586b4866');bank.addColorStop(1,'#34452c00');
   q.fillStyle=bank;q.beginPath();q.arc(0,0,245,0,Math.PI*2);q.fill();q.restore();
   for(const [color,width] of [['#222b2120',86],['#453f3348',62],['#5f5745',38]]){
-    for(const lane of level.paths)stroke(q,lane,color,width);
+    q.strokeStyle=color;q.lineWidth=width;q.lineJoin='round';q.lineCap='round';
+    for(const lane of level.paths){traceFootpath(q,lane);q.stroke();}
   }
   for(const lane of level.paths){
     for(let i=1;i<lane.length;i++){
-      const a=lane[i-1],b=lane[i],length=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.floor(length/34);
+      const a=lane[i-1],b=lane[i],length=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.floor(length/19);
       for(let j=0;j<steps;j++){
         const t=(j+.5)/steps,x=a.x+(b.x-a.x)*t+(rand()-.5)*54,y=a.y+(b.y-a.y)*t+(rand()-.5)*54;
         q.fillStyle=['#9b895548','#36452d66','#b1a07a33'][Math.floor(rand()*3)];
@@ -187,6 +201,7 @@
       }
     }
   }
+  if(courtyard)return canvas;
   // The actual lane crosses the center of the upper half of the stair zone.
   // The lower half is the grassy approach visible below the shallow stone steps.
   const s=stair,sx=C.x+s.x-s.width/2,sy=C.y+s.top,b=(s.bottom-s.top)/2;
@@ -253,11 +268,12 @@
  }
  function drawGround(ctx,level){
   const revision=globalThis.TD2GroundV3?.revision||0;
-  const stairs=loadSprite(STAIR_URL);
+  const courtyard=loadSprite(COURTYARD_URL);
+  const stairs=courtyard?null:loadSprite(STAIR_URL);
   if(groundPaths!==level.paths)envSpots=null;
-  if(!ground||materialRevision!==revision||groundPaths!==level.paths||groundStairs!==stairs){
-   ground=createGround(level,stairs);
-   groundPaths=level.paths;groundStairs=stairs;materialRevision=revision;
+  if(!ground||materialRevision!==revision||groundPaths!==level.paths||groundStairs!==stairs||groundCourtyard!==courtyard){
+   ground=createGround(level,stairs,courtyard);
+   groundPaths=level.paths;groundStairs=stairs;groundCourtyard=courtyard;materialRevision=revision;
   }
   ctx.drawImage(ground,0,0,SIZE,SIZE);
   if(!envSpots)envSpots=computeSpots(level);
@@ -266,6 +282,10 @@
    const w=spot.h*img.naturalWidth/img.naturalHeight;
    if(spot.flat)ctx.drawImage(img,C.x+spot.x-w/2,C.y+spot.y-spot.h/2,w,spot.h);
    else ctx.drawImage(img,C.x+spot.x-w/2,C.y+spot.y-spot.h,w,spot.h);
+  }
+  if(courtyard){
+   for(const entry of DETAIL)if(!entry[0].startsWith('mauer-'))detailSprite(ctx,entry,C);
+   return;
   }
   for(const [url,ox,oy,h] of ENV){
    const img=loadSprite(url);if(!img)continue;
@@ -282,7 +302,12 @@
   return true;
  }
  function drawMonument(ctx,m){
-  if(readyMonument()){
+  const courtyard=loadSprite(COURTYARD_URL);
+  if(courtyard){
+   const height=650,width=height*courtyard.naturalWidth/courtyard.naturalHeight;
+   // The stair foot sits at 63% of the sprite width and meets the center path.
+   ctx.drawImage(courtyard,m.x-width*.63,m.y-height+125,width,height);
+  }else if(readyMonument()){
    const height=520,width=height*monumentSprite.naturalWidth/monumentSprite.naturalHeight;
    ctx.drawImage(monumentSprite,m.x-width/2,m.y-height+20,width,height);
   }else{
@@ -302,6 +327,6 @@
   }finally{ctx.restore();}
  }
  globalThis.DenkmalWittenHevenArt={drawGround,drawMonument,drawAirLane,drawBoss,
-  release(){globalThis.DenkmalAssets?.release?.('witten-heven-art');ownedSprites.clear();ground=null;groundPaths=null;groundStairs=null;monument=null;monumentSprite=null;monumentRequested=false;bossSprite=null;bossRequested=false;envSpots=null;},
+  release(){globalThis.DenkmalAssets?.release?.('witten-heven-art');ownedSprites.clear();ground=null;groundPaths=null;groundStairs=null;groundCourtyard=null;monument=null;monumentSprite=null;monumentRequested=false;bossSprite=null;bossRequested=false;envSpots=null;},
   get allocations(){return allocations;}};
 })();

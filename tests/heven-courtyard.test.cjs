@@ -3,17 +3,18 @@ const fs=require('node:fs');
 const check=(condition,message)=>{if(!condition)throw Error(message);};
 function run(){
  const ops=[],requested=new Set(),draws=[];
+ const courtyardImage={naturalWidth:610,naturalHeight:788};
  const stairImage={naturalWidth:360,naturalHeight:196};
- let shape=[],canvases=0,stairsReady=false;
+ let shape=[],canvases=0,stairsReady=false,courtyardReady=false;
  const ctx=new Proxy({
   beginPath(){shape=[];},moveTo(x,y){shape.push(['M',x,y]);},lineTo(x,y){shape.push(['L',x,y]);},
-  closePath(){},ellipse(x,y,rx,ry){shape.push(['E',x,y,rx,ry]);},arc(x,y,r){shape.push(['E',x,y,r,r]);},
+  quadraticCurveTo(...points){shape.push(['Q',...points]);},closePath(){},ellipse(x,y,rx,ry){shape.push(['E',x,y,rx,ry]);},arc(x,y,r){shape.push(['E',x,y,r,r]);},
   stroke(){ops.push({type:'stroke',color:this.strokeStyle,width:this.lineWidth,shape:[...shape]});},
   fill(){ops.push({type:'fill',color:this.fillStyle,shape:[...shape]});},
   fillRect(...rect){ops.push({type:'rect',color:this.fillStyle,rect});},
   createRadialGradient(){return {addColorStop(){}};},drawImage(...args){draws.push(args);}
  },{get:(o,k)=>k in o?o[k]:(()=>{})});
- const box={document:{createElement(){canvases++;return {getContext:()=>ctx};}},DenkmalAssets:{retain(group,urls){urls.forEach(u=>requested.add(u));},ready(url){return stairsReady&&url.endsWith('/treppe-heven-v2.webp')?stairImage:null;},release(){}}};
+ const box={document:{createElement(){canvases++;return {getContext:()=>ctx};}},DenkmalAssets:{retain(group,urls){urls.forEach(u=>requested.add(u));},ready(url){if(courtyardReady&&url.endsWith('/denkmal-anlage-v3.webp'))return courtyardImage;return stairsReady&&url.endsWith('/treppe-heven-v2.webp')?stairImage:null;},release(){}}};
  const load=name=>new Function('globalThis','document','localStorage',fs.readFileSync('dist/'+name,'utf8'))(box,box.document,undefined);
  load('persisted-state.js');load('levels.js');load('witten-heven-art.js');
  const level=box.DenkmalLevels.levels[8],art=box.DenkmalWittenHevenArt,c=box.DenkmalLevels.center;
@@ -36,7 +37,17 @@ function run(){
  // Muted, narrower trodden earth paths on unchanged lane coordinates.
  const roads=ops.filter(o=>o.type==='stroke'&&o.color==='#5f5745');
  check(roads.length===level.paths.length,'each enemy lane is painted as a narrow earthy track');
- for(let i=0;i<roads.length;i++)check(JSON.stringify(roads[i].shape)===JSON.stringify(level.paths[i].map((p,j)=>[j?'L':'M',p.x,p.y])),'tracks must follow actual lane coordinates');
+ for(let i=0;i<roads.length;i++){
+  const path=level.paths[i],shape=roads[i].shape;
+  check(JSON.stringify(shape[0])===JSON.stringify(['M',path[0].x,path[0].y]),'track begins at the real spawn');
+  const end=path[path.length-1];
+  check(JSON.stringify(shape.at(-1))===JSON.stringify(['L',end.x,end.y]),'track reaches the real goal');
+  const bends=shape.filter(p=>p[0]==='Q');
+  check(bends.length===path.length-2,'each bend is rounded');
+  for(const [j,[,x,y,exitX,exitY]] of bends.entries()){
+   check(x===path[j+1].x&&y===path[j+1].y&&Math.hypot(x-exitX,y-exitY)<=24.001,'rounded bend stays near the matching waypoint');
+  }
+ }
  check(roads.every(r=>r.width<=60),'tracks read as narrow trodden paths, not streets');
  for(const under of ['#222b2120','#453f3348'])check(ops.filter(o=>o.type==='stroke'&&o.color===under).length===level.paths.length,'soft track underlayers painted');
  // Deciduous forest pulled closer around the clearing.
@@ -78,6 +89,15 @@ function run(){
  check(canvases===3&&level.paths===endless,'mode changes rebuild the ground for the active paths');
  art.release();art.drawGround(ctx,level);
  check(canvases===4,'level re-entry rebuilds the released courtyard');
+ courtyardReady=true;
+ const stairsBefore=stairDraws().length;
+ art.drawGround(ctx,level);
+ art.drawMonument(ctx,c);
+ const compounds=draws.filter(([image])=>image===courtyardImage);
+ check(compounds.length===1,'monument, walls and stairs are drawn as one sprite');
+ const [,courtyardX,courtyardY,courtyardW,courtyardH]=compounds[0];
+ check(Math.abs(courtyardX+courtyardW*.63-c.x)<.001&&courtyardY+courtyardH===c.y+125,'stair foot meets the center path');
+ check(stairDraws().length===stairsBefore,'standalone stairs are no longer baked when the complete courtyard is ready');
  console.log('Heven courtyard: grassy hill ledge, single enclosure, muted tracks, close forest and integrated stairs passed');
 }
 run();
