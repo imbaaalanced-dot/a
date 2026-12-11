@@ -92,7 +92,7 @@ Ground-Canvas gebacken und meidet Pfade/Slots.
 | --- | --- | --- |
 | `denkmal_2-5d_soft_shading_cutout_…172834` | Monument-Sprite (Style-2-Variante), Fallback `denkmal_original_cutout_…172705` | Zentrum (0,0), Bodenanker unten |
 | `platte1/2` | Steinplatten-Ring der Plattform | in `hevenPlatform`, um (0,0) |
-| `treppe` | Treppe am Südeingang | Streifen x=0, y 300..540 |
+| `treppe-heven-v2.webp` (lokal) | Neu illustrierte flache Natursteinstufen nach Foto `-1`, in den Grashang eingebettet | Mitte x=100, Stufen y=300..420, Wegansatz bis y=540 |
 | `mauer_gebogen_links`, `mauer_gebogen_mitte`, `mauer_L` | gebogener Mauerzug Norden | y≈-360, x -420..420 |
 | `gedenkwand_neutral` + `rest_plakette` | Gedenkwand mit (platzhalterfreien) Namenstafeln | Mitte Nordwand (0,-360) |
 | `mauer_efeu_bogen` | Efeubogen über Südeingang | (0,540) |

@@ -2,16 +2,18 @@
 const fs=require('node:fs');
 const check=(condition,message)=>{if(!condition)throw Error(message);};
 function run(){
- const ops=[],requested=new Set();let shape=[],canvases=0;
+ const ops=[],requested=new Set(),draws=[];
+ const stairImage={naturalWidth:360,naturalHeight:196};
+ let shape=[],canvases=0,stairsReady=false;
  const ctx=new Proxy({
   beginPath(){shape=[];},moveTo(x,y){shape.push(['M',x,y]);},lineTo(x,y){shape.push(['L',x,y]);},
   closePath(){},ellipse(x,y,rx,ry){shape.push(['E',x,y,rx,ry]);},arc(x,y,r){shape.push(['E',x,y,r,r]);},
   stroke(){ops.push({type:'stroke',color:this.strokeStyle,width:this.lineWidth,shape:[...shape]});},
   fill(){ops.push({type:'fill',color:this.fillStyle,shape:[...shape]});},
   fillRect(...rect){ops.push({type:'rect',color:this.fillStyle,rect});},
-  createRadialGradient(){return {addColorStop(){}};},drawImage(){}
+  createRadialGradient(){return {addColorStop(){}};},drawImage(...args){draws.push(args);}
  },{get:(o,k)=>k in o?o[k]:(()=>{})});
- const box={document:{createElement(){canvases++;return {getContext:()=>ctx};}},DenkmalAssets:{retain(group,urls){urls.forEach(u=>requested.add(u));},ready(){return null;},release(){}}};
+ const box={document:{createElement(){canvases++;return {getContext:()=>ctx};}},DenkmalAssets:{retain(group,urls){urls.forEach(u=>requested.add(u));},ready(url){return stairsReady&&url.endsWith('/treppe-heven-v2.webp')?stairImage:null;},release(){}}};
  const load=name=>new Function('globalThis','document','localStorage',fs.readFileSync('dist/'+name,'utf8'))(box,box.document,undefined);
  load('persisted-state.js');load('levels.js');load('witten-heven-art.js');
  const level=box.DenkmalLevels.levels[8],art=box.DenkmalWittenHevenArt,c=box.DenkmalLevels.center;
@@ -52,17 +54,30 @@ function run(){
  }
  box.DenkmalLevels.configureHeven('campaign');
  // Stairs baked into the southern embankment with grass closing on the edges.
- const s={x:125,top:65,bottom:225,width:142};
+ const {stair:s}=level.hevenPlatform;
  check(ops.filter(o=>o.type==='rect'&&o.color==='#61604f').length===7,'seven wide low steps as in the reference photos');
  check(ops.filter(o=>o.type==='fill'&&o.color==='#46533d66').length>=2,'moss traces on the steps');
  const grassAtStairs=ops.filter(o=>o.type==='fill'&&/^#(3c4d36|4a5c3e|546445)/.test(o.color)&&o.shape[0]?.[0]==='E'&&
   Math.abs(o.shape[0][1]-(c.x+s.x))<=s.width/2+40&&o.shape[0][2]>=c.y+s.top-20&&o.shape[0][2]<=c.y+s.bottom+20);
  check(grassAtStairs.length>=6,'grass closes directly against both stair edges');
- check(![...requested].some(u=>u.includes('/treppe.webp')),'stairs stay baked into the slope, never a floating sprite');
+ check(requested.has('assets/witten-heven/treppe-heven-v2.webp'),'local stair sprite requested');
  const count=ops.length;art.drawGround(ctx,level);
  check(canvases===1&&ops.length===count,'static courtyard is baked once, not redrawn each frame');
+ stairsReady=true;
+ art.drawGround(ctx,level);
+ const stairDraws=()=>draws.filter(([image])=>image===stairImage);
+ check(stairDraws().length===1,'decoded stairs are baked into the ground canvas');
+ const [,x,y,width,height]=stairDraws()[0];
+ check(x+width/2===c.x+s.x&&y===c.y+s.top&&y+height<=c.y+s.bottom,'stairs align with the south corridor');
+ check(canvases===2,'decode rebuilds the courtyard once');
+ art.drawGround(ctx,level);
+ check(canvases===2&&stairDraws().length===1,'decoded stairs reuse the cached ground');
+ const endless=level.hevenLegacyPaths;
+ box.DenkmalLevels.configureHeven('endless');
+ art.drawGround(ctx,level);
+ check(canvases===3&&level.paths===endless,'mode changes rebuild the ground for the active paths');
  art.release();art.drawGround(ctx,level);
- check(canvases===2,'level re-entry rebuilds the released courtyard');
+ check(canvases===4,'level re-entry rebuilds the released courtyard');
  console.log('Heven courtyard: grassy hill ledge, single enclosure, muted tracks, close forest and integrated stairs passed');
 }
 run();
