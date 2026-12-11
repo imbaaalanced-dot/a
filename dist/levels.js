@@ -157,9 +157,9 @@
       hevenPaths.every(path=>pathDistance(p,path)>=90)&&pathDistance(p,hevenOriginalSouthPath)>=90&&
       hevenSlots.every(other=>Math.hypot(other.x-p.x,other.y-p.y)>115))hevenSlots.push(p);
   }
-  // Four tested campaign pads sit on the outer grassy bank, beyond the
-  // monument sprite footprint. Keep them clear of the stair and central core.
-  const hevenCampaignInnerSlots=[[-210,-170],[210,-170],[-210,150],[210,150]].map(([x,y])=>point(x,y));
+  // Four campaign pads follow the outer defense ring from the reference layout.
+  // This keeps the monument face open while preserving all 17 balance-tested slots.
+  const hevenCampaignInnerSlots=[[-820,300],[820,300],[-400,620],[400,620]].map(([x,y])=>point(x,y));
   const hevenCampaignSlots=hevenSlots.concat(hevenCampaignInnerSlots);
   const hevenMonumentCore={left:-145,right:145,top:-300,bottom:80};
   function configureHeven(mode){
