@@ -148,7 +148,7 @@
   ].map(route=>route.map(([x,y])=>point(x,y)));
   const hevenOriginalSouthPath=[[80,1060],[40,700],[0,540],[0,0]].map(([x,y])=>point(x,y));
   const hevenSlots=[];
-  for(const [x,y] of [[-620,-160],[-560,120],[-420,330],[-240,420],[-700,-60],[700,-160],[560,120],[420,330],[240,420],[700,60],[0,660],[-260,660],[260,660],[-860,-240],[860,-300],[-100,420],[-480,20],[-460,180],[480,20],[460,180]]){
+  for(const [x,y] of [[-620,-160],[-560,120],[-420,330],[-240,420],[-700,-60],[700,-160],[560,120],[420,330],[240,420],[700,60],[0,660],[-260,660],[260,660],[-860,-240],[860,-300]]){
     const p=point(x,y);
     const onPlatform=x>=hevenPlatform.left-45&&x<=hevenPlatform.right+45&&y>=hevenPlatform.top-45&&y<=hevenPlatform.bottom+45;
     const onStair=Math.abs(x-hevenPlatform.stair.x)<hevenPlatform.stair.width/2+65&&y>hevenPlatform.stair.top-65&&y<hevenPlatform.stair.bottom+65;
@@ -157,10 +157,10 @@
       hevenPaths.every(path=>pathDistance(p,path)>=90)&&pathDistance(p,hevenOriginalSouthPath)>=90&&
       hevenSlots.every(other=>Math.hypot(other.x-p.x,other.y-p.y)>115))hevenSlots.push(p);
   }
-  // Keep campaign build pads outside the monument platform so towers do not
-  // block the four pillars, inscription wall, or southern stair sightline.
-  // The outer pads remain spaced along the west/east approaches and south lawn.
-  const hevenCampaignSlots=hevenSlots.slice();
+  // Four tested campaign pads sit on the outer grassy bank, beyond the
+  // monument sprite footprint. Keep them clear of the stair and central core.
+  const hevenCampaignInnerSlots=[[-210,-170],[210,-170],[-210,150],[210,150]].map(([x,y])=>point(x,y));
+  const hevenCampaignSlots=hevenSlots.concat(hevenCampaignInnerSlots);
   const hevenMonumentCore={left:-145,right:145,top:-300,bottom:80};
   function configureHeven(mode){
     const l=levels[8],isCampaign=mode==='campaign';
@@ -194,7 +194,7 @@
     5:{name:'HOHENSYBURG · KAISER-WILHELM-DENKMAL',gates:syburgPaths.map(path=>path[0]),paths:syburgPaths,slots:syburgSlots,syburgTerrace,airGate:point(160,1010),gateLabels:['WALDWEG WEST','PARKZUGANG OST','TERRASSENWEG'],firstWave:17,lastWave:20,startEssence:300,maxTowers:11,approximate:true},
     6:{name:'HERDECKE GOETHESTRASSE',gates:goethePaths.map(p=>p[0]),paths:goethePaths,slots:goetheSlots,airGate:point(170,950),gateLabels:['PARKWEG WEST','GOETHESTRASSE NORD','GOETHESTRASSE OST'],firstWave:21,lastWave:24,startEssence:320,maxTowers:12,approximate:true},
     7:{name:'KRIEGERDENKMAL WESTHOFEN',gates:westhofenPaths.map(p=>p[0]),paths:westhofenPaths,slots:westhofenSlots,airGate:point(60,940),gateLabels:['REICHSHOFSTRASSE WEST','REICHSHOFSTRASSE OST','GRÜNZUG NORD'],firstWave:25,lastWave:28,startEssence:340,maxTowers:12,approximate:true},
-    8:{name:'KRIEGERDENKMAL HEVEN · WITTEN',gates:hevenPaths.map(p=>p[0]),paths:hevenPaths,slots:hevenSlots.slice(),hevenLegacySlots:hevenSlots,hevenCampaignSlots,hevenLegacyPaths:hevenPaths,hevenCampaignPaths,hevenMonumentCore,airGate:point(0,-1020),gateLabels:['WALDRAND WEST','WALDRAND OST','ZUGANG SÜD'],firstWave:29,lastWave:32,startEssence:360,maxTowers:12,approximate:true,hevenPlatform,hevenWall},
+    8:{name:'KRIEGERDENKMAL HEVEN · WITTEN',gates:hevenPaths.map(p=>p[0]),paths:hevenPaths,slots:hevenSlots.slice(),hevenLegacySlots:hevenSlots,hevenCampaignSlots,hevenCampaignInnerSlots,hevenLegacyPaths:hevenPaths,hevenCampaignPaths,hevenMonumentCore,airGate:point(0,-1020),gateLabels:['WALDRAND WEST','WALDRAND OST','ZUGANG SÜD'],firstWave:29,lastWave:32,startEssence:360,maxTowers:12,approximate:true,hevenPlatform,hevenWall},
     4:{name:'DORFKIRCHE UND SCHLAFENDER LÖWE',gates:churchPaths.map(p=>p[0]),paths:churchPaths,slots:churchSlots,churchFootprint,gateLabels:['IN DEN EICHEN','DORFWEG OST','DORFWEG WEST','KIRCHHOF WEST'],firstWave:13,lastWave:16,startEssence:245,maxTowers:10,approximate:true}
   };
   const progressKey='denkmal-progress-v2',progressVersion=1;
