@@ -38,6 +38,19 @@ for(const pad of level.slots){
 for(let i=0;i<level.slots.length;i++)for(let j=i+1;j<level.slots.length;j++)
   assert.ok(Math.hypot(level.slots[i].x-level.slots[j].x,level.slots[i].y-level.slots[j].y)>115,'slots stay apart');
 
+const campaignPads=level.hevenCampaignOuterSlots.map(p=>[p.x-center.x,p.y-center.y]);
+assert.deepEqual(JSON.parse(JSON.stringify(campaignPads)),[[-190,-430],[190,-430],[-380,510],[380,510]],
+  'campaign-only pads follow the outer defense ring, not the monument face');
+assert.equal(level.hevenCampaignSlots.length,level.hevenLegacySlots.length+4);
+for(const pad of level.hevenCampaignOuterSlots){
+  const x=pad.x-center.x,y=pad.y-center.y;
+  assert.ok(Math.hypot(x,y)>=450,'campaign-only pads stay on the outer clearing');
+  assert.ok(level.paths.every(route=>lib.pathDistance(pad,route)>=90),'outer pad stays off every campaign lane');
+  assert.ok(level.hevenCampaignPaths.every(route=>lib.pathDistance(pad,route)>=90),'outer pad stays off the bent defense-ring lanes');
+  assert.ok(level.hevenCampaignSlots.filter(other=>other!==pad).every(other=>
+    Math.hypot(other.x-pad.x,other.y-pad.y)>115),'campaign pads stay apart');
+}
+
 assert.equal(JSON.stringify(lib.getWaveGates(8,29,'campaign')),JSON.stringify([0,1]),'wave 29 opens on the two forest lanes');
 assert.equal(JSON.stringify(lib.getWaveGates(8,30,'campaign')),JSON.stringify([0,1,2]),'stair entrance joins from wave 30');
 assert.equal(JSON.stringify(lib.getWaveGates(8,32,'campaign')),JSON.stringify([0,1,2]));
