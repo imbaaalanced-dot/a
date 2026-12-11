@@ -64,12 +64,14 @@ Plattform/Mauer mit Padding):
 ```js
 [[-620,-160],[-560,120],[-420,330],[-240,420],[-700,-60],
  [700,-160],[560,120],[420,330],[240,420],[700,60],
- [0,660],[-260,660],[260,660],[-860,-240],[860,-300]]
+ [0,660],[-260,660],[260,660],[-860,-240],[860,-300],
+ [-980,200],[-980,500],[980,200],[980,500]]
 ```
 
-Die Kandidatenliste ergibt nach den Geometriefiltern derzeit 13 gültige
-Außenplätze. Im Kampagnen- und Endlosmodus ist die gleiche Außenliste aktiv;
-die früheren vier Zusatzplätze auf dem Denkmalhügel sind entfernt. So bleiben
+Die Kandidatenliste ergibt nach den Geometriefiltern derzeit 17 gültige
+Außenplätze. Vier Reservepositionen liegen weiter außen an den westlichen und
+östlichen Waldflanken. Im Kampagnen- und Endlosmodus ist die gleiche Außenliste
+aktiv; die früheren vier Zusatzplätze auf dem Denkmalhügel sind entfernt. So bleiben
 Pfeiler, Gedenkwand, Vorplatz und Treppenlauf sichtbar. `maxTowers: 12`,
 `startEssence: 360`, `approximate: true`, `firstWave: 29, lastWave: 32`.
 
@@ -199,7 +201,8 @@ Cloudinary abgelegt:
 ## Turmplatzierungen (Empfehlung)
 
 Die Bauplätze liegen an den westlichen und östlichen Flanken sowie auf der
-südlichen Freifläche. Die vier Plätze innerhalb der Denkmalplattform sind
+südlichen Freifläche. Vier zusätzliche Reserveplätze am äußeren Waldrand
+halten die vorherige Verteidigungsstärke ohne Türme im Denkmalbereich. Die vier Plätze innerhalb der Denkmalplattform sind
 gestrichen. Einen Bauplatz direkt im Wegekreuz gibt es nicht: Der Kampagnenweg
 vereinigt sich südlich der Plattform, sodass Türme die Frontansicht und den
 Treppenaufgang nicht zustellen.
