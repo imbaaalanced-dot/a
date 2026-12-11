@@ -28,7 +28,7 @@
 
   const clips = new Map(), voices = new Set(), lastPlayed = new Map(), picks = new Map(), waiting = [];
   const tracks = new Map(), trackRequests = new Map(), tails = new Set();
-  let context, master, buses, fallback, paused = false, hidden = false, resume, suspension;
+  let context, master, buses, fallback, paused = false, hidden = false, suspension;
   let duckUntil = 0, speech = false, spokenVoice, voiceRequest = 0;
   let loads = 0, failures = 0, peak = 0, dropped = 0, loading = 0, loadPeak = 0, decodedBytes = 0;
   let fallbackVoiceCount = () => 0, stopFallbackVoices = () => {};
@@ -118,13 +118,9 @@
         mix();
       }
       if (context.state !== 'running') {
-        const attempt = Promise.resolve(context.resume()).then(syncTracks).catch(() => {}).finally(() => {
-          if (resume === attempt) resume = null;
-        });
-        resume = attempt;
+        return Promise.resolve(context.resume()).then(syncTracks).catch(() => {});
       }
-      if (context.state === 'running') syncTracks();
-      return resume;
+      syncTracks();
     } catch {}
   }
 
@@ -392,7 +388,8 @@
       stopSpeech();
       for (const voice of voices) stop(voice);
       if (context && !suspension) {
-        suspension = Promise.resolve(resume).then(() => { if (hidden) return context.suspend(); })
+        // A pre-gesture resume can stay pending indefinitely. Only serialize the suspend itself.
+        suspension = Promise.resolve().then(() => { if (hidden) return context.suspend(); })
           .catch(() => {}).finally(() => { suspension = null; });
       }
     } else if (context) {

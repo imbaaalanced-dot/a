@@ -82,6 +82,18 @@ test('desktop keeps the 24 kHz decoded-audio setting', async () => {
   assert.deepEqual(contextOptions, [24000]);
 });
 
+test('switching apps during a pending unlock does not block the next gesture', async () => {
+  const { manager } = setup(() => ({}), {}, false, undefined, ['pending', 'pending', 'running']);
+  manager.unlock();
+  manager.setHidden(true);
+  await new Promise(resolve => setImmediate(resolve));
+  manager.setHidden(false);
+  await new Promise(resolve => setImmediate(resolve));
+  manager.unlock();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(manager.context().state, 'running');
+});
+
 test('retries AudioContext resume after an early activation attempt stays pending', async () => {
   const { manager } = setup(() => ({}), { userAgent: 'Mozilla/5.0 (Linux; Android 15; Device)' }, false, undefined, ['pending', 'running']);
   manager.unlock();
