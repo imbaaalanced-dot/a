@@ -71,9 +71,11 @@ Plattform/Mauer mit Padding):
 ```
 
 Die gefilterte Außenliste liefert 13 Plätze. Die Kampagne ergänzt vier
-getestete Positionen auf dem äußeren Grasrand: `(-210,-170)`, `(210,-170)`,
-`(-210,150)`, `(210,150)`. Sie liegen seitlich außerhalb der zentralen
-Denkmal-Sprite-Fläche (`hevenMonumentCore`) und halten die Figuren sichtbar.
+getestete Positionen entlang des äußeren Verteidigungsrings:
+`(-820,300)`, `(820,300)`, `(-400,620)`, `(400,620)`.
+Sie liegen hinter den gebogenen Waldwegen beziehungsweise an der südlichen
+Lichtungskante. Der zentrale Blick auf die vier Pfeiler und die Fronttafel
+bleibt frei; Laufwege, Treppe und Abstände zu den übrigen Plätzen sind geprüft.
 Damit hat die Kampagne 17, der Endlosmodus 13 Plätze; `maxTowers: 12`,
 `startEssence: 360`, `approximate: true`, `firstWave: 29, lastWave: 32`.
 
@@ -203,26 +205,20 @@ Cloudinary abgelegt:
 ## Turmplatzierungen (Empfehlung)
 
 Die Kampagne nutzt 17 Bauplätze, der Legacy-Endlosmodus 13. Vier zusätzliche
-Kampagnenplätze stehen auf dem äußeren Grasrand links und rechts vom Denkmal.
-Die zentrale Denkmal-Sprite-Fläche und der südliche Treppenlauf bleiben frei.
-Die seitlichen Positionen geben der Verteidigung nahe am Ziel Reichweite, ohne
-die vier Pfeiler und die Inschrift zu verdecken.
+Kampagnenplätze liegen am äußeren Verteidigungsring und halten den Bereich direkt
+vor dem Denkmal frei.
 
-- **Äußere Hügelplätze** (`(-210,-170)`, `(210,-170)`,
-  `(-210,150)`, `(210,150)`): seitliche Verteidigung; die nördlichen
-  Türme liegen in der Tiefe hinter dem Denkmal, die südlichen stehen außerhalb
-  der Sprite-Kernfläche.
-- **West-/Ostflanken** (unter anderem `(-700,-60)`, `(-560,120)`,
-  `(700,-160)`, `(560,120)`): gute Positionen für Magie und Riftlanze,
-  um Waldwege und später Luftgegner abzudecken.
-- **Südliche Freifläche** (`(-260,660)`, `(260,660)`): Rückendeckung des
-  Südzugangs. Der mittlere Kandidat `(0,660)` wird wegen der Treppenroute
-  aus dem Filter genommen.
-- **Innere Eckplätze** (`(-240,420)`, `(240,420)`): Nahverteidigung
-  außerhalb des Treppenlaufs.
+- **Westlicher und östlicher Außenbogen** (`(-820,300)`, `(820,300)`):
+  Plätze hinter den gebogenen Waldwegen.
+- **Südliche Lichtungskante** (`(-400,620)`, `(400,620)`): Plätze seitlich
+  des Zugangs, außerhalb des Treppenlaufs.
+- **Legacy-Plätze**: 13 verteilte Positionen rund um die Lichtung; sie bleiben
+  unverändert und werden im Endlosmodus genutzt.
 
-Die finale Lesbarkeit muss im Hochformat geprüft werden: Von der unteren
-Kartenkante müssen die vier Pfeiler zwischen den Bäumen erkennbar bleiben.
+Alle vier zusätzlichen Positionen halten Abstand zu den drei Kampagnenwegen und
+den übrigen Bauplätzen. Die finale Lesbarkeit muss im Hochformat geprüft werden:
+Von der unteren Kartenkante müssen die vier Pfeiler zwischen den Bäumen erkennbar
+bleiben.
 
 ## Integration — umgesetzt (PR #447, Branch `vibe/witten-heven-fotoreferenz-30c8c6`)
 
