@@ -30,6 +30,8 @@ async function run() {
       const audio = DenkmalAudio;
       audio.unlock();
       await audio.context().suspend();
+      // Chromium may have created an already running context on localhost.
+      audio.unlock();
       audio.setHidden(true);
       await new Promise(resolve => setTimeout(resolve, 50));
       audio.setHidden(false);
