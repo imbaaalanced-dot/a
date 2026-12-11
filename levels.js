@@ -157,8 +157,8 @@
       hevenPaths.every(path=>pathDistance(p,path)>=90)&&pathDistance(p,hevenOriginalSouthPath)>=90&&
       hevenSlots.every(other=>Math.hypot(other.x-p.x,other.y-p.y)>115))hevenSlots.push(p);
   }
-  // Four tested campaign-specific defensive positions on the grassy hill.
-  // Keep the original outer pads for fresh legacy endless games.
+  // Four tested campaign pads sit on the outer grassy bank, beyond the
+  // monument sprite footprint. Keep them clear of the stair and central core.
   const hevenCampaignInnerSlots=[[-210,-170],[210,-170],[-210,150],[210,150]].map(([x,y])=>point(x,y));
   const hevenCampaignSlots=hevenSlots.concat(hevenCampaignInnerSlots);
   const hevenMonumentCore={left:-145,right:145,top:-300,bottom:80};
