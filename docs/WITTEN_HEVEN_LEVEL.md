@@ -72,9 +72,9 @@ Plattform/Mauer mit Padding):
 
 Die gefilterte Außenliste liefert 13 Plätze. Die Kampagne ergänzt vier
 getestete Positionen entlang des äußeren Verteidigungsrings:
-`(-820,300)`, `(820,300)`, `(-400,620)`, `(400,620)`.
-Sie liegen hinter den gebogenen Waldwegen beziehungsweise an der südlichen
-Lichtungskante. Der zentrale Blick auf die vier Pfeiler und die Fronttafel
+`(-190,-430)`, `(190,-430)`, `(-380,510)`, `(380,510)`.
+Die beiden nördlichen Plätze liegen hinter der Denkmalsilhouette; die beiden
+südlichen flankieren den Zugang außerhalb des Treppenlaufs. Der zentrale Blick auf die vier Pfeiler und die Fronttafel
 bleibt frei; Laufwege, Treppe und Abstände zu den übrigen Plätzen sind geprüft.
 Damit hat die Kampagne 17, der Endlosmodus 13 Plätze; `maxTowers: 12`,
 `startEssence: 360`, `approximate: true`, `firstWave: 29, lastWave: 32`.
@@ -208,10 +208,10 @@ Die Kampagne nutzt 17 Bauplätze, der Legacy-Endlosmodus 13. Vier zusätzliche
 Kampagnenplätze liegen am äußeren Verteidigungsring und halten den Bereich direkt
 vor dem Denkmal frei.
 
-- **Westlicher und östlicher Außenbogen** (`(-820,300)`, `(820,300)`):
-  Plätze hinter den gebogenen Waldwegen.
-- **Südliche Lichtungskante** (`(-400,620)`, `(400,620)`): Plätze seitlich
-  des Zugangs, außerhalb des Treppenlaufs.
+- **Westlicher und östlicher Außenbogen** (`(-190,-430)`, `(190,-430)`):
+  Plätze hinter dem Denkmal in der oberen Kartenhälfte.
+- **Südliche Lichtungskante** (`(-380,510)`, `(380,510)`): Plätze seitlich
+  des Zugangs, außerhalb des Treppenlaufs und in Reichweite der Lichtung.
 - **Legacy-Plätze**: 13 verteilte Positionen rund um die Lichtung; sie bleiben
   unverändert und werden im Endlosmodus genutzt.
 
