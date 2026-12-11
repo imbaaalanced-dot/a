@@ -830,5 +830,6 @@ console.log('Tower specializations passed');
 require('./audio-catalog.test.cjs');
 
 require('./rift-art.test.cjs');
+require('./tower-effects.test.cjs');
 
 require('./visual-polish.test.cjs');

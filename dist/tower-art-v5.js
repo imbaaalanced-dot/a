@@ -53,5 +53,119 @@
     finally{ctx.restore();}
     return true;
   }
-  globalThis.TD2TowerArt=Object.freeze({urlFor,drawTower,drawContact});
+  // Measured on the 112px upright sprites, relative to their ground anchor.
+  const tips={
+    bow:[[-6,-55],[-7,-55],[-13,-73],[-11,-73],[-11,-73]],
+    cannon:[[-13,-70],[-16,-75],[-18,-75],[-18,-69],[-21,-74]],
+    mage:[[2,-60],[0,-73],[0,-73],[-1,-74],[0,-62]]
+  };
+  function shotTip(kind,level){
+    const index=Math.max(0,Math.min(4,Math.floor(level||1)-1));
+    if(kind==='rift')return globalThis.TD2RiftArt?.tip?.(level);
+    return tips[kind]?.[index];
+  }
+  // Ease the sprite down to its true path before the predicted first hit.
+  // The collision segment, save data and piercing continuation never move.
+  const flights=new WeakMap();
+  function trackShot(b,duration){
+    const tip=shotTip(b.kind,b.level);
+    if(!tip||b.heroShot||!(duration>0))return;
+    flights.set(b,{kind:b.kind,level:b.level,r:b.r,color:b.color,
+      dx:tip[0],dy:tip[1]/(globalThis.Style2Phase6?.depth||1),
+      initial:b.life,duration:Math.min(.32,duration)});
+  }
+  function projectileView(b){
+    const v=flights.get(b);
+    if(!v)return b;
+    const left=1-(v.initial-b.life)/v.duration;
+    if(left<=0||b.hitTargets?.size){flights.delete(b);return b;}
+    v.x=b.x+v.dx*left*left;v.y=b.y+v.dy*left*left;
+    v.vx=b.vx-2*v.dx*left/v.duration;v.vy=b.vy-2*v.dy*left/v.duration;
+    return v;
+  }
+  const colors={bow:'#ffdc77',cannon:'#ff863d',mage:'#73e5ff',rift:'#d799ff',barracks:'#9be7bf'};
+  const turn=Math.PI*2;
+  function crystal(ctx,r){
+    ctx.beginPath();
+    for(let i=0;i<6;i++){
+      ctx.moveTo(0,0);ctx.lineTo(0,-r);
+      ctx.moveTo(-r*.31,-r*.55);ctx.lineTo(0,-r*.78);ctx.lineTo(r*.31,-r*.55);
+      ctx.rotate(turn/6);
+    }
+    ctx.stroke();
+  }
+  function drawShot(ctx,p){
+    const kind=p.towerFlash;
+    if(!tips[kind]||p.max<=0)return false;
+    const fade=Math.min(1,Math.max(0,p.life/p.max)),age=1-fade;
+    const r=(8+p.level)*(1+.45*Math.sin(Math.PI*age));
+    ctx.save();
+    try{
+      ctx.translate(p.x,p.y);
+      ctx.scale(1,1/(globalThis.Style2Phase6?.depth||1));
+      ctx.globalAlpha=fade;
+      ctx.fillStyle=ctx.strokeStyle=colors[kind];
+      if(kind==='mage'){
+        ctx.rotate(age*.5);ctx.lineWidth=1.8;
+        crystal(ctx,r);
+      }else{
+        ctx.rotate(kind==='cannon'?-2.8:p.heading);
+        ctx.beginPath();
+        if(kind==='bow'){
+          ctx.moveTo(-3,0);ctx.lineTo(r*.45,-3);ctx.lineTo(r*1.6,0);ctx.lineTo(r*.45,3);
+        }else{
+          ctx.moveTo(-2,0);ctx.lineTo(r,-r*.65);ctx.lineTo(r*.83,-r*.26);
+          ctx.lineTo(r*1.83,0);ctx.lineTo(r*.83,r*.26);ctx.lineTo(r,r*.65);
+        }
+        ctx.closePath();ctx.fill();
+      }
+      ctx.fillStyle='#fff9dc';ctx.beginPath();
+      ctx.arc(0,0,(kind==='cannon'?6:4)*fade,0,turn);ctx.fill();
+      return true;
+    }finally{ctx.restore();}
+  }
+  // Simple silhouettes remain readable at phone zoom. No font or atlas needed.
+  const marks={
+    bow:[0,-9,6,0,2,-1,2,7,-2,7,-2,-1,-6,0],
+    cannon:[0,-9,6,1,5,6,0,8,-5,6,-7,-3,-3,0],
+    rift:[1,-9,-7,2,-1,2,-3,9,7,-3,2,-3,5,-9],
+    barracks:[0,-8,7,-6,6,3,0,9,-6,3,-7,-6]
+  };
+  function drawUpgrade(ctx,t,progress,low){
+    const color=colors[t.kind];
+    if(!color||progress<0||progress>=1)return;
+    const rise=1-(1-progress)**3,fade=Math.min(1,progress*10,(1-progress)*4);
+    ctx.save();
+    try{
+      ctx.translate(t.x,t.y);
+      ctx.globalAlpha=fade;
+      if(!low){
+        ctx.strokeStyle=color;ctx.lineWidth=2;
+        ctx.beginPath();
+        ctx.ellipse(0,5,22+rise*27,8+rise*10,0,0,turn);
+        ctx.stroke();
+        ctx.beginPath();
+        for(let i=-1;i<=1;i+=2){
+          const x=i*(32+rise*10);
+          ctx.moveTo(x,4-rise*54);ctx.lineTo(x,-12-rise*61);
+          ctx.moveTo(x*.78,1-rise*69);ctx.lineTo(x*.78,-6-rise*72);
+        }
+        ctx.stroke();
+      }
+      ctx.translate(0,-52-rise*47);
+      const scale=Math.min(1.45,globalThis.DenkmalCombatFX?.uiScale?.()||1);
+      ctx.scale(scale,scale);
+      ctx.fillStyle='#101820';ctx.strokeStyle='#ffdc8d';ctx.lineWidth=1.7;
+      ctx.beginPath();ctx.arc(0,0,13,0,turn);ctx.fill();ctx.stroke();
+      ctx.fillStyle=ctx.strokeStyle=color;
+      if(t.kind==='mage')crystal(ctx,9);
+      else{
+        const points=marks[t.kind];
+        ctx.beginPath();ctx.moveTo(points[0],points[1]);
+        for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);
+        ctx.closePath();ctx.fill();
+      }
+    }finally{ctx.restore();}
+  }
+  globalThis.TD2TowerArt=Object.freeze({urlFor,drawTower,drawContact,shotTip,trackShot,projectileView,drawShot,drawUpgrade});
 })();
