@@ -7,7 +7,7 @@ const html=fs.readFileSync('dist/index.html','utf8');
 const png=fs.readFileSync('dist/assets/church-ende-reference-20261114.webp');
 assert.equal(png.subarray(0,4).toString('ascii'),'RIFF');
 assert.equal(png.subarray(8,12).toString('ascii'),'WEBP');
-assert.match(html,/church-art\.js\?v=church-reference-graves-20261114a/);
+assert.match(html,/church-art\.js\?v=defer-scene-20261212/);
 let canvases=0,draws=[],save=0,loadUrls=[];
 const grad=()=>({addColorStop(){}});
 const ctx=new Proxy({
@@ -31,6 +31,9 @@ class ImageMock {
 const box={Math,document,Image:ImageMock};
 vm.createContext(box);vm.runInContext(src,box);
 const art=box.DenkmalChurch,center={x:1536,y:1536};
+assert.deepEqual(loadUrls,[],'no level 4 scenery on menu startup');
+art.requestChurch();
+art.requestChurch();
 assert.ok(art.churchSpriteReady&&!art.churchSpriteFailed);
 assert.equal(loadUrls[0],'assets/church-ende-reference-20261114.webp?v=1');
 assert.equal(loadUrls.length,1,'opaque lion placeholder is never requested');
@@ -49,6 +52,7 @@ assert.deepEqual(graveDraws.slice(0,4).map(a=>a.slice(1,5)),[[0,0,512,512],[512,
 assert.equal(canvases,0,'loaded asset should bypass procedural church rasterization');
 for(let i=0;i<70;i++)art.drawBackdrop(ctx,center);
 assert.equal(canvases,0,'no new architecture canvases per frame');
+assert.equal(loadUrls.length,2,'no duplicate requests when drawing after preload');
 const monument={...center,hp:500,maxHp:500};
 art.drawLion(ctx,monument);
 const lionPaint=draws.find(a=>a[1]===center.x-106&&a[2]===center.y-239&&a[3]===212&&a[4]===250);
@@ -62,5 +66,5 @@ vm.createContext(fb);vm.runInContext(src,fb);
 draws=[];
 fb.DenkmalChurch.drawBackdrop(ctx,center);
 assert.ok(canvases===2,'procedural church fallback remains when Image is absent');
-assert.ok(draws.some(a=>a[1]===-500&&a[2]===-930),'fallback geometry not moved');
+assert.ok(draws.some(a=>a[1]===-500&&a[2]===-810&&a[4]===640),'fallback top clears HUD at the same ground anchor');
 console.log('Level 4 church generated WebP, loading, alignment and fallback verified.');

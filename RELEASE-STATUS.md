@@ -1,5 +1,9 @@
 # Denkmal TD2 – Release-Status
 
+## Geräteabnahme vom 12.12.2026
+
+Der Projektinhaber bestätigt alle durchgeführten physischen Prüfungen des veröffentlichten Builds `3a8a789` mit den Turmeffekten aus [PR #606](https://github.com/imbaaalanced-dot/a/pull/606). Für diesen Stand liegen keine einzelnen Gerätemesswerte vor.
+
 ## Geräteabnahme vom 11.12.2026
 
 Der Projektinhaber meldet alle physischen Tests für den veröffentlichten Stand nach #603 und #604 (`cee051d`) als bestanden. Für diese Rückmeldung wurden keine Einzelmesswerte oder Gerätedaten übermittelt. Spätere Änderungen sind separat zu prüfen.

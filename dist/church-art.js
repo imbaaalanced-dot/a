@@ -4,7 +4,8 @@
   'use strict';
   // Church center ~23 m N / ~6 m W of the memorial (OSM + Commons, approximate).
   // The model is 22 gameplay pixels per metre; footprint excludes decorative roof.
-  const churchFrame={x:-500,y:-930,w:720,h:760};
+  // Keep the fallback foot at -170 while clearing the portrait HUD during loading.
+  const churchFrame={x:-500,y:-810,w:720,h:640};
   const trees=[[-760,-920,96],[-790,-130,105],[-510,510,90],[690,400,93],[670,-240,102],[360,-920,92]];
   // User photos, 14 Nov: the standing stones form a grass/leaf-covered group
   // beside the church, rather than a ring around the lion. Illustrative positions.
@@ -16,11 +17,14 @@
   // The approved reference is 3:2; retain its proportions and the old ground anchor.
   const churchSpriteFrame={x:-520,y:-847,w:760,h:507};
   let churchSprite=null,churchSpriteReady=false,churchSpriteFailed=false;
-  if(typeof Image==='function'){
+  let churchRequested=false;
+  function requestChurch(){
+    if(churchRequested||typeof Image!=='function')return;
+    churchRequested=true;
     const sprite=new Image();
     sprite.onload=()=>{
       if(sprite.naturalWidth>0&&sprite.naturalHeight>0){
-        churchSprite=sprite;churchSpriteReady=true;
+        churchSprite=sprite;churchSpriteReady=true;church=null;
       }else churchSpriteFailed=true;
     };
     sprite.onerror=()=>{churchSpriteFailed=true;};
@@ -328,6 +332,7 @@
     ctx.fillStyle='#484e44';ctx.fillRect(-34,11,7,12);ctx.fillRect(27,11,7,12);ctx.restore();
   }
   function drawBackdrop(ctx,center){
+    requestChurch();
     requestGraveAtlas();
     const usingSprite=churchSpriteReady&&!!churchSprite;
     if(!usingSprite&&!church)church=createChurch();
@@ -559,5 +564,5 @@
     }
     ctx.restore();
   }
-  globalThis.DenkmalChurch={drawGround,drawBackdrop,drawRoad,drawSite,drawCanopies,drawLion,churchFrame,churchSpriteFrame,graveAtlasFrame,trees,graves,get churchSpriteReady(){return churchSpriteReady;},get graveAtlasReady(){return graveAtlasReady;},get graveAtlasFailed(){return graveAtlasFailed;},get lionSpriteReady(){return !!lionSprite;},get lionSpriteFailed(){return lionSpriteFailed;},get churchSpriteFailed(){return churchSpriteFailed;}};
+  globalThis.DenkmalChurch={requestChurch,drawGround,drawBackdrop,drawRoad,drawSite,drawCanopies,drawLion,churchFrame,churchSpriteFrame,graveAtlasFrame,trees,graves,get churchSpriteReady(){return churchSpriteReady;},get graveAtlasReady(){return graveAtlasReady;},get graveAtlasFailed(){return graveAtlasFailed;},get lionSpriteReady(){return !!lionSprite;},get lionSpriteFailed(){return lionSpriteFailed;},get churchSpriteFailed(){return churchSpriteFailed;}};
 })();

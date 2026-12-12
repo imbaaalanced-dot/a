@@ -74,10 +74,10 @@ art.drawBackdrop(ctx,c);
 art.drawSite(ctx,c);
 art.drawCanopies(ctx,c,[]);
 art.drawLion(ctx,{...c,hp:500,maxHp:500});
-const churchDraw=imageCalls.find(args=>args.length===5&&args[3]===720&&args[4]===760);
+const churchDraw=imageCalls.find(args=>args.length===5&&args[3]===720&&args[4]===640);
 assert.ok(churchDraw,'church must be drawn from its cached bitmap at new proportions');
 assert.equal(churchDraw[1],-500);
-assert.equal(churchDraw[2],-930);
+assert.equal(churchDraw[2]+churchDraw[4],-170,'preserve fallback foot position');
 assert.ok(churchDraw[2]+churchDraw[4]<-150,'church must leave a clear forecourt before the lion');
 const lionDraw=imageCalls.find(args=>args.length===5&&args[1]===c.x-106&&args[2]===c.y-239&&args[3]===212&&args[4]===250);
 assert.ok(lionDraw,'detailed memorial art must render at the exact combat objective');
@@ -115,7 +115,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const game=fs.readFileSync(path.join(root,'game.js'),'utf8');
 for(const id of ['level4Btn','endless4Btn'])
   assert.match(html,new RegExp('id="'+id+'"'),'new chapter navigation must be reachable');
-assert.ok(html.includes('church-art.js?v=church-reference-graves-20261114a'));
+assert.ok(html.includes('church-art.js?v=defer-scene-20261212'));
 assert.ok(fs.readFileSync(path.join(root,'church-art.js'),'utf8').includes('paintChurchFinish(g)'),'reference pass 2 bakes masonry into the church sprite');
 assert.ok(fs.readFileSync(path.join(root,'church-art.js'),'utf8').includes('paintLionFinish(g)'),'the south-facing lion gets the same cached material pass');
 assert.ok(html.includes('kirchende-art.js?v=style2-approaches-20261123'))
