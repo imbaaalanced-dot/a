@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Die Ender Dorfkirche lädt beim Start von Level 4. Ihre Ersatzzeichnung lässt im Hochformat Platz für die Statusleiste. Das Spiel lädt den großen Ersatzatlas für Tore und Figuren nur bei Bedarf.
 - Turmeffekte – Bei Bogen, Kanone, Frost und Riftlanze beginnt die sichtbare Flugbahn an der passenden Turmstufe. Alle fünf Turmtypen zeigen beim Ausbau kurz ihr eigenes Zeichen. Bei reduzierter Bewegung entfällt das aufsteigende Zeichen.
 - Kaltstart – Menü und Heldenporträts verwenden dieselben Bildadressen wie der Vorlader. Die frühere Hofszene bleibt als Ersatz verfügbar. Symbole im Hauptmenü und am Videolink sind unabhängig von der installierten Schrift. Die Chromium-Messung verfolgt offene Anfragen und prüft das sichtbare Motiv.
 - Menü, Kampagnenkarte und Rüstkammer erhalten sechs lokale Hintergründe für Hoch- und Querformat. Bilder laden bei sichtbarem Bereich, die bisherigen Motive bleiben als Rückfall erhalten. [Hochformatansicht](docs/qa/menu-portrait-20261211.webp)
