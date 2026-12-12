@@ -4,6 +4,8 @@
   const CELL=256, SPACE=112/512, SOURCE_HEADING=-.55;
   // Pixel coordinates on the five 512px tower sprites, anchored at [256,488].
   const TIPS=[[430,178],[426,152],[436,115],[440,97],[448,50]];
+  const offsets=TIPS.map(([x,y])=>[(x-256)*SPACE,13+(y-488)*SPACE]);
+  function tip(level){return offsets[tier(level)-1];}
   let img=null,ready=false,retryAt=0;
   function warm(){
     if(img||Date.now()<retryAt||typeof Image!=='function')return ready;
@@ -38,8 +40,9 @@
     return paint(ctx,1,b.x,b.y,size,angle);
   }
   function muzzle(ctx,p){
-    const l=tier(p.riftMuzzle),[x,y]=TIPS[l-1],s=(p.riftReduced?29:38)+l*2;
-    return paint(ctx,0,p.x+(x-256)*SPACE+s*.18,p.y+13+(y-488)*SPACE-s*.08,s,0,fade(p));
+    const l=tier(p.riftMuzzle),[x,y]=tip(l),t=fade(p);
+    const s=p.riftReduced?29+l*2:38+l*2+9*Math.sin(Math.PI*t);
+    return paint(ctx,0,p.x+(p.anchored?0:x)+s*.18,p.y+(p.anchored?0:y)-s*.08,s,0,t);
   }
   function impact(ctx,p){
     const t=fade(p),size=(p.reduced?39:55)+tier(p.level)*3+(1-t)*14;
@@ -52,5 +55,5 @@
     if(len<10)return false;
     return paint(ctx,4,(x0+x1)/2,(y0+y1)/2,len*1.23,Math.atan2(dy,dx)-SOURCE_HEADING,t*.78);
   }
-  globalThis.TD2RiftArt=Object.freeze({warm,projectile,muzzle,impact,arc});
+  globalThis.TD2RiftArt=Object.freeze({warm,projectile,muzzle,impact,arc,tip});
 })();

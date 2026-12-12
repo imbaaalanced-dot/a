@@ -241,14 +241,26 @@
       else emit(game, bullet.x, bullet.y, bullet.color, reduced ? 2 : 4, false, reduced);
     } else {
       // Muzzle flash travels along the firing direction.
-      const len = Math.hypot(bullet.vx || 0, bullet.vy || 0) || 1, dirX = (bullet.vx || 1) / len, dirY = (bullet.vy || 0) / len;
+      const len = Math.hypot(bullet.vx || 0, bullet.vy || 0) || 1, dirX = (bullet.vx || 0) / len, dirY = (bullet.vy || 0) / len;
+      // Tower sprites stand upright, particles use the foreshortened ground.
+      // Shift only the artwork. The simulated projectile and hit tests stay put.
+      const tip=!bullet.heroShot&&globalThis.TD2TowerArt?.shotTip?.(bullet.kind,bullet.level);
+      const x=bullet.x+(tip?tip[0]:0),y=bullet.y+(tip?tip[1]/(globalThis.Style2Phase6?.depth||1):0);
       const n = reduced ? 2 : heavy ? 5 : 3;
       for (let i = 0; i < n && game.particles.length < MAX_PARTICLES; i++) {
         const spread = (Math.random() - .5) * .9, speed = 90 + Math.random() * 140, life = .08 + Math.random() * .1;
-        game.particles.push({x:bullet.x,y:bullet.y,vx:(dirX*Math.cos(spread)-dirY*Math.sin(spread))*speed,vy:(dirX*Math.sin(spread)+dirY*Math.cos(spread))*speed,life,max:life,r:1.5+Math.random()*1.5,color:bullet.color,muzzle:true});
+        game.particles.push({x,y,vx:(dirX*Math.cos(spread)-dirY*Math.sin(spread))*speed,vy:(dirX*Math.sin(spread)+dirY*Math.cos(spread))*speed,life,max:life,r:1.5+Math.random()*1.5,color:bullet.color,muzzle:true});
       }
-      const flashLife = reduced ? .05 : .1;
-      push(game, {x:bullet.x,y:bullet.y,vx:0,vy:0,life:flashLife,max:flashLife,r:heavy?12:8,color:'#fff6df',flash:true,riftMuzzle:bullet.kind==='rift'&&!bullet.heroShot?(bullet.level||1):0,riftReduced:!!reduced});
+      const flashLife = reduced ? .05 : tip ? .15 : .1;
+      const flash={x,y,vx:0,vy:0,life:flashLife,max:flashLife,r:heavy?12:8,color:'#fff6df',flash:true,riftMuzzle:bullet.kind==='rift'&&!bullet.heroShot?(bullet.level||1):0,riftReduced:!!reduced};
+      if(tip){
+        flash.anchored=true;
+        if(!reduced&&!flash.riftMuzzle){
+          flash.towerFlash=bullet.kind;flash.level=Math.min(5,Math.max(1,bullet.level||1));
+          flash.heading=Math.atan2(dirY*(globalThis.Style2Phase6?.depth||1),dirX);
+        }
+      }
+      push(game,flash);
     }
   }
   // Visible arc between chain-lightning targets so rift hits read as connected.
@@ -315,6 +327,7 @@
     // state-stack churn; restore only the fields each branch sets.
     if(!p)return false;
     if(p.riftMuzzle&&globalThis.TD2RiftArt?.muzzle(ctx,p))return true;
+    if(p.towerFlash&&globalThis.TD2TowerArt?.drawShot?.(ctx,p))return true;
     if(p.riftArc&&globalThis.TD2RiftArt?.arc(ctx,p))return true;
     if(staffImpacts.has(p)&&drawStaffFrame(ctx,p.x,p.y,2,1-Math.max(0,p.life/p.max),0,36))return true;
     if(p.userStyle2Impact&&globalThis.UserStyle2Towers?.drawImpact?.(ctx,p))return true;
