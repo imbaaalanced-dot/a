@@ -244,6 +244,7 @@
   let selectedCharacter=preferences.character,runSerial=0;
   let originalIntroSlots=null;
   function reset(level=1,mode='campaign'){
+    if(level===4)globalThis.DenkmalChurch?.requestChurch?.();
     if(!originalIntroSlots)originalIntroSlots=campaign.levels[1].slots;campaign.levels[1].slots=mode==='campaign-pilot'?CampaignBalance.profile(1,{pilot:true}).slots:originalIntroSlots;
     clearInput();speedMultiplier=1;time=0;shake=0;hitStop=0;facing={x:1,y:0};moveIntent={x:0,y:0};cameraLeadState={x:0,y:0};
     const definition=campaign.levels[level];
