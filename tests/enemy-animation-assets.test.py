@@ -47,3 +47,7 @@ with Image.open(assets / 'walk-style2.webp') as walk:
                   median(b for row in rows for h, b in row)]
         assert actual == expected, (skin, actual, expected)
 print('Active Style 2 walk and directional bounds verified for all 21 skins.')
+
+with Image.open(assets / 'walk-style2.webp') as main, Image.open(assets / 'walk-v1.webp') as backup:
+    assert main.size == backup.size
+    assert main.getchannel('A').tobytes() == backup.getchannel('A').tobytes(), 'fallback silhouettes differ'

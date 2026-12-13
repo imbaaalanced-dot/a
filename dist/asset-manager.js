@@ -17,7 +17,8 @@
     6:['assets/elemental/goethestrasse-memorial-style2.webp?v=style2a1'],
     7:['assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-style2v4-alpha']
   };
-  const common=['assets/scenery-style2.webp?v=style2a1','assets/enemies/walk-style2.webp?v=enemyv3-20261121'];
+  const walk='assets/enemies/walk-style2.webp?v=enemyv3-20261121';
+  const common=['assets/scenery-style2.webp?v=style2a1',walk];
   function entry(url){
     const old=entries.get(url);
     if(old?.status==='failed'&&Date.now()-old.failedAt>5000)entries.delete(url);
@@ -28,6 +29,8 @@
     // before src, so these images do not themselves taint canvas readback.
     if(cdn.fallback&&url.startsWith('assets/witten-heven/'))img.crossOrigin='anonymous';
     let localRetry=!!cdn.fallback;
+    // Same 84 silhouettes and alpha mask. Reuse this entry and its level owners.
+    let walkRetry=url===walk;
     const current={img,status:'loading',promise:null,url};
     current.promise=new Promise(resolve=>{
       let settled=false;
@@ -38,8 +41,9 @@
         if(current.releaseWhenReady&&!isOwned(url))evict(url,current);
       };
       const retryLocal=()=>{
-        if(!localRetry)return false;
-        localRetry=false;img.src=cdn.fallback;return true;
+        if(localRetry){localRetry=false;img.src=cdn.fallback;return true;}
+        if(walkRetry){walkRetry=false;img.src='assets/enemies/walk-v1.webp?v=walk1';return true;}
+        return false;
       };
       img.onload=async()=>{
         if(!img.naturalWidth){if(!retryLocal())finish(false);return;}

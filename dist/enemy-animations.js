@@ -18,7 +18,7 @@ let entry=null;
 const bakeCache=new Map(),BAKE_CAP=24;
 function bake(img,row,filter){
  if(typeof document==='undefined'||!document.createElement)return null;
- const key=row+'|'+filter;
+ const key=img.src+'|'+row+'|'+filter;
  if(bakeCache.has(key))return bakeCache.get(key);
  try{
   const c=document.createElement('canvas');c.width=cell*4;c.height=cell;
@@ -51,16 +51,16 @@ function image(){
  const img=entry.img;
  return !entry.failed&&img.complete&&img.naturalWidth===cell*4&&img.naturalHeight===cell*rows?img:null;
 }
-// Keep the same skin across actions. V5 remains available if the walk atlas fails.
+// During loading or failure use the local fallback chain for matte-affected sets.
 const preferLocal=new Set(['runner','archer','brute','guardian','sapper','rootrunner']);
 function walkScale(type){return (heights[type]||62)*VISUAL_SCALE/136;}
 function draw(ctx,e,face=1,time=0,options={}){
- const local=preferLocal.has(e?.type)&&image();
+ const local=preferLocal.has(e?.type);
  if(!local&&globalThis.DenkmalEnemyArtV5?.draw(ctx,e,face,time,options))return true;
  if(globalThis.TD2DirectionalActions?.enemy(ctx,e,options))return true;
  if(globalThis.V2Expansion?.enemy(ctx,e,face,options))return true;
  const row=select(e,options.level);if(row<0)return false;
- const img=local||image();if(!img)return false;
+ const img=image();if(!img)return false;
  const moving=Math.hypot(e.velX||0,e.velY||0)>.5;
  const reduced=options.reduced||options.low;
  const clock=Number.isFinite(time)?Math.max(0,time):0;
