@@ -62,7 +62,7 @@
     };
     candidate.onerror=()=>{lionSpriteFailed=true;};
     try{
-      candidate.src='assets/level4/lion-1879-style2-2x.webp?v=lion1879-photo1';
+      candidate.src='assets/level4/lion-1879-style2-2x.webp?v=lion1879-20261213';
     }catch(error){
       lionSpriteFailed=true;
     }
