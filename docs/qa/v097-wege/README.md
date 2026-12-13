@@ -11,6 +11,6 @@ Die Steinringe werden vor dem Pflaster gezeichnet. Dadurch bleiben die vier Zufa
 
 Die Hintergrundzeichnung bleibt auf einer zwischengespeicherten Zeichenfläche von 1536 × 1536 Pixeln. Der Test style2-maps prüft die Zeichenreihenfolge, die Fugenlängen, die Ausrichtung der Pfeiler, ihren Abstand zu den Bauplätzen und die Wiederverwendung des Hintergrunds. Wege, Kollisionen, Torpositionen und Bauplätze bleiben unverändert.
 
-Die lokalen Pflichtläufe und die Tests style2-maps, style2-ground, map-polish-v410, reference-ground-v3, ground-late-load, cache-busting, touch-build, campaign-20-wave-plan und intro-tutorial bestanden. Die Prüfung großer Wellen auf einem physischen Android-Gerät mit 4 GB steht für die Versionsabnahme noch aus.
+Die lokalen Pflichtläufe und die Tests style2-maps, style2-ground, map-polish-v410, reference-ground-v3, ground-late-load, cache-busting, touch-build, campaign-20-wave-plan und intro-tutorial bestanden. Der Projektinhaber bestätigte am 13.12.2026 die bestandene physische Android-Abnahme für `fd93b65`. Angaben zur RAM-Größe, zu einzelnen Wellen und Messwerten liegen nicht vor.
 
 Für die Wellenbilder wurde der Startknopf per Touch betätigt und der Held per Joystick nach Nordwesten bewegt. Im laufenden Spiel waren bei der Stichprobe vier Gegner in Welle 1 und drei in Welle 21 aktiv.
