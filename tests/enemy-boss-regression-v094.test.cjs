@@ -88,7 +88,7 @@ assert.equal(fxApi.draw({ drawImage() {} }, { x: 0, y: 0, velX: 1 }, 0), false, 
 const html = read('index.html');
 const gameSrc = read('game.js');
 assert.ok(html.indexOf('boss-fx-v5.js') > -1 && html.indexOf('boss-fx-v5.js') < html.indexOf('game.js?v='), 'boss FX loads before game.js');
-assert.ok(gameSrc.includes("game.level===7&&e.type==='boss'&&globalThis.DenkmalBossFX?.draw?.(ctx,e,time)"), 'level 7 boss wired to the module');
+assert.ok(gameSrc.includes("game.level===7&&e.type==='boss'&&globalThis.DenkmalBossFX?.draw?.(ctx,e,time,deathProgress)"), 'level 7 boss wired to the module');
 
 // --- 4) Hit feedback for every enemy type ----------------------------------
 t.startGame(1); saga.continueStory();

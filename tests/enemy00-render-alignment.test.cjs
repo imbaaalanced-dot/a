@@ -13,7 +13,7 @@ const ctx = {
 };
 const sandbox = {Date, Map, WeakMap, Promise};
 sandbox.globalThis = sandbox;
-sandbox.DenkmalEnemyAnimations = {select: e => e.visualVariant === 1 ? 13 : 0};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../dist/enemy-animations.js'),'utf8'),sandbox);
 sandbox.TD2DirectionalAssets = {
   'enemy-00': {file:'enemy-00.webp',cell:128,anchor:[66,72],height:53,frames:4,
     rows:{right:{attack:6,hit:7,death:8}}},
@@ -40,18 +40,18 @@ async function run() {
     const translate = calls.filter(c=>c.type==='translate').at(-1);
     assert.equal(draw[7],128*54/53, state+' width uses 54px runner height');
     assert.equal(draw[8],128*54/53, state+' height uses 54px runner height');
-    assert.equal(translate.y,206,state+' uses common action footpoint');
-    assert.ok(Math.abs((translate.y + draw[6] + 72*54/53)-206)<1e-9,
-      state+' atlas anchor lands on action footpoint');
+    const baseline = 200 - 54*1.2/136;
+    assert.ok(Math.abs(translate.y + draw[6] + 75*54/53 - baseline)<1e-9,
+      state+' visible paws match the walk baseline');
   }
-  // Other skins must retain their prior scale; no global resizing.
+  // Skin 13 uses its own measured ratio, independent of the dog override.
   const other={...base,visualVariant:1,attackAnim:.11,hit:0};
   renderer.enemy(ctx,other,{level:1,target:{x:200,y:200}});
   await Promise.resolve();
   await Promise.resolve();
   calls.length=0;
   assert.equal(renderer.enemy(ctx,other,{level:1,target:{x:200,y:200}}),true);
-  assert.equal(calls.filter(c=>c.type==='draw').at(-1).args[7],128*44/53);
+  assert.ok(Math.abs(calls.filter(c=>c.type==='draw').at(-1).args[7]-128*100*54*1.2/136/46.5)<1e-9);
   console.log('Enemy 00 attack/hit/death sizing, footpoint and other-skin isolation passed');
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

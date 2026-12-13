@@ -97,6 +97,13 @@ for (const type of allTypes) {
     assert.ok(ctx.calls.drawImage.length === 1, type + ' ' + label + ' draws exactly one image');
   }
 }
+for (const type of ['runner','archer','brute','guardian','sapper','rootrunner']) {
+  const ctx=makeCtx();
+  art.chain(ctx,{type,x:0,y:0,velX:1});
+  assert.equal(ctx.calls.drawImage[0][0],walk,type+' prefers clean local art');
+  const fallback=loadArt(OkImage);
+  assert.equal(fallback.chain(makeCtx(),{type,x:0,y:0,velX:1}),true,type+' retains V5 fallback');
+}
 const w1 = makeCtx(), w2 = makeCtx();
 const flyer = { type: 'shadowwing', flying: true, x: 100, y: 100, r: 13, velX: 5, velY: 0 };
 art.chain(w1, flyer, 1, 0, {});
@@ -125,5 +132,14 @@ for (const replacement of [null, {naturalWidth:160,naturalHeight:159}]) {
     assert.equal(ctx.calls.drawImage[0][0], walk);
   }
 }
+const started = [];
+class PendingImage { set src(url) { started.push(this); } }
+const queued = loadArt(PendingImage);
+for (const type of ["runner","archer","wraith","boss","brute"]) queued.draw(makeCtx(), {type});
+assert.equal(started.length,3,"limit simultaneous requests");
+started[0].onload();
+assert.equal(started.length,4,"resume queue after decode");
+started[1].onerror();
+assert.equal(started.length,5,"resume queue after error");
 assert.ok(art.stats().images > 0);
 console.log('enemy-art-v5 strips: ' + allTypes.length + ' classes covered, all actions render, frame advance + airborne + fallbacks verified');
