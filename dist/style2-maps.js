@@ -61,6 +61,7 @@ function worldGround(g,level,layout){
   for(let i=0;i<280&&crowns<38;i++){
     const x=180+rand()*(WORLD-360),y=180+rand()*(WORLD-360),r=44+rand()*48,p={x,y};
     if(Math.hypot(x-center.x,y-center.y)<660)continue;
+    if(level===1&&Math.abs(x-center.x)<550+r&&Math.abs(y-center.y)<550+r)continue;
     if(paths.some(path=>distToPath(p,path)<r+116))continue;
     if(slots.some(slot=>Math.hypot(slot.x-x,slot.y-y)<r+90))continue;
     if(gates.some(gate=>Math.hypot(gate.x-x,gate.y-y)<r+145))continue;
