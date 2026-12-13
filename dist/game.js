@@ -312,7 +312,7 @@
     if(canvas.width!==pixelWidth)canvas.width=pixelWidth;
     if(canvas.height!==pixelHeight)canvas.height=pixelHeight;
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality=graphicsMode==='high'?'medium':'low';
-    if(game){updateCamera();if(bufferChanged)draw();if(pauseOnResize&&state==='playing')pauseGame();}
+    if(game){updateCamera();if(bufferChanged&&!menuCoversWorld())draw();if(pauseOnResize&&state==='playing')pauseGame();}
   }
 
   function chapter(){return chapters.find(c=>game.wave<=c.until)||chapters.at(-1)}
@@ -1508,7 +1508,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     const renderTolerance=renderInterval&&renderInterval<=1000/60?1:.01;
     const renderElapsed=now-lastGameplayDraw;
     const gameplayDrawDue=state!=='playing'||!renderInterval||renderElapsed+renderTolerance>=renderInterval;
-    const shouldDraw=!document.hidden&&state!=='levelintro'&&(state==='playing'?gameplayDrawDue:now-lastIdleDraw>=100);
+    const shouldDraw=!document.hidden&&!menuCoversWorld()&&state!=='levelintro'&&(state==='playing'?gameplayDrawDue:now-lastIdleDraw>=100);
     if(shouldDraw){
       draw();lastIdleDraw=now;
       if(state==='playing')lastGameplayDraw=renderInterval
@@ -1520,6 +1520,11 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     updateAdaptiveResolution(now);
     updateTelemetry(now,shouldDraw);
     requestAnimationFrame(loop);
+  }
+  // The menu owns its background. In-game overlays still need their map.
+  function menuCoversWorld(){
+    return state==='start'||(state==='inventory'&&inventoryReturn==='start')||
+      (state==='character'&&assetLevel===0);
   }
   function tone(){if(audioOn)fx.sfx?.('uiClick');}
   addEventListener('resize',()=>{resize(false);positionTutorialArrow();});

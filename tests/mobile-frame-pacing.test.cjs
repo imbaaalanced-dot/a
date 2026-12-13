@@ -38,4 +38,18 @@ const slow=run(Array(100).fill(100));
 assert.equal(slow.draws,100,'slow callbacks draw once, without catch-up bursts');
 const hidden=run([]);hidden.box.document.hidden=true;hidden.tick(1000);
 assert.equal(hidden.box.lastGameplayDraw,0,'background callback does not consume render deadline');
+for(const state of ['start','inventory','character']){
+ const menu=run([]);
+ Object.assign(menu.box,{state,inventoryReturn:'start',assetLevel:0});
+ menu.tick(150);menu.tick(150);
+ assert.equal(menu.box.lastIdleDraw,0,state+' must not redraw a covered level');
+ Object.assign(menu.box,{state:'playing',assetLevel:1});
+ menu.tick(17);
+ assert.ok(menu.box.lastGameplayDraw>0,'first gameplay frame renders');
+ if(state!=='start'){
+   Object.assign(menu.box,{state,inventoryReturn:'playing'});
+   menu.tick(150);
+   assert.ok(menu.box.lastIdleDraw>0,'in-game '+state+' retains its backdrop');
+ }
+}
 console.log('Mobile frame pacing passed.');
