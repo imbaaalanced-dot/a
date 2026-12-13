@@ -19,7 +19,7 @@ assert.doesNotMatch(kirchende,/assets\[.?plaque.?\]/,'unapproved candle plaque c
 const landmarks=[
   [3,'kirchende-art.js','assets/kirchende/monument-style2-pilot.webp'],
   [4,'church-art.js','assets/level4/lion-1879-style2-2x.webp'],
-  [5,'hohensyburg-art.js','assets/hohensyburg/kaiser-wilhelm-style2-qa-v2-2x.webp'],
+  [5,'hohensyburg-art.js','assets/hohensyburg/kaiser-wilhelm-links.webp'],
   [6,'goethestrasse-art.js','assets/elemental/goethestrasse-memorial-style2.webp'],
   [7,'westhofen-art.js','assets/westhofen/westhofen-memorial-style2-v4.webp']
 ];
