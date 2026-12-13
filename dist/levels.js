@@ -52,11 +52,12 @@
     x<churchFootprint.left-padding||x>churchFootprint.right+padding||
     y<churchFootprint.top-padding||y>churchFootprint.bottom+padding;
   const churchSlots=[];
+  // Upright roofs and the lion extend above their collision footprints.
   const churchCandidates=[
-    [-760,-590],[-470,-810],[-240,-830],[100,-820],[320,-680],
+    [-760,-590],[-470,-810],[100,-900],[300,-850],[320,-680],
     [340,-345],[310,-210],[510,-210],[-740,-50],[-550,-65],
     [-380,20],[-220,-250],[-160,380],[100,330],[230,390],
-    [440,340],[560,190],[380,60],[70,-205],[520,520]
+    [440,340],[560,190],[380,60],[170,-220],[520,520]
   ];
   for(const [x,y] of churchCandidates){
     const pad=point(x,y);
