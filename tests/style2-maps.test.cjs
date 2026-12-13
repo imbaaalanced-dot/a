@@ -3,7 +3,22 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.join(__dirname,'../dist');
 let allocated=0,draws=0,patterns=0,radials=0,shapes=0,treeCalls=0;
-const crowns=[];
+const crowns=[],layers=[],pillars=[],joints=[];
+let start;
+function checkRoutes(layout){
+  assert.ok(layers.includes(14)&&layers.includes(5));
+  assert.equal(layers.filter(w=>w===78).length,layout.paths.length);
+  assert.ok(layers.lastIndexOf(5)<layers.indexOf(78),'stone rings stay beneath the paving');
+  assert.equal(pillars.length,2*layout.gates.length);
+  layout.paths.forEach(([a,b],i)=>{
+    for(const p of pillars.slice(i*2,i*2+2)){
+      assert.equal(Math.abs((p.x-a.x)*(b.x-a.x)+(p.y-a.y)*(b.y-a.y)),0,'pillars flank the first segment');
+      assert.ok(layout.slots.every(s=>Math.hypot(s.x-p.x,s.y-p.y)>60));
+    }
+  });
+  assert.ok(joints.length>100&&joints.every(d=>Math.abs(d-16)<1e-6),'visible paving joints');
+  layers.length=pillars.length=joints.length=0;
+}
 const ctx=new Proxy({
   globalAlpha:1,
   drawImage(){draws++;},
@@ -11,7 +26,13 @@ const ctx=new Proxy({
   createRadialGradient(){radials++;return {addColorStop(){}};},
   createLinearGradient(){return {addColorStop(){}};},
   fill(){shapes++;},
-  stroke(){shapes++;}
+  fillRect(x,y,w,h){if(w===30&&h===32)pillars.push({x:x+15,y:y+9});},
+  moveTo(x,y){start={x,y};},
+  lineTo(x,y){
+    if(['#d2c7a529','#44494442','#a9a18b3d','#3a424023'].includes(this.strokeStyle))
+      joints.push(Math.hypot(x-start.x,y-start.y));
+  },
+  stroke(){shapes++;layers.push(this.lineWidth);}
 },{get(o,k){return k in o?o[k]:()=>{};},set(o,k,v){o[k]=v;return true;}});
 const sandbox={
   Math,document:{createElement(type){assert.equal(type,'canvas');allocated++;return{width:0,height:0,getContext(){return ctx;}};}},
@@ -27,6 +48,7 @@ const maps=sandbox.Style2Maps;
 assert.ok(maps&&maps.draw,'new map module must exist');
 assert.equal(allocated,0,'terrain art remains lazy until a map is started');
 assert.equal(maps.draw(ctx,1,{x:920,y:960},1800,1550,layoutLevel(1)),true);
+checkRoutes(layoutLevel(1));
 assert.equal(maps.stats().activeLevel,1);
 assert.equal(maps.stats().canvas.width,1536,'half resolution static terrain bounds mobile memory');
 assert.equal(maps.stats().canvas.height,1536);
@@ -44,6 +66,7 @@ assert.equal(treeCalls,warmTrees,'forest crowns are baked once into the cached m
 assert.equal(JSON.stringify([levels.levels[1],levels.levels[2]]),original,'gameplay geometry must never mutate');
 assert.equal(maps.draw(ctx,2,{x:900,y:900},1800,1550,layoutLevel(2)),true);
 assert.equal(maps.stats().builds,built+1,'one lazy scene build on changing level');
+checkRoutes(layoutLevel(2));
 assert.equal(maps.stats().activeLevel,2);
 const warmTwo=allocated;
 for(let i=0;i<10;i++)maps.draw(ctx,2,{x:930,y:940},900,900,layoutLevel(2));
@@ -54,7 +77,7 @@ assert.equal(maps.draw(ctx,1,{x:900,y:900},1100,1100,layoutLevel(1)),true);
 assert.equal(maps.stats().builds,built+2,'switching back recreates one scene, not a second retained large atlas');
 assert.ok(draws>=28,'cached scenes are drawn as single source rectangles');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-assert.match(html,/style2-maps\.js\?v=visual-polish-20261202/);
+assert.match(html,/style2-maps\.js\?v=intro-maze-20261213/);
 assert.ok(html.indexOf('style2-maps.js')<html.indexOf('game.js?v='),'map renderer loads before game');
 const gameplay=fs.readFileSync(path.join(root,'game.js'),'utf8');
 assert.match(gameplay,/Style2Maps\?\.draw/);

@@ -101,8 +101,8 @@ function road(g,path,level){
       const x=a.x+tx*along+nx*across,y=a.y+ty*along+ny*across;
       const shade=['#d2c7a529','#44494442','#a9a18b3d','#3a424023'][Math.floor(rand()*4)];
       g.strokeStyle=shade;g.lineWidth=2;
-      g.beginPath();g.moveTo(x-ty*8-nx*7,y+tx*8-ny*7);
-      g.lineTo(x+ty*8+nx*7,y-tx*8+ny*7);g.stroke();
+      g.beginPath();g.moveTo(x-nx*8,y-ny*8);
+      g.lineTo(x+nx*8,y+ny*8);g.stroke();
     }
   }
   // Route readability takes precedence over light decoration.
@@ -152,14 +152,16 @@ function lantern(g,x,y,level){
   circle(g,x,y-18,level===1?6:5,'#ffdb89');
   circle(g,x,y-18,2,'#fff1c4');
 }
-function decorate(g,level,layout){
-  const {center,gates,slots,paths}=layout;
-  const rand=rng(64898+level*123);
+function guardRings(g,center){
   // Low stone guard rings near the core; do not change monument collision.
   g.strokeStyle='#a69a778a';g.lineWidth=14;
   g.beginPath();g.arc(center.x,center.y,166,0,Math.PI*2);g.stroke();
   g.strokeStyle='#3b4a3699';g.lineWidth=5;
   g.beginPath();g.arc(center.x,center.y,185,0,Math.PI*2);g.stroke();
+}
+function decorate(g,level,layout){
+  const {center,gates,slots,paths}=layout;
+  const rand=rng(64898+level*123);
   for(let i=0;i<32;i++){
     const a=i*Math.PI/16,r=189+(i%3)*13,x=center.x+Math.cos(a)*r,y=center.y+Math.sin(a)*r,p={x,y};
     if(paths.some(path=>distToPath(p,path)<76)||!padClear(p,slots,70))continue;
@@ -176,7 +178,8 @@ function decorate(g,level,layout){
   }
   // Entrance pillars and amber torches remain outside active spawn circles.
   for(let i=0;i<gates.length;i++){
-    const gate=gates[i],dx=center.x-gate.x,dy=center.y-gate.y,len=Math.hypot(dx,dy)||1;
+    const gate=gates[i],next=paths[i]?.[1]||center;
+    const dx=next.x-gate.x,dy=next.y-gate.y,len=Math.hypot(dx,dy)||1;
     const nx=-dy/len,ny=dx/len;
     for(const side of [-1,1]){
       const x=gate.x+nx*82*side,y=gate.y+ny*82*side;
@@ -199,6 +202,7 @@ function make(level,layout){
   const c=document.createElement('canvas');c.width=c.height=WORLD*SCALE;
   const g=c.getContext('2d');g.scale(SCALE,SCALE);
   worldGround(g,level,layout);
+  guardRings(g,layout.center);
   for(const path of layout.paths)road(g,path,level);
   hedges(g,level,layout.paths,layout.slots,layout.gates);
   decorate(g,level,layout);
