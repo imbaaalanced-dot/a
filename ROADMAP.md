@@ -19,7 +19,7 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 ## Patchfolge
 
-Stand 13.12.2026 · Die Geräteprüfung für `9d6cff7` ist bestätigt. Die [Referenzprüfung der sechs Orte](docs/qa/v096-kirchhof-20261213.md) hat mit dem Dateiabgleich und dem Bildvergleich für Level 4 begonnen.
+Stand 13.12.2026 · Die Geräteprüfung für `9d6cff7` ist bestätigt. Der [Dateiabgleich und die Bauplatzprüfung für Level 4](docs/qa/v096-kirchhof-20261213.md) wurden durch einen [Fotovergleich aller sechs Orte](docs/qa/v096-orte/README.md) auf `7f76199` ergänzt. Die visuelle Überarbeitung folgt in v0.97 und v0.98.
 
 | Version | Umfang und Abnahme |
 | --- | --- |
