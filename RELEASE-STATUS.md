@@ -1,5 +1,9 @@
 # Denkmal TD2 – Release-Status
 
+## Gegnergrafik vom 13.12.2026
+
+Der Projektinhaber bestätigt die Tests von `f7f0a6b` aus [PR #611](https://github.com/imbaaalanced-dot/a/pull/611). Die anschließende [Absicherung des Laufatlas](docs/qa/v096-walk/README.md) wurde separat in Chromium geprüft.
+
 ## Geräteabnahme vom 13.12.2026
 
 Der Projektinhaber meldet alle physischen Prüfungen für den veröffentlichten Build `9d6cff7` aus [PR #609](https://github.com/imbaaalanced-dot/a/pull/609) bestanden. Einzelmesswerte liegen nicht vor. Die nachfolgende [Kirchhofkorrektur](docs/qa/v096-kirchhof-20261213.md) ist davon ausgenommen.

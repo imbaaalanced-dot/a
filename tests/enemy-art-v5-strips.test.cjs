@@ -102,7 +102,8 @@ for (const type of ['runner','archer','brute','guardian','sapper','rootrunner'])
   art.chain(ctx,{type,x:0,y:0,velX:1});
   assert.equal(ctx.calls.drawImage[0][0],walk,type+' prefers clean local art');
   const fallback=loadArt(OkImage);
-  assert.equal(fallback.chain(makeCtx(),{type,x:0,y:0,velX:1}),true,type+' retains V5 fallback');
+  assert.equal(fallback.chain(makeCtx(),{type,x:0,y:0,velX:1}),false,type+' delegates to the game on atlas loss');
+  assert.equal(fallback.stats().images,0,type+' avoids defective strips while loading');
 }
 const w1 = makeCtx(), w2 = makeCtx();
 const flyer = { type: 'shadowwing', flying: true, x: 100, y: 100, r: 13, velX: 5, velY: 0 };

@@ -61,6 +61,26 @@ async function run(){
   assets.release('level:7');
   assert.equal(assets.status(westhofenUrl),'unrequested','leaving Westhofen releases its decoded bitmap');
   assert.equal(assets.status('assets/hero/example.webp'),'ready','level release must not evict unowned menu images');
+  for(const level of [4,5])assets.release('level:'+level);
+  const walk='assets/enemies/walk-style2.webp?v=enemyv3-20261121';
+  const backup='assets/enemies/walk-v1.webp?v=walk1';
+  for(const failure of ['none','network','decode','both']){
+    const requests=[];
+    box.Image=class extends ImageMock{
+      set src(value){
+        if(!value)return;
+        requests.push(value);
+        if(failure==='both'||(failure==='network'&&value===walk))queueMicrotask(()=>this.onerror());
+        else super.src=value;
+      }
+      decode(){return failure==='decode'&&this._src===walk?Promise.reject():Promise.resolve();}
+    };
+    await assets.retain('enemy-test',[walk]);
+    assert.deepEqual(requests,failure==='none'?[walk]:[walk,backup],failure);
+    assert.equal(assets.status(walk),failure==='both'?'failed':'ready');
+    assets.release('enemy-test');
+    assert.equal(assets.status(walk),'unrequested');
+  }
   console.log('Asset manager: coalescing, fallback status, next-level preload and release passed');
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});
