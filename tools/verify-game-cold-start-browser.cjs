@@ -40,6 +40,8 @@ const server=http.createServer((req,res)=>{
    await page.route('**/assets/reference-ground-v3/*.webp*',async route=>{requested++;await held;if(fail)await route.abort('failed');else await route.continue();});
    await page.goto(`http://127.0.0.1:${server.address().port}/index.html`,{waitUntil:'domcontentloaded'});
    await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
+   assert.equal(await page.evaluate(()=>Style2Maps.stats().builds),0,'no map built behind menu');
+   assert.equal(requested,0,'no terrain downloads before selecting a level');
    await page.locator('#menuCampaignBtn').click();await page.locator('#startBtn').click();
    if(await page.locator('.world-map-detail:not([hidden])').count())await page.getByRole('button',{name:'Level starten',exact:true}).click();
    if(await page.locator('#storyContinue').isVisible())await page.locator('#storyContinue').click();
@@ -47,7 +49,7 @@ const server=http.createServer((req,res)=>{
    await page.locator('#tutorialSkip').click();
    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing'&&Style2Maps.stats().activeLevel===1);
    const snapshot=()=>page.evaluate(()=>{const g=DenkmalTestHooks.getGame();return {level:g.level,state:DenkmalTestHooks.getState(),hero:{x:g.hero.x,y:g.hero.y},loaded:TD2GroundV3.loadedCount,revision:TD2GroundV3.revision,maps:Style2Maps.stats()};});
-   const before=await snapshot();assert.equal(requested,9,'normal menu startup must request V3 without prewarming');assert.equal(before.loaded,0);
+   const before=await snapshot();assert.equal(requested,9,'entering level one must request V3 without prewarming');assert.equal(before.loaded,0);
    await page.locator('#game').focus();
    await page.keyboard.down('ArrowRight');
    try{await page.waitForFunction(p=>{const h=DenkmalTestHooks.getGame().hero;return Math.hypot(h.x-p.x,h.y-p.y)>2;},before.hero,{polling:100,timeout:5000});}
