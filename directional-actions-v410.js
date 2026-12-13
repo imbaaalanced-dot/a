@@ -84,6 +84,17 @@ function preloadHeroSide(actor){
  const spec=globalThis.TD2HeroSideAssets?.[actor];
  if(spec)image(spec,actor);
 }
+// Median alpha >= 32 bounds per skin: walk height/bottom, hit height,
+// action bottom. Use one scale for the entire pose sequence, including falls.
+const bounds=[
+ [96,147,47,75],[119.5,147,37,74],[132.5,147,59,87],
+ [125,147,50,87],[130.5,145,69,94],[131.5,146,56.5,83],
+ [131,146,58,94],[130.5,146.5,56,99],[124.5,141.5,71.5,99.5],
+ [111,148,61.5,99],[131.5,146.5,63.5,86],[113,146,58.5,97],
+ [132.5,147,59.5,105],[100,147,46.5,80],[118.5,148,61,101],
+ [133,148,53.5,80],[133,146.5,58,84],[105,132.5,76,99],
+ [118.5,147.5,62.5,89],[134,146.5,67.5,96],[122,147,69,97],
+];
 function enemy(ctx,e,options={}){
  setLevel(options.level);
  const skin=globalThis.DenkmalEnemyAnimations?.select(e,options.level);if(skin==null||skin<0)return false;
@@ -92,11 +103,16 @@ function enemy(ctx,e,options={}){
  else if(e.hit>0){kind='hit';progress=1-e.hit/.1;}
  else if(e.attackAnim>0){kind='attack';progress=1-e.attackAnim/.22;}
  else return false;
- const heights={runner:44,brute:66,guardian:68,boss:100,uprooted:116,gargoyle:82,shadowwing:72,stormwing:78};
- const actionHeight=skin===0&&e.type==='runner'?54:(heights[e.type]||54);
- // Enemy 00 uses the runner's 54px walk reference, not the older 44px
- // action scale. Keep its authored directional atlas and anchor unchanged.
- return draw(ctx,'enemy-'+String(skin).padStart(2,'0'),kind,enemyDirection(e,options.target,kind),progress,e.x,e.y+6-(e.flying?12+(e.r||13)*.35:0),actionHeight,options);
+ const actor='enemy-'+String(skin).padStart(2,'0');
+ const spec=globalThis.TD2DirectionalAssets?.[actor];
+ if(!spec?.anchor||!bounds[skin])return false;
+ const [walkHeight,walkBottom,hitHeight,actionBottom]=bounds[skin];
+ const walkScale=globalThis.DenkmalEnemyAnimations.walkScale?.(e.type)??54*1.2/136;
+ // Preserve the approved 54 px dog reference across all four directions.
+ const height=skin===0?54:walkHeight*walkScale*spec.height/hitHeight;
+ const foot=(walkBottom-148)*walkScale-(actionBottom-spec.anchor[1])*height/spec.height;
+ const airborne=e.flying?12+(e.r||13)*.35:0;
+ return draw(ctx,actor,kind,enemyDirection(e,options.target,kind),progress,e.x,e.y+foot-airborne,height,options);
 }
 function hero(ctx,h,attackTime,reduced=false,time=0){
  let kind,progress;

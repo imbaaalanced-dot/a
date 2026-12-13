@@ -116,8 +116,8 @@ function pump(){
   if(!entry||entry.started)continue;
   entry.started=true;loading++;
   entry.img.decoding='async';
-  entry.img.onload=()=>{loading--;};
-  entry.img.onerror=()=>{entry.failed=true;entry.retryAt=Date.now()+RETRY_MS;loading--;};
+  entry.img.onload=()=>{loading--;pump();};
+  entry.img.onerror=()=>{entry.failed=true;entry.retryAt=Date.now()+RETRY_MS;loading--;pump();};
   entry.img.src=CDN+'/'+url;
  }
 }

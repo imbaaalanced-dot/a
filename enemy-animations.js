@@ -1,7 +1,6 @@
 /* Painted enemy movement, cosmetic only. One shared, lazily loaded atlas.
  * Cold/failed art returns false so the previous renderer stays available.
- * V5 CDN art (enemy-art-v5.js) has priority; everything below is the
- * unchanged offline fallback chain (directional → expansion → atlas). */
+ * Prefer local sets for strips with opaque matte remnants or lost color. */
 (()=>{'use strict';
 const cell=160,rows=21,url='assets/enemies/walk-style2.webp?v=enemyv3-20261121';
 const variants={
@@ -52,17 +51,21 @@ function image(){
  const img=entry.img;
  return !entry.failed&&img.complete&&img.naturalWidth===cell*4&&img.naturalHeight===cell*rows?img:null;
 }
+// Keep the same skin across actions. V5 remains available if the walk atlas fails.
+const preferLocal=new Set(['runner','archer','brute','guardian','sapper','rootrunner']);
+function walkScale(type){return (heights[type]||62)*VISUAL_SCALE/136;}
 function draw(ctx,e,face=1,time=0,options={}){
- if(globalThis.DenkmalEnemyArtV5?.draw(ctx,e,face,time,options))return true;
+ const local=preferLocal.has(e?.type)&&image();
+ if(!local&&globalThis.DenkmalEnemyArtV5?.draw(ctx,e,face,time,options))return true;
  if(globalThis.TD2DirectionalActions?.enemy(ctx,e,options))return true;
  if(globalThis.V2Expansion?.enemy(ctx,e,face,options))return true;
  const row=select(e,options.level);if(row<0)return false;
- const img=image();if(!img)return false;
+ const img=local||image();if(!img)return false;
  const moving=Math.hypot(e.velX||0,e.velY||0)>.5;
  const reduced=options.reduced||options.low;
  const clock=Number.isFinite(time)?Math.max(0,time):0;
  const frame=reduced||(!e.flying&&!moving)?0:(Math.floor(clock*6)+variant(e))%4;
- const size=(heights[e.type]||62)*VISUAL_SCALE*cell/136;
+ const size=walkScale(e.type)*cell;
  const airborne=e.flying?12+(e.r||13)*.35:0;
  ctx.save();try{
   ctx.translate(e.x,e.y-airborne);
@@ -87,5 +90,5 @@ function draw(ctx,e,face=1,time=0,options={}){
  return true;
 }
 function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
-globalThis.DenkmalEnemyAnimations={draw,select,bakeStats:()=>({entries:bakeCache.size})};
+globalThis.DenkmalEnemyAnimations={draw,select,walkScale,bakeStats:()=>({entries:bakeCache.size})};
 })();

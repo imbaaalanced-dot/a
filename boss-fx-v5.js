@@ -18,12 +18,12 @@
  };
  const KEY='v094-boss-fx-20261208';
  const cache=new Map(),requested=new Set(),owned=new Set();
- function actionFor(e){
-  if(typeof e.deathProgress==='number'&&e.deathProgress!==null)return 'death';
-  if(e.hitKick>0)return 'hit';
+ function actionFor(e,deathProgress){
+  if(deathProgress!=null)return 'death';
+  if((e.hit??e.hitKick)>0)return 'hit';
   if(e.specialTelegraph>0)return 'telegraph';
   if(e.phaseTransition>0)return 'phase_transition';
-  if(e.attackAnim>0)return e.attackB>0?'attack_b':'attack_a';
+  if(e.attackAnim>0)return e.phase>=3?'special':e.attackB>0||e.phase===2?'attack_b':'attack_a';
   if(e.specialCast>0)return 'special';
   if(Math.abs(e.velX||0)>.5||Math.abs(e.velY||0)>.5)return 'move';
   return 'idle';
@@ -46,10 +46,16 @@
   const img=cache.get(url);
   return img?.complete&&img.naturalWidth?img:null;
  }
- function draw(ctx,e,time=0){
-  const action=actionFor(e),img=stripImage(action);
+ function draw(ctx,e,time=0,deathProgress=e.deathProgress){
+  const action=actionFor(e,deathProgress),img=stripImage(action);
   if(!img)return false;
-  const frames=Math.max(1,Math.floor(img.naturalWidth/CELL)),frame=Math.floor(time*FPS)%frames;
+  const frames=Math.max(1,Math.floor(img.naturalWidth/CELL));
+  // One-shot strips follow the simulation timers, independent of spawn time.
+  const progress=action==='death'?deathProgress:
+   action==='hit'&&e.hit>0?1-e.hit/.1:
+   e.attackAnim>0&&(action==='attack_a'||action==='attack_b'||action==='special')?1-e.attackAnim/.22:null;
+  const frame=progress==null?Math.floor(time*FPS)%frames:
+   Math.min(frames-1,Math.floor(Math.max(0,progress)*frames));
   const sx=frame*CELL;
   const pivot=action==='telegraph'||action==='bodenwarnung'?EFFECT_PIVOT:PIVOT;
   ctx.drawImage(img,sx,0,CELL,CELL,e.x-pivot[0]*SCALE,e.y-pivot[1]*SCALE,CELL*SCALE,CELL*SCALE);
