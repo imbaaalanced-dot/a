@@ -16,12 +16,12 @@
   const canvas = document.getElementById('game');  const ctx = canvas.getContext('2d', {alpha:false});
   const mobileRender=matchMedia('(pointer:coarse)').matches;
   globalThis.DenkmalMobileRender=mobileRender;
-  const atlas = new Image();
+  let backupRequested=false;
   const monumentImage = new Image();
+  monumentImage.onerror=requestBackupAtlas;
   monumentImage.src = 'assets/monument-level1-style2.webp';
   const hellscape = new Image();
   const art = {};
-  atlas.src = 'assets/asset-atlas-style2.webp?v=style2a1';
   // All six maps render their own ground; do not decode the unused 1254px legacy terrain.
   const WORLD_W=3072,WORLD_H=3072;
   let zoom=.56,zoomMode='wide',graphicsMode='auto',volume=1;
@@ -49,7 +49,16 @@
     if(zoomMode==='wide')return portraitLayout()?.46:(mobileRender?.50:.52);
     return portraitLayout()?.54:(mobileRender?.58:.62);
   }
-  atlas.onload = () => {
+  // Keep the large source only until its five fallback cells are extracted.
+  function requestBackupAtlas(){
+    if(backupRequested)return;
+    backupRequested=true;
+    const atlas=new Image();
+    atlas.onload=()=>extractBackupArt(atlas);
+    atlas.onerror=()=>showToast('Zusatzgrafik nicht verfügbar · Ersatzdarstellung aktiv');
+    atlas.src = 'assets/asset-atlas-style2.webp?v=style2a1';
+  }
+  function extractBackupArt(atlas){
     const cut = (name,x,y,w,h,threshold=44) => {
       const c=document.createElement('canvas');c.width=w;c.height=h;
       const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(atlas,x,y,w,h,0,0,w,h);
@@ -59,7 +68,7 @@
     };
     cut('monument',22,76,390,425,44);
     cut('infantry',795,35,66,90);cut('archer',797,121,70,84);cut('brute',918,205,104,95);cut('boss',795,397,130,132);
-  };
+  }
   const $ = id => document.getElementById(id);
   const ui = { wave:$('wave'), playerHp:$('playerHp'), playerHpText:$('playerHpText'), monumentHp:$('monumentHp'), monumentHpText:$('monumentHpText'), essence:$('essence'), towerCount:$('towerCount'), towerMax:$('towerMax'), waveProgress:$('waveProgress'), enemyCount:$('enemyCount'), objectiveText:$('objectiveText'), storyText:$('storyText'), toast:$('toast'), start:$('startScreen'), perk:$('perkScreen'), perkGrid:$('perkGrid'), gameover:$('gameover'), gameoverStats:$('gameoverStats'),bossHud:$('bossHud'),bossHp:$('bossHp') };
   const uiCache=new WeakMap();
@@ -1253,7 +1262,16 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     else if(e.type==='sapper')ctx.filter='sepia(.6) saturate(1.6)';
     else if(e.slow>0)ctx.filter='hue-rotate(155deg) brightness(1.15)';
     const attack=Math.sin(Math.PI*clamp(1-(e.attackAnim||0)/.22,0,1));const newMob=['rootrunner','stoneguard','mistcaller','uprooted'].includes(e.type);const drawn=(game.level===7&&e.type==='boss'&&globalThis.DenkmalBossFX?.draw?.(ctx,e,time))||(game.level===8&&e.type==='boss'&&globalThis.DenkmalWittenHevenArt?.drawBoss?.(ctx,e,time))||globalThis.DenkmalEnemyAnimations?.draw(ctx,e,e.velX<-.5?-1:e.velX>.5?1:e.x<game.monument.x?1:-1,time,{level:game.level,target:Number.isFinite(e.targetX)?{x:e.targetX,y:e.targetY}:game.monument,low:lowFX(),reduced:reducedMotion,attack:deathProgress===null?attack:0,hitKick:deathProgress===null?e.hitKick:0,deathProgress,alphaApplied:deathProgress!==null})||globalThis.FlightEnemies?.draw(ctx,e,time,lowFX())||globalThis.Style2Enemies?.draw(ctx,e,e.x<game.monument.x?1:-1,time)||(newMob?globalThis.KirchendeArt?.draw(ctx,e.type,e.x,e.y,e.type==='uprooted'?135:e.type==='stoneguard'?82:65,{face:e.x<game.monument.x?1:-1}):globalThis.DenkmalArt?.draw(ctx,key,e.x,e.y,height,e.x<game.monument.x?1:-1));if(newMob&&!drawn){ctx.fillStyle=e.type==='stoneguard'?'#92907b':e.type==='mistcaller'?'#7a915c':'#79634a';ctx.beginPath();ctx.arc(e.x,e.y-e.r,e.r,0,7);ctx.fill();}
-    if(!drawn){const sprite=art[key];if(sprite)ctx.drawImage(sprite,e.x-height/2,e.y+12-height,height,height);}
+    if(!drawn&&!newMob){
+      const sprite=art[key];
+      if(sprite)ctx.drawImage(sprite,e.x-height/2,e.y+12-height,height,height);
+      else{
+        if(!globalThis.V2Expansion?.legacyPending?.(key))requestBackupAtlas();
+        // Keep the target visible even if both image sources are unavailable.
+        ctx.fillStyle='#522d30';ctx.strokeStyle='#edc398';ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(e.x,e.y-e.r,e.r,0,Math.PI*2);ctx.fill();ctx.stroke();
+      }
+    }
     ctx.restore();
     if(deathProgress!==null)return;
     if(e.shield>0){ctx.strokeStyle='#e8c574';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y-e.r,e.r+6,0,7);ctx.stroke();}if(e.type==='uprooted'&&e.charge>0){ctx.strokeStyle='#ef9a57';ctx.lineWidth=5;ctx.beginPath();ctx.arc(e.x,e.y,60,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-e.charge/2));ctx.stroke();}
@@ -1815,7 +1833,6 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   for(const [menu,hud] of [['menuSoundBtn','soundBtn'],['menuVolumeBtn','volumeBtn'],['menuGraphicsBtn','graphicsBtn'],['menuZoomBtn','zoomBtn'],['menuTelemetryBtn','telemetryBtn']])$(menu).onclick=()=>$(hud).onclick();
   $('tutorialNext').onclick=nextIntroTutorial;$('tutorialSkip').onclick=finishIntroTutorial;
   $('volumeBtn').onclick=cycleVolume;$('soundBtn').onclick=()=>{audioOn=!audioOn;fx.mute(!audioOn);mixer?.mute(!audioOn);if(!audioOn)saga.stopVoice();soundLabel();savePreference('sound',audioOn);if(audioOn)fx.sfx?.('uiToggle');};$('graphicsBtn').onclick=cycleGraphics;$('zoomBtn').onclick=cycleZoom;$('telemetryBtn').onclick=toggleTelemetry;$('fullscreenBtn').onclick=toggleFullscreen;$('menuFullscreenBtn').onclick=toggleFullscreen;soundLabel();volumeLabel();graphicsLabel();zoomLabel();telemetryLabel();updateFullscreenButtons();
-  atlas.onerror=()=>showToast('Zusatzgrafik nicht verfügbar · Ersatzdarstellung aktiv');
   $('pauseSoundBtn').onclick=$('soundBtn').onclick;
   document.querySelectorAll('input[data-audio-bus]').forEach(input=>{
     input.addEventListener('input',()=>{

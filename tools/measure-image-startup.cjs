@@ -68,6 +68,10 @@ const server = http.createServer((req, res) => {
           .filter(r => /\.(webp|png|jpe?g|gif|svg)(\?|$)/i.test(new URL(r.name).pathname))
           .map(r => ({path:new URL(r.name).pathname, encodedBytes:r.encodedBodySize, transferBytes:r.transferSize, durationMs:r.duration})));
         const images = imageAttempts;
+        for (const image of images) {
+          if (/\/(asset-atlas-style2|guardian-atlas-style2|church-ende-reference-20261114)\.webp$/.test(image.path))
+            errors.push('Unexpected menu download: ' + image.path);
+        }
         if (!backdrop.includes('menu-bg-portrait.webp')) errors.push('Portrait background missing: ' + backdrop);
         if (errors.length || failures.length || !images.length) throw Error(JSON.stringify({errors, failures, imageCount:images.length}));
         runs.push({optionalMissing, imageAttempts, menuReadyMs, imageRequests:images.length, encodedBytes:images.reduce((n,r)=>n+r.encodedBytes,0), transferBytes:images.reduce((n,r)=>n+r.transferBytes,0), images});
