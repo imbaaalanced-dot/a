@@ -69,7 +69,7 @@ assert.ok(Math.abs(dy - (700 - 152 * 176 / 160)) < 1e-9, 'dest anchored at the g
 
 // 4) Game wiring: level 7 boss prefers the module before the level 8 painter.
 const game = read('game.js');
-assert.ok(game.includes("game.level===7&&e.type==='boss'&&globalThis.DenkmalBossFX?.draw?.(ctx,e,time)"),
+assert.ok(game.includes("game.level===7&&e.type==='boss'&&globalThis.DenkmalBossFX?.draw?.(ctx,e,time,deathProgress)"),
   'game.js wires the boss FX module for the Westhofen level 7 boss');
 assert.ok(game.includes("globalThis.DenkmalWittenHevenArt?.drawBoss?.(ctx,e,time)"),
   'game.js keeps the established level 8 boss painter');
@@ -83,3 +83,19 @@ assert.ok(bossTag, 'index.html references boss-fx-v5.js with a cache key');
 assert.ok(/^[a-z0-9-]+$/.test(bossTag[1]), 'cache key format');
 assert.ok(html.indexOf('boss-fx-v5.js') < html.indexOf('game.js?v='), 'module loads before game.js');
 console.log('v0.94 boss FX: atlas contract, lazy fallback, pivot draw and game wiring verified.');
+
+for(const [state,progress,strip,frame] of [
+  [{phase:1,attackAnim:.22},null,'attack_a',0],
+  [{phase:2,attackAnim:.11},null,'attack_b',3],
+  [{phase:3,attackAnim:.01},null,'special',5],
+  [{hit:.05,hitKick:.3,attackAnim:.1},null,'hit',3],
+  [{hit:0,hitKick:.2},null,'move',0],
+  [{hit:.05},0,'death',0],
+  [{},.5,'death',3],
+  [{},1,'death',5]
+]){
+  api2.draw(ctx,{...enemy,...state},3,progress);
+  const [image,x]=calls.at(-1);
+  assert.ok(image.src.includes('hauptmann_'+strip+'_6f.webp'),strip);
+  assert.equal(x,frame*160,strip+' frame');
+}
