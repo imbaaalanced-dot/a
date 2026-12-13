@@ -71,6 +71,12 @@ check('Kirchende integrates the photo-based paved approach and memorial ground w
   for(const file of ['terrain-polish.js','forest-crowns.js','kirchende-art.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox);
   const terrain=sandbox.DenkmalTerrain,art=sandbox.KirchendeArt,forest=sandbox.DenkmalForest,roads=[],layers=[],shrubs=[];let sites=0;
   const road=terrain.drawRoad,site=art.drawSite,shrub=forest.drawShrub;
+  const drawArt=art.draw;
+  let monumentHeight;
+  art.draw=(ctx,key,x,y,height,...args)=>{
+    if(key==='monument')monumentHeight=height;
+    return drawArt(ctx,key,x,y,height,...args);
+  };
   terrain.drawRoad=(ctx,path,options)=>{roads.push(options?.surface);layers.push('road');return road(ctx,path,options);};
   art.drawSite=(...args)=>{sites++;layers.push('site');return site(...args);};
   forest.drawShrub=(ctx,x,y,r,index)=>{shrubs.push({x,y,r});return shrub(ctx,x,y,r,index);};
@@ -80,6 +86,11 @@ check('Kirchende integrates the photo-based paved approach and memorial ground w
     t.draw();
     assert.deepEqual(roads,['earth','earth','earth','slabs'],'only the Kirchweg approach is paved');
     assert.equal(sites,1,'the memorial floor renders once');
+    const {center,levels}=sandbox.DenkmalLevels;
+    const north=levels[3].slots.find(p=>p.y<center.y&&Math.abs(p.x-center.x)<30);
+    assert.ok(north&&monumentHeight,'northern pad and upright monument present');
+    const padBottom=(north.y-center.y)*sandbox.Style2Phase6.depth+24;
+    assert.ok(12-monumentHeight>padBottom,'the helmet must clear the northern pad');
     assert.deepEqual(layers,['road','road','road','road','site'],'the memorial floor is layered above all routes');
     for(const bush of shrubs)for(const pad of sandbox.DenkmalLevels.levels[3].slots){
       const c=sandbox.DenkmalLevels.center;
@@ -87,7 +98,7 @@ check('Kirchende integrates the photo-based paved approach and memorial ground w
     }
     const warmCanvases=serial;t.draw();assert.equal(serial,warmCanvases,'the warmed scenery allocates no canvas per frame');
     assert.equal(JSON.stringify({hero:t.game.hero,monument:t.game.monument,paths:sandbox.DenkmalLevels.levels[3].paths,slots:sandbox.DenkmalLevels.levels[3].slots}),before);
-  }finally{terrain.drawRoad=road;art.drawSite=site;forest.drawShrub=shrub;delete sandbox.DenkmalTerrain;delete sandbox.DenkmalForest;delete sandbox.KirchendeArt;}
+  }finally{art.draw=drawArt;terrain.drawRoad=road;art.drawSite=site;forest.drawShrub=shrub;delete sandbox.DenkmalTerrain;delete sandbox.DenkmalForest;delete sandbox.KirchendeArt;}
 });
 check('Kirchende waits for the monument image and ignores a cancelled level load',()=>{
   t.mainMenu();t.lootModel.unlockLevel3();let loaded=false,resume;

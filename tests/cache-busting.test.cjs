@@ -75,7 +75,7 @@ const expectedVersions = new Map([
   ['audio-catalog.js','audio-099'],
   ['rift-shot-art.js','tower-effects-20261211'],
   ['tower-art-v5.js','tower-effects-20261211'],
-  ['game.js', 'enemy-anchor-20261213'],
+  ['game.js', 'kirchende-height-20261213'],
   ['boss-fx-v5.js', 'enemy-anchor-20261213'],
   ['level-intro.js', 'levelintro2'],
   ['level-intro.css', 'levelintro1'],
@@ -95,11 +95,11 @@ const expectedVersions = new Map([
   ['style2-ui-polish.css', 'ui-gold2'],
   ['style2-phase6.js', 'save-restore-20261117'],
   ['kirchende-combat.js', 'v400a5combined1'],
-  ['kirchende-art.js', 'style2-approaches-20261123'],
+  ['kirchende-art.js', 'kirchende-sockel-20261213'],
   ['style2-environment-palette.js','v5-style2a1'],
   ['terrain-polish.js','canonical-tower-art-20261202'],
   ['forest-crowns.js', 'style2-forest6b'],
-  ['church-art.js','defer-scene-20261212'],
+  ['church-art.js','lion1879-20261213'],
   ['style2-level4-reference.js', 'ref4a2'],
 ]);
 
