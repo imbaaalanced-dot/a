@@ -1,5 +1,9 @@
 # Denkmal TD2 – Release-Status
 
+## Android-Abnahme vom 13.12.2026
+
+Der Projektinhaber bestätigt die bestandene Abnahme auf einem physischen Android-Gerät für [Einleitung und Labyrinth](docs/qa/v097-wege/README.md) im veröffentlichten Build `fd93b65` aus [PR #614](https://github.com/imbaaalanced-dot/a/pull/614).
+
 ## Gegnergrafik vom 13.12.2026
 
 Der Projektinhaber bestätigt die Tests von `f7f0a6b` aus [PR #611](https://github.com/imbaaalanced-dot/a/pull/611). Die anschließende [Absicherung des Laufatlas](docs/qa/v096-walk/README.md) wurde separat in Chromium geprüft.
