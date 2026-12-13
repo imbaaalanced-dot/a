@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Auf dem Kirchhof bleiben drei versetzte Bauplatzmarker neben Kirchturm, Dach und Löwe sichtbar, auch wenn die Ersatzgrafik einspringt.
 - Hauptmenü, Inventar und Heldenansicht aus dem Menü zeichnen keine verdeckte Spielkarte mehr. Kartentexturen laden beim Betreten des Levels. Im laufenden Spiel bleibt die Karte hinter den Dialogen sichtbar.
 - Der 483 KB große Ersatzatlas lädt erst bei einem Grafikfehler oder einer fehlenden Gegnerdarstellung. Während des Ladens und bei einem weiteren Ausfall bleiben Denkmal und Gegner erkennbar.
 - Die Ender Dorfkirche lädt beim Start von Level 4. Ihre Ersatzzeichnung lässt im Hochformat Platz für die Statusleiste. Das Spiel lädt den großen Ersatzatlas für Tore und Figuren nur bei Bedarf.

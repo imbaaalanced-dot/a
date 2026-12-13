@@ -19,6 +19,8 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 ## Patchfolge
 
+Stand 13.12.2026 · Die Geräteprüfung für `9d6cff7` ist bestätigt. Die [Referenzprüfung der sechs Orte](docs/qa/v096-kirchhof-20261213.md) hat mit dem Dateiabgleich und dem Bildvergleich für Level 4 begonnen.
+
 | Version | Umfang und Abnahme |
 | --- | --- |
 | v0.96 | Grafik-Auslieferung stabilisieren und die Referenzprüfung der sechs realen Orte beginnen. Den neuesten Pages-Stand mit dem vorgesehenen Build vergleichen. Die bereits integrierte [Chromium-Bildmessung](https://github.com/imbaaalanced-dot/a/pull/593) als Ausgangspunkt nutzen. |

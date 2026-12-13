@@ -44,7 +44,7 @@ const expectedVersions = new Map([
   ['preloader.js', 'preloader-menu-20261211'],
   ['persisted-state.js', 'save1'],
   ['campaign-20-wave-plan.js', 'heven-campaign-20261129'],
-  ['levels.js', 'heven-verteidigungsring-20261211'],
+  ['levels.js', 'church-plots-20261213'],
   ['visuals.js', 'defer-scene-20261212'],
   ['equipment-catalog.js', 'witten-heven-20261127'],
   ['loot.js', 'setboni-20261126'],

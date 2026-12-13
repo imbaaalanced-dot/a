@@ -32,7 +32,7 @@ assert.match(level.name,/LÖWE/);
 assert.equal(level.firstWave,13);assert.equal(level.lastWave,16);
 assert.equal(level.startEssence,245);assert.equal(level.maxTowers,10);
 assert.equal(level.gates.length,4);assert.equal(level.paths.length,4);
-assert.ok(level.slots.length>=10,'churchyard needs at least ten accessible build plots');
+assert.equal(level.slots.length,14,'retain all churchyard build plots');
 const f=level.churchFootprint;
 assert.ok(f&&f.top<0&&f.bottom<0&&f.left<0,'church footprint must be west/north of lion');
 assert.equal(f.left,-415);assert.equal(f.bottom,-290);
@@ -58,6 +58,17 @@ for(const pad of level.slots){
     assert.ok(campaign.pathDistance(pad,route)>=84,'tower pads never overlap cobbles');
   assert.ok(Math.hypot(pad.x-c.x,pad.y-c.y)>=165,'protect the lion plinth');
   assert.ok(rectClearance(pad)>=40,'church and 40px wall buffer may not host a tower');
+}
+const {t}=require('./helpers/game.cjs')({developerMode:true});
+t.startGame(4);
+assert.equal(t.game.level,4);
+for(const pad of level.slots){
+  t.game.essence=level.startEssence;
+  t.game.selectedTower='bow';
+  t.buildTowerAt(pad);
+  assert.equal(t.game.towers.length,1,'each marker must support a tower');
+  t.sellTower(t.game.towers[0]);
+  assert.equal(t.game.towers.length,0);
 }
 assert.deepEqual(Array.from(campaign.getWaveGates(4,13)),[0,1]);
 assert.deepEqual(Array.from(campaign.getWaveGates(4,14)),[0,1,2]);
