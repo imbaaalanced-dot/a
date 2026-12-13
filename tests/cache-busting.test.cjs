@@ -61,7 +61,7 @@ const expectedVersions = new Map([
   ['enemy-animations.js', 'walk-backup-20261213'],
   ['style2-markers.js', 'markers2'],
   ['ground-v3.js','lesbarkeit-20261125'],
-  ['style2-maps.js','intro-maze-20261213'],
+  ['style2-maps.js','intro-maze-20261213-v097'],
   ['flight-enemies.js', 'lesbarkeit-20261125'],
   ['goethestrasse.js', 'goethe2'],
   ['goethestrasse-art.js','lesbarkeit-20261125'],

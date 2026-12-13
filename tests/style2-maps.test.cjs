@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const root=path.join(__dirname,'../dist');
 let allocated=0,draws=0,patterns=0,radials=0,shapes=0,treeCalls=0;
 const crowns=[],layers=[],pillars=[],joints=[];
-let start;
+let start, courtSlabs=0, ruinSlabs=0, masonryFaces=0;
 function checkRoutes(layout){
   assert.ok(layers.includes(14)&&layers.includes(5));
   assert.equal(layers.filter(w=>w===78).length,layout.paths.length);
@@ -25,7 +25,7 @@ const ctx=new Proxy({
   createPattern(){patterns++;return {tile:true};},
   createRadialGradient(){radials++;return {addColorStop(){}};},
   createLinearGradient(){return {addColorStop(){}};},
-  fill(){shapes++;},
+  fill(){shapes++;if(['#64685c','#575e57','#6d6c5e','#5e645b'].includes(this.fillStyle))courtSlabs++;if(['#555d4e','#626659','#4e594d','#6d6b58'].includes(this.fillStyle))ruinSlabs++;if(this.fillStyle==='#3c4741')masonryFaces++;},
   fillRect(x,y,w,h){if(w===30&&h===32)pillars.push({x:x+15,y:y+9});},
   moveTo(x,y){start={x,y};},
   lineTo(x,y){
@@ -50,6 +50,10 @@ assert.equal(allocated,0,'terrain art remains lazy until a map is started');
 assert.equal(maps.draw(ctx,1,{x:920,y:960},1800,1550,layoutLevel(1)),true);
 checkRoutes(layoutLevel(1));
 assert.equal(maps.stats().activeLevel,1);
+assert.ok(courtSlabs>=400,'intro uses a continuous paved forecourt');
+assert.equal(ruinSlabs,0,'intro does not paint maze foundations');
+assert.ok(masonryFaces>0,'intro includes masonry bastions');
+const introMasonry=masonryFaces;
 assert.equal(maps.stats().canvas.width,1536,'half resolution static terrain bounds mobile memory');
 assert.equal(maps.stats().canvas.height,1536);
 assert.ok(radials>5,'map includes several baked static lights');
@@ -68,6 +72,8 @@ assert.equal(maps.draw(ctx,2,{x:900,y:900},1800,1550,layoutLevel(2)),true);
 assert.equal(maps.stats().builds,built+1,'one lazy scene build on changing level');
 checkRoutes(layoutLevel(2));
 assert.equal(maps.stats().activeLevel,2);
+assert.ok(ruinSlabs>0,'maze includes irregular ruin foundations');
+assert.ok(masonryFaces>introMasonry,'maze includes separate ruined masonry');
 const warmTwo=allocated;
 for(let i=0;i<10;i++)maps.draw(ctx,2,{x:930,y:940},900,900,layoutLevel(2));
 assert.equal(allocated,warmTwo,'maze drawing never allocates a canvas per frame');
@@ -77,7 +83,7 @@ assert.equal(maps.draw(ctx,1,{x:900,y:900},1100,1100,layoutLevel(1)),true);
 assert.equal(maps.stats().builds,built+2,'switching back recreates one scene, not a second retained large atlas');
 assert.ok(draws>=28,'cached scenes are drawn as single source rectangles');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-assert.match(html,/style2-maps\.js\?v=intro-maze-20261213/);
+assert.match(html,/style2-maps\.js\?v=intro-maze-20261213-v097/);
 assert.ok(html.indexOf('style2-maps.js')<html.indexOf('game.js?v='),'map renderer loads before game');
 const gameplay=fs.readFileSync(path.join(root,'game.js'),'utf8');
 assert.match(gameplay,/Style2Maps\?\.draw/);

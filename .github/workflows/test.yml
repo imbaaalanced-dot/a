@@ -26,6 +26,7 @@ jobs:
         run: |
           node --test tests/campaign-navigation.test.cjs tests/level-gallery.test.cjs
           node tests/heven-courtyard.test.cjs
+          node tests/style2-maps.test.cjs
           node tests/cache-busting.test.cjs
           node tests/version-menu.test.cjs
       - name: Heven balance baseline
