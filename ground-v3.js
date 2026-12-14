@@ -17,11 +17,12 @@ const names=Object.freeze([
 const byLevel=Object.freeze({
  1:{base:'forest_moss_roots',road:'churchyard_cobble'},
  2:{base:'forest_moss_roots',road:'dark_slab_lichen'},
- 3:{base:'forest_moss_roots',road:'dark_slab_lichen',earth:'forest_moss_roots'},
+ 3:{base:'forest_moss_roots',road:'dark_slab_lichen',earth:'forest_moss_roots',street:'urban_asphalt'},
  4:{base:'meadow_patchy',road:'churchyard_cobble'},
  5:{base:'syburg_bedrock',road:'syburg_sandstone',forecourt:'syburg_sandstone'},
- 6:{base:'meadow_patchy',road:'goethe_brick',street:'urban_asphalt',sidewalk:'goethe_brick'},
- 7:{base:'meadow_patchy',road:'memorial_gravel',street:'urban_asphalt',sidewalk:'churchyard_cobble',forecourt:'memorial_gravel'}
+ 6:{base:'meadow_patchy',road:'goethe_brick',street:'urban_asphalt',sidewalk:'goethe_brick',forecourt:'syburg_sandstone'},
+ 7:{base:'meadow_patchy',road:'memorial_gravel',street:'urban_asphalt',sidewalk:'churchyard_cobble',forecourt:'memorial_gravel'},
+ 8:{base:'meadow_patchy',road:'memorial_gravel'}
 });
 const images=new Map();let task=null,revision=0;let patterns=new WeakMap();
 function load(){
@@ -34,7 +35,7 @@ function load(){
    else resolve(false);
   };
   img.onerror=()=>resolve(false);
-  img.src=base+name+'.webp?v=ground-v3-20261113';
+  img.src=base+name+'.webp?v='+(name==='meadow_patchy'?'rasen-20261214':'ground-v3-20261113');
  }))).then(results=>{
   const loaded=results.some(Boolean);
   // Publish a single cache revision after the batch settles, including partial success.
@@ -57,8 +58,10 @@ function pattern(ctx,name){
  let cache=patterns.get(ctx);if(!cache){cache=new Map();patterns.set(ctx,cache);}
  if(!cache.has(name)){
   const tile=ctx.createPattern(images.get(name),'repeat');
-  // 512 source pixels retain the existing 256-world-unit material scale.
-  if(name==='churchyard_pavement_v4'&&tile)tile.setTransform({a:.5,b:0,c:0,d:.5,e:0,f:0});
+  // A road should read as fine aggregate next to much larger paving stones.
+  if(['churchyard_pavement_v4','memorial_gravel','urban_asphalt'].includes(name)){
+   tile?.setTransform?.({a:.5,b:0,c:0,d:.5,e:0,f:0});
+  }
   cache.set(name,tile);
  }
  return cache.get(name);
@@ -82,6 +85,36 @@ function drawBase(ctx,level){
  const img=imageFor(level,'base');
  if(!img)return false;
  ctx.save();stampTiles(ctx,img,256,3072,level);ctx.restore();
+ return true;
+}
+// Blend the lawn with leaf litter and broken shade once in the level's ground cache.
+// Keep the lighting independent of the RNG used to place scenery.
+function meadow(q,level){
+ const grass=imageFor(level);
+ if(!grass)return false;
+ q.save();
+ stampTiles(q,grass,384,3072,level,level===6?'saturate(.62) brightness(.93)':'saturate(.51) brightness(.81)');
+ const litter=pattern(q,'forest_moss_roots');
+ if(litter){
+  q.globalAlpha=level===6 ? .10 : level===7 ? .22 : .30;
+  q.fillStyle=litter;q.fillRect(0,0,3072,3072);
+  q.globalAlpha=1;
+ }
+ for(let i=0;i<95;i++){
+  const x=hash2(i,1,level)*3072,y=hash2(i,2,level)*3072;
+  const r=115+hash2(i,3,level)*340;
+  const light=q.createRadialGradient(x,y,0,x,y,r);
+  light.addColorStop(0,i%3?'#0c252549':'#e5c8623d');
+  light.addColorStop(1,i%3?'#0c252500':'#e5c86200');
+  q.fillStyle=light;q.fillRect(x-r,y-r,2*r,2*r);
+ }
+ // A grassy crest sits in an opening between banks of trees at Heven.
+ if(level===8){
+  const edge=q.createRadialGradient(1536,1536,300,1536,1536,1150);
+  edge.addColorStop(0,'#142d2200');edge.addColorStop(1,'#10272195');
+  q.fillStyle=edge;q.fillRect(0,0,3072,3072);
+ }
+ q.restore();
  return true;
 }
 // Paved approach plates where a gameplay lane meets a street polyline.
@@ -111,7 +144,7 @@ function approachPlates(q,lanes,route,reach=80){
  return drawn;
 }
 function clearCache(){patterns=new WeakMap();}
-globalThis.TD2GroundV3=Object.freeze({enabled:active,names,byLevel,material,imageFor,pattern,patternFor,drawBase,stampTiles,hash2,approachPlates,load,clearCache,
+globalThis.TD2GroundV3=Object.freeze({enabled:active,names,byLevel,material,imageFor,pattern,patternFor,drawBase,stampTiles,meadow,hash2,approachPlates,load,clearCache,
  get revision(){return revision;},
  get loadedCount(){return images.size;}});
 })();
