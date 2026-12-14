@@ -513,6 +513,9 @@
     }finally{ctx.restore();}
   }
   globalThis.DenkmalHohensyburgArt={drawGround,drawMonument,drawAirLane,
+    pendingMemorial(){
+      return candidate248Preview&&!candidate248Image()&&!candidate248Failed;
+    },
     legacyMonument,textFreePreview,candidate248Preview,candidate248V2,
     get candidate248Ready(){return !!candidate248Sprite?.complete&&candidate248Sprite.naturalWidth===512&&candidate248Sprite.naturalHeight===608;},
     get candidate248Failed(){return candidate248Failed;},
