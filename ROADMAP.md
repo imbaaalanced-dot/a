@@ -20,6 +20,7 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 ## Patchfolge
 
 **v0.98 abgeschlossen · v0.99 in Arbeit.** [Kampagnenprüfung, Bildvergleich und Rückfallstand](docs/qa/v099/README.md) vom 14.12.2026. Die Böden auf `726d4cf` sind laut [PR #620](https://github.com/imbaaalanced-dot/a/pull/620) abgenommen.
+**v0.99 bleibt gesperrt.** Die [Android-Einbrüche in Kirchende und Westhofen](docs/qa/v099/README.md) müssen nach der AUTO-Korrektur auf dem Gerät nachgeprüft werden.
 
 Stand 14.12.2026 · Die Geräteprüfungen für `9d6cff7` und `81fd1bc` sind bestätigt. Der [Dateiabgleich und die Bauplatzprüfung für Level 4](docs/qa/v096-kirchhof-20261213.md) wurden durch einen [Fotovergleich aller sechs Orte](docs/qa/v096-orte/README.md) auf `7f76199` ergänzt. Nach der positiven Rückmeldung zu den Denkmälern folgt der [Vergleich der Böden und Umgebungen für Level 3–8](docs/qa/v098-boeden/README.md). Die Gerätebestätigung für `81fd1bc` bezieht sich auf den Stand vor diesem Folgepatch.
 
