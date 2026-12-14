@@ -121,7 +121,7 @@
     const angles=['links','rechts'];
     function showAngle(side){
       picture.alt='Kaiser-Wilhelm-Denkmal von '+side;
-      picture.src='assets/hohensyburg/kaiser-wilhelm-'+side+'.webp';
+      picture.src='assets/hohensyburg/kaiser-wilhelm-'+side+'.webp'+(side==='links'?'?v=syburg-reiter-20261214':'');
       for(const button of angleSwitch.children){
         button.setAttribute('aria-pressed',String(button.dataset.side===side));
       }

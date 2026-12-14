@@ -131,15 +131,21 @@ const beforeV2=creations;
 box.DenkmalHohensyburgArt.drawMonument(paint,center);
 assert.equal(creations,beforeV2,'ready default V2 avoids a new Canvas');
 assert.equal(unwantedImages,1,'V2 decode is singleton');
-assert.match(loadedUrl,/kaiser-wilhelm-links\.webp\?v=syburg-angles1/);
+assert.match(loadedUrl,/kaiser-wilhelm-links\.webp\?v=syburg-reiter-20261214/);
 const v2Draw=drawArgs.at(-1);
-assert.equal(v2Draw[2],center.y-500,'V2 foot anchor is unchanged');
+assert.equal(v2Draw[2]+v2Draw[4],center.y+40,'V2 foot anchor is unchanged');
+assert.ok(Math.abs(v2Draw[3]/v2Draw[4]-512/608)<1e-8,'V2 keeps its proportions');
+for(const pad of level.slots){
+ const y=center.y+(pad.y-center.y)*0.82;
+ assert.ok(Math.abs(pad.x-center.x)>v2Draw[3]/2+30 || y+24<v2Draw[2] || y-24>v2Draw[2]+v2Draw[4],
+  'upright monument leaves projected build pads visible');
+}
 assert.ok(Math.abs(v2Draw[1]+v2Draw[3]/2-center.x)<.01,'V2 objective center unchanged');
 const html=fs.readFileSync('dist/index.html','utf8'),game=fs.readFileSync('dist/game.js','utf8');
 for(const id of ['level5Btn','endless5Btn'])assert.ok(html.includes('id="'+id+'"'));
 assert.ok(html.includes('hohensyburg.js?v=syburg-balance2'));
-assert.ok(html.includes('levels.js?v=syburg-bauplaetze1'));
-assert.ok(html.includes('hohensyburg-art.js?v=syburg-umgebung1'));
+assert.ok(html.includes('levels.js?v=church-plots-20261213'));
+assert.ok(html.includes('hohensyburg-art.js?v=syburg-reiter-20261214'));
 assert.match(game,/campaign.completeLevel5\(\)/);
 assert.ok(game.includes('game.level===5&&game.wave===20'));
 assert.ok(game.includes('DenkmalHohensyburgArt?.drawGround'));

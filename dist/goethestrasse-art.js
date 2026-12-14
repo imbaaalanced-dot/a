@@ -67,7 +67,7 @@ function drawGround(ctx,layout){requestSharedEnvironment();
  if(!ground||materialRevision!==revision){ground=createGround(layout);materialRevision=revision;}
  ctx.drawImage(ground,0,0,3072,3072);}
 function image(){
- const url='assets/elemental/goethestrasse-memorial-style2.webp?v=style2a1';
+ const url='assets/elemental/goethestrasse-memorial-style2.webp?v=goethe-figur-20261214';
  // The level group already owns this image. Reuse its decoded bitmap instead
  // of allocating a second Image and potentially decoding the WebP twice.
  if(globalThis.DenkmalAssets?.ready)return globalThis.DenkmalAssets.ready(url);

@@ -32,9 +32,11 @@
   const textFreePreview=legacyMonument||/(?:^|[?&])td2SyburgCleanPreview=1(?:&|$)/.test(syburgSearch);
   const candidate248V1=!textFreePreview&&/(?:^|[?&])td2SyburgArt248=1(?:&|$)/.test(syburgSearch);
   const candidate248V2=!textFreePreview&&!candidate248V1;
+  // Keep the northern build pad visible, including while the default WebP loads.
+  const monumentScale=candidate248V2 ? 0.6 : 1;
   const candidate248Preview=candidate248V1||candidate248V2;
   const candidate248Url=candidate248V2
-    ?'assets/hohensyburg/kaiser-wilhelm-links.webp?v=syburg-angles1'
+    ?'assets/hohensyburg/kaiser-wilhelm-links.webp?v=syburg-reiter-20261214'
     :'assets/hohensyburg/kaiser-wilhelm-style2-qa-v1-2x.webp?v=syburg-248a1';
   let candidate248Sprite=null,candidate248Failed=false;
   function candidate248Image(){
@@ -245,7 +247,7 @@
       q.fillRect(left+w+3,c.y+stair.top-7,14,stair.bottom-stair.top+26);
     }
     // Keep the memorial anchor and visual contact on the upper deck.
-    q.fillStyle='#2c332e99';q.beginPath();q.ellipse(c.x,c.y+38,208,79,0,0,Math.PI*2);q.fill();
+    q.fillStyle='#2c332e99';q.beginPath();q.ellipse(c.x,c.y+38,208*monumentScale,79*monumentScale,0,0,Math.PI*2);q.fill();
     const atlas=globalThis.KirchendeArt?.image?.('environment');
     if(atlas?.naturalWidth){
       const sw=atlas.naturalWidth/3,sh=atlas.naturalHeight/2;
@@ -472,15 +474,15 @@
     return canvas;
   }
   function drawMonument(ctx,m){
-    const sprite=candidate248Image();
+    const sprite=candidate248Image(),height=540*monumentScale;
     if(sprite){
-      const height=540,width=height*sprite.naturalWidth/sprite.naturalHeight;
+      const width=height*sprite.naturalWidth/sprite.naturalHeight;
       ctx.drawImage(sprite,m.x-width/2,m.y-height+40,width,height);
       return;
     }
     // Existing sculpted Canvas fallback is cached and has no embedded logo.
     if(!memorial)memorial=createMemorial();
-    ctx.drawImage(memorial,m.x-240,m.y-500,480,540);
+    ctx.drawImage(memorial,m.x-240*monumentScale,m.y-height+40,480*monumentScale,height);
   }
   function drawAirLane(ctx,level,active){
     if(!active)return;

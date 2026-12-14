@@ -19,7 +19,7 @@ function sample(search){
   Image:class ImageMock{
    constructor(){this.complete=true;this.naturalWidth=361;this.naturalHeight=550;images.push(this);}
    set src(url){this.loadedFrom=url;
-    if(url.includes('qa-v2-2x.webp')){this.naturalWidth=512;this.naturalHeight=608;}
+    if(url.includes('kaiser-wilhelm-links.webp')){this.naturalWidth=512;this.naturalHeight=608;}
    }
   }
  };
@@ -36,7 +36,7 @@ assert.equal(normal.art.candidate248V2,true,'V2 is default');
 assert.equal(normal.images.length,1,'default loads one V2 WebP');
 assert.equal(normal.canvases,0,'ready V2 does not allocate fallback');
 assert.equal(normal.calls.length,2);
-assert.match(normal.calls[0][0].loadedFrom,/qa-v2-2x\.webp/);
+assert.match(normal.calls[0][0].loadedFrom,/kaiser-wilhelm-links\.webp/);
 const legacy=sample('?td2SyburgLegacy=1');
 assert.equal(legacy.art.legacyMonument,true);
 assert.equal(legacy.art.textFreePreview,true);
