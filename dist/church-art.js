@@ -564,5 +564,10 @@
     }
     ctx.restore();
   }
-  globalThis.DenkmalChurch={requestChurch,drawGround,drawBackdrop,drawRoad,drawSite,drawCanopies,drawLion,churchFrame,churchSpriteFrame,graveAtlasFrame,trees,graves,get churchSpriteReady(){return churchSpriteReady;},get graveAtlasReady(){return graveAtlasReady;},get graveAtlasFailed(){return graveAtlasFailed;},get lionSpriteReady(){return !!lionSprite;},get lionSpriteFailed(){return lionSpriteFailed;},get churchSpriteFailed(){return churchSpriteFailed;}};
+  function pendingMemorial(){
+    requestChurch();
+    requestPhotoLion();
+    return (!churchSpriteReady&&!churchSpriteFailed)||(!lionSprite&&!lionSpriteFailed);
+  }
+  globalThis.DenkmalChurch={pendingMemorial,requestChurch,drawGround,drawBackdrop,drawRoad,drawSite,drawCanopies,drawLion,churchFrame,churchSpriteFrame,graveAtlasFrame,trees,graves,get churchSpriteReady(){return churchSpriteReady;},get graveAtlasReady(){return graveAtlasReady;},get graveAtlasFailed(){return graveAtlasFailed;},get lionSpriteReady(){return !!lionSprite;},get lionSpriteFailed(){return lionSpriteFailed;},get churchSpriteFailed(){return churchSpriteFailed;}};
 })();
