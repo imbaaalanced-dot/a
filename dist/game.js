@@ -83,6 +83,9 @@
   const frameSamples=new Float32Array(120),frameSorted=new Float32Array(120);
   let frameCount=0,frameCursor=0,framePrevious=0;
   let simulationTimeTotal=0,drawTimeTotal=0,simulationSamples=0,drawSamples=0;
+  // Only the scheduled frame owns these timestamps. Other draws (resize,
+  // menus) never contribute to the overlay's per-frame averages.
+  let drawStart=null,mapEnd=0,objectsEnd=0,mapTotal=0,objectsTotal=0;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   // A tester-only preview must not unlock or complete campaign chapters in shared localStorage.
   const viewDepth=globalThis.Style2Phase6?.depth||1;
@@ -1392,7 +1395,11 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     for(const tower of game.towers){canopyActors.push(tower);canopyShielded.push(tower);}
     for(const enemy of game.enemies)canopyActors.push(enemy);
   }
-  function draw(){if(!game)return;ctx.save();if(shake>0&&!reducedMotion){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.82;if(shake<.3)shake=0}ctx.scale(zoom,zoom*viewDepth);fx.setViewZoom?.(zoom);ctx.translate(-camera.x,-camera.y);drawGround();const polishedLayout=polishedLayoutFor(game.level);const polishedGround=globalThis.DenkmalMapPolish?.drawGround(ctx,game.level,polishedLayout,camera,W/zoom,H/(zoom*viewDepth),{low:lowFX(),reduced:reducedMotion});if(!polishedGround)globalThis.Style2Phase6?.draw(ctx,game.level,polishedLayout,camera,W/zoom,H/(zoom*viewDepth));drawLevel();if(polishedGround)globalThis.DenkmalMapPolish.drawDetails(ctx,game.level,polishedLayout,camera,W/zoom,H/(zoom*viewDepth),{low:lowFX(),reduced:reducedMotion});globalThis.V2Expansion?.environment(ctx,game.level,polishedLayout,lowFX());drawPortal();globalThis.Style2Ambience?.drawGround(ctx,game.level,polishedLayout,time,{low:lowFX()});drawGateSurges();for(const l of game.loot){if(!visible(l,35))continue;if(globalThis.Style2Ambience?.drawLoot(ctx,l,time,lowFX()))continue;ctx.save();const item=l.kind==='item';ctx.shadowBlur=blurFor(item?20:13);ctx.shadowColor=item?'#efb85b':'#69d4c5';diamond(l.x,l.y,item?7:5,item?10:8,item?'#f0bd62':'#79d1c5');if(item){ctx.strokeStyle='#fff0b0';ctx.beginPath();ctx.arc(l.x,l.y,12+Math.sin(time*5)*2,0,7);ctx.stroke()}ctx.restore()}wrapUsed=0;drawObjs.length=0;selectedTowerFrame=typeof nearbyTower==='function'?nearbyTower():null;if(visible(game.monument,180))drawObjs.push(wrapObj(game.monument,'m'));for(const o of game.towers)if(visible(o,o.range))drawObjs.push(wrapObj(o,'t'));for(const o of game.enemies)if(visible(o,180))drawObjs.push(wrapObj(o,'e'));for(const o of game.militia||[])if(visible(o,120))drawObjs.push(wrapObj(o,'u'));for(const o of game.deathFx)if(visible(o,180))drawObjs.push(wrapObj(o,'d'));if(visible(game.hero,180))drawObjs.push(wrapObj(game.hero,'h'));drawObjs.sort((a,b)=>a.o.y-b.o.y);for(let ai=0;ai<drawObjs.length;ai++){const a=drawObjs[ai];if(globalThis.Style2Phase6){uprightCurrent=a;globalThis.Style2Phase6.upright(ctx,a.o,uprightPaint);}else paintObj(a);}if(game.level===3||game.level===4)collectCanopyActors();if(game.level===3)globalThis.KirchendeArt?.drawScenery(ctx,campaign.center,canopyActors,{crowns:true,low:lowFX(),shielded:canopyShielded,view:sceneryView});if(game.level===4)globalThis.DenkmalChurch?.drawCanopies(ctx,campaign.center,canopyActors,canopyShielded);globalThis.Style2Ambience?.drawAir(ctx,game.level,camera,W/zoom,H/(zoom*viewDepth),time,{low:lowFX()});for(const shot of game.bullets){const b=globalThis.TD2TowerArt?.projectileView?.(shot)||shot;if(!visible(b,50))continue;if(globalThis.UserStyle2Towers?.drawProjectile?.(ctx,b,time,lowFX()))continue;if(b.boomerang)drawBoomerangProjectile(b);else fx.draw(ctx,b,lowFX(),game.hero.character);}for(const p of game.particles){if(!visible(p,30))continue;if(fx.drawParticle?.(ctx,p))continue;ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;if(p.smoke){ctx.globalAlpha*=.35;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(2-p.life/p.max),0,7);ctx.fill()}else ctx.fillRect(p.x,p.y,p.r,p.r)}fx.drawDamage?.(ctx,game);ctx.globalAlpha=1;
+  function draw(){if(!game)return;ctx.save();if(shake>0&&!reducedMotion){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.82;if(shake<.3)shake=0}ctx.scale(zoom,zoom*viewDepth);fx.setViewZoom?.(zoom);ctx.translate(-camera.x,-camera.y);drawGround();const polishedLayout=polishedLayoutFor(game.level);const polishedGround=globalThis.DenkmalMapPolish?.drawGround(ctx,game.level,polishedLayout,camera,W/zoom,H/(zoom*viewDepth),{low:lowFX(),reduced:reducedMotion});if(!polishedGround)globalThis.Style2Phase6?.draw(ctx,game.level,polishedLayout,camera,W/zoom,H/(zoom*viewDepth));drawLevel();if(polishedGround)globalThis.DenkmalMapPolish.drawDetails(ctx,game.level,polishedLayout,camera,W/zoom,H/(zoom*viewDepth),{low:lowFX(),reduced:reducedMotion});globalThis.V2Expansion?.environment(ctx,game.level,polishedLayout,lowFX());drawPortal();globalThis.Style2Ambience?.drawGround(ctx,game.level,polishedLayout,time,{low:lowFX()});drawGateSurges();for(const l of game.loot){if(!visible(l,35))continue;if(globalThis.Style2Ambience?.drawLoot(ctx,l,time,lowFX()))continue;ctx.save();const item=l.kind==='item';ctx.shadowBlur=blurFor(item?20:13);ctx.shadowColor=item?'#efb85b':'#69d4c5';diamond(l.x,l.y,item?7:5,item?10:8,item?'#f0bd62':'#79d1c5');if(item){ctx.strokeStyle='#fff0b0';ctx.beginPath();ctx.arc(l.x,l.y,12+Math.sin(time*5)*2,0,7);ctx.stroke()}ctx.restore()}
+    if(drawStart!==null)mapEnd=performance.now();
+    wrapUsed=0;drawObjs.length=0;selectedTowerFrame=typeof nearbyTower==='function'?nearbyTower():null;if(visible(game.monument,180))drawObjs.push(wrapObj(game.monument,'m'));for(const o of game.towers)if(visible(o,o.range))drawObjs.push(wrapObj(o,'t'));for(const o of game.enemies)if(visible(o,180))drawObjs.push(wrapObj(o,'e'));for(const o of game.militia||[])if(visible(o,120))drawObjs.push(wrapObj(o,'u'));for(const o of game.deathFx)if(visible(o,180))drawObjs.push(wrapObj(o,'d'));if(visible(game.hero,180))drawObjs.push(wrapObj(game.hero,'h'));drawObjs.sort((a,b)=>a.o.y-b.o.y);for(let ai=0;ai<drawObjs.length;ai++){const a=drawObjs[ai];if(globalThis.Style2Phase6){uprightCurrent=a;globalThis.Style2Phase6.upright(ctx,a.o,uprightPaint);}else paintObj(a);}
+    if(drawStart!==null)objectsEnd=performance.now();
+    if(game.level===3||game.level===4)collectCanopyActors();if(game.level===3)globalThis.KirchendeArt?.drawScenery(ctx,campaign.center,canopyActors,{crowns:true,low:lowFX(),shielded:canopyShielded,view:sceneryView});if(game.level===4)globalThis.DenkmalChurch?.drawCanopies(ctx,campaign.center,canopyActors,canopyShielded);globalThis.Style2Ambience?.drawAir(ctx,game.level,camera,W/zoom,H/(zoom*viewDepth),time,{low:lowFX()});for(const shot of game.bullets){const b=globalThis.TD2TowerArt?.projectileView?.(shot)||shot;if(!visible(b,50))continue;if(globalThis.UserStyle2Towers?.drawProjectile?.(ctx,b,time,lowFX()))continue;if(b.boomerang)drawBoomerangProjectile(b);else fx.draw(ctx,b,lowFX(),game.hero.character);}for(const p of game.particles){if(!visible(p,30))continue;if(fx.drawParticle?.(ctx,p))continue;ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;if(p.smoke){ctx.globalAlpha*=.35;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(2-p.life/p.max),0,7);ctx.fill()}else ctx.fillRect(p.x,p.y,p.r,p.r)}fx.drawDamage?.(ctx,game);ctx.globalAlpha=1;
     drawPlacementPreview(placementPreview());ctx.restore();drawVignette();drawThreatIndicators()}
   let lastIdleDraw=0,lastGameplayDraw=0;
   // Mobile AUTO and SPARMODUS both target 60 fps; LOW still reduces canvas resolution and visual effects.
@@ -1404,12 +1411,20 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     frameCount=0;frameCursor=0;framePrevious=0;
     telemetryFrames=0;telemetryLast=0;
     simulationTimeTotal=0;drawTimeTotal=0;simulationSamples=0;drawSamples=0;
+    mapTotal=objectsTotal=0;drawStart=null;
   }
   function recordCpuFrame(simulationMs,renderMs,didDraw){
     if(!telemetryOn||document.hidden||state!=='playing')return;
     simulationTimeTotal+=Math.max(0,simulationMs);
     simulationSamples++;
-    if(didDraw){drawTimeTotal+=Math.max(0,renderMs);drawSamples++;}
+    if(didDraw){
+      drawTimeTotal+=Math.max(0,renderMs);drawSamples++;
+      if(drawStart!==null){
+        mapTotal+=mapEnd-drawStart;
+        objectsTotal+=objectsEnd-mapEnd;
+      }
+    }
+    drawStart=null;
   }
   function frameTelemetryStats(){
     if(!frameCount)return {p95:0,stutters:0,frameCount:0};
@@ -1451,8 +1466,13 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
       const heap=performance.memory?.usedJSHeapSize;
       const simMs=simulationSamples?simulationTimeTotal/simulationSamples:0;
       const renderMs=drawSamples?drawTimeTotal/drawSamples:0;
-      overlay.textContent=`FPS ${telemetryFps} · P95 ${stats.p95.toFixed(1)}ms · SIM ${simMs.toFixed(1)}ms · DRAW ${renderMs.toFixed(1)}ms · >50ms ${stats.stutters}/${stats.frameCount} · E ${game?.enemies.length||0} · FX ${game?.particles.length||0}${heap?' · JS '+Math.round(heap/1048576)+' MiB':''}`;
+      // The final pass includes crowns, projectiles, particles and indicators.
+      const phases=drawSamples
+        ? ` · MAP ${(mapTotal/drawSamples).toFixed(1)} · OBJ ${(objectsTotal/drawSamples).toFixed(1)} · REST ${(Math.max(0,drawTimeTotal-mapTotal-objectsTotal)/drawSamples).toFixed(1)} ms · ${graphicsMode.toUpperCase()} ${canvas.width}×${canvas.height}`
+        : '';
+      overlay.textContent=`FPS ${telemetryFps} · P95 ${stats.p95.toFixed(1)}ms · SIM ${simMs.toFixed(1)}ms · DRAW ${renderMs.toFixed(1)}ms · >50ms ${stats.stutters}/${stats.frameCount} · E ${game?.enemies.length||0} · FX ${game?.particles.length||0}${heap?' · JS '+Math.round(heap/1048576)+' MiB':''}${phases}`;
       simulationTimeTotal=0;drawTimeTotal=0;simulationSamples=0;drawSamples=0;
+      mapTotal=objectsTotal=0;drawStart=null;
     }
   }
   // Adapt only the game canvas on touch devices in AUTO mode, never simulation time.
@@ -1532,6 +1552,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     const gameplayDrawDue=state!=='playing'||!renderInterval||renderElapsed+renderTolerance>=renderInterval;
     const shouldDraw=!document.hidden&&!menuCoversWorld()&&state!=='levelintro'&&(state==='playing'?gameplayDrawDue:now-lastIdleDraw>=100);
     if(shouldDraw){
+      if(profile)drawStart=renderStart;
       draw();lastIdleDraw=now;
       if(state==='playing')lastGameplayDraw=renderInterval
         ?lastGameplayDraw+Math.floor((renderElapsed+renderTolerance)/renderInterval)*renderInterval

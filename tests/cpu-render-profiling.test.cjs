@@ -11,23 +11,29 @@ assert.match(src,/const profile=telemetryOn&&state==='playing'&&!document.hidden
 assert.match(src,/recordCpuFrame\(renderStart-simulationStart,shouldDraw\?performance.now\(\)-renderStart:0,shouldDraw\)/);
 const overlay={textContent:'',classList:{add(){},remove(){}}};
 const box={
- Float32Array,Math,document:{hidden:false},performance:{memory:null},
+ graphicsMode:'auto',canvas:{width:252,height:560},Float32Array,Math,document:{hidden:false},performance:{memory:null},
  state:'playing',telemetryOn:true,telemetryFrames:0,telemetryLast:0,telemetryFps:0,
  game:{enemies:[1,2,3],particles:[1]},$:id=>{assert.equal(id,'fpsOverlay');return overlay;}
 };
 vm.createContext(box);
 vm.runInContext(src.slice(varsStart,varsEnd)+src.slice(functionsStart,functionsEnd)+
  ';this.record=recordCpuFrame;this.update=updateTelemetry;this.reset=resetFrameTelemetry;',box);
+box.mark=(start,map,objects)=>vm.runInContext('drawStart='+start+';mapEnd='+map+';objectsEnd='+objects,box);
+box.mark(10,11,13);
 box.record(2,4,true);box.update(1000);
-box.record(4,6,true);box.update(1600);
+box.mark(20,23,24);box.record(4,6,true);box.update(1600);
 assert.match(overlay.textContent,/SIM 3\.0ms/,'simulation mean in telemetry');
 assert.match(overlay.textContent,/DRAW 5\.0ms/,'draw mean in telemetry');
+assert.ok(overlay.textContent.includes('MAP 2.0 · OBJ 1.5 · REST 1.5 ms · AUTO 252×560'));
+box.mark(100,104,111);
 box.record(8,12,true);box.update(2200);
 assert.match(overlay.textContent,/SIM 8\.0ms/,'window accumulators reset after reporting');
 assert.match(overlay.textContent,/DRAW 12\.0ms/);
+assert.ok(overlay.textContent.includes('MAP 4.0 · OBJ 7.0 · REST 1.0 ms'));
 box.record(5,999,false);box.update(2800);
 assert.match(overlay.textContent,/SIM 5\.0ms/);
 assert.match(overlay.textContent,/DRAW 0\.0ms/,'draw samples only when drawing');
+assert.ok(!overlay.textContent.includes('MAP '),'skipped draws have no phase timings');
 box.telemetryOn=false;box.record(300,300,true);box.update(3400);
 box.telemetryOn=true;box.record(1,1,true);box.update(4000);
 box.record(3,7,true);box.update(4600);
