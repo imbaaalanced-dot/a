@@ -9,7 +9,7 @@
 (()=>{'use strict';
  const SIZE=3072,C={x:1536,y:1536};
  let ground=null,groundPaths=null,groundStairs=null,groundCourtyard=null,materialRevision=-1,allocations=0,monument=null;
- const COURTYARD_URL='assets/witten-heven/denkmal-anlage-v3.webp';
+ const COURTYARD_URL='assets/witten-heven/denkmal-anlage-v3.webp?v=heven-kreuz-20261214';
  const STAIR_URL='assets/witten-heven/treppe-heven-v2.webp';
  let monumentSprite=null,monumentRequested=false;
  const MONUMENT_URL='assets/witten-heven/monument-heven-style2.webp?v=witten-heven-monument1';
@@ -304,7 +304,8 @@
  function drawMonument(ctx,m){
   const courtyard=loadSprite(COURTYARD_URL);
   if(courtyard){
-   const height=650,width=height*courtyard.naturalWidth/courtyard.naturalHeight;
+   // Stay below the northern campaign pads at y -430 (projected depth 0.82).
+   const height=440,width=height*courtyard.naturalWidth/courtyard.naturalHeight;
    // The stair foot sits at 63% of the sprite width and meets the center path.
    ctx.drawImage(courtyard,m.x-width*.63,m.y-height+125,width,height);
   }else if(readyMonument()){
