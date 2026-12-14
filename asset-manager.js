@@ -15,7 +15,8 @@
     // The archived branded monument WebP is not a gameplay preload.
     5:[],
     6:['assets/elemental/goethestrasse-memorial-style2.webp?v=goethe-figur-20261214'],
-    7:['assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-tafeln-20261214']
+    7:['assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-tafeln-20261214'],
+    8:['assets/witten-heven/denkmal-anlage-v3.webp?v=heven-kreuz-20261214']
   };
   const walk='assets/enemies/walk-style2.webp?v=enemyv3-20261121';
   const common=['assets/scenery-style2.webp?v=style2a1',walk];
