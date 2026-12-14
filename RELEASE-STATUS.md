@@ -1,5 +1,9 @@
 # Denkmal TD2 – Release-Status
 
+## Alpha v0.98 vom 14.12.2026
+
+Die acht Kapitel sind für v0.98 abgenommen. Die [gemeinsame Prüfung für v0.99](docs/qa/v099/README.md) läuft. Die Beta bleibt gesondert freizugeben.
+
 ## Android-Abnahme vom 13.12.2026
 
 Der Projektinhaber bestätigt die bestandene Abnahme auf einem physischen Android-Gerät für [Einleitung und Labyrinth](docs/qa/v097-wege/README.md) im veröffentlichten Build `fd93b65` aus [PR #614](https://github.com/imbaaalanced-dot/a/pull/614).
@@ -26,7 +30,7 @@ Der Projektinhaber meldet alle physischen Tests für den veröffentlichten Stand
 - **Aktuelle Version im Fahrplan:** **v0.95 – Hauptmenü und Benutzeroberfläche** (freigegeben 10.12.2026; Versionskennung im Build auf v0.95 angehoben und im Hauptmenü sichtbar; konsolidierte UI-Regression in `main` = `55a3ec6`, PR #580). **v0.94 – Gegner und Bosskämpfe** wurde am **10.12.2026 formal freigegeben** – Release Notes: [docs/RELEASE_v0.94.md](docs/RELEASE_v0.94.md); Versionskennung `v0.94` im Build und auf `gh-pages` verifiziert.
 - **Status:** **v0.90 GO (08.12.2026)** – alle v0.90-Abnahmekriterien erfüllt: GitLab-Inhaltsabgleich abgeschlossen ([docs/v0.90-gitlab-parity-final-20261208.md](docs/v0.90-gitlab-parity-final-20261208.md)), Kapiteltransfer in PR-CI, Vollregression 06.12. bestanden, Veröffentlichung verifiziert, erweiterte Spielabnahme und physisches 4-GB-Android 07.12. abgenommen. **v0.92 und v0.93 freigegeben (08.12.2026)** – Release Notes: [docs/RELEASE_v0.92.md](docs/RELEASE_v0.92.md), [docs/RELEASE_v0.93.md](docs/RELEASE_v0.93.md); Versionskennung `v0.93` im Build, Live-Verifikation der Kennung nach dem Publish dieses Stands nachzuweisen. **v0.94 freigegeben (10.12.2026)** – Release Notes: [docs/RELEASE_v0.94.md](docs/RELEASE_v0.94.md); PR-CI von #576 9/9 grün, Veröffentlichung verifiziert (`gh-pages` = `0df453a`, danach `69fc0bd`, Kennung `v0.94`), Spielabnahme und physisches Android 4 GB vom Projektinhaber am 09.12.2026 als erfolgreich gemeldet
 
-## Aktueller Integrationsstand
+## Früherer Integrationsstand
 
 - Aktueller `main` = `c51ea87b4178811a9aa61779ca7e30df5bd0ed39` (07.12.2026, PR #547: 4-GB-Android-Abnahme der Sprint-Linien #540–#545). Seit dem 04.12.-Stand `4aa807b2ce07a860dba0bdf56fe04795a4068911` (PR #538: Versionskennung `v0.90-alpha`, Desktop-Steuerungshilfe 1–5, Taste-6-Kaserne-Alias entfernt) wurden u. a. Heven Level 8 (Gedenkplatz, PR #544), Heldenaufstiege/Vermächtnisse (PR #540) und die Abnahme-Protokolle #545/#547 integriert.
 - Der Integrationsbranch `release/v0.90` existiert nicht mehr; der Kapiteltransfer wurde über normale PRs auf `main` integriert.

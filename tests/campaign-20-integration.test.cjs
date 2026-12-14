@@ -28,6 +28,17 @@ for(let level=1;level<=8;level++){
   const chapter=P.chapter(level);
   T.resetGame(level,'campaign');
   const g=T.game;
+  T.state="playing";
+  const hooks=sandbox.DenkmalTestHooks;
+  for(let n=0;n<4;n++){
+    hooks.toggleSpeed();
+    assert.equal(hooks.getSpeedMultiplier(),level===1 || n%2 ? 1 : 2);
+    assert.ok(hooks.simulationStepsPerFrame()<=2);
+  }
+  T.pauseGame();
+  assert.equal(T.state,"paused");
+  T.resumeGame();
+  assert.equal(T.state,"playing");
   for(let wave=chapter.firstWave;wave<=chapter.lastWave;wave++){
     g.wave=wave;
     g.waveSpawned=0;
