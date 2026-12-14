@@ -39,3 +39,18 @@ Vor Freigabe auf dem betroffenen Android-Gerät mit AUTO und sichtbarer Telemetr
 Nach #622 wurde in Chromium mit Touch-Emulation bei 360 × 800 CSS-Pixeln und DPR 3 derselbe Spielzustand kurz nach dem ersten Gegner mit und ohne Sichtfeldprüfung gezeichnet. Die Aufnahme der Canvas-Pixel erfolgte vor dem nächsten Simulationsschritt. Bei fünf Kamerapositionen waren alle RGBA-Werte paarweise identisch. Am Startpunkt entfielen von 49 Bild- und 90 Strichaufrufen in den beiden Umgebungsebenen 17 Bild- und 36 Strichaufrufe. Der Bildrand berücksichtigt Kamerawackeln, teilweise sichtbare Wurzeln und die unterschiedlichen Grenzen von Atlas und Ersatzgrafik.
 
 Die Zeiten für Gruppen von jeweils 20 Zeichenläufen schwankten stark. Beim anschließenden Einzelvergleich mit synchronem Auslesen eines Pixels nach jedem Bild (je 40 Durchläufe, abwechselnd A/B/B/A) lagen die mittleren beiden Messwerte bei 3,5 und 3,5 ms ohne bzw. 3,6 und 3,6 ms mit Sichtfeldprüfung. Das belegt weniger Zeichenbefehle, aber keinen Zeitgewinn für das Gesamtbild. Ein separater Versuch mit kleinerem Quellrechteck für Westhofen sparte keinen Zeichenaufruf und wurde verworfen. Die Geräteprüfung beider Level bleibt offen.
+
+### Westhofen · Kampflast und FPS-Anzeige
+
+Auf `4338256` wurde im isolierten Chromium-Test die zweite Welle von Kapitel 7 (122) nachgestellt. Dafür wurden sechs Läufer und fünf Geister über die Spielfunktion erzeugt, vor dem Denkmal positioniert und zusammen mit einem Magieturm der Stufe 5 und 54 Effekteinträgen gezeichnet. Die Simulation war während des Vergleichs angehalten. Bei 360 × 800 CSS-Pixeln mit Touch und DPR 3 hatte der Canvas 252 × 560 Pixel. Die zwei mittleren Messwerte der ersten 24 Zeichenläufe einschließlich synchroner Ein-Pixel-Abfrage lagen bei 2,6 und 2,7 ms. Damit ließ sich der Einbruch aus der Android-Aufnahme nicht reproduzieren. Dieser Versuch ist wegen der zusätzlichen Pixelabfrage und des anderen Geräts nicht direkt mit DRAW vergleichbar.
+
+Bei eingeschalteter FPS-Anzeige wird DRAW jetzt für dasselbe Berichtsfenster in drei Teile zerlegt. Angezeigt werden Mittelwerte pro gezeichnetem Bild in Millisekunden. Die Messung erfasst JavaScript-Zeit einschließlich möglicher Wartezeiten des Browsers. Daraus lässt sich keine reine GPU-Zeit ableiten.
+
+| Anzeige | Inhalt |
+| --- | --- |
+| MAP | Boden, Umgebung, Bauplätze, Eingänge und Beute bis zur Sortierung |
+| OBJ | Sichtbarkeit, Sortierung, Denkmal, Held, Gegner, Türme und Einheiten |
+| REST | Baumkronen, Geschosse, Partikel, Schadenstexte, Bauvorschau und Randanzeigen sowie verbleibende Zeit im Zeichenabschnitt |
+| AUTO / LOW / HIGH | Aktueller Grafikmodus und tatsächliche Pixelmaße des Zeichenpuffers beim Anzeigen |
+
+Die Werte werden unabhängig gerundet. Bei deaktivierter Anzeige entfallen die beiden zusätzlichen Zeitabfragen. Es gibt keinen neuen Speicher- oder Netzwerkpfad. Die Anzeige wurde lokal in Kapitel 3 bei 320 × 640 und in Kapitel 7 bei 360 × 800 CSS-Pixeln mit Touch ein- und ausgeschaltet. Für den Gerätevergleich die Anzeige schon vor der betroffenen Welle einschalten und bis nach dem Einbruch sichtbar lassen.
