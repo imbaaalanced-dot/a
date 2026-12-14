@@ -21,3 +21,15 @@ Je Zeile zwei Kapitel in Spielreihenfolge, jeweils links der Bodenpatch und rech
 Als Rückfallstand dient der bestätigte Build `726d4cf` mit Pages-Commit `135bb1b`. Vor der Veröffentlichung wurde dessen index.html mit dem vollständigen Quell-SHA über `tools/stamp-build-metadata.cjs` lokal rekonstruiert und per `cmp` bytegleich mit der HTTPS-Antwort verglichen. Alle übrigen Dateien in dist sind gegenüber diesem Stand unverändert.
 
 Die isolierte lokale Auslieferung mit rekonstruierter Startseite und unveränderten Spieldateien meldete den erwarteten Build. Kapitel 8 und 1 starteten per Touch bis zum ersten Gegner. Für v0.99 bleibt die abschließende Prüfung des gemeinsamen Release-Kandidaten offen. Eine öffentliche Beta erfordert eine eigene Freigabe.
+
+## Offener Android-Blocker · Einbrüche in Kirchende und Westhofen
+
+In den beiden Geräteaufnahmen vom 14.12.2026 zeigt das Spiel zeitweise 3–4 FPS. In Westhofen bei etwa 29 s meldet das HUD 3 FPS, DRAW 233,5 ms und SIM 14,5 ms. Die konkrete Ursache der hohen Zeichenzeit ist offen. Die Grafikoption der Aufnahmen ist unbekannt.
+
+Ein nachgewiesener Fehler betrifft die Entlastung in AUTO. Auf dem Stand `e06895d` verwarf die Regelung jedes Intervall über 200 ms. Bei dauerhaft 4 Bildern pro Sekunde konnte dadurch kein Messfenster voll werden. Der Patch begrenzt den Beitrag eines langsamen Intervalls auf 200 ms. Bei weniger als 12 berechneten FPS reichen mindestens sechs Intervalle und eine Sekunde Messzeit. Pausen, ausgeblendete Seiten und Lücken über einer Sekunde unterbrechen die Messung. Die bisherigen Grenzen für Auflösung und Erholung bleiben erhalten.
+
+### Kontrollversuch
+
+In Chromium mit Touch, 360 × 800 CSS-Pixeln und DPR 3 jeweils Kapitel 3 und 7 starten und die erste Welle antippen. Nach dem ersten Gegner in einer lokalen Testkopie den Regler mit leerem Fenster und 17 Zeitstempeln von 10 000 bis 14 000 ms in Schritten von 250 ms aufrufen. In beiden Kapiteln blieb der Canvas vorher bei 252 × 560 und wechselte nach der Korrektur auf 176 × 392 Pixel. Die Spielwelt kann dabei vorübergehend weicher wirken. Der Test verwendet künstliche Zeitabstände und misst keine Geräte-FPS. Die Reglerfälle sind per `node tests/adaptive-mobile-resolution.test.cjs` wiederholbar.
+
+Vor Freigabe auf dem betroffenen Android-Gerät mit AUTO und sichtbarer Telemetrie Kirchende Welle 4 und Westhofen Welle 2 erneut vergleichen. FPS, P95, DRAW und SIM bei vergleichbarer Gegner- und Effektzahl prüfen. Das Ziel von 30 FPS ist noch nicht belegt.

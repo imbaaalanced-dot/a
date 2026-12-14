@@ -55,3 +55,45 @@ assert.equal(resizeCalls,oldResizeCount+1,'emergency downgrade resizes once, not
 now=frames(now,1000/23,110);
 assert.equal(stateBundle.adaptiveScale,.7,'severe slowdown cannot reduce backing resolution below floor');
 console.log('Adaptive resolution: normal slowdown, emergency 23 FPS reduction, cooldown, floor, recovery and pause passed.');
+
+// Replay foreground callback intervals in the range seen in the Android HUD.
+// This is a deterministic controller test, not a device FPS benchmark.
+function resetAuto(){
+  Object.assign(stateBundle,{adaptiveScale:1,adaptivePrevious:0,adaptiveWindowMs:0,
+    adaptiveWindowFrames:0,adaptiveLastChange:0,adaptiveFastWindows:0});
+  resizeCalls=0;
+}
+for(const interval of [250,333,366]){
+  resetAuto();
+  now=frames(now,interval,9);
+  assert.equal(stateBundle.adaptiveScale,.7,'sustained '+interval+' ms intervals must reach the existing floor');
+  assert.equal(resizeCalls,1);
+  now=frames(now,interval,20);
+  assert.equal(resizeCalls,1,'no repeated resize at floor');
+}
+resetAuto();
+now=frames(now,100,11);
+assert.equal(stateBundle.adaptiveScale,.7,'10 FPS gets early relief');
+now=frames(now,1000/60,1500);
+assert.equal(stateBundle.adaptiveScale,.85,'stable recovery still works after severe load');
+resetAuto();
+now=frames(now,1000/60,4);
+now=frames(now,900,1);
+now=frames(now,1000/60,240);
+assert.equal(resizeCalls,0,'one stall amid smooth frames is insufficient');
+resetAuto();
+now=frames(now,250,5);
+now=frames(now,2000,1);
+now=frames(now,250,4);
+assert.equal(resizeCalls,0,'a long interruption breaks the slow streak');
+document.hidden=true;
+now=frames(now,250,20);
+document.hidden=false;
+now=frames(now,250,4);
+assert.equal(resizeCalls,0,'hidden frames do not prime the next foreground window');
+for(const mode of ['high','low']){
+  stateBundle.graphicsMode=mode;
+  now=frames(now,250,30);
+  assert.equal(resizeCalls,0,'manual quality stays unchanged');
+}
+console.log('Android slow callback, single stall, resume and manual graphics cases passed.');
