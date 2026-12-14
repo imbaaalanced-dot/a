@@ -344,27 +344,37 @@
     }
     ctx.drawImage(sprite,x-30,y-30);
   }
-  function drawScenery(ctx,center,actors,{crowns=false,low=false,shielded=null}={}){
+  function drawScenery(ctx,center,actors,{crowns=false,low=false,shielded=null,view=null}={}){
     ctx.save();ctx.translate(center.x,center.y);
+    // Local geometry, including the transparent sprite padding. With no
+    // camera (gallery and full-map exports), retain the entire scene.
+    const left=view?view.left-center.x:-Infinity,right=view?view.right-center.x:Infinity;
+    const top=view?view.top-center.y:-Infinity,bottom=view?view.bottom-center.y:Infinity;
+    function outside(x,y,w,h){return x+w<left||x>right||y+h<top||y>bottom;}
     if(!crowns){
       // Village-edge hints remain outside the clearing, partly screened by vegetation.
-      for(const b of buildings)building(ctx,b.x,b.y,b.width,b.height,b.halfTimber);
+      for(const b of buildings)if(!outside(b.x-30,b.y-30,b.width+80,b.height+80))building(ctx,b.x,b.y,b.width,b.height,b.halfTimber);
       bench(ctx,-155,350,-.05);bench(ctx,180,350,.05);
       // Root decals sit below the tree trunks and below subsequently rendered routes.
       for(let i=0;i<trees.length;i++){
-        const [x,y]=trees[i];ctx.drawImage(rootPatch(i%3),x-96,y-48);
+        const [x,y]=trees[i];if(outside(x-96,y-48,192,112))continue;ctx.drawImage(rootPatch(i%3),x-96,y-48);
       }
       for(const [x,y,r] of trees){
+        if(outside(x-32,y-84,68,136))continue;
         ctx.strokeStyle='#383f3170';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(x,y+9);ctx.lineTo(x+24,y+38);ctx.stroke();
         ctx.strokeStyle='#747568';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(x,y+9);ctx.lineTo(x-3,y-37);ctx.lineTo(x-20,y-72);ctx.stroke();
         ctx.strokeStyle='#4d5547';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,y-18);ctx.lineTo(x+20,y-58);ctx.stroke();
         ctx.strokeStyle='#68694d';ctx.lineWidth=3;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x,y+9);ctx.lineTo(x-18+i*18,y+24+Math.abs(i-1)*5);ctx.stroke();}
       }
       // Low decorative ruins, stones and lanterns stay outside authored paths/pads.
-      for(const prop of props)if(propIsClear(prop,center))drawAtlas(ctx,prop.kind,prop.x,prop.y,prop.size);
+      for(const prop of props)if(!outside(prop.x-prop.size/2,prop.y-prop.size,prop.size,prop.size)&&propIsClear(prop,center))drawAtlas(ctx,prop.kind,prop.x,prop.y,prop.size);
     }else{
-      shrubs.forEach(([x,y,r],i)=>{const world={x:x+center.x,y:y+center.y,r};ctx.globalAlpha=crownOpacity(world,actors,shielded);if(!drawAtlas(ctx,2,x,y,r*2.12))globalThis.DenkmalForest?.drawShrub(ctx,x,y,r,i);});
-      trees.forEach(([x,y,r],i)=>{const world={x:x+center.x,y:y+center.y,r};ctx.globalAlpha=crownOpacity(world,actors,shielded);if(!drawAtlas(ctx,i%3===0?0:1,x,y-35,r*2.16)){if(!globalThis.DenkmalForest?.drawCrown(ctx,x,y,r,i)){ctx.fillStyle='#506241';ctx.beginPath();ctx.arc(x,y-35,r,0,7);ctx.fill();}}});
+      shrubs.forEach(([x,y,r],i)=>{
+        if(outside(x-1.1*r,y-2.2*r,2.2*r,3.3*r))return;
+        const world={x:x+center.x,y:y+center.y,r};ctx.globalAlpha=crownOpacity(world,actors,shielded);if(!drawAtlas(ctx,2,x,y,r*2.12))globalThis.DenkmalForest?.drawShrub(ctx,x,y,r,i);});
+      trees.forEach(([x,y,r],i)=>{
+        if(outside(x-1.1*r,y-35-2.2*r,2.2*r,3.3*r))return;
+        const world={x:x+center.x,y:y+center.y,r};ctx.globalAlpha=crownOpacity(world,actors,shielded);if(!drawAtlas(ctx,i%3===0?0:1,x,y-35,r*2.16)){if(!globalThis.DenkmalForest?.drawCrown(ctx,x,y,r,i)){ctx.fillStyle='#506241';ctx.beginPath();ctx.arc(x,y-35,r,0,7);ctx.fill();}}});
     }
     ctx.restore();
   }

@@ -50,8 +50,18 @@ assert.equal(canvases,cached,'repeated frames allocate no canvases');
 assert.equal(drawn-images,18,'repeat render reuses the site, fifteen roots and both village buildings');
 art.drawScenery(output,center,[{x:center.x,y:center.y}],{crowns:true});
 assert.equal(canvases,cached,'canopy translucency must not allocate more buffers');
+// A narrow view just touches the right edge of the first root sprite.
+const edge={left:center.x-565,right:center.x-562,top:center.y-760,bottom:center.y-758};
+const previous=drawn;
+art.drawScenery(output,center,null,{view:edge});
+assert.equal(drawn-previous,1,'partially visible root survives even when its anchor is outside');
+const empty={left:0,right:10,top:0,bottom:10};
+art.drawScenery(output,center,null,{view:empty});
+art.drawScenery(output,center,[{get x(){throw Error('offscreen occlusion check');}}],{crowns:true,view:empty});
+assert.equal(drawn-previous,1,'offscreen scenery skipped');
+assert.equal(canvases,cached,'camera movement reuses the same caches');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-assert.ok(html.includes('kirchende-art.js?v=boeden-20261214'),'updated renderer must invalidate browser cache');
+assert.ok(html.includes('kirchende-art.js?v=sichtfeld-20261214'),'updated renderer must invalidate browser cache');
 const game=fs.readFileSync(path.join(root,'game.js'),'utf8');
 // Current game.js cache key is audited centrally in cache-busting.test.cjs.
 assert.ok(game.includes("location?.pathname?.includes('/v4-style2/')"),'style2 branch has a dedicated test-only route');

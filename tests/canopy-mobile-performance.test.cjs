@@ -13,7 +13,7 @@ const start=gameSrc.indexOf('  const layoutCache={},drawObjs=[],wrapPool=[];');
 const end=gameSrc.indexOf('  function draw(){',start);
 assert.ok(start>=0&&end>start,'game exposes pooled scenery preparation');
 assert.match(gameSrc,/if\(game\.level===3\|\|game\.level===4\)collectCanopyActors\(\)/);
-assert.match(gameSrc,/drawScenery\(ctx,campaign\.center,canopyActors,\{crowns:true,low:lowFX\(\),shielded:canopyShielded\}\)/);
+assert.match(gameSrc,/drawScenery\(ctx,campaign\.center,canopyActors,\{crowns:true,low:lowFX\(\),shielded:canopyShielded,view:sceneryView\}\)/);
 assert.match(gameSrc,/drawCanopies\(ctx,campaign\.center,canopyActors,canopyShielded\)/);
 const game={hero:{id:'hero'},monument:{id:'monument'},towers:[],enemies:[]};
 const gameBox={game};
