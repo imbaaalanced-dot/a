@@ -63,6 +63,17 @@ assert.equal(environmentLoads,1,'Westhofen requests the shared environment loade
 assert.ok(patterns>0,'shared forest-earth texture is baked into the cached ground canvas');
 assert.equal(drawArgs.filter(args=>args[0]===atlas&&args.length===9&&args[1]===1024&&args[2]===512).length,3,'three lanterns use the existing transparent Style-2 atlas');
 assert.equal(typeof art.release,'function');
+box.DenkmalAssets={ready:()=>({naturalWidth:900,naturalHeight:600})};
+art.drawMonument(ctx,c.center);
+const [,left,top,width,height]=drawArgs.at(-1);
+assert.equal(left+width/2,c.center.x);
+assert.equal(top+height,c.center.y+35);
+assert.equal(width/height,1.5);
+for(const pad of l.slots){
+ const y=c.center.y+(pad.y-c.center.y)*0.82;
+ assert.ok(pad.x+30<=left || pad.x-30>=left+width || y+24<=top || y-24>=top+height,
+  'Westhofen memorial clears projected build pads');
+}
 // Blocked storage keeps the session unlock; a reload restores the flag.
 const blocked={Math,localStorage:{getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}}};vm.createContext(blocked);
 vm.runInContext(fs.readFileSync('dist/persisted-state.js','utf8'),blocked);vm.runInContext(fs.readFileSync('dist/levels.js','utf8'),blocked);
@@ -74,8 +85,8 @@ assert.equal(reloaded.DenkmalLevels.level7Completed,true,'completion survives a 
 // Wiring: scripts, cache keys, menu cards and game hooks must reference Westhofen.
 const html=fs.readFileSync('dist/index.html','utf8'),game=fs.readFileSync('dist/game.js','utf8');
 assert.ok(html.includes('westhofen.js?v=westhofen2'));
-assert.ok(html.includes('westhofen-art.js?v=westhofen-alpha-20261203'));
-assert.ok(html.includes('levels.js?v=syburg-bauplaetze1'));
+assert.ok(html.includes('westhofen-art.js?v=westhofen-tafeln-20261214'));
+assert.ok(html.includes('levels.js?v=church-plots-20261213'));
 // Current game.js cache key is audited centrally in cache-busting.test.cjs.
 for(const id of ['level7Btn','endless7Btn'])assert.ok(html.includes('id="'+id+'"'),id+' exists in the menu');
 assert.match(html,/KRIEGERDENKMAL WESTHOFEN/);

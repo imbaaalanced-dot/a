@@ -116,6 +116,18 @@ with Image.open(westhofen) as image:
     assert westhofen.stat().st_size <= 122880, 'Westhofen memorial WebP exceeds the mobile download budget'
     print(f'Westhofen memorial: {image.width}x{image.height} RGBA WebP, under 120 KiB')
 
+# The complete Heven courtyard is the primary sprite, ahead of the pillar-only fallback.
+heven = root.parent / 'witten-heven' / 'denkmal-anlage-v3.webp'
+with Image.open(heven) as image:
+    image.load()
+    assert image.format == 'WEBP' and image.mode == 'RGBA' and image.size == (610, 788)
+    alpha = image.getchannel('A')
+    for point in ((0, 0), (609, 0), (0, 787), (609, 787), (192, 240), (304, 240), (409, 240)):
+        assert alpha.getpixel(point) == 0, f'Heven needs transparent margins and open pillar gaps at {point}'
+    for point in ((304, 35), (143, 240), (238, 240), (350, 240), (454, 240), (304, 470), (385, 735)):
+        assert alpha.getpixel(point) > 240, f'Heven cross, pillars, plaque or stairs missing at {point}'
+    print('Heven courtyard: RGBA WebP, cross, four separate pillars, front plaque and stair foot verified')
+
 # A valid alpha mask alone cannot detect the black V5 exports.
 for actor, width in [('mistcaller', 384), ('stoneguard', 160), ('uprooted', 384)]:
     sheet = root.parent / 'enemies' / f'{actor}-poses-v5.webp'

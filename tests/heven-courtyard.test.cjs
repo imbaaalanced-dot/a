@@ -14,7 +14,7 @@ function run(){
   fillRect(...rect){ops.push({type:'rect',color:this.fillStyle,rect});},
   createRadialGradient(){return {addColorStop(){}};},drawImage(...args){draws.push(args);}
  },{get:(o,k)=>k in o?o[k]:(()=>{})});
- const box={document:{createElement(){canvases++;return {getContext:()=>ctx};}},DenkmalAssets:{retain(group,urls){urls.forEach(u=>requested.add(u));},ready(url){if(courtyardReady&&url.endsWith('/denkmal-anlage-v3.webp'))return courtyardImage;return stairsReady&&url.endsWith('/treppe-heven-v2.webp')?stairImage:null;},release(){}}};
+ const box={document:{createElement(){canvases++;return {getContext:()=>ctx};}},DenkmalAssets:{retain(group,urls){urls.forEach(u=>requested.add(u));},ready(url){if(courtyardReady&&url.endsWith('/denkmal-anlage-v3.webp?v=heven-kreuz-20261214'))return courtyardImage;return stairsReady&&url.endsWith('/treppe-heven-v2.webp')?stairImage:null;},release(){}}};
  const load=name=>new Function('globalThis','document','localStorage',fs.readFileSync('dist/'+name,'utf8'))(box,box.document,undefined);
  load('persisted-state.js');load('levels.js');load('witten-heven-art.js');
  const level=box.DenkmalLevels.levels[8],art=box.DenkmalWittenHevenArt,c=box.DenkmalLevels.center;
@@ -98,6 +98,12 @@ function run(){
  const [,courtyardX,courtyardY,courtyardW,courtyardH]=compounds[0];
  check(Math.abs(courtyardX+courtyardW*.63-c.x)<.001&&courtyardY+courtyardH===c.y+125,'stair foot meets the center path');
  check(stairDraws().length===stairsBefore,'standalone stairs are no longer baked when the complete courtyard is ready');
+ box.DenkmalLevels.configureHeven('campaign');
+ for(const pad of level.slots){
+  const y=c.y+(pad.y-c.y)*0.82;
+  check(pad.x+30<courtyardX || pad.x-30>courtyardX+courtyardW ||
+   y+24<courtyardY || y-24>courtyardY+courtyardH,'courtyard clears projected campaign pads');
+ }
  console.log('Heven courtyard: grassy hill ledge, single enclosure, muted tracks, close forest and integrated stairs passed');
 }
 run();

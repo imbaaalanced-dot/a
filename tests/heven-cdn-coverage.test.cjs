@@ -265,7 +265,14 @@ function run(){
   box.DenkmalLevels.configureHeven(mode);requested.clear();
   const art=box.DenkmalWittenHevenArt,level=box.DenkmalLevels.levels[8],center=box.DenkmalLevels.center;
   art.release();art.drawGround(ctx,level);art.drawMonument(ctx,center);art.drawBoss(ctx,center);
-  check(requested.size>=19,'expected at least 19 runtime assets in '+mode+', got '+requested.size);
+  // Check the actual courtyard, its fallbacks and the current set of environment sprites.
+  const paths=new Set([...requested].map(url=>url.split('?')[0]));
+  for(const name of [
+   'denkmal-anlage-v3','treppe-heven-v2','monument-heven-style2','boss-pfeilerwaechter-v1',
+   'busch-kugel','busch-efeu','rest-busch-gruen','busch-farn','rest-laub','busch-gras','rest-efeu',
+   'baum1-herbst','rest-felsen-gross','mauer-felsen','rest-felsen-klein',
+   'gedenkwand-neutral','mauer-gebogen-mitte','mauer-gebogen-links'
+  ])check(paths.has('assets/witten-heven/'+name+'.webp'),'missing runtime asset in '+mode+': '+name);
   for(const url of requested){
    const key=url.split('?')[0],entry=manifest[key];
    if(!entry){const local=box.TD2CdnMap.resolve(url);check(local.url===url&&local.fallback===null,'unmapped asset must remain local '+key);continue;}
