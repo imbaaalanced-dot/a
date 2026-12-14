@@ -546,6 +546,19 @@
     return phase==='loading'||phase==='finished'||phase==='failed';
   }
   function drawPortal(){if(!inPortal())return;const p=portalPoint(),open=portalRun.phase==='exit';ctx.save();ctx.strokeStyle=open?'#7ee9e0':'#626e73';ctx.fillStyle=open?'#184c55cc':'#1a2428cc';ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(p.x,p.y,48,66,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#f0dfb4';ctx.textAlign='center';ctx.font='bold 20px sans-serif';ctx.fillText(open?'↑ ZUM NÄCHSTEN ABSCHNITT':'PORTAL · NOCH VERSIEGELT',p.x,p.y-88);ctx.restore();}
+  // Reuse the renderers' own requests. A permanent fallback is safe once
+  // its source has failed, but never paint it while an image is in flight.
+  function pendingMemorial(level){
+    if(level===1)return !monumentImage.complete;
+    if(level===2&&globalThis.DenkmalAssets?.retain){
+      const expansion=globalThis.V2Expansion;
+      expansion?.image?.('legacy.webp');
+      return !!expansion?.legacyPending?.('monument');
+    }
+    if(level===4)return !!globalThis.DenkmalChurch?.pendingMemorial?.();
+    if(level===5)return !!globalThis.DenkmalHohensyburgArt?.pendingMemorial?.();
+    return false;
+  }
   function startGame(level=1,mode='campaign'){
     if(mode==='portal')return startPortalRun({resume:false});
     level=[1,2,3,4,5,6,7,8].includes(level)?level:1;
@@ -559,6 +572,18 @@
       if(mode==='endless'&&(level===6&&!campaign.level6Completed||level===7&&!campaign.level7Completed||level===8&&!campaign.level8Completed||level===1&&!campaign.unlocked||level===2&&!lootModel.profile.level3||level===3&&!lootModel.profile.kirchendeCompleted||level===4&&!campaign.level4Completed||level===5&&!campaign.level5Completed))return;
     }
     const request=++levelLoadRequest,art=globalThis.KirchendeArt;
+    if(pendingMemorial(level)){
+      const fromState=state,deadline=performance.now()+15000;
+      showToast('Denkmalgrafik wird geladen …');
+      function resumeWhenReady(){
+        if(request!==levelLoadRequest||state!==fromState)return;
+        if(!pendingMemorial(level))return startGame(level,mode);
+        if(performance.now()>=deadline)return showToast('Laden dauert zu lange · starte das Level erneut');
+        setTimeout(resumeWhenReady,50);
+      }
+      setTimeout(resumeWhenReady,50);
+      return;
+    }
     // Keep the previous screen until the actual memorial is decoded.
     const registry=globalThis.DenkmalAssets;
     const memorial=level>=6&&level<=8&&registry?.levelAssets?.[level]?.[0];

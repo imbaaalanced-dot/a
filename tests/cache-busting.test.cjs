@@ -75,7 +75,7 @@ const expectedVersions = new Map([
   ['audio-catalog.js','audio-099'],
   ['rift-shot-art.js','tower-effects-20261211'],
   ['tower-art-v5.js','tower-effects-20261211'],
-  ['game.js', 'memorial-start-1'],
+  ['game.js', 'memorial-start-2'],
   ['boss-fx-v5.js', 'enemy-anchor-20261213'],
   ['level-intro.js', 'levelintro2'],
   ['level-intro.css', 'levelintro1'],
@@ -87,7 +87,7 @@ const expectedVersions = new Map([
   ['campaign-balance.js','portal1'],
   ['portal-ui.css','expansion2'],
   ['hohensyburg.js', 'syburg-balance2'],
-  ['hohensyburg-art.js','boeden-20261214'],
+  ['hohensyburg-art.js','memorial-start-2'],
   ['style2-ambience.js', 'alpha9a5-vegetation-20261123'],
   ['vegetation.js', 'vegetation-pass-20261123'],
   ['size-grid.js', 'sizegrid-20261123'],
@@ -99,7 +99,7 @@ const expectedVersions = new Map([
   ['style2-environment-palette.js','v5-style2a1'],
   ['terrain-polish.js','canonical-tower-art-20261202'],
   ['forest-crowns.js', 'style2-forest6b'],
-  ['church-art.js','lion1879-20261213'],
+  ['church-art.js','memorial-start-2'],
   ['style2-level4-reference.js', 'ref4a2'],
 ]);
 
