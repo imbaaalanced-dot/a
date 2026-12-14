@@ -14,6 +14,7 @@ function stampBuildMetadata(html, { sha, channel }) {
   }
   replaceMeta('application-build', sha);
   replaceMeta('application-channel', channel);
+  if (channel === 'v095-preview') replaceMeta('application-version', 'v0.95');
   return html;
 }
 

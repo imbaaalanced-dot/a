@@ -29,6 +29,7 @@ jobs:
           node tests/style2-maps.test.cjs
           node tests/cache-busting.test.cjs
           node tests/version-menu.test.cjs
+          node tests/campaign-20-integration.test.cjs
       - name: Heven balance baseline
         run: node tests/heven-active-balance.test.cjs
       - name: Tower progression contract

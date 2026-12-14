@@ -37,4 +37,4 @@ Chromium 156.0.8078.79, headless, mobile Emulation. Beginn nach Erscheinen des e
 | 6 · 101 | 16,7 ms | 16,8 ms | 5 988 052 B | 5 372 692 B |
 | 8 · 141 | 16,7 ms | 16,8 ms | 4 034 240 B | 4 893 536 B |
 
-Beide Stichproben betreffen den neuen Stand. Aus diesen Messungen lassen sich weder der gesamte RAM-Bedarf noch die Bildrate auf Android oder die Leistung bei großen Wellen ableiten. Die physische Prüfung der neuen Böden steht aus.
+Beide Stichproben betreffen den neuen Stand. Aus diesen Messungen lassen sich weder der gesamte RAM-Bedarf noch die Bildrate auf Android oder die Leistung bei großen Wellen ableiten. Die Abnahme der neuen Böden wurde anschließend in [PR #620](https://github.com/imbaaalanced-dot/a/pull/620) bestätigt.
