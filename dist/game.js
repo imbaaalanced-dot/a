@@ -556,6 +556,19 @@
       if(mode==='endless'&&(level===6&&!campaign.level6Completed||level===7&&!campaign.level7Completed||level===8&&!campaign.level8Completed||level===1&&!campaign.unlocked||level===2&&!lootModel.profile.level3||level===3&&!lootModel.profile.kirchendeCompleted||level===4&&!campaign.level4Completed||level===5&&!campaign.level5Completed))return;
     }
     const request=++levelLoadRequest,art=globalThis.KirchendeArt;
+    // Keep the previous screen until the actual memorial is decoded.
+    const registry=globalThis.DenkmalAssets;
+    const memorial=level>=6&&level<=8&&registry?.levelAssets?.[level]?.[0];
+    if(memorial&&registry.status(memorial)!=='ready'){
+      const fromState=state,group='start-memorial:'+request;
+      showToast('Denkmalgrafik wird geladen …');
+      registry.retain(group,[memorial]).then(([image])=>{
+        if(request!==levelLoadRequest||state!==fromState)return;
+        if(image)startGame(level,mode);
+        else showToast('Denkmalgrafik nicht verfügbar · starte das Level erneut');
+      }).finally(()=>registry.release(group));
+      return;
+    }
     if(level===3&&art?.ready&&!art.ready('monument')){
       const fromState=state;showToast('Denkmalgrafik wird geladen …');
       art.load(true).then(()=>{
