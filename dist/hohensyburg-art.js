@@ -132,13 +132,26 @@
       q.fillStyle=['#74826417','#354f3b30','#a5a1810f','#172a233a'][i%4];
       q.beginPath();q.ellipse(x,y,rx,rx*(.26+rand()*.28),rand()-.5,0,Math.PI*2);q.fill();
     }
-    const slope=q.createLinearGradient(0,c.y+630,0,c.y+1450);
-    slope.addColorStop(0,'#5a5d4e');slope.addColorStop(.18,'#39453d');
-    slope.addColorStop(.53,'#283f39');slope.addColorStop(1,'#132923');
-    q.fillStyle=slope;q.beginPath();q.moveTo(0,c.y+1010);
-    q.lineTo(c.x-1020,c.y+830);q.lineTo(c.x-730,c.y+750);
-    q.lineTo(c.x+970,c.y+750);q.lineTo(SIZE,c.y+920);
-    q.lineTo(SIZE,SIZE);q.lineTo(0,SIZE);q.closePath();q.fill();
+    // Keep bedrock visible through the shaded drop. The canopy is clipped
+    // below the viewing terrace and uses its own seed, independent of the lanes.
+    const cliff=c.y+t.cliffY;
+    const slope=q.createLinearGradient(0,cliff,0,SIZE);
+    slope.addColorStop(0,'#1b211aa8');slope.addColorStop(.24,'#1d362b55');
+    slope.addColorStop(1,'#0b211de0');
+    q.fillStyle=slope;q.fillRect(0,cliff,SIZE,SIZE-cliff);
+    if(terrainTiles.length===4){
+      const grove=randomGenerator(1914);
+      q.save();q.beginPath();q.rect(0,cliff,SIZE,SIZE-cliff);q.clip();
+      for(let y=SIZE;y>cliff;y-=103){
+        for(let x=-70;x<SIZE+90;x+=82+grove()*92){
+          const radius=60+grove()*92,cy=y+grove()*92;
+          q.globalAlpha=.46+grove()*.42;
+          q.drawImage(terrainAtlas,grove()<.5?192:384,192,192,192,
+            x-radius,cy-radius*.8,radius*2,radius*1.6);
+        }
+      }
+      q.globalAlpha=.56;q.fillRect(0,cliff,SIZE,SIZE-cliff);q.restore();
+    }
     // Three lanes are authored in levels.js, so rendered paths and AI agree.
     for(const lane of level.paths){
       stroke(q,lane,'#182820',122);stroke(q,lane,'#626c54',105);
@@ -188,11 +201,17 @@
       q.fillStyle='#62675b';q.fillRect(c.x+x,c.y+f.bottom-44,37,49);
       q.fillStyle='#c1b69d';q.fillRect(c.x+x-6,c.y+f.bottom-50,49,12);
     }
+    material(q,2,c.x+f.left-24,c.y+f.bottom+33,f.right-f.left+48,55,.82);
     // Separate the raised monument plinth from the public forecourt.
     // Stone facades use a visible downward offset to read as 2.5D elevation.
     const wallBottom=c.y+r.bottom+74;
-    q.fillStyle='#18221faf';q.fillRect(c.x+r.left+22,c.y+r.top+30,
-      r.right-r.left+52,r.bottom-r.top+95);
+    const edge=c.x+r.right;
+    const shadow=q.createLinearGradient(edge,0,edge+82,0);
+    shadow.addColorStop(0,'#141e1ad4');shadow.addColorStop(1,'#141e1a00');
+    q.fillStyle=shadow;q.fillRect(edge,c.y+r.top+32,82,r.bottom-r.top+43);
+    const foot=q.createLinearGradient(0,wallBottom,0,wallBottom+60);
+    foot.addColorStop(0,'#15201cd4');foot.addColorStop(1,'#15201c00');
+    q.fillStyle=foot;q.fillRect(c.x+r.left,wallBottom,r.right-r.left,60);
     q.fillStyle='#665f54';q.fillRect(c.x+r.left,c.y+r.top+22,
       r.right-r.left,r.bottom-r.top+60);
     const courses=['#79705f','#625b50','#867967','#6e685b'];
@@ -223,7 +242,7 @@
     weatheredPaving(q,c.x+r.left+24,c.y+r.top+20,
       r.right-r.left-48,r.bottom-r.top-45,32,16,1936);
     // Plinth coping is interrupted where the two stair flights meet the deck.
-    q.fillStyle='#c8bba2';q.fillRect(c.x+r.left-10,c.y+r.top-12,r.right-r.left+20,21);
+    q.fillStyle=globalThis.TD2GroundV3?.patternFor?.(q,5,'forecourt')||'#a99c87';q.fillRect(c.x+r.left-10,c.y+r.top-12,r.right-r.left+20,21);
     q.fillRect(c.x+r.left-12,c.y+r.top,22,r.bottom-r.top);
     q.fillRect(c.x+r.right-10,c.y+r.top,22,r.bottom-r.top);
     let from=r.left;
@@ -242,6 +261,7 @@
         q.fillStyle='#57554b';q.fillRect(left,c.y+y+16,w,4);
         q.fillStyle='#d3c5a7';q.fillRect(left,c.y+y,w,4);
       }
+      material(q,1,left-7,c.y+stair.top,w+14,stair.bottom-stair.top,.38);
       // Narrow side masonry, no invisible gap between stairs and terrace.
       q.fillStyle='#797365';q.fillRect(left-17,c.y+stair.top-7,14,stair.bottom-stair.top+26);
       q.fillRect(left+w+3,c.y+stair.top-7,14,stair.bottom-stair.top+26);

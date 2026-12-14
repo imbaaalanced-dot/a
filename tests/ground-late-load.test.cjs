@@ -7,28 +7,28 @@ function setup(search=''){
  class ImageMock{constructor(){this.naturalWidth=this.naturalHeight=256;this.complete=true;}set src(url){this.url=url;requests.push(this);}}
  const box={Math,Promise,location:{search},Image:ImageMock,document:{createElement(){allocations++;return {width:0,height:0,getContext:()=>ctx};}},localStorage:{getItem(){return null;},setItem(){}}};
  vm.createContext(box);
- for(const file of ['persisted-state.js','levels.js','ground-v3.js','terrain-polish.js','style2-maps.js','hohensyburg-art.js','goethestrasse-art.js','westhofen-art.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),box,{filename:file});
+ for(const file of ['persisted-state.js','levels.js','ground-v3.js','terrain-polish.js','style2-maps.js','hohensyburg-art.js','goethestrasse-art.js','westhofen-art.js','witten-heven-art.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),box,{filename:file});
  const draw=level=>{
   const layout={...box.DenkmalLevels.levels[level],center:box.DenkmalLevels.center};
   if(level<=2)box.Style2Maps.draw(ctx,level,{x:0,y:0},3072,3072,layout);
   else if(level<=4)box.DenkmalTerrain.drawGround(ctx,0,0,3072,3072,level);
-  else box[{5:'DenkmalHohensyburgArt',6:'DenkmalGoetheArt',7:'DenkmalWesthofenArt'}[level]].drawGround(ctx,layout);
+  else box[{5:'DenkmalHohensyburgArt',6:'DenkmalGoetheArt',7:'DenkmalWesthofenArt',8:'DenkmalWittenHevenArt'}[level]].drawGround(ctx,layout);
  };
  return {box,requests,patterns,stamps,draw,get allocations(){return allocations;}};
 }
 (async()=>{
- for(const level of [1,2]){
+ for(const level of [1,2,8]){
   const auto=setup();auto.draw(level);
-  assert.equal(auto.requests.length,9,'tutorial maps start their own material load without QA prewarming');
+  assert.equal(auto.requests.length,9,'direct level starts trigger their own material load without QA prewarming');
   for(let frame=0;frame<20;frame++)auto.draw(level);
   assert.equal(auto.requests.length,9,'drawing never repeats material downloads');
  }
  for(const search of ['?td2GroundV3=0','?td2Style2Pilot=1']){
-  const off=setup(search);off.draw(1);off.draw(2);
+  const off=setup(search);off.draw(1);off.draw(2);off.draw(8);
   assert.equal(off.requests.length,0,'explicit opt-out and legacy pilot do not start V3 downloads');
  }
 
- for(let level=1;level<=7;level++){
+ for(let level=1;level<=8;level++){
   const test=setup(),api=test.box.TD2GroundV3,original=JSON.stringify(test.box.DenkmalLevels.levels);
   const pending=api.load();assert.equal(api.revision||0,0,'no material revision before decode');
   test.draw(level);const cold=test.allocations;
@@ -38,6 +38,10 @@ function setup(search=''){
   assert.equal(await pending,true);
   test.draw(level);assert.equal(test.allocations,cold+1,`level ${level} replaces its stale ground once`);
   assert.ok(test.stamps.includes(api.imageFor(level,'base')),`level ${level} stamps its decoded V3 base tile by tile`);
+  if(level===8){
+   assert.ok(test.patterns.includes(api.imageFor(8,'road')),'Heven paints the footpaths with the gravel material');
+   assert.ok(test.patterns.includes(api.imageFor(3,'earth')),'Heven also uses the leaf-litter texture');
+  }
   const warm=test.allocations;
   for(let frame=0;frame<20;frame++)test.draw(level);
   assert.equal(test.allocations,warm,'decoded ground stays cached across frames');
@@ -56,5 +60,5 @@ function setup(search=''){
  const again=terrain.load();assert.equal(again,first,'all callers wait for V3 after the legacy base has decoded');
  for(const img of test.requests.slice(1))img.onload();
  assert.equal(await first,true);assert.equal(await again,true);
- console.log('All seven grounds refresh once after delayed decode; warm caches, immutable layouts and concurrent loading passed.');
+ console.log('All eight grounds refresh once after delayed decode; warm caches, immutable layouts and concurrent loading passed.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

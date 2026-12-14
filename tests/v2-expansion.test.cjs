@@ -26,6 +26,12 @@ async function drain(){for(let i=0;i<20;i++){while(waiting.length)waiting.shift(
  assert.equal(api.action(ctx(),'missing','hit',.2,0,0,70),false);
  for(let level=1;level<=6;level++){
   const layout={...box.DenkmalLevels.levels[level],center:box.DenkmalLevels.center};const props=api.placements(level,layout);assert(props.length>0);
+  if(level===6){
+   for(const p of props){
+    assert.ok([2,5,6].includes(p.index),'only natural scatter on the park lawn');
+    assert.ok(p.x+p.size<=layout.center.x+620&&p.y+p.size<=layout.center.y+500,'street and kerb stay clear');
+   }
+  }
   for(const p of props){assert(layout.paths.every(path=>box.DenkmalLevels.pathDistance(p,path)>=140));assert(layout.slots.every(s=>Math.hypot(p.x-s.x,p.y-s.y)>=125));}
  }
  const requestsBeforeWesthofen=requests.length;

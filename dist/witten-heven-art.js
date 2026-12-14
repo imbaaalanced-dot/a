@@ -118,17 +118,19 @@
   const q=canvas.getContext('2d');q.scale(.5,.5);
   const rand=randomGenerator(4711);
   const laneClear=(x,y,min)=>level.paths.every(p=>globalThis.DenkmalLevels.pathDistance({x,y},p)>=min);
-  // Forest floor base (level 8 has no authored ground tiles yet -> shared palette).
-  q.fillStyle=globalThis.TD2GroundV3?.patternFor?.(q,4,'base')||globalThis.TD2Style2Materials?.forest||'#1d2c26';
-  q.fillRect(0,0,SIZE,SIZE);
+  const textured=globalThis.TD2GroundV3?.meadow?.(q,8);
+  if(!textured){
+   q.fillStyle=globalThis.TD2Style2Materials?.forest||'#1d2c26';
+   q.fillRect(0,0,SIZE,SIZE);
+  }
   // Open grassy clearing around the memorial hill.
   const clearing=q.createRadialGradient(C.x,C.y,120,C.x,C.y,760);
-  clearing.addColorStop(0,'#565b3b');clearing.addColorStop(.62,'#394733');clearing.addColorStop(1,'#1d2c2600');
+  clearing.addColorStop(0,textured?'#9aa4523d':'#565b3b');clearing.addColorStop(.62,textured?'#39473330':'#394733');clearing.addColorStop(1,'#1d2c2600');
   q.fillStyle=clearing;q.beginPath();q.arc(C.x,C.y,760,0,Math.PI*2);q.fill();
   // Broad lit crest and shaded downhill face make one continuous grassy bank.
   q.save();q.translate(C.x,C.y+95);q.scale(1,.58);
   const hill=q.createRadialGradient(-100,-100,30,0,0,490);
-  hill.addColorStop(0,'#78845b99');hill.addColorStop(.52,'#53644288');hill.addColorStop(1,'#34452c00');
+  hill.addColorStop(0,'#a8a96959');hill.addColorStop(.52,'#53644242');hill.addColorStop(1,'#34452c00');
   q.fillStyle=hill;q.beginPath();q.arc(0,0,490,0,Math.PI*2);q.fill();q.restore();
   // Grassy hill texture: small tufts instead of bare leaf speckle only.
   for(let i=0;i<260;i++){
@@ -155,6 +157,7 @@
     q.beginPath();q.ellipse(x,y,26+rand()*34,26+rand()*34,rand()*Math.PI,0,Math.PI*2);q.fill();
     q.fillStyle='#3a3325aa';
     q.beginPath();q.ellipse(x,y,7+rand()*7,5+rand()*5,rand()*.5,0,Math.PI*2);q.fill();
+    globalThis.DenkmalForest?.drawCrown?.(q,x,y+35,68+i%19,i);
     placed++;
   }
   function oval(x,y,rx,ry,color){q.fillStyle=color;q.beginPath();q.ellipse(x,y,rx,ry,0,0,Math.PI*2);q.fill();}
@@ -190,6 +193,14 @@
   for(const [color,width] of [['#222b2120',86],['#453f3348',62],['#5f5745',38]]){
     q.strokeStyle=color;q.lineWidth=width;q.lineJoin='round';q.lineCap='round';
     for(const lane of level.paths){traceFootpath(q,lane);q.stroke();}
+  }
+  const grit=globalThis.TD2GroundV3?.patternFor?.(q,8,'road');
+  if(grit){
+    q.save();q.globalAlpha=.62;q.strokeStyle=grit;q.lineWidth=40;
+    for(const lane of level.paths){traceFootpath(q,lane);q.stroke();}
+    q.strokeStyle='#d9b67866';q.lineWidth=33;
+    for(const lane of level.paths){traceFootpath(q,lane);q.stroke();}
+    q.restore();
   }
   for(const lane of level.paths){
     for(let i=1;i<lane.length;i++){
@@ -267,6 +278,8 @@
   return !!(monumentSprite?.complete&&monumentSprite.naturalWidth);
  }
  function drawGround(ctx,level){
+  // Direct starts bypass the earlier chapters' material loaders.
+  if(!ground)globalThis.TD2GroundV3?.load?.();
   const revision=globalThis.TD2GroundV3?.revision||0;
   const courtyard=loadSprite(COURTYARD_URL);
   const stairs=courtyard?null:loadSprite(STAIR_URL);

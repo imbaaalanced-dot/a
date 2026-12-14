@@ -176,6 +176,11 @@
     const street=globalThis.DenkmalLevels?.levels?.[3]?.street||{y:480,left:-820,right:820,width:98};
     const top=street.y-street.width/2,bottom=street.y+street.width/2;
     ctx.fillStyle='#242b2a';ctx.fillRect(street.left,top,street.right-street.left,street.width);
+    const asphalt=globalThis.TD2GroundV3?.patternFor?.(ctx,3,'street');
+    if(asphalt){
+      ctx.save();ctx.globalAlpha*=.48;ctx.fillStyle=asphalt;
+      ctx.fillRect(street.left,top,street.right-street.left,street.width);ctx.restore();
+    }
     ctx.fillStyle='#555b53';ctx.fillRect(street.left,top-4,street.right-street.left,8);
     ctx.fillStyle='#8e8c7a';ctx.fillRect(street.left,top-5,street.right-street.left,3);
     ctx.fillStyle='#50574e';ctx.fillRect(street.left,bottom-6,street.right-street.left,6);

@@ -36,6 +36,11 @@ async function run(search){
  assert.equal(requests.length,9,'default-on V3 loads exactly nine assets');
  const explicit=await run('?td2GroundV3=1');assert.equal(explicit.enabled,true,'previous preview URL still works');
  await on.load();assert.equal(requests.length,9,'one load batch only');
+ assert.equal(on.material(3,'street'),'urban_asphalt');
+ assert.equal(on.material(6,'forecourt'),'syburg_sandstone');
+ assert.equal(on.material(8,'base'),'meadow_patchy');
+ assert.equal(on.material(8,'road'),'memorial_gravel');
+ assert.ok(requests.some(url=>url.endsWith('meadow_patchy.webp?v=rasen-20261214')));
  assert.equal(on.material(5,'road'),'syburg_sandstone');
  assert.equal(on.material(7,'street'),'urban_asphalt');
  assert.equal(on.material(4,'road'),'churchyard_cobble');
