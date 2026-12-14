@@ -81,13 +81,16 @@ assert.equal(upgraded.art.candidate248Preview,true,'V2 activates the common prev
 assert.equal(upgraded.art.candidate248V2,true,'V2 selection is exposed for browser QA');
 assert.equal(upgraded.art.candidate248Ready,true,'V2 decodes through the common loader');
 assert.equal(upgraded.images.length,1,'V2 loads only one artwork');
-assert.match(upgraded.images[0].loadedFrom,/kaiser-wilhelm-links\.webp\?v=syburg-angles1/);
+assert.match(upgraded.images[0].loadedFrom,/kaiser-wilhelm-links\.webp\?v=syburg-reiter-20261214/);
 assert.equal(upgraded.canvases(),0,'V2 ready sprite avoids fallback Canvas');
-assert.equal(upgraded.draws[0][2],upgraded.mark.y-500,'V2 retains original foot anchor');
+assert.equal(upgraded.draws[0][4],324);
+assert.equal(upgraded.draws[0][2]+upgraded.draws[0][4],upgraded.mark.y+40,'V2 retains original foot anchor');
 const pendingV2=scene('?td2SyburgArt248=2',{pending:true});
 assert.equal(pendingV2.canvases(),1,'pending V2 uses cached Canvas fallback');
 pendingV2.images[0].complete=true;pendingV2.images[0].onload?.();
 pendingV2.render();
+assert.equal(pendingV2.draws[0][2],pendingV2.draws.at(-1)[2],'loading keeps the same top edge');
+assert.equal(pendingV2.draws[0][4],pendingV2.draws.at(-1)[4],'loading keeps the same height');
 assert.equal(pendingV2.art.candidate248Ready,true,'deferred V2 transitions to sprite');
 const brokenV2=scene('?td2SyburgArt248=2',{failed:true});
 assert.equal(brokenV2.art.candidate248Failed,true);
