@@ -23,6 +23,32 @@ setup=setup.replace("let source=fs.readFileSync(path.join(root,'game.js'),'utf8'
 const checks=String.raw`
 const T=sandbox.test, P=sandbox.DenkmalCampaign20;
 assert.ok(P);
+let spawns=0;
+for(let level=1;level<=8;level++){
+  const chapter=P.chapter(level);
+  T.resetGame(level,'campaign');
+  const g=T.game;
+  for(let wave=chapter.firstWave;wave<=chapter.lastWave;wave++){
+    g.wave=wave;
+    g.waveSpawned=0;
+    g.waveTotal=T.waveSize(wave);
+    assert.equal(g.waveTotal,P.describe(level,wave).count);
+    for(let i=0;i<g.waveTotal;i++){
+      T.spawnEnemy();
+      // Drain the fixture after each spawn to respect the live 40-enemy cap.
+      const enemy=g.enemies.pop();
+      assert.ok(enemy && [enemy.x,enemy.y,enemy.hp].every(Number.isFinite) && enemy.hp>0,
+        'invalid spawn in wave '+wave+' at index '+i);
+      assert.equal(enemy.type,T.enemyTypeForSpawn(wave,i));
+      if(i===0 && (wave-chapter.firstWave+1)%10===0){
+        assert.equal(enemy.type,level===3?'uprooted':'boss');
+      }
+      spawns++;
+    }
+    assert.equal(g.waveSpawned,g.waveTotal);
+  }
+}
+console.log('Campaign spawns verified:',spawns);
 const bosses=[];
 for(let level=1;level<=8;level++){
   T.startGame(1);
