@@ -9,7 +9,7 @@ const C={x:1536,y:1536};
 const streetRoute=[{x:C.x-1120,y:C.y+760},{x:C.x-560,y:C.y+700},{x:C.x+40,y:C.y+720},{x:C.x+640,y:C.y+660},{x:C.x+1120,y:C.y+700}];
 const walkRoute=[{x:C.x-1120,y:C.y+632},{x:C.x-560,y:C.y+574},{x:C.x+40,y:C.y+592},{x:C.x+640,y:C.y+536},{x:C.x+1120,y:C.y+574}];
 const lampOffsets=[[-900,-780],[900,-780],[-1080,-100]];
-const memorialUrl='assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-style2v4-alpha';
+const memorialUrl='assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-tafeln-20261214';
 function readyMemorial(){
  // Level 7 preloads the same WebP through the shared asset manager.
  // Keep the standalone fallback for previews without the manager.
@@ -134,15 +134,15 @@ function drawGround(ctx,layout){requestSharedEnvironment();
  ctx.drawImage(ground,0,0,3072,3072);}
 function drawMonument(ctx,m){
  if(readyMemorial()){
-  // Keep the 2x bitmap bake and preserve the sprite's alpha for the map below.
+  // Keep the native bitmap bake and preserve the sprite's alpha for the map below.
   if(!memorialBitmap){
    const c=document.createElement('canvas');c.width=900;c.height=600;
    const q=c.getContext('2d');q.imageSmoothingQuality='high';
    q.drawImage(memorialSprite,0,0,900,600);memorialBitmap=c;
   }
-  // Identical objective anchor and collision footprint; bitmap is visual only.
+  // Leave 30 units on each side for the pads at x ±180. Keep the foot at y +35.
   ctx.save();try{
-   ctx.drawImage(memorialBitmap,m.x-225,m.y-265,450,300);
+   ctx.drawImage(memorialBitmap,m.x-150,m.y-165,300,200);
    const damage=Math.max(0,1-(m.hp??m.maxHp??1)/(m.maxHp||1));
    if(damage>.25){ctx.strokeStyle='#332d2666';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(m.x-43,m.y-54);ctx.lineTo(m.x-35,m.y-36);ctx.lineTo(m.x-41,m.y-19);ctx.stroke();}
   }finally{ctx.restore();}
@@ -150,7 +150,7 @@ function drawMonument(ctx,m){
  }
  // Original-photo-derived memorial: low ivy-covered stone lintels, two tall
  // rear plaques, central helmet altar and stepped forecourt. Canvas fallback.
- ctx.save();ctx.translate(m.x,m.y);
+ ctx.save();ctx.translate(m.x,m.y+35);ctx.scale(2/3,2/3);ctx.translate(0,-35);
  const hurt=Math.max(0,1-(m.hp??m.maxHp??1)/(m.maxHp||1));
  const stone='#777568',edge='#4d4e46',light='#a09a84',bronze='#52635a';
  const block=(x,y,w,h)=>{ctx.fillStyle=edge;ctx.fillRect(x+3,y+4,w,h);ctx.fillStyle=stone;ctx.fillRect(x,y,w,h);ctx.fillStyle=light;ctx.fillRect(x,y,w,4);};

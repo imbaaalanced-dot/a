@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'../dist');
 for(const scenario of [
  {file:'goethestrasse-art.js',api:'DenkmalGoetheArt',url:'assets/elemental/goethestrasse-memorial-style2.webp?v=goethe-figur-20261214',baked:false},
- {file:'westhofen-art.js',api:'DenkmalWesthofenArt',url:'assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-style2v4-alpha',baked:true}
+ {file:'westhofen-art.js',api:'DenkmalWesthofenArt',url:'assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-tafeln-20261214',baked:true}
 ]){
  let newImages=0,urls=[],draws=[],fallbackUrls=[],bakeDraws=[],bakeCanvas=null;
  const decoded={naturalWidth:512,naturalHeight:512,complete:true};
@@ -20,7 +20,7 @@ for(const scenario of [
   drawImage(...args){draws.push(args);},save(){},restore(){}
  },{get:(o,k)=>k in o?o[k]:()=>{},set:(o,k,v)=>(o[k]=v,true)});
  const box={Math,Image:MockImage,DenkmalAssets:{ready(url){urls.push(url);return decoded;}}};
- // Westhofen bakes the decoded SVG once into an offscreen bitmap; both scenarios
+ // Westhofen bakes the decoded WebP once into an offscreen bitmap; both scenarios
  // must still draw through exactly one shared decode source.
  box.document={createElement(){bakeCanvas={width:0,height:0,getContext:()=>bakeCtx};return bakeCanvas;}};
  box.globalThis=box;
@@ -35,8 +35,8 @@ for(const scenario of [
  if(scenario.baked){
   assert.equal(bakeDraws.filter(a=>a[0]===decoded).length,1,scenario.file+' bakes the decoded asset exactly once');
   assert.equal(draws.filter(a=>a[0]===bakeCanvas).length,2,scenario.file+' draws the baked bitmap per frame');
-  assert.equal(bakeCanvas.width,900,scenario.file+' bake covers the 450x300 world footprint at 2x');
-  assert.equal(bakeCanvas.height,600,scenario.file+' bake covers the 450x300 world footprint at 2x');
+  assert.equal(bakeCanvas.width,900,scenario.file+' bake covers the 300x200 world footprint at 3x');
+  assert.equal(bakeCanvas.height,600,scenario.file+' bake covers the 300x200 world footprint at 3x');
  }else{
   assert.equal(draws.filter(a=>a[0]===decoded).length,2,scenario.file+' draws the decoded asset');
  }
