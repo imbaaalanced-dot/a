@@ -75,6 +75,12 @@ function placements(level,layout){
   if(Math.hypot(p.x-layout.center.x,p.y-layout.center.y)<240)continue;
   if(layout.paths.some(path=>globalThis.DenkmalLevels.pathDistance(p,path)<140))continue;
   if(layout.slots.some(s=>Math.hypot(s.x-p.x,s.y-p.y)<125))continue;
+  // The park has its own borders. Keep loose walls, fences and candles
+  // out of the lawn and keep vegetation off both streets and their kerbs.
+  if(level===6){
+   if(![2,5,6].includes(p.index))continue;
+   if(p.x+p.size>layout.center.x+620||p.y+p.size>layout.center.y+500)continue;
+  }
   if(level===3&&globalThis.KirchendeArt?.groundDecorationClear?.(p.x,p.y,p.size,layout.center)===false)continue;
   const f=layout.churchFootprint;if(f&&p.x>layout.center.x+f.left-130&&p.x<layout.center.x+f.right+130&&p.y>layout.center.y+f.top-130&&p.y<layout.center.y+f.bottom+130)continue;
   if(layout.syburgTerrace&&[layout.syburgTerrace.raised,layout.syburgTerrace.forecourt].some(f=>p.x>layout.center.x+f.left-100&&p.x<layout.center.x+f.right+100&&p.y>layout.center.y+f.top-100&&p.y<layout.center.y+f.bottom+100))continue;

@@ -23,8 +23,9 @@
     },
     "meadow_patchy": {
       "file": "meadow_patchy.webp",
-      "git_blob_sha": "601a0f3644099c5e892624d1b56eea0c92af4518",
-      "sha256": "7f21f3b44b478676e82b196ca4eed23c5c3c1d9d2453d5b62eb26c137245a864"
+      "updated": "2026-12-14",
+      "git_blob_sha": "1dce31c075081a7fd6aa12ff3aefc117b85160d3",
+      "sha256": "35cdb781a2ce802dc4fbae093478a9077656f8c55bb4bc70c67b46ce6cd87b23"
     },
     "churchyard_cobble": {
       "file": "churchyard_cobble.webp",

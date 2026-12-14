@@ -27,9 +27,7 @@ function requestSharedEnvironment(){
 }
 function createGround(layout){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1536;const q=canvas.getContext('2d');q.scale(.5,.5);
- const base6=globalThis.TD2GroundV3?.imageFor?.(6,'base');
- if(base6&&globalThis.TD2GroundV3?.stampTiles)globalThis.TD2GroundV3.stampTiles(q,base6,256,3072,6);
- else{q.fillStyle=globalThis.TD2GroundV3?.patternFor?.(q,6,'base')||globalThis.TD2Style2Materials?.terrain||'#354935';q.fillRect(0,0,3072,3072);}
+ if(!globalThis.TD2GroundV3?.meadow?.(q,6)){q.fillStyle=globalThis.TD2GroundV3?.patternFor?.(q,6,'base')||globalThis.TD2Style2Materials?.terrain||'#354935';q.fillRect(0,0,3072,3072);}
  const tile=globalThis.DenkmalTerrain?.groundImage;
  if(!globalThis.TD2GroundV3?.imageFor?.(6,'base')&&tile?.complete&&tile.naturalWidth){const pattern=q.createPattern(tile,'repeat');if(pattern){q.save();q.globalAlpha=.16;q.fillStyle=pattern;q.fillRect(0,0,3072,3072);q.restore();}}
  let seed=18631;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -43,10 +41,31 @@ function createGround(layout){
  // Paved approach plates where the lanes meet the two street routes (Anschlüsse).
  for(const lane of layout.paths){globalThis.TD2GroundV3?.approachPlates?.(q,[lane],streetRoute,84);globalThis.TD2GroundV3?.approachPlates?.(q,[lane],frontRoute,84);}
  // Flagstone forecourt and rose borders leave the endpoint and build pads free.
- q.fillStyle='#5d6555';q.fillRect(C.x-240,C.y-115,480,225);
- for(let y=-105;y<105;y+=38)for(let x=-230;x<230;x+=57){q.fillStyle=(x+y)%3?'#96967e':'#858775';q.fillRect(C.x+x,C.y+y,53,34);q.fillStyle='#bfc0a030';q.fillRect(C.x+x+3,C.y+y+2,45,3);}
- for(const side of [-1,1]){const x=C.x+side*340,y=C.y-145;q.fillStyle='#293729';q.beginPath();q.ellipse(x,y,65,110,side*.45,0,7);q.fill();
- for(let j=0;j<22;j++){const px=x+(rnd()-.5)*100,py=y+(rnd()-.5)*170;globalThis.DenkmalForest?.drawShrub(q,px,py,13,j);q.fillStyle=j%4?'#e4dfb9':'#d2ae92';q.beginPath();q.arc(px,py,3+rnd()*2,0,7);q.fill();}}
+ const paving=globalThis.TD2GroundV3?.patternFor?.(q,6,'forecourt');
+ q.fillStyle='#384337';q.fillRect(C.x-241,C.y-117,482,228);
+ q.fillStyle=paving||'#878476';q.fillRect(C.x-237,C.y-113,474,220);
+ // Patchy shade against the rear edge, narrow joints and a worn front lip.
+ for(let row=0;row<5;row++)for(let col=0;col<8;col++){
+  const x=C.x-237+col*59,y=C.y-113+row*44;
+  q.strokeStyle='#37362b66';q.lineWidth=2;q.strokeRect(x,y,59,44);
+  q.fillStyle=(col*7+row*11)%5<2?'#56544729':'#c6b38825';q.fillRect(x+1,y+1,57,42);
+  q.fillStyle='#e3d3ad61';q.fillRect(x+2,y+2,55,2);
+ }
+ const shade=q.createLinearGradient(0,C.y-116,0,C.y+110);
+ shade.addColorStop(0,'#1b281ea1');shade.addColorStop(1,'#21352600');
+ q.fillStyle=shade;q.fillRect(C.x-240,C.y-115,480,225);
+ for(const side of [-1,1]){
+  const x=C.x+side*340,y=C.y-145;
+  const soil=q.createRadialGradient(x,y,10,x,y,115);
+  soil.addColorStop(0,'#2c2216');soil.addColorStop(.7,'#242719ca');soil.addColorStop(1,'#24271900');
+  q.fillStyle=soil;q.fillRect(x-115,y-115,230,230);
+  for(let j=0;j<22;j++){
+   const px=x+(rnd()-.5)*100,py=y+(rnd()-.5)*170;
+   globalThis.DenkmalForest?.drawShrub(q,px,py,22+j%8,j);
+   q.fillStyle=['#b35547','#f1cbad','#923c33','#ebddc1'][j%4];
+   q.beginPath();q.arc(px-3,py-5,3+rnd()*2,0,7);q.fill();
+  }
+ }
  // Rear woodland anchors the memorial; edge trees stay clear of authored lanes and pads.
  for(let i=0;i<28;i++){const x=C.x-1000+rnd()*2000,y=C.y-400-rnd()*650,r=70+rnd()*85;const p={x,y};if(layout.paths.some(l=>globalThis.DenkmalLevels.pathDistance(p,l)<r+75)||layout.slots.some(s=>Math.hypot(x-s.x,y-s.y)<r+60))continue;
  q.fillStyle='#12231c55';q.beginPath();q.ellipse(x+25,y+55,r,r*.5,0,0,7);q.fill();globalThis.DenkmalForest?.drawCrown(q,x,y,r,i);}
