@@ -1445,12 +1445,15 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(!adaptivePrevious){adaptivePrevious=now;return;}
     const elapsed=now-adaptivePrevious;
     adaptivePrevious=now;
-    // Ignore background/resume gaps; never treat them as sustained low FPS.
-    if(elapsed<=0||elapsed>200){adaptiveWindowMs=0;adaptiveWindowFrames=0;adaptiveFastWindows=0;return;}
-    adaptiveWindowMs+=elapsed;
+    // Keep consecutive slow foreground frames. Cap each contribution so one
+    // stall cannot dominate the window. Discard gaps beyond the HUD sample range.
+    if(elapsed<=0||elapsed>1000){adaptiveWindowMs=0;adaptiveWindowFrames=0;adaptiveFastWindows=0;return;}
+    adaptiveWindowMs+=Math.min(elapsed,200);
     adaptiveWindowFrames++;
-    if(adaptiveWindowMs<3500)return;
     const fps=adaptiveWindowFrames*1000/adaptiveWindowMs;
+    // At severe load, act after at least a second and six observations.
+    // Normal downshifts and recovery still require full 3.5 s windows.
+    if(adaptiveWindowMs<3500&&(adaptiveWindowMs<1000||adaptiveWindowFrames<6||fps>=12))return;
     const enoughCooldown=!adaptiveLastChange||now-adaptiveLastChange>=12000;
     if(fps<45&&enoughCooldown&&adaptiveScale>.7){
       // When the actual callback rate collapses below 28 FPS, drop directly
