@@ -16,7 +16,7 @@
     {id:6, city:'Herdecke', name:'Goethestraße', image:'level-06-goethestrasse.webp'},
     {id:7, city:'Schwerte', name:'Westhofen', image:'level-07-westhofen.webp'},
     {id:8, city:'Witten', name:'Heven', image:'level-08-witten-heven.webp'},
-    {id:9, city:'Wetter', name:'Harkortberg', image:'level-09-harkortberg.webp'}
+    {id:9, city:'Wetter', name:'Harkortturm', image:'level-09-harkortturm-v3.webp'}
   ];
   // Regional schematic, north up. Kirchende's two nearby landmarks are separated for touch targets.
   // Tutorial and labyrinth are fictional staging slots, not geographic sites.
@@ -39,7 +39,7 @@
     return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')!=='0';
   }
   function imageUrl(image) {
-    return prefix+image+'?v='+(image==='level-09-harkortberg.webp'?'harkortberg-art-20261215':image==='level-08-witten-heven.webp'?'heven-art-20261130':'menu-v4a2');
+    return prefix+image+'?v='+(image==='level-09-harkortturm-v3.webp'?'harkortturm-v3-20261215':image==='level-08-witten-heven.webp'?'heven-art-20261130':'menu-v4a2');
   }
   function visibleLevel(id, unlocked) {
     const level = levelMeta.find(entry => entry.id === id);

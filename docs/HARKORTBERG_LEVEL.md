@@ -1,70 +1,21 @@
-# Level 9: Kaiser-Wilhelm-Turm Harkortberg (Wetter, Ruhr)
+# Kapitel IX · Harkortturm in Wetter (Ruhr)
 
-Kapitel IX der Kampagne, freigeschaltet nach Level 8 (Heven). Der weiße
-Aussichtsturm mit rotem Zinnenband steht auf einem runden Steinhof über dem
-Harkortsee; zwei Waldwege nähern sich von Westen und Osten, eine breite
-Treppe führt von Süden herauf, und ab Welle 34 greifen Flugwesen aus dem
-Norden an.
+Die Kamera blickt von der trockenen Wiese zum Turm. Die Vorlagen zeigen einen quadratischen Steinsockel, einen hellen Schaft, die offene Krone mit vier Dächern und hinter dem Weg einen Baumgürtel vor dem Harkortsee. Die Lage ist angenähert. Für das Hochformat sind See und Baumgürtel in der Tiefe angepasst. Der südliche Angriffspfad über die offene Wiese und die Bauplätze sind spielerische Ergänzungen.
 
-## Referenz
+## Karte und Fortschritt
 
-- Referenzfotos vom 14.12.2026 (Uploads 20143-20154, Google Drive "Denk-mal
-  Branding"): Frontalansicht Turm mit Umgang und vier Ecktürmchen, Treppenaufgang
-  Süd, Geländer und Mauerwerk, Waldlichtung.
-- Level-Preview: `denkmal-td2-wetter-harkortberg-kaiserturm-level-preview-1920x1080.png`
-  (Drive-ID 1AH7MlI005aTS4h20DTk3bWzQjNUE3P9_).
-- Layout ist eine spielerische Annäherung (approximate), keine Vermessung.
+Die beiden Waldwege erreichen die Terrasse von Westen und Osten. Der Wiesenweg mündet am Querweg in die östliche Treppe. Der Renderer verwendet für alle Angriffswege dieselben Punkte wie die Simulation in `dist/levels.js`. Die 15 Bauplätze erlauben maximal zwölf Türme. Startkapital sind 380 Essenz.
 
-## Layout (dist/levels.js)
+Nach Heven startet Welle 33. Ab Welle 34 kommen Fluggegner aus dem Norden. In Welle 35 pausiert der südliche Zugang. Welle 36 hat einen Boss, die Fortsetzung beginnt mit 37. Spielstände, Freischaltung und Wellenzählung bleiben erhalten.
 
-- Runde Plaza r=170 um den Turm, Treppenzone Süd (x=0, y=300..560, Breite 170).
-- Drei Pfade: WALDWEG WEST, WALDWEG OST, TREPPENZUGANG SÜD; Lufttor Norden
-  (airGate 0,-1040). Gate-Regel: Welle 35 nur West/Ost, sonst alle drei.
-- 18 Turm-Slots mit Abstand zu Plaza (>=215), Treppe, Pfaden (>=90) und
-  untereinander (>115). startEssence 380, maxTowers 12, Wellen 33-36.
+## Ladeverhalten
 
-## Wellen (dist/harkortberg.js)
+- `DenkmalAssets.levelAssets[9]` enthält die sechs Ortsgrafiken. Turm, Landschaft und Terrasse stammen aus V3, Baum, Busch und Bank aus dem dazugehörigen V2-Satz. Die Versionsnummern bezeichnen Einzeldateien.
+- Der Start wartet auf alle sechs Bilder. Der Boden wird auf einer Fläche mit 1536 × 1536 Pixeln vorbereitet. Der Turm wird separat aufrecht gezeichnet. Beim Verlassen gibt das Spiel die Fläche und die Bildreferenzen frei. Der HTTP-Cache des Browsers bleibt erhalten.
+- Galerie und Android-Chronik beziehen die Vorschau über dieselbe URL. Die fünf abgelösten Dateien liegen unter `archive/level9-before-v3/` außerhalb von `dist/`.
+- Im bisherigen Stand forderte der Startcode das Denkmal von Level 1 bereits im Menü an. Ein Timer konnte weitere Kapitelbilder vorladen. Beides entfällt. Der allgemeine Landschaftsrenderer wird in Kapitel IX übersprungen.
+- Andere Kapitel behalten ihre eigenen Ersatzgrafiken. So verwendet Heven beim normalen Start die vollständige Anlage. Der separate alte Denkmal-Sprite und die einzelne Treppe dienen dort der Ersatzdarstellung. Der gemeinsame Atlas für mehrere Spielfiguren bleibt erhalten.
 
-- 33 NEBEL ÜBER DEM HARKORTSEE (44/.56), 34 DIE VIER WEGE (52/.46, +5% Rüstung),
-  35 STURM VOM BERG (58/.40, x1.06 Tempo), 36 DIE LETZTE WACHT AM TURM
-  (64/.36, x1.08 Schaden, Boss bei Index 0). Luft ab Welle 34.
-- Endless: Boss alle 4 Wellen, Luft alle 6 bei Index%6===3.
+## Prüfungen
 
-## Art (dist/harkortberg-art.js)
-
-Boden wird in einen gecachten Canvas gebacken (Wiese, Lichtung, Steinhof,
-Treppe, Trampelpfade, Waldring). Turm-, Treppen-, Mauer- und Baum-Sprites
-liegen als lokale WebP-Dateien unter `dist/assets/harkortberg/` (kein CDN):
-
-- `harkortberg-turm-style2-v1.webp` (Monument, asset-manager levelAssets[9])
-- `treppe-harkortberg-v1.webp` (in den Boden gebacken)
-- `mauer-harkortberg-v1.webp` (Mauersegmente auf der Nordseite des Hofs)
-- `baum-harkortberg-v1.webp` (Waldring)
-- Galerie-Karte `dist/assets/menu/level-gallery/level-09-harkortberg.webp`
-
-## Menü
-
-- level-gallery.js: levelMeta-Eintrag {id:9, city:'Wetter', name:'Harkortberg'},
-  Weltkarte 9:[14,30] (Landmarke 'keep'), Portrait-Grid 9:[24,30], eigener
-  Cache-Key harkortberg-art-20261215.
-- index.html: level9Btn (gesperrt bis Heven), Skripte harkortberg.js /
-  harkortberg-art.js mit Versionsparametern (gepinnt in
-  tests/cache-busting.test.cjs).
-
-## Binär-Assets im Repo
-
-Die WebP-Dateien werden nicht direkt committed (Text-Push verfälscht Bytes
->=0x80), sondern als base64-Payloads unter `.payloads/harkortberg/` gepusht;
-der Workflow `.github/workflows/decode-harkortberg-assets-20261215.yml`
-dekodiert sie nach `dist/assets/...`, prüft die MD5-Summen und entfernt sich
- danach samt Payloads selbst.
-
-## Tests
-
-- node tests/game.test.cjs und TEST_MOBILE=1 node tests/game.test.cjs
-- tests/cache-busting.test.cjs, tests/level-gallery.test.cjs,
-  tests/level-reference-inventory.test.cjs, python3 tests/assets.test.py
-
-## Deployment
-
-Die dekodierten WebP-Dateien liegen auf dem Branch in `dist/assets/harkortberg/` (Turm, Treppe, Mauer, Baum) und `dist/assets/menu/level-gallery/level-09-harkortberg.webp`. Base64-Payloads und Decode-Workflow wurden nach dem erfolgreichen, MD5-geprüften Lauf entfernt.
+`node tests/level8-boot.test.cjs` prüft den Übergang von Heven, die sechs Bildanforderungen, Wegabstände, Bauplätze, Welle 36, Endlosfortsetzung und Freigabe. `node tools/verify-game-cold-start-browser.cjs` protokolliert in frischen Chromium-Profilen die Kapitelgrafiken und prüft das erste Bild auf Desktop und im Touch-Hochformat. Eine Touch-Emulation ist kein Test auf einem physischen Android-Gerät.

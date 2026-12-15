@@ -36,7 +36,7 @@ async function run(){
   assert.equal(assets.status('assets/broken.webp'),'failed');
   await assets.level(3);const count=created.length;
   await assets.level(3);assert.equal(created.length,count,'reentering level reuses its images');
-  await assets.next(3);assets.release('level:3');
+  await assets.level(4);assets.release('level:3');
   assert.equal(assets.status('assets/scenery-style2.webp?v=style2a1'),'ready','shared scene is pinned for level 4');
   assert.equal(assets.status('assets/kirchende/monument-photo-v2.webp?v=v400a5photo2'),'unrequested','previous level art is released');
   assert.deepEqual(Array.from(assets.levelAssets[4]),[],'Level 4 art owned by DenkmalChurch, not double-decoded by manager');
@@ -45,17 +45,17 @@ async function run(){
   await assets.level(5);
   assert.equal(assets.status('assets/hohensyburg/kaiser-wilhelm-style2.webp?v=style2a1'),'unrequested',
     'branded monument must not be prefetched');
-  // The seventh chapter is real; preloading must not stop at chapter six.
+  // A chapter owns only its own art.
   await assets.level(6);
   const beforeWesthofen=created.length;
-  await assets.next(6);
   const westhofenUrl='assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-tafeln-20261214';
-  assert.equal(assets.status(westhofenUrl),'ready','chapter 6 preloads Westhofen memorial');
+  assert.equal(assets.status(westhofenUrl),'unrequested');
+  await assets.level(7);
+  assert.equal(assets.status(westhofenUrl),'ready');
   assert.equal(created.length,beforeWesthofen+1,'Westhofen has exactly one new decoder');
   await assets.level(7);
-  assert.equal(created.length,beforeWesthofen+1,'entering level 7 reuses the prefetched WebP');
-  await assets.next(7);
-  assert.equal(assets.status('assets/nonexistent-level8.webp'),'unrequested','chapter 7 does not preload phantom chapter 8');
+  assert.equal(created.length,beforeWesthofen+1,'entering level 7 reuses the decoded WebP');
+  assert.equal(assets.status(assets.levelAssets[8][0]),'unrequested');
   assets.release('level:6');
   assert.equal(assets.status(westhofenUrl),'ready','Westhofen retains its own image after leaving chapter 6');
   assets.release('level:7');

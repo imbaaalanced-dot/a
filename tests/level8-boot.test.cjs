@@ -14,7 +14,8 @@ element('heroVoice').play=function(){this.paused=false;return Promise.resolve();
 element('heroVoice').pause=function(){this.paused=true;};
 let serial=0;
 const document={readyState:'complete',getElementById:element,querySelectorAll:()=>[],querySelector:()=>null,createElement:()=>element('new'+serial++),addEventListener(name,fn){listeners[name]=fn;}};
-const sandbox={document,URLSearchParams,Image:class{complete=true;naturalWidth=1280;naturalHeight=1280;set src(v){this._src=v;}get src(){return this._src;}decode(){return Promise.resolve();}},Audio:class{play(){return Promise.resolve();};pause(){}},innerWidth:1280,innerHeight:800,devicePixelRatio:1,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:q=>({matches:false,addEventListener(){},removeEventListener(){}}),setTimeout:()=>1,clearTimeout(){},addEventListener(name,fn){listeners[name]=fn;},localStorage:{data:new Map(),getItem(k){return this.data.get(k)||null},setItem(k,v){this.data.set(k,v)}},Math,console,navigator:{userAgent:'node',maxTouchPoints:0},history:{pushState(){},back(){},state:null},crypto:{randomUUID:()=>'test-uuid'}};
+const requests=[];
+const sandbox={document,URLSearchParams,Image:class{complete=true;naturalWidth=1280;naturalHeight=1280;set src(v){if(v)requests.push(v);this._src=v;}get src(){return this._src;}decode(){return Promise.resolve();}},Audio:class{play(){return Promise.resolve();};pause(){}},innerWidth:1280,innerHeight:800,devicePixelRatio:1,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:q=>({matches:false,addEventListener(){},removeEventListener(){}}),setTimeout:()=>1,clearTimeout(){},addEventListener(name,fn){listeners[name]=fn;},localStorage:{data:new Map(),getItem(k){return this.data.get(k)||null},setItem(k,v){this.data.set(k,v)}},Math,console,navigator:{userAgent:'node',maxTouchPoints:0},history:{pushState(){},back(){},state:null},crypto:{randomUUID:()=>'test-uuid'}};
 sandbox.window=sandbox;sandbox.location={pathname:process.env.TEST_PREVIEW?'/v4-style2/':'/a/',search:'',href:'http://localhost/v4-style2/'};
 sandbox.localStorage.setItem('td2-developer-mode-v2','disabled');
 vm.createContext(sandbox);
@@ -29,7 +30,7 @@ let source=fs.readFileSync(path.join(root,'game.js'),'utf8');source=source.repla
 vm.runInContext(source,sandbox);const t=sandbox.test;
 (async()=>{
 const assets=sandbox.DenkmalAssets;
-await assets.retain('boot-test',[7,8,9].map(n=>assets.levelAssets[n][0]));
+await assets.retain('boot-test',[7,8].map(n=>assets.levelAssets[n][0]));
 if(!process.env.TEST_PREVIEW)sandbox.DenkmalLevels.completeLevel7();
 t.startGame(8,'campaign');
 assert.equal(t.game.level,8,'level 8 starts instead of throwing');
@@ -92,9 +93,24 @@ if(!process.env.TEST_PREVIEW){
 console.log('Westhofen completion routes to Witten; locked preview keeps its endless fallback');
 t.startGame(8,'campaign');t.game.wave=160;t.endWave();
 element('nextLevelBtn').onclick();
-assert.equal(t.game.level,9);assert.equal(t.game.wave,33);t.draw();
+assert.equal(t.game.level,8,'hold the previous scene until all chapter IX art has decoded');
+await new Promise(resolve=>setImmediate(resolve));
+assert.equal(t.game.level,9);assert.equal(t.game.wave,33);t.draw();t.draw();
+assert.equal(sandbox.DenkmalHarkortbergArt.allocations,1);
+for(const url of assets.levelAssets[9]){
+ assert.equal(requests.filter(v=>v===url).length,1,url);
+ assert.equal(assets.status(url),'ready');
+}
+assert.ok(!requests.includes(assets.levelAssets[1][0]),'no loading of the first monument');
+assert.equal(sandbox.DenkmalLevels.levels[9].slots.length,15);
+for(const slot of sandbox.DenkmalLevels.levels[9].slots){
+ assert.equal(sandbox.DenkmalTestHooks.placementError(slot),'');
+ for(const path of sandbox.DenkmalLevels.levels[9].paths)assert.ok(sandbox.DenkmalLevels.pathDistance(slot,path)>=90);
+}
 t.game.wave=36;t.endWave();assert.equal(t.state,'levelcomplete');
 assert.equal(sandbox.DenkmalLevels.level9Completed,true);
 element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.game.wave,37);
+element('pauseMenuBtn').onclick();
+for(const url of assets.levelAssets[9])assert.equal(assets.status(url),'unrequested');
 assets.release('boot-test');
 })().catch(err=>{console.error(err);process.exitCode=1;});
