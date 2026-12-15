@@ -1,0 +1,29 @@
+.audio-mix {
+  grid-column: 1 / -1;
+  width: min(100%, 24rem);
+  margin: .25rem auto;
+  color: #ebd7b6;
+  text-align: left;
+}
+.audio-mix summary {
+  display: list-item;
+  min-height: 44px;
+  padding: .65rem .5rem;
+  cursor: pointer;
+}
+.audio-mix fieldset {
+  display: grid;
+  padding: .25rem .55rem;
+  border: 1px solid #7e6952;
+  border-radius: .45rem;
+  background: #152021;
+}
+.audio-mix label {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) 2fr;
+  align-items: center;
+  min-height: 44px;
+  gap: .75rem;
+  font: 600 .85rem system-ui, sans-serif;
+}
+.audio-mix input { width: 100%; accent-color: #e6bb75; }
