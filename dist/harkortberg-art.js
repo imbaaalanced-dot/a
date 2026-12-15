@@ -9,10 +9,8 @@
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=1536;
   const q=canvas.getContext('2d');q.scale(.5,.5);
-  // Keep the tree line behind the forest walk and extend the water to the north.
-  q.drawImage(field,0,0,field.width,95,0,0,SIZE,600);
-  q.drawImage(field,0,95,field.width,395,0,600,SIZE,620);
-  q.drawImage(field,0,490,field.width,field.height-490,0,1220,SIZE,SIZE-1220);
+  // One continuous photograph-style ground avoids seams through the lake.
+  q.drawImage(field,0,0,SIZE,SIZE);
   let seed=9421;
   function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;}
   function shadow(x,y,w,h){
