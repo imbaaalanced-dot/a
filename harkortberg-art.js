@@ -10,8 +10,8 @@
  const SIZE=3072,C={x:1536,y:1536};
  let ground=null,groundPaths=null,groundStairs=null,materialRevision=-1,allocations=0;
  const MONUMENT_URL='assets/harkortberg/harkortberg-turm-style2-v1.webp?v=harkortberg-turm-20261215';
- const STAIR_URL='assets/harkortberg/treppe-harkortberg-v1.webp?v=harkortberg-env-20261215';
- const WALL_URL='assets/harkortberg/mauer-harkortberg-v1.webp?v=harkortberg-env-20261215';
+ const WALL_URL='assets/harkortberg/treppe-harkortberg-v1.webp?v=harkortberg-env-20261215';
+ const STAIR_URL='assets/harkortberg/mauer-harkortberg-v1.webp?v=harkortberg-env-20261215';
  const TREE_URL='assets/harkortberg/baum-harkortberg-v1.webp?v=harkortberg-env-20261215';
  const ownedSprites=new Set();
  let monumentSprite=null,monumentRequested=false,envSpots=null;
@@ -151,10 +151,6 @@
   }
   // Broad southern staircase from the plaza down to the south lane.
   const s=level.harkortbergStairs,sx=C.x+s.x-s.width/2,sy=C.y+s.top,b=(s.bottom-s.top)/2;
-  q.beginPath();
-  q.moveTo(sx-14,sy-6);q.lineTo(sx+s.width+14,sy-10);
-  q.lineTo(sx+s.width+22,sy+b+16);q.lineTo(sx-22,sy+b+12);
-  q.closePath();q.fillStyle='#2a332a';q.fill();
   if(stairs){
    q.drawImage(stairs,sx,sy,s.width,b);
   }else{
@@ -209,11 +205,33 @@
    ctx.drawImage(img,spot.x-w/2,spot.y-spot.h,w,spot.h);
   }
  }
+ // The RGB tower has an opaque studio backdrop. Trace its silhouette
+ // in 600 x 400 reference coordinates, including the grassy plinth.
+ const outline=[
+  [201,369],[216,322],[242,307],[245,318],[248,278],[239,261],[239,244],
+  [247,226],[255,244],[255,251],[267,248],[268,222],[263,215],[263,203],
+  [269,204],[271,114],[264,97],[264,64],[270,29],[276,64],[276,71],
+  [289,69],[292,0],[295,0],[295,69],[308,69],[314,26],[321,64],[321,98],
+  [317,112],[319,202],[325,203],[325,217],[320,221],[322,250],[337,251],
+  [337,244],[345,227],[353,244],[353,263],[346,278],[350,321],[370,326],
+  [401,335],[435,348],[451,366],[443,378],[408,390],[355,397],[236,397],
+  [179,392],[151,380],[149,367],[177,354],[208,343]
+ ];
  function drawMonument(ctx,m){
   const img=monumentImage();
   if(img){
-   const h=430,w=h*img.naturalWidth/img.naturalHeight;
-   ctx.drawImage(img,m.x-w/2,m.y-h+24,w,h);
+   const scale=340/400;
+   ctx.save();
+   ctx.translate(m.x,m.y+24);
+   ctx.scale(scale,scale);
+   ctx.translate(-294,-400);
+   ctx.beginPath();
+   ctx.moveTo(...outline[0]);
+   for(let i=1;i<outline.length;i++)ctx.lineTo(...outline[i]);
+   ctx.closePath();
+   ctx.clip();
+   ctx.drawImage(img,0,0,600,400);
+   ctx.restore();
    return true;
   }
   if(!fallbackTower)fallbackTower=createTowerFallback();
