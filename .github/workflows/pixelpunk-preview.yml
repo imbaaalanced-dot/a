@@ -1,0 +1,64 @@
+name: PixelPunk isolated preview
+
+on:
+  push:
+    branches:
+      - feature/pixelpunk-demo-20261215
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pixelpunk-preview-deploy
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Desktop gameplay
+        run: node tests/game.test.cjs
+      - name: Mobile gameplay
+        run: TEST_MOBILE=1 node tests/game.test.cjs
+      - name: Static assets
+        run: python3 tests/static-404-gate.test.py
+
+  preview:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout tested demo branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Publish only isolated demo folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages
+          git worktree add /tmp/denkmal-pixelpunk-pages origin/gh-pages
+          mkdir -p /tmp/denkmal-pixelpunk-pages/pixelpunk-preview
+          find /tmp/denkmal-pixelpunk-pages/pixelpunk-preview -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+          cp -R dist/. /tmp/denkmal-pixelpunk-pages/pixelpunk-preview/
+          node tools/stamp-build-metadata.cjs /tmp/denkmal-pixelpunk-pages/pixelpunk-preview/index.html
+          touch /tmp/denkmal-pixelpunk-pages/.nojekyll
+          cd /tmp/denkmal-pixelpunk-pages
+          git add pixelpunk-preview .nojekyll
+          if git diff --cached --quiet; then
+            echo "Preview already current."
+            exit 0
+          fi
+          git commit -m "Publish isolated PixelPunk demo ${GITHUB_SHA}"
+          git push origin HEAD:gh-pages
