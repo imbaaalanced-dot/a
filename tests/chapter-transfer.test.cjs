@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const dist=path.join(__dirname,'../dist');
-const flags=['level2','level4','level5','level6','level7','level8'];
+const flags=['level2','level4','level5','level6','level7','level8','level9'];
 function memory(initial=[]){
   const data=new Map(initial);let blocked=false,writes=0;
   return {data,get blocked(){return blocked;},set blocked(v){blocked=v;},get writes(){return writes;},getItem(k){return data.has(k)?data.get(k):null;},setItem(k,v){if(blocked)throw Error('quota');writes++;data.set(k,String(v));}};

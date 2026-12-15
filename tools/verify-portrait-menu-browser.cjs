@@ -34,8 +34,8 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       const shell=page.locator('#startScreen.td2-portrait-menu'), map=page.locator('#campaignMenu .world-map');
       await shell.waitFor({state:'visible'});await map.waitFor({state:'visible'});
       await page.locator('.world-map-detail button:not([hidden])').filter({hasText:'Spielen'}).waitFor({state:'visible'});
-      assert.equal(await map.locator('.map-card').count(),8);
-      assert.equal(await map.locator('.map-card:disabled').count(),7);
+      assert.equal(await map.locator('.map-card').count(),9);
+      assert.equal(await map.locator('.map-card:disabled').count(),8);
       assert.equal(await page.locator('#startBtn').getAttribute('aria-current'),'true');
       assert.equal(await page.locator('#menuHomeActions').isVisible(),false);
       assert.equal(await page.locator('.portrait-ansturm').getAttribute('href'),'ansturm/');
@@ -53,7 +53,7 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       assert.equal(regions.overflow,false);
       for(const q of regions.nodes)assert.ok(q.left>=regions.map.left-1&&q.right<=regions.map.right+1&&q.top>=regions.map.top-1&&q.bottom<=regions.map.bottom+1,`chapter within map ${width}: ${JSON.stringify(q)}`);
       const chapterImages=await map.locator('.map-card img').evaluateAll(imgs=>imgs.length);
-      assert.equal(chapterImages,8);
+      assert.equal(chapterImages,9);
       if(output) {
         await page.locator('#campaignMenu .map-card img').evaluateAll(async images=>{
           await Promise.all(images.map(img=>img.decode()));
@@ -66,8 +66,8 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       await chronicle.waitFor({state:'visible'});
       assert.equal(await journalToggle.getAttribute('aria-current'),'page');
       assert.equal(await page.locator('#characterScreen').isVisible(),false);
-      assert.equal(await chronicle.locator('.chronicle-entry').count(),8);
-      assert.equal(await chronicle.locator('[data-state="locked"]').count(),7);
+      assert.equal(await chronicle.locator('.chronicle-entry').count(),9);
+      assert.equal(await chronicle.locator('[data-state="locked"]').count(),8);
       assert.equal(await chronicle.locator('.chronicle-featured h3').innerText(),'Einleitung');
       assert.equal(await chronicle.locator('progress').getAttribute('value'),'0');
       if(output)await page.screenshot({path:path.join(output,`chronicle-${width}.png`),animations:'disabled'});
@@ -91,7 +91,7 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       await page.waitForFunction(()=>['story','levelintro','playing'].includes(DenkmalTestHooks.getState()),null,{timeout:20000});
       assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().level),1);
       assert.deepEqual(errors,[]);assert.deepEqual(assetFailures,[]);
-      console.log(`PASS Android portrait ${width} × ${height}: landing, 8 chapters, 7 locked, chronicle, options, inventory, gallery and level start`);
+      console.log(`PASS Android portrait ${width} × ${height}: landing, 9 chapters, 8 locked, chronicle, options, inventory, gallery and level start`);
       await context.close();
     }
     const saved=await browser.newPage({...devices['Pixel 5'],viewport:{width:360,height:800}});
@@ -105,7 +105,7 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
     const savedBook=saved.locator('#portraitChronicle');
     assert.equal(await savedBook.locator('.chronicle-entry[data-state="complete"]').count(),1);
     assert.equal(await savedBook.locator('.chronicle-entry[data-state="open"] h3').innerText(),'Labyrinth');
-    assert.equal(await savedBook.locator('.chronicle-entry[data-state="locked"]').count(),6);
+    assert.equal(await savedBook.locator('.chronicle-entry[data-state="locked"]').count(),7);
     assert.equal(await savedBook.locator('progress').getAttribute('value'),'1');
     await saved.close();
     console.log('PASS saved campaign progress is separate from developer map access');

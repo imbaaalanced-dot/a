@@ -27,6 +27,9 @@ const chapter=sandbox.DenkmalCampaign20.chapter(8);assert.equal(chapter.firstWav
 assert.ok(sandbox.DenkmalWittenHeven&&sandbox.DenkmalWittenHevenArt,'level 8 modules loaded');
 let source=fs.readFileSync(path.join(root,'game.js'),'utf8');source=source.replace(/\}\)\(\);\s*$/,`globalThis.test={startGame,mainMenu,update,draw,endWave,selectPerk,getPerks,spawnEnemy,launchWave,get game(){return game},get state(){return state}};})();`);
 vm.runInContext(source,sandbox);const t=sandbox.test;
+(async()=>{
+const assets=sandbox.DenkmalAssets;
+await assets.retain('boot-test',[7,8,9].map(n=>assets.levelAssets[n][0]));
 if(!process.env.TEST_PREVIEW)sandbox.DenkmalLevels.completeLevel7();
 t.startGame(8,'campaign');
 assert.equal(t.game.level,8,'level 8 starts instead of throwing');
@@ -53,8 +56,9 @@ for(let w=141;w<=160;w++){
 }
 assert.equal(t.state,'levelcomplete','wave 160 completes level 8');
 assert.equal(t.game.wave,160);
-assert.match(element('levelCompleteInfo').textContent,/Kampagne abgeschlossen/);
-element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'playing');assert.equal(t.game.wave,33,'continued Heven endless retains legacy numbering');
+assert.match(element('levelCompleteInfo').textContent,/Level 9 freigeschaltet/);
+assert.equal(element('nextLevelBtn').textContent,'LEVEL 9 STARTEN');
+element('continueEndlessBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'playing');assert.equal(t.game.wave,33,'continued Heven endless retains legacy numbering');
 assert.equal(sandbox.DenkmalLevels.levels[8].slots.length,17,'continuing retains the built map');
 t.startGame(8,'endless');assert.equal(sandbox.DenkmalLevels.levels[8].slots.length,13,'fresh endless restores legacy pads');
 // Boss wave renders without throwing.
@@ -86,3 +90,11 @@ if(!process.env.TEST_PREVIEW){
  assert.equal(t.game.mode,'endless');
 }
 console.log('Westhofen completion routes to Witten; locked preview keeps its endless fallback');
+t.startGame(8,'campaign');t.game.wave=160;t.endWave();
+element('nextLevelBtn').onclick();
+assert.equal(t.game.level,9);assert.equal(t.game.wave,33);t.draw();
+t.game.wave=36;t.endWave();assert.equal(t.state,'levelcomplete');
+assert.equal(sandbox.DenkmalLevels.level9Completed,true);
+element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.game.wave,37);
+assets.release('boot-test');
+})().catch(err=>{console.error(err);process.exitCode=1;});

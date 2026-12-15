@@ -50,7 +50,7 @@
       row.classList.toggle('chronicle-featured',entry === feature);
       const media = el('img','chronicle-illustration');
       media.width = 144;media.height = 144;media.alt = '';media.decoding = 'async';media.loading = 'lazy';
-      media.src = `assets/menu/portrait-v095/chapter-${entry.id}.webp`;
+      media.src = entry.id===9 ? 'assets/menu/level-gallery/level-09-harkortberg.webp?v=harkortberg-art-20261215' : `assets/menu/portrait-v095/chapter-${entry.id}.webp`;
       const copy = el('div','chronicle-entry-copy');
       const status = {complete:'Abgeschlossen',open:'Spielbar',locked:'Noch gesperrt'}[entry.state];
       copy.append(el('small',null,`Kapitel ${entry.id} · ${entry.city}`),el('h3',null,entry.name),el('p',null,status));
