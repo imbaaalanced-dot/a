@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const pixelpunkDemo = new URLSearchParams(globalThis.location?.search||'').get('pixelpunk')==='1';
+  const pixelpunkDemo = /(?:^|[?&])pixelpunk=1(?:&|$)/.test(globalThis.location?.search||'');
   const demoLevels=[1,4,9];
   let demoStage=0;
   const saga = globalThis.HeroSaga;
