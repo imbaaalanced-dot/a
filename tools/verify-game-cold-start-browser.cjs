@@ -107,6 +107,29 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(requested.filter(u=>foreign.test(u)),[]);
    assert.deepEqual(errors,[]);
    console.log(JSON.stringify({chapter:9,mobile,wave:report.wave,buildable:report.slots.length,art:report.urls,capture}));
+   if(mobile){
+    // Use this disposable touch profile to exercise real combat timings and the pause dialog.
+    await page.evaluate(()=>{
+     DenkmalLevels.completeLevel7();
+     document.getElementById('telemetryBtn').click();
+     DenkmalTestHooks.startGame(7,'campaign');
+    });
+    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing'&&DenkmalTestHooks.getGame().level===7);
+    await page.evaluate(()=>DenkmalTestHooks.launchWave());
+    await page.waitForFunction(()=>DenkmalTestHooks.frameReadings().length>0,null,{timeout:30000,polling:150});
+    await page.evaluate(()=>document.getElementById('pauseBtn').click());
+    await page.locator('#frameReport summary').tap();
+    const readings=await page.locator('#frameReadings').innerText();
+    assert.match(readings,/Level 7 · Welle 1 \(121\)/);
+    assert.ok(['FPS','P95','DRAW','SIM','MAP','OBJ','REST'].every(k=>readings.includes(k)));
+    assert.ok(await page.locator('#frameReadings').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.locator('#resumeBtn').tap();
+    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
+    await page.evaluate(()=>document.getElementById('telemetryBtn').click());
+    assert.deepEqual(await page.evaluate(()=>DenkmalTestHooks.frameReadings()),[]);
+    assert.deepEqual(errors,[]);
+    console.log('Westhofen touch profile: FPS report, pause and resume passed');
+   }
    await context.close();
   }
   fs.writeFileSync(path.join(output,'results.json'),JSON.stringify({chromium:browser.version(),physicalAndroidTested:false,fontPolicy:'app fallback fonts; external Google Fonts CSS isolated',results},null,2));

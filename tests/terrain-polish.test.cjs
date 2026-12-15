@@ -54,3 +54,17 @@ const allVariants=canvases;
 for(let i=0;i<15;i++){forest.drawCrown(ctx,120,150,90,i);forest.drawShrub(ctx,90,110,50,i);}
 assert.equal(canvases,allVariants,'all tree and shrub variants reuse their sprites after warming');
 console.log('Alpha.5 photo renderer: stars, cached moss/earth/slabs, all trees and shrubs passed.');
+
+// A neighboring chapter can already own a painting when the old level releases.
+const painted=[],target={drawImage(img){painted.push(img);}};
+const drawLevel=n=>g.drawGround(target,0,0,512,512,n);
+drawLevel(3);drawLevel(4);
+const [forestFloor,meadow]=painted;
+assert.notEqual(forestFloor,meadow);
+assert.equal(forestFloor.width*forestFloor.height*4,9*1024*1024);
+g.releaseGround(3);g.releaseGround(3);
+assert.equal(forestFloor.width,0);
+drawLevel(4);assert.equal(painted.at(-1),meadow);assert.equal(meadow.width,1536);
+g.releaseGround(4);assert.equal(meadow.width,0);
+drawLevel(3);assert.notEqual(painted.at(-1),forestFloor);
+assert.equal(painted.at(-1).width,1536);

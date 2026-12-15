@@ -12,5 +12,5 @@ const src=fs.readFileSync(path.join(dist,'westhofen-art.js'),'utf8');
 assert.match(src,/westhofen-memorial-style2-v4\.webp/);
 assert.match(src,/if\(readyMemorial\(\)\)/);
 assert.match(src,/fallback/i);
-assert.doesNotMatch(src.split('function drawMonument(ctx,m)')[1],/new Image\(/,'draw loop does not allocate images');
+assert.doesNotMatch(src.split('function drawMonument(ctx,m,compact=false)')[1],/new Image\(/,'draw loop does not allocate images');
 console.log('Westhofen gallery and optional memorial sprite passed');

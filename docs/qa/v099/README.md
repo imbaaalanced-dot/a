@@ -54,3 +54,24 @@ Bei eingeschalteter FPS-Anzeige wird DRAW jetzt für dasselbe Berichtsfenster in
 | AUTO / LOW / HIGH | Aktueller Grafikmodus und tatsächliche Pixelmaße des Zeichenpuffers beim Anzeigen |
 
 Die Werte werden unabhängig gerundet. Bei deaktivierter Anzeige entfallen die beiden zusätzlichen Zeitabfragen. Es gibt keinen neuen Speicher- oder Netzwerkpfad. Die Anzeige wurde lokal in Kapitel 3 bei 320 × 640 und in Kapitel 7 bei 360 × 800 CSS-Pixeln mit Touch ein- und ausgeschaltet. Für den Gerätevergleich die Anzeige schon vor der betroffenen Welle einschalten und bis nach dem Einbruch sichtbar lassen.
+
+## 15.12.2026 · Speicher und FPS-Verlauf
+
+Der gemeldete Android-Praxistest für den Harkortturm betrifft `573b1f6` vor dieser Änderung. Die Geräteprüfung für Kirchende und Westhofen bleibt offen. Die Alpha trägt weiter die Kennung v0.98.
+
+### Messung auf Android
+
+1. Im Menü die Grafik auf **STANDARD** (intern AUTO) stellen, **FPS** einschalten und mit 1× spielen.
+2. In Kirchende Welle 4 (44) und in Westhofen Welle 2 (122) jeweils mindestens einige Sekunden mit Gegnern spielen.
+3. In der Pause **FPS-Verlauf der letzten Wellen** öffnen. Je Ort einen Screenshot mit Auflösung, Tempo, E, FX und Zeitwerten sichern. Ist die gesuchte Welle noch nicht aufgeführt, länger im Kampf messen. Nach Möglichkeit bei vergleichbarer Gegner- und Effektzahl erneut messen.
+
+Pro Welle bleibt das langsamste vollständige Messfenster nach FPS erhalten, für höchstens drei Wellen. Die Fenster überlappen sich nicht und enden ab zwei Sekunden mit dem nächsten gezeichneten Bild. P95 ist die 95. Perzentile der Bildabstände in diesem Fenster. SIM enthält die Simulationszeit aller Aufrufe je gezeichnetem Bild, DRAW und die drei Zeichenabschnitte sind ebenfalls Mittelwerte pro Bild in ms. E und FX sind die jeweiligen Maxima. Die Live-Anzeige hat ein anderes Zeitfenster.
+
+Bauphase, Pause, Hintergrund, Wellenwechsel, Wechsel von Auflösung, Tempo oder Grafikmodus sowie Lücken über einer Sekunde unterbrechen die laufende Messung. Vollständige Fenster bleiben beim Fortsetzen erhalten. Levelneustart und Abschalten der Anzeige löschen den Verlauf. Keine Übertragung, keine Speicherung im Spielstand.
+
+### Technische Prüfung
+
+- Die Kapitel 3 und 4 hatten je eine eigene Bodenfläche mit 1536 × 1536 Pixeln. Beim Verlassen wird nur die zugehörige Zeichenfläche auf Breite null gesetzt und ihre Referenz freigegeben. Der Test lässt die andere Fläche bestehen und prüft das erneute Anlegen bei Rückkehr.
+- Westhofen nutzt auf niedriger Touch-Stufe 300 × 200 statt 900 × 600 Pixel für die zusätzlich erzeugte Denkmalkopie. Die WebP-Quelle, Position und Größe in der Spielwelt bleiben gleich. Ein Wechsel zu hoher Qualität erzeugt wieder die volle Auflösung. Der lokale Bildvergleich mit 252 × 560 Canvas-Pixeln zeigt dieselbe Position und freie seitliche Bauplätze.
+- Rechnerische RGBA-Größen bei vier Byte pro Pixel sind 9 MiB je Boden und rund 0,23 statt 2,06 MiB für die Denkmalkopie. Dies sind keine Messungen des Geräte-RAM oder eines FPS-Gewinns.
+- Wiederholbar mit den Node-Tests `tests/terrain-polish.test.cjs`, `tests/level67-single-image-owner.test.cjs` und `tests/cpu-render-profiling.test.cjs`. Der kontrollierte Test mit 250 ms Bildabstand muss 4 FPS und P95 von 250 ms erhalten, auch wenn sich die Bildrate danach erholt. Der Chromium-Test `tools/verify-game-cold-start-browser.cjs` öffnet den Verlauf in einem separaten Touch-Profil und setzt das Spiel fort.

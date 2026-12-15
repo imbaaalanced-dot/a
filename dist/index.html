@@ -11,7 +11,7 @@
   <meta name="description" content="Verteidige historische Denkmäler mit Marcel oder Kim. Baue Türme, überstehe Gegnerwellen und entdecke acht Schauplätze in der Kampagne." />
   <link rel="stylesheet" href="styles.css?v=lesbarkeit-20261125" />
   <link rel="stylesheet" href="hero.css?v=v400a4merge1" />
-  <link rel="stylesheet" href="polish.css?v=portrait-v7-20261122" />
+  <link rel="stylesheet" href="polish.css?v=android-20261215" />
   <link rel="stylesheet" href="loot.css?v=v095-genart-20261209" />
   <link rel="stylesheet" href="menu.css?v=menu-v4base-20261211" />
   <link rel="stylesheet" href="preloader.css?v=preloader-v8-20261127" />
@@ -327,7 +327,12 @@
       <button id="restartBtn" class="primary">ERNEUT VERTEIDIGEN</button>
       <button id="gameoverMenuBtn" class="icon-btn">HAUPTMENÜ</button><small>oder R drücken</small>
     </section>
-    <section class="modal hidden pause-screen" id="pauseScreen" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><p class="eyebrow">EIN MOMENT DER RUHE</p><h2 id="pauseTitle">DIE WACHT RUHT</h2><p>Deine Beute bleibt gespeichert. Der laufende Kampf bleibt erhalten, solange diese Seite geöffnet ist.</p><button id="resumeBtn" class="primary">WEITER VERTEIDIGEN</button><button id="pauseSoundBtn" type="button" class="icon-btn" aria-pressed="true">TON: AN</button><details class="audio-mix">
+    <section class="modal hidden pause-screen" id="pauseScreen" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><p class="eyebrow">EIN MOMENT DER RUHE</p><h2 id="pauseTitle">DIE WACHT RUHT</h2><p>Deine Beute bleibt gespeichert. Der laufende Kampf bleibt erhalten, solange diese Seite geöffnet ist.</p><button id="resumeBtn" class="primary">WEITER VERTEIDIGEN</button>
+      <details id="frameReport" hidden>
+        <summary>FPS-Verlauf der letzten Wellen</summary>
+        <div id="frameReadings"></div>
+      </details>
+      <button id="pauseSoundBtn" type="button" class="icon-btn" aria-pressed="true">TON: AN</button><details class="audio-mix">
               <summary>Audio-Mixer</summary>
               <fieldset aria-label="Audio-Mixer">
                 <label>Master<input type="range" min="0" max="100" step="1" value="100" data-audio-bus="master"></label>
@@ -396,7 +401,7 @@
   <script src="ground-v3.js?v=boeden-20261214"></script>
   <script src="style2-maps.js?v=intro-maze-20261213-v097"></script>
   <script src="kirchende-combat.js?v=v400a5combined1"></script>
-  <script src="terrain-polish.js?v=canonical-tower-art-20261202"></script>
+  <script src="terrain-polish.js?v=android-20261215"></script>
   <script src="forest-crowns.js?v=style2-forest6b"></script>
   <script src="style2-environment-palette.js?v=v5-style2a1"></script>
   <script src="kirchende-art.js?v=sichtfeld-20261214"></script>
@@ -412,7 +417,7 @@
   <script src="goethestrasse.js?v=goethe2"></script>
   <script src="goethestrasse-art.js?v=boeden-20261214"></script>
   <script src="westhofen.js?v=westhofen2"></script>
-  <script src="westhofen-art.js?v=boeden-20261214"></script>
+  <script src="westhofen-art.js?v=android-20261215"></script>
   <script src="witten-heven.js?v=witten-heven-20261127"></script>
   <script src="witten-heven-art.js?v=boeden-20261214"></script>
   <script src="harkortberg.js?v=harkortberg-20261215-see3"></script>
@@ -428,7 +433,8 @@
   <script src="barracks.js?v=audio2-militia-20261202"></script>
   <script src="level-intro.js?v=levelintro2"></script>
   <script src="boss-fx-v5.js?v=enemy-anchor-20261213"></script>
-  <script src="game.js?v=harkortberg-level9-20261215b-see3"></script>
+  <script src="frame-report.js?v=android-20261215"></script>
+  <script src="game.js?v=android-20261215"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
   <script src="menu-v095-art.js?v=menu-startup-20261211"></script>
   <script src="menu-portrait.js?v=portrait-chronik-20261215-see3"></script>

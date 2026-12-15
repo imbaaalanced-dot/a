@@ -2,7 +2,7 @@
 
 ## Releaseziel
 
-Die acht bestehenden Level fertigstellen. Für die sechs realen Schauplätze haben wiedererkennbare Denkmäler, belegte Umgebung und glaubwürdige räumliche Beziehungen Vorrang. Einleitung und Labyrinth erhalten stimmige fiktive Umgebungen. Ansturm bleibt eigenständig.
+Die neun integrierten Level gemeinsam prüfen. Für die sieben realen Schauplätze haben wiedererkennbare Denkmäler, belegte Umgebung und glaubwürdige räumliche Beziehungen Vorrang. Einleitung und Labyrinth erhalten stimmige fiktive Umgebungen. Ansturm bleibt eigenständig.
 
 | Level | Aktiver Schauplatz | Visuelle Abnahme |
 | --- | --- | --- |
@@ -14,13 +14,14 @@ Die acht bestehenden Level fertigstellen. Für die sechs realen Schauplätze hab
 | 6 | Goethestraße Herdecke | Sitzender Soldat, Pfeiler, Mauer und Parkzugänge |
 | 7 | Kriegerdenkmal Westhofen | Denkmalfigur, Sockel, Relief und Straßenfront |
 | 8 | Kriegerdenkmal Heven · Witten | Vier Pfeiler, Kreuz, Fronttafel, Gedenkwand, Hang und Stufen anhand der Projektreferenzen |
+| 9 | Harkortturm · Wetter (Ruhr) | Turmkrone, beide Seitentreppen, Wiese, Baumgürtel und Harkortsee. Praxistest für `573b1f6` bestätigt. |
 
 Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Level 3 und 4 gilt die [dokumentierte räumliche Trennung](docs/graphics/kirchende-site-layout-20261114.md). Bei Heven bezeichnen die [Projektfotos](docs/WITTEN_HEVEN_PHOTO_REFERENCE_20261126.md) das Ehrenmal mit vier Pfeilern. Die ähnlich benannte Adlersäule an der evangelischen Kirche ist ein anderer Standort. Die Aussage im historischen Fotoprotokoll, dass Level 8 noch fehle, beschreibt seinen damaligen Stand.
 
 ## Patchfolge
 
 **v0.98 abgeschlossen · v0.99 in Arbeit.** [Kampagnenprüfung, Bildvergleich und Rückfallstand](docs/qa/v099/README.md) vom 14.12.2026. Die Böden auf `726d4cf` sind laut [PR #620](https://github.com/imbaaalanced-dot/a/pull/620) abgenommen.
-**v0.99 bleibt gesperrt.** Die [Android-Einbrüche in Kirchende und Westhofen](docs/qa/v099/README.md) müssen nach der AUTO-Korrektur auf dem Gerät nachgeprüft werden.
+**v0.99 bleibt gesperrt.** Stand 15.12.2026 · Der [Harkortturm](docs/HARKORTBERG_LEVEL.md) ist nach Heven spielbar und auf Android bestätigt. Für den Leistungsvergleich steht bei aktivierter FPS-Anzeige der Verlauf im Pausenmenü bereit. Die [Android-Einbrüche in Kirchende und Westhofen](docs/qa/v099/README.md) müssen nach der AUTO-Korrektur auf dem Gerät nachgeprüft werden.
 
 Stand 14.12.2026 · Die Geräteprüfungen für `9d6cff7` und `81fd1bc` sind bestätigt. Der [Dateiabgleich und die Bauplatzprüfung für Level 4](docs/qa/v096-kirchhof-20261213.md) wurden durch einen [Fotovergleich aller sechs Orte](docs/qa/v096-orte/README.md) auf `7f76199` ergänzt. Nach der positiven Rückmeldung zu den Denkmälern folgt der [Vergleich der Böden und Umgebungen für Level 3–8](docs/qa/v098-boeden/README.md). Die Gerätebestätigung für `81fd1bc` bezieht sich auf den Stand vor diesem Folgepatch.
 
@@ -29,7 +30,7 @@ Stand 14.12.2026 · Die Geräteprüfungen für `9d6cff7` und `81fd1bc` sind best
 | v0.96 | Grafik-Auslieferung stabilisieren und die Referenzprüfung der sechs realen Orte beginnen. Den neuesten Pages-Stand mit dem vorgesehenen Build vergleichen. Die bereits integrierte [Chromium-Bildmessung](https://github.com/imbaaalanced-dot/a/pull/593) als Ausgangspunkt nutzen. |
 | v0.97 | Einleitung und Labyrinth visuell abschließen. Kirchende und Dorfkirche/Löwe mit separaten Referenzsätzen überarbeiten. Hochformat, Touch und große Wellen auf einem physischen Android-Gerät mit 4 GB RAM prüfen. |
 | v0.98 | Hohensyburg, Goethestraße, Westhofen und Heven visuell abschließen. Alle acht Kapitel einschließlich Bosswellen, Wiederaufnahme und Freischaltungen prüfen. Reguläre Kampagne maximal 2×. |
-| v0.99 | Alle acht Level als Release-Kandidat gemeinsam prüfen. Bildvergleich, Kampagnenregression und Rückfall auf einen funktionierenden Build belegen. Offene Releaseblocker beheben. |
+| v0.99 | Alle neun integrierten Level als Release-Kandidat gemeinsam prüfen. Die 160 Wellen der ersten acht Kapitel sowie Übergang, vier Wellen und Endlosfortsetzung von Kapitel IX separat berücksichtigen. Bildvergleich, Kampagnenregression und Rückfall auf einen funktionierenden Build belegen. Offene Releaseblocker beheben. |
 | v1.0 Beta | Öffentliche Beta nach Freigabe durch Malle. Eindeutige Versionskennung und ausgelieferten HTTPS-Build prüfen. Rückmeldungen am betroffenen Level dokumentieren. |
 | v1.0 | Finale Freigabe durch Malle nach erfolgreicher Beta, grüner Pflicht-CI, behobenen Releaseblockern und Prüfung des final ausgelieferten HTTPS-Builds. |
 

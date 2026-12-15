@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Kirchende und die Dorfkirche geben beim Verlassen ihre großen Bodenflächen frei. Westhofen nutzt auf niedriger Mobilstufe eine kleinere Kopie des Denkmals. Bei eingeschalteter FPS-Anzeige zeigt die Pause die langsamsten Messfenster der letzten drei erfassten Wellen.
 - Level 9 führt zum Harkortturm in Wetter (Ruhr). Der Harkortsee, die Baumreihe, die Terrasse mit Seitentreppen und die Wiese folgen den Fotovorlagen. 15 Bauplätze bieten Platz für bis zu 12 Türme. Heven schaltet die Wellen 33 bis 36 frei.
 - Die Karte erscheint erst, wenn alle sechs Ortsgrafiken bereit sind. Galerie und Chronik zeigen dieselbe neue Vorschau. Das Menü lädt das erste Denkmal nicht mehr vorab. Der Timer zum Vorladen des nächsten Kapitels entfällt.
 - Auf dem Kirchhof bleiben drei versetzte Bauplatzmarker neben Kirchturm, Dach und Löwe sichtbar, auch wenn die Ersatzgrafik einspringt.
