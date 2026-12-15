@@ -163,6 +163,36 @@
   const hevenCampaignOuterSlots=[[-190,-430],[190,-430],[-380,510],[380,510]].map(([x,y])=>point(x,y));
   const hevenCampaignSlots=hevenSlots.concat(hevenCampaignOuterSlots);
   const hevenMonumentCore={left:-145,right:145,top:-300,bottom:80};
+  // Kaiser-Wilhelm-Turm Harkortberg (Wetter, Ruhr): white cylindrical
+  // observation tower with a red-brick crenellated band on a round stone
+  // plaza, broad southern staircase; forest lanes from west and east plus an
+  // air corridor from the north. Gameplay approximation from the reference
+  // photos (14.12.2026), not surveyed data.
+  const harkortbergPlaza={r:170};
+  const harkortbergStairs={x:0,top:300,bottom:560,width:170};
+  const harkortbergPaths=[
+    [[-1080,-420],[-760,-320],[-520,-200],[-300,-80],[0,0]],
+    [[1060,-480],[760,-360],[520,-220],[300,-90],[0,0]],
+    [[60,1080],[40,700],[0,560],[0,300],[0,0]]
+  ].map(route=>route.map(([x,y])=>point(x,y)));
+  const harkortbergPathDist=(p,path)=>{
+    let d=1e9;
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i],dx=b.x-a.x,dy=b.y-a.y;
+      const tt=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/((dx*dx+dy*dy)||1)));
+      d=Math.min(d,Math.hypot(p.x-(a.x+tt*dx),p.y-(a.y+tt*dy)));
+    }
+    return d;
+  };
+  const harkortbergSlots=[];
+  for(const [x,y] of [[-620,-260],[-380,-380],[380,-380],[620,-260],[-660,60],[660,60],[-420,300],[420,300],[-240,420],[240,420],[0,-460],[560,-520],[-560,-520],[-820,-140],[820,-160],[-160,660],[160,660]]){
+    const p=point(x,y);
+    const onStairs=Math.abs(x-harkortbergStairs.x)<harkortbergStairs.width/2+65&&y>harkortbergStairs.top-65&&y<harkortbergStairs.bottom+65;
+    if(Math.hypot(x,y)<190||Math.hypot(x,y)<harkortbergPlaza.r+45||onStairs)continue;
+    if(!harkortbergPaths.every(path=>harkortbergPathDist(p,path)>=90))continue;
+    if(!harkortbergSlots.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>115))continue;
+    harkortbergSlots.push(p);
+  }
   function configureHeven(mode){
     const l=levels[8],isCampaign=mode==='campaign';
     const paths=isCampaign?hevenCampaignPaths:hevenPaths;
@@ -184,6 +214,7 @@
     if(level===3)return [0,1,2,3].slice(0,wave===9?2:wave===10?3:4);
     if(level===7)return wave===25?[0,1]:[0,1,2];
     if(level===8)return wave===29?[0,1]:[0,1,2];
+    if(level===9)return wave===35?[0,1]:[0,1,2];
     if(level===4)return [0,1,2,3].slice(0,wave===13?2:wave===14?3:4);
     if(level===5)return wave===17?[0,1]:[0,1,2];
     return levels[level].gates.map((_,i)=>i);
@@ -196,23 +227,25 @@
     6:{name:'HERDECKE GOETHESTRASSE',gates:goethePaths.map(p=>p[0]),paths:goethePaths,slots:goetheSlots,airGate:point(170,950),gateLabels:['PARKWEG WEST','GOETHESTRASSE NORD','GOETHESTRASSE OST'],firstWave:21,lastWave:24,startEssence:320,maxTowers:12,approximate:true},
     7:{name:'KRIEGERDENKMAL WESTHOFEN',gates:westhofenPaths.map(p=>p[0]),paths:westhofenPaths,slots:westhofenSlots,airGate:point(60,940),gateLabels:['REICHSHOFSTRASSE WEST','REICHSHOFSTRASSE OST','GRÜNZUG NORD'],firstWave:25,lastWave:28,startEssence:340,maxTowers:12,approximate:true},
     8:{name:'KRIEGERDENKMAL HEVEN · WITTEN',gates:hevenPaths.map(p=>p[0]),paths:hevenPaths,slots:hevenSlots.slice(),hevenLegacySlots:hevenSlots,hevenCampaignSlots,hevenCampaignOuterSlots,hevenCampaignInnerSlots:hevenCampaignOuterSlots,hevenLegacyPaths:hevenPaths,hevenCampaignPaths,hevenMonumentCore,airGate:point(0,-1020),gateLabels:['WALDRAND WEST','WALDRAND OST','ZUGANG SÜD'],firstWave:29,lastWave:32,startEssence:360,maxTowers:12,approximate:true,hevenPlatform,hevenWall},
+    9:{name:'KAISER-WILHELM-TURM HARKORTBERG · WETTER',gates:harkortbergPaths.map(p=>p[0]),paths:harkortbergPaths,slots:harkortbergSlots,harkortbergPlaza,harkortbergStairs,airGate:point(0,-1040),gateLabels:['WALDWEG WEST','WALDWEG OST','TREPPENZUGANG SÜD'],firstWave:33,lastWave:36,startEssence:380,maxTowers:12,approximate:true},
     4:{name:'DORFKIRCHE UND SCHLAFENDER LÖWE',gates:churchPaths.map(p=>p[0]),paths:churchPaths,slots:churchSlots,churchFootprint,gateLabels:['IN DEN EICHEN','DORFWEG OST','DORFWEG WEST','KIRCHHOF WEST'],firstWave:13,lastWave:16,startEssence:245,maxTowers:10,approximate:true}
   };
   const progressKey='denkmal-progress-v2',progressVersion=1;
-  const progressDefaults={level2:false,level4:false,level5:false,level6:false,level7:false,level8:false};
+  const progressDefaults={level2:false,level4:false,level5:false,level6:false,level7:false,level8:false,level9:false};
   // Levels 7 and 8 are additive: saves written before them lack the field and stay valid.
-  const validateProgress=p=>!!p&&typeof p==='object'&&!Array.isArray(p)&&['level2','level4','level5','level6'].every(k=>typeof p[k]==='boolean')&&(p.level7===undefined||typeof p.level7==='boolean')&&(p.level8===undefined||typeof p.level8==='boolean');
+  const validateProgress=p=>!!p&&typeof p==='object'&&!Array.isArray(p)&&['level2','level4','level5','level6'].every(k=>typeof p[k]==='boolean')&&(p.level7===undefined||typeof p.level7==='boolean')&&(p.level8===undefined||typeof p.level8==='boolean')&&(p.level9===undefined||typeof p.level9==='boolean');
   let storage;try{storage=localStorage;}catch{}
   const progressStore=globalThis.DenkmalPersistence.create(storage);
-  const oldKeys={level2:'denkmal-level2-unlocked-v1',level4:'denkmal-level4-completed-v1',level5:'denkmal-level5-completed-v1',level6:'denkmal-level6-completed-v1',level7:'denkmal-level7-completed-v1',level8:'denkmal-level8-completed-v1'};
+  const oldKeys={level2:'denkmal-level2-unlocked-v1',level4:'denkmal-level4-completed-v1',level5:'denkmal-level5-completed-v1',level6:'denkmal-level6-completed-v1',level7:'denkmal-level7-completed-v1',level8:'denkmal-level8-completed-v1',level9:'denkmal-level9-completed-v1'};
   const progressLoaded=progressStore.load(progressKey,progressVersion,progressDefaults,validateProgress,s=>Object.fromEntries(Object.entries(oldKeys).map(([field,key])=>[field,s.getItem(key)==='true'])));
   const progress=progressLoaded.value;
   if(progress.level7===undefined)progress.level7=false;
   if(progress.level8===undefined)progress.level8=false;
+  if(progress.level9===undefined)progress.level9=false;
   let storageAvailable=progressLoaded.writable;
   function saveFlag(flag){progress[flag]=true;storageAvailable=progressStore.save(progressKey,progressVersion,progress,validateProgress);return storageAvailable;}
   // Chapter transfer is deliberately separate from loot and developer preferences.
-  const chapterFlags=['level2','level4','level5','level6','level7','level8'],chapterFormat='denkmal-td2/chapter-flags/v1';
+  const chapterFlags=['level2','level4','level5','level6','level7','level8','level9'],chapterFormat='denkmal-td2/chapter-flags/v1';
   function exportCampaign(){return JSON.stringify({format:chapterFormat,flags:Object.fromEntries(chapterFlags.map(flag=>[flag,progress[flag]===true]))});}
   function validateCampaign(text){
     if(typeof text!=='string'||text.length>65536)throw Error('Ungültige Kapitelsicherung');
@@ -240,7 +273,8 @@
   function completeLevel6(){return saveFlag('level6');}
   function completeLevel7(){return saveFlag('level7');}
   function completeLevel8(){return saveFlag('level8');}
+  function completeLevel9(){return saveFlag('level9');}
   function nearestSlot(p,level=2,radius=88){let best=null,d=Infinity;for(const slot of (levels[level]?.slots||[])){const next=Math.hypot(p.x-slot.x,p.y-slot.y);if(next<d){best=slot;d=next;}}return d<=radius?best:null;}
   function advance(enemy,dt,path=maze){if(!path.length||!Number.isFinite(dt)||dt<=0)return;let budget=Math.max(0,enemy.speed*dt);while(enemy.waypoint<path.length&&budget>0){const p=path[enemy.waypoint],dx=p.x-enemy.x,dy=p.y-enemy.y,d=Math.hypot(dx,dy);if(d<=budget){enemy.x=p.x;enemy.y=p.y;budget-=d;enemy.waypoint++;}else{enemy.x+=dx/d*budget;enemy.y+=dy/d*budget;budget=0;}}}
-  globalThis.DenkmalLevels={levels,center,configureHeven,exportCampaign,validateCampaign,validCampaign,importCampaign,unlock,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
+  globalThis.DenkmalLevels={levels,center,configureHeven,exportCampaign,validateCampaign,validCampaign,importCampaign,unlock,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},get level9Completed(){return progress.level9;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
 })();
