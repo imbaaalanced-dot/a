@@ -163,9 +163,9 @@
   };
   const waveSizes=[0,9,12,15,18,21,23,26,29];
   function campaign20Plan(wave){return game?.mode==='campaign'&&campaign20?.describe(game.level,wave,'campaign')||null;}
-  function campaignWaveLabel(wave){return campaign20Plan(wave)?.localWave??wave;}
+  function campaignWaveLabel(wave){return pixelpunkDemo&&game?.mode==='pixelpunk-demo'?wave-game.firstWave+1:campaign20Plan(wave)?.localWave??wave;}
   // Avoid the old abrupt 8 -> 9 jump while increasing endless pressure.
-  function waveSize(wave){if(inPortal())return portalRun.section===3&&portalRun.waveInSection===2?12:10+portalRun.section*3;const p=campaign20Plan(wave);if(p)return p.count;const opening=game?.level===5?globalThis.DenkmalHohensyburg.campaignWave(wave,game.mode):game?.level===7?globalThis.DenkmalWesthofen.campaignWave(wave,game.mode):game?.level===9?globalThis.DenkmalHarkortberg.campaignWave(wave,game.mode):game?.level===8?globalThis.DenkmalWittenHeven.campaignWave(wave,game.mode):null;return opening?.count??(waveSizes[wave]||Math.min(48,30+(wave-8)*3));}
+  function waveSize(wave){if(pixelpunkDemo&&game?.mode==='pixelpunk-demo')return [8,10,12,14][Math.max(0,Math.min(3,wave-game.firstWave))];if(inPortal())return portalRun.section===3&&portalRun.waveInSection===2?12:10+portalRun.section*3;const p=campaign20Plan(wave);if(p)return p.count;const opening=game?.level===5?globalThis.DenkmalHohensyburg.campaignWave(wave,game.mode):game?.level===7?globalThis.DenkmalWesthofen.campaignWave(wave,game.mode):game?.level===9?globalThis.DenkmalHarkortberg.campaignWave(wave,game.mode):game?.level===8?globalThis.DenkmalWittenHeven.campaignWave(wave,game.mode):null;return opening?.count??(waveSizes[wave]||Math.min(48,30+(wave-8)*3));}
   function enemyTypeForSpawn(wave,index){
     const p=campaign20Plan(wave);if(p)return campaign20.enemyType(game.level,wave,index,'campaign');
     if(game?.mode==='campaign-pilot'){if(wave===8&&index===0)return 'boss';const pool=['wraith','runner',...(wave>=3?['archer']:[]),...(wave>=6?['guardian','sapper']:[])];return pool[index%pool.length];}
@@ -767,7 +767,7 @@
     const type=enemySpecs[typeOverride]?typeOverride:enemyTypeForSpawn(game.wave,spawnIndex),base=enemySpecs[type],plan=applyWavePlan(type,base,game.wave);
     const spawn=base.flying&&level.airGate?level.airGate:level.gates[gateIndex],{x,y}=spawn;
     // Later chapters use global wave IDs, but enemy scaling must remain relative to the chapter.
-    const chapterWave=campaign20Plan(game.wave),combatWave=chapterWave?.localWave??game.wave;
+    const chapterWave=campaign20Plan(game.wave),combatWave=pixelpunkDemo&&game.mode==='pixelpunk-demo'?game.wave-game.firstWave+1:chapterWave?.localWave??game.wave;
     const chapterPressure=chapterWave?1+(game.level-1)*.10:1;
     const hpScale=(1+Math.max(0,combatWave-1)*.17)*plan.hp*chapterPressure,damageScale=(1+Math.max(0,combatWave-1)*.07)*plan.damage*chapterPressure,speedScale=(game.level===2?1.16:1)*plan.speed;
     const maxHp=base.hp*(inPortal()?1+.08*(portalRun.section-1):hpScale);
