@@ -9,7 +9,7 @@ const game=read('game.js');
 assert.match(css,/\.world-map[^{}]*\{[^}]*ruhr-ardey-map\.webp/);
 assert.match(read('index.html'),/visual-polish\.css\?v=/);
 assert.equal(gallery.visibleLevel(8,false).image,undefined,'locked chapter must not fetch its preview');
-assert.deepEqual(gallery.worldMapLandmarks.slice(3).map(x=>x[0]),[4,5,6,7,8]);
+assert.deepEqual(gallery.worldMapLandmarks.slice(3).map(x=>x[0]),[4,5,6,7,8,9]);
 assert.doesNotMatch(read('level-gallery.js'),/🔒/);
 const perks=['shield','rune','staff','masonry','fortress','boots'];
 for(const id of perks){
