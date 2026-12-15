@@ -1,0 +1,40 @@
+name: decode-harkortberg-assets-20261215
+on:
+  push:
+    branches: [feature/level-09-harkortberg-20261215]
+    paths: ['.payloads/harkortberg/**']
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode WebP payloads and verify md5
+        run: |
+          set -e
+          mkdir -p dist/assets/harkortberg dist/assets/menu/level-gallery
+          decode() {
+            name="$1"; out="$2"
+            base64 -d ".payloads/harkortberg/${name}.webp.b64" > "$out"
+            expected=$(awk -v f="${name}.webp" '$2==f{print $1}' .payloads/harkortberg/MD5SUMS)
+            actual=$(md5sum "$out" | awk '{print $1}')
+            if [ "$expected" != "$actual" ]; then
+              echo "md5 mismatch for $name: expected $expected got $actual" >&2
+              exit 1
+            fi
+          }
+          decode harkortberg-turm-style2-v1 dist/assets/harkortberg/harkortberg-turm-style2-v1.webp
+          decode treppe-harkortberg-v1 dist/assets/harkortberg/treppe-harkortberg-v1.webp
+          decode mauer-harkortberg-v1 dist/assets/harkortberg/mauer-harkortberg-v1.webp
+          decode baum-harkortberg-v1 dist/assets/harkortberg/baum-harkortberg-v1.webp
+          decode level-09-harkortberg dist/assets/menu/level-gallery/level-09-harkortberg.webp
+      - name: Commit decoded assets and remove payloads and this workflow
+        run: |
+          set -e
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add dist/assets/harkortberg dist/assets/menu/level-gallery/level-09-harkortberg.webp
+          git rm -q -r .payloads/harkortberg .github/workflows/decode-harkortberg-assets-20261215.yml
+          git commit -m 'chore(level9): decode harkortberg webp assets into dist/assets [skip ci]'
+          git push
