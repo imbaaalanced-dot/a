@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Level 9 (Kapitel IX) spielbar: Kaiser-Wilhelm-Turm auf dem Harkortberg bei Wetter (Ruhr), freigeschaltet nach Level 8 (Heven). Wellen 33-36 inklusive Boss-Welle 36, Flugwesen ab Welle 34, 12 Turmplätze. Neue WebP-Assets in `dist/assets/harkortberg/` und `dist/assets/menu/level-gallery/level-09-harkortberg.webp`, per Decode-Workflow aus Base64-Payloads MD5-geprüft dekodiert.
 - Auf dem Kirchhof bleiben drei versetzte Bauplatzmarker neben Kirchturm, Dach und Löwe sichtbar, auch wenn die Ersatzgrafik einspringt.
 - Hauptmenü, Inventar und Heldenansicht aus dem Menü zeichnen keine verdeckte Spielkarte mehr. Kartentexturen laden beim Betreten des Levels. Im laufenden Spiel bleibt die Karte hinter den Dialogen sichtbar.
 - Der 483 KB große Ersatzatlas lädt erst bei einem Grafikfehler oder einer fehlenden Gegnerdarstellung. Während des Ladens und bei einem weiteren Ausfall bleiben Denkmal und Gegner erkennbar.

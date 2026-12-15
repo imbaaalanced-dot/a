@@ -64,3 +64,7 @@ dekodiert sie nach `dist/assets/...`, prüft die MD5-Summen und entfernt sich
 - node tests/game.test.cjs und TEST_MOBILE=1 node tests/game.test.cjs
 - tests/cache-busting.test.cjs, tests/level-gallery.test.cjs,
   tests/level-reference-inventory.test.cjs, python3 tests/assets.test.py
+
+## Deployment
+
+Die dekodierten WebP-Dateien liegen auf dem Branch in `dist/assets/harkortberg/` (Turm, Treppe, Mauer, Baum) und `dist/assets/menu/level-gallery/level-09-harkortberg.webp`. Base64-Payloads und Decode-Workflow wurden nach dem erfolgreichen, MD5-geprüften Lauf entfernt.
