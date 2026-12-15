@@ -7,11 +7,13 @@ const root = path.join(__dirname, '..', 'dist');
 
 test('gallery keeps campaign order and never reveals locked monument data', () => {
   const {levelMeta, visibleLevel} = require(path.join(root, 'level-gallery.js'));
-  assert.deepEqual(levelMeta.map(x => x.id), [1,2,3,4,5,6,7,8]);
+  assert.deepEqual(levelMeta.map(x => x.id), [1,2,3,4,5,6,7,8,9]);
   assert.equal(levelMeta[4].name, 'Hohensyburg');
   assert.equal(levelMeta[5].name, 'Goethestraße');
   assert.deepEqual(visibleLevel(8, false), {id:8, city:'Witten', locked:true});
   assert.equal(visibleLevel(8, true).name, 'Heven');
+  assert.deepEqual(visibleLevel(9, false), {id:9, city:'Wetter', locked:true});
+  assert.equal(visibleLevel(9, true).name, 'Harkortberg');
   assert.deepEqual(visibleLevel(3, false), {id:3, city:'Herdecke', locked:true});
   assert.equal(visibleLevel(3, true).name, 'Kirchende');
 });
@@ -31,7 +33,7 @@ test('world map is the initial view and covers all eight original chapter slots'
   assert.equal(worldMapEnabled('?td2Cdn=1&td2WorldMap=1'),true);
   assert.deepEqual(Object.keys(worldMapPositions).map(Number),levelMeta.map(x=>x.id));
   const points=Object.values(worldMapPositions);
-  assert.equal(new Set(points.map(x=>x.join(','))).size,8);
+  assert.equal(new Set(points.map(x=>x.join(','))).size,9);
   assert.ok(points.every(([x,y])=>x>=12.5&&x<=87.5&&y>=10&&y<=90));
   assert.equal(visibleLevel(8,false).locked,true);
   assert.equal(visibleLevel(8,false).image,undefined);
@@ -68,7 +70,7 @@ test('level preview starts only on confirmation and preserves locked chapters',(
       if(!stopped){this.listeners.get('click')?.(event);this.onclick?.();}
     }
   }
-  const list=new Node(),campaign=new Node('section'),buttons=Array.from({length:8},(_,i)=>{const b=new Node('button');b.disabled=i>0;return b;});
+  const list=new Node(),campaign=new Node('section'),buttons=Array.from({length:9},(_,i)=>{const b=new Node('button');b.disabled=i>0;return b;});
   let starts=0;buttons[0].onclick=()=>starts++;
   campaign.append(list);list.append(...buttons);
   const doc={defaultView:{location:{search:'?td2WorldMap=1'}},querySelector:()=>list,
@@ -99,8 +101,12 @@ test('level preview starts only on confirmation and preserves locked chapters',(
 test('Heven artwork is separately versioned and reuses the gallery frame',()=>{
   const {imageUrl,levelMeta}=require(path.join(root,'level-gallery.js'));
   assert.equal(imageUrl(levelMeta[7].image),'assets/menu/level-gallery/level-08-witten-heven.webp?v=heven-art-20261130');
+  assert.equal(imageUrl(levelMeta[8].image),'assets/menu/level-gallery/level-09-harkortberg.webp?v=harkortberg-art-20261215');
   assert.equal(imageUrl(levelMeta[6].image),'assets/menu/level-gallery/level-07-westhofen.webp?v=menu-v4a2');
   const art=fs.readFileSync(path.join(root,'assets/menu/level-gallery/level-08-witten-heven.webp'));
   assert.equal(art.toString('ascii',0,4),'RIFF');assert.equal(art.toString('ascii',8,12),'WEBP');
   assert.ok(art.length<150000,'menu art stays within mobile size budget');
+  const art9=fs.readFileSync(path.join(root,'assets/menu/level-gallery/level-09-harkortberg.webp'));
+  assert.equal(art9.toString('ascii',0,4),'RIFF');assert.equal(art9.toString('ascii',8,12),'WEBP');
+  assert.ok(art9.length<150000,'menu art stays within mobile size budget');
 });
