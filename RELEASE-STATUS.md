@@ -1,5 +1,9 @@
 # Denkmal TD2 – Release-Status
 
+## Android-Praxistest vom 15.12.2026
+
+Der Projektinhaber bestätigt den Praxistest von Level 9 auf dem veröffentlichten Stand `573b1f6` aus [PR #629](https://github.com/imbaaalanced-dot/a/pull/629). Einzelmesswerte liegen nicht vor. Der [Leistungstest in Kirchende und Westhofen](docs/qa/v099/README.md) bleibt für v0.99 offen.
+
 ## Alpha v0.98 vom 14.12.2026
 
 Die acht Kapitel sind für v0.98 abgenommen. Die [gemeinsame Prüfung für v0.99](docs/qa/v099/README.md) läuft. Die Beta bleibt gesondert freizugeben.

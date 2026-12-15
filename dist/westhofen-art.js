@@ -1,7 +1,7 @@
 /* Reference-derived Westhofen composition: street frontage with bus stop,
    green strip, cached ground. Memorial sprite v4: transparent WebP derived
-   from the photo-guided artwork of 23.11.2026. Baked into a 900x600 bitmap
-   and blitted at the 450x300 world anchor. */
+   from the photo-guided artwork of 23.11.2026. Fixed 300x200 world footprint.
+   Low-tier touch uses a smaller copy of the same decoded image. */
 (()=>{'use strict';
 let ground=null,materialRevision=-1,environmentRequested=false,groundLamps=false,bakedLayout=null;
 let memorialSprite=null,memorialRequested=false,memorialBitmap=null;
@@ -155,13 +155,15 @@ function drawGround(ctx,layout){requestSharedEnvironment();
  const revision=globalThis.TD2GroundV3?.revision||0;
  if(!ground||materialRevision!==revision){ground=createGround(layout);materialRevision=revision;}
  ctx.drawImage(ground,0,0,3072,3072);}
-function drawMonument(ctx,m){
+function drawMonument(ctx,m,compact=false){
  if(readyMemorial()){
-  // Keep the native bitmap bake and preserve the sprite's alpha for the map below.
-  if(!memorialBitmap){
-   const c=document.createElement('canvas');c.width=900;c.height=600;
+  // At maximum mobile LOW zoom the 300-unit anchor spans at most
+  // 300 × .58 × .70 physical pixels. Keep one bitmap across AUTO changes.
+  const width=compact?300:900;
+  if(!memorialBitmap||memorialBitmap.width!==width){
+   const c=document.createElement('canvas');c.width=width;c.height=compact?200:600;
    const q=c.getContext('2d');q.imageSmoothingQuality='high';
-   q.drawImage(memorialSprite,0,0,900,600);memorialBitmap=c;
+   q.drawImage(memorialSprite,0,0,c.width,c.height);memorialBitmap=c;
   }
   // Leave 30 units on each side for the pads at x ±180. Keep the foot at y +35.
   ctx.save();try{

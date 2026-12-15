@@ -98,6 +98,10 @@ button{border-radius:4px}button:disabled{opacity:.4}
 /* v3.0.0-alpha.5 — combat readability + tester telemetry */
 .fps-overlay{position:fixed;left:var(--hud-safe-left);bottom:calc(var(--hud-safe-bottom) + 116px);z-index:8;padding:6px 8px;border:1px solid #8da29b44;border-radius:4px;background:#0b1316dc;color:#b9cbc5;font:600 11px/1.2 monospace;letter-spacing:.02em;pointer-events:none}
 .fps-overlay.hidden{display:none}
+#frameReport{width:min(100%,25rem);max-height:34vh;overflow:auto;flex-shrink:0;color:#ebd7b6;text-align:left;grid-column:1/-1}
+#frameReport[hidden]{display:none}
+#frameReport summary{padding:12px 6px;cursor:pointer;min-height:44px}
+#frameReadings{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;touch-action:pan-y;padding:10px;border:1px solid #97754580;background:#0a1213dd;font:clamp(11px,3vw,13px)/1.55 monospace;color:#e8e2d4}
 @media(pointer:coarse){.fps-overlay{bottom:calc(var(--hud-safe-bottom) + 112px);left:calc(var(--hud-safe-left) + 4px)}}
 @media(max-width:700px){.fps-overlay{font-size:10px;padding:5px 6px}.hud-menu-panel{max-height:calc(100dvh - 70px);overflow:auto}}
 

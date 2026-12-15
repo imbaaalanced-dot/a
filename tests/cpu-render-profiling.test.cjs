@@ -50,3 +50,34 @@ box.reset();
 for(let i=0;i<120;i++)box.update(7000+i*1000/60,i%2===0);
 assert.match(overlay.textContent,/FPS (29|30|31|32) · P95 33\.3ms/,'HUD must report real 30 FPS, not 60 rAF callbacks');
 console.log('CPU timing telemetry: averaging, drawn-only samples, gated profiling and resets passed.');
+
+// A short slow window must survive later recovery and remain readable on pause.
+const reportModule=fs.readFileSync(path.join(__dirname,'../dist/frame-report.js'),'utf8');
+vm.runInContext(reportModule,box);
+const run=box.TD2FrameReport.create();
+const g={level:7,wave:122,firstWave:121,mode:'campaign',intermission:0,enemies:Array(11),particles:Array(54)};
+const frame=(now,didDraw=true)=>run.record(now,g,'auto',box.canvas,1,3,didDraw,230,200,22);
+for(let i=0;i<=8;i++)frame(250*i);
+const worst=run.lines()[0];
+assert.match(worst,/Level 7 · Welle 2 \(122\) · 1× · AUTO 252×560/);
+assert.match(worst,/4.0 FPS · P95 250.0 ms · E 11 · FX 54/);
+assert.match(worst,/SIM 3.0 · DRAW 230.0 ms/);
+assert.match(worst,/MAP 200.0 · OBJ 22.0 · REST 8.0 ms/);
+for(let i=1;i<=200;i++)frame(2000+10*i,i%2===0);
+assert.deepEqual(run.lines()[0],worst);
+for(let wave=123;wave<=125;wave++){
+ g.wave=wave;
+ for(let i=0;i<=200;i++)frame(wave*3000+10*i,i%2===0);
+}
+assert.equal(run.lines().length,3);assert.match(run.lines()[0],/50.0 FPS/);
+assert.match(run.lines()[0],/SIM 6.0/,'two simulation callbacks per actual draw');
+assert.ok(run.lines().every(s=>!s.includes('(122)')));
+run.clear();assert.equal(run.lines().length,0);
+g.level=3;g.wave=44;g.firstWave=41;
+frame(0);frame(1000);run.interrupt();frame(1500);frame(2000);
+box.canvas.width=176;frame(2500);frame(3000);frame(5000);
+g.intermission=1;frame(5500);frame(6500);frame(7500);
+assert.equal(run.lines().length,0,'ignore partial windows, gaps, resizes and build phases');
+g.intermission=0;for(let i=0;i<=60;i++)frame(8000+i*34);
+assert.match(run.lines()[0],/Level 3 · Welle 4 \(44\)/);
+console.log('Opt-in performance report retains bounded, wave-specific slow windows.');

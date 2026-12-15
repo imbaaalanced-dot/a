@@ -15,7 +15,8 @@ const renderer=fs.readFileSync(path.join(root,'westhofen-art.js'),'utf8');
 assert.ok(manager.includes(url),'level 7 must preload the exact v4 URL');
 assert.ok(renderer.includes(url),'renderer must reuse that exact URL');
 assert.match(renderer,/ctx\.drawImage\(memorialBitmap,m\.x-150,m\.y-165,300,200\)/,'keep foot anchor and clear the flanking pads');
-assert.match(renderer,/c\.width=900;c\.height=600/,'bitmap bake stays 3x of 300x200');
+assert.match(renderer,/const width=compact\?300:900/,'compact and default widths');
+assert.match(renderer,/c\.height=compact\?200:600/,'compact and default heights');
 for(const legacy of ['westhofen-memorial-style2-v1.webp','westhofen-memorial-style2-v2.svg','westhofen-memorial-style2-v3-preview.svg']){
   assert.ok(!manager.includes(legacy)&&!renderer.includes(legacy),'legacy asset must not be referenced: '+legacy);
   assert.ok(!fs.existsSync(path.join(root,'assets/westhofen',legacy)),'legacy asset must be deleted: '+legacy);
