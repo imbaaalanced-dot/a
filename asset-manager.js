@@ -17,7 +17,14 @@
     6:['assets/elemental/goethestrasse-memorial-style2.webp?v=goethe-figur-20261214'],
     7:['assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-tafeln-20261214'],
     8:['assets/witten-heven/denkmal-anlage-v3.webp?v=heven-kreuz-20261214'],
-    9:['assets/harkortberg/harkortberg-turm-style2-v1.webp?v=harkortberg-turm-20261215']
+    9:[
+      'assets/harkortberg/harkortturm-v3.webp',
+      'assets/harkortberg/see-wiese-v3.webp',
+      'assets/harkortberg/baum-v2.webp',
+      'assets/harkortberg/busch-v2.webp',
+      'assets/harkortberg/terrasse-v3.webp',
+      'assets/harkortberg/bank-v2.webp'
+    ]
   };
   const walk='assets/enemies/walk-style2.webp?v=enemyv3-20261121';
   const common=['assets/scenery-style2.webp?v=style2a1',walk];
@@ -80,8 +87,7 @@
       evict(url,value);
     }
   }
-  function level(n){return retain('level:'+n,[...common,...(levelAssets[n]||[])]);}
-  function next(n){return Number.isInteger(n)&&n>=1&&n<7?level(n+1):Promise.resolve([]);}
+  function level(n){return retain('level:'+n,[...(n===9?[walk]:common),...(levelAssets[n]||[])]);}
   function status(url){return entries.get(url)?.status||'unrequested';}
-  globalThis.DenkmalAssets={get,ready,load,retain,release,level,next,status,levelAssets};
+  globalThis.DenkmalAssets={get,ready,load,retain,release,level,status,levelAssets};
 })();
