@@ -103,6 +103,13 @@
   };
   let inventoryReturn='start';
   let storage;try{storage=localStorage;}catch{}
+  // The demo uses a namespaced, in-memory store: no campaign save reads or writes.
+  if(pixelpunkDemo){
+    const demoMemory=new Map();
+    storage={getItem:key=>demoMemory.has(key)?demoMemory.get(key):null,
+      setItem:(key,value)=>{demoMemory.set(String(key),String(value));},
+      removeItem:key=>{demoMemory.delete(String(key));}};
+  }
   // Separate test preference. Do not import the obsolete td2_developer_mode_enabled flag.
   const developerStorageKey='td2-developer-mode-v2';
   // Normal play is the default; only an explicitly enabled developer preference opts in.
