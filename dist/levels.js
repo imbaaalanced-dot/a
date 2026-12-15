@@ -163,36 +163,18 @@
   const hevenCampaignOuterSlots=[[-190,-430],[190,-430],[-380,510],[380,510]].map(([x,y])=>point(x,y));
   const hevenCampaignSlots=hevenSlots.concat(hevenCampaignOuterSlots);
   const hevenMonumentCore={left:-145,right:145,top:-300,bottom:80};
-  // Kaiser-Wilhelm-Turm Harkortberg (Wetter, Ruhr): white cylindrical
-  // observation tower with a red-brick crenellated band on a round stone
-  // plaza, broad southern staircase; forest lanes from west and east plus an
-  // air corridor from the north. Gameplay approximation from the reference
-  // photos (14.12.2026), not surveyed data.
-  const harkortbergPlaza={r:170};
-  const harkortbergStairs={x:0,top:300,bottom:560,width:170};
+  // The two woodland entrances follow the back walk. The meadow route
+  // joins the eastern stairs on the transverse path below the terrace.
   const harkortbergPaths=[
-    [[-1080,-420],[-760,-320],[-520,-200],[-300,-80],[0,0]],
-    [[1060,-480],[760,-360],[520,-220],[300,-90],[0,0]],
-    [[60,1080],[40,700],[0,560],[0,300],[0,0]]
+    [[-1080,-140],[-840,-152],[-500,-156],[-215,-140],[-163,-70],[-162,0],[0,0]],
+    [[1060,-88],[760,-102],[445,-118],[218,-134],[162,-70],[162,0],[0,0]],
+    [[60,1080],[70,745],[48,400],[58,192],[164,188],[162,0],[0,0]]
   ].map(route=>route.map(([x,y])=>point(x,y)));
-  const harkortbergPathDist=(p,path)=>{
-    let d=1e9;
-    for(let i=1;i<path.length;i++){
-      const a=path[i-1],b=path[i],dx=b.x-a.x,dy=b.y-a.y;
-      const tt=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/((dx*dx+dy*dy)||1)));
-      d=Math.min(d,Math.hypot(p.x-(a.x+tt*dx),p.y-(a.y+tt*dy)));
-    }
-    return d;
-  };
-  const harkortbergSlots=[];
-  for(const [x,y] of [[-620,-260],[-380,-380],[380,-380],[620,-260],[-660,60],[660,60],[-420,300],[420,300],[-240,420],[240,420],[0,-460],[560,-520],[-560,-520],[-820,-140],[820,-160],[-160,660],[160,660]]){
-    const p=point(x,y);
-    const onStairs=Math.abs(x-harkortbergStairs.x)<harkortbergStairs.width/2+65&&y>harkortbergStairs.top-65&&y<harkortbergStairs.bottom+65;
-    if(Math.hypot(x,y)<190||Math.hypot(x,y)<harkortbergPlaza.r+45||onStairs)continue;
-    if(!harkortbergPaths.every(path=>harkortbergPathDist(p,path)>=90))continue;
-    if(!harkortbergSlots.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>115))continue;
-    harkortbergSlots.push(p);
-  }
+  const harkortbergSlots=[
+    [-720,-275],[-320,-275],[320,-275],[720,-275],
+    [-875,12],[-590,12],[-350,12],[350,12],[590,12],[875,12],
+    [-355,340],[355,340],[-162,600],[245,600],[-145,845]
+  ].map(([x,y])=>point(x,y));
   function configureHeven(mode){
     const l=levels[8],isCampaign=mode==='campaign';
     const paths=isCampaign?hevenCampaignPaths:hevenPaths;
@@ -227,7 +209,7 @@
     6:{name:'HERDECKE GOETHESTRASSE',gates:goethePaths.map(p=>p[0]),paths:goethePaths,slots:goetheSlots,airGate:point(170,950),gateLabels:['PARKWEG WEST','GOETHESTRASSE NORD','GOETHESTRASSE OST'],firstWave:21,lastWave:24,startEssence:320,maxTowers:12,approximate:true},
     7:{name:'KRIEGERDENKMAL WESTHOFEN',gates:westhofenPaths.map(p=>p[0]),paths:westhofenPaths,slots:westhofenSlots,airGate:point(60,940),gateLabels:['REICHSHOFSTRASSE WEST','REICHSHOFSTRASSE OST','GRÜNZUG NORD'],firstWave:25,lastWave:28,startEssence:340,maxTowers:12,approximate:true},
     8:{name:'KRIEGERDENKMAL HEVEN · WITTEN',gates:hevenPaths.map(p=>p[0]),paths:hevenPaths,slots:hevenSlots.slice(),hevenLegacySlots:hevenSlots,hevenCampaignSlots,hevenCampaignOuterSlots,hevenCampaignInnerSlots:hevenCampaignOuterSlots,hevenLegacyPaths:hevenPaths,hevenCampaignPaths,hevenMonumentCore,airGate:point(0,-1020),gateLabels:['WALDRAND WEST','WALDRAND OST','ZUGANG SÜD'],firstWave:29,lastWave:32,startEssence:360,maxTowers:12,approximate:true,hevenPlatform,hevenWall},
-    9:{name:'KAISER-WILHELM-TURM HARKORTBERG · WETTER',gates:harkortbergPaths.map(p=>p[0]),paths:harkortbergPaths,slots:harkortbergSlots,harkortbergPlaza,harkortbergStairs,airGate:point(0,-1040),gateLabels:['WALDWEG WEST','WALDWEG OST','TREPPENZUGANG SÜD'],firstWave:33,lastWave:36,startEssence:380,maxTowers:12,approximate:true},
+    9:{name:'HARKORTTURM · WETTER',gates:harkortbergPaths.map(p=>p[0]),paths:harkortbergPaths,slots:harkortbergSlots,airGate:point(0,-1040),gateLabels:['WALDWEG WEST','WALDWEG OST','WIESENWEG SÜD'],firstWave:33,lastWave:36,startEssence:380,maxTowers:12,approximate:true},
     4:{name:'DORFKIRCHE UND SCHLAFENDER LÖWE',gates:churchPaths.map(p=>p[0]),paths:churchPaths,slots:churchSlots,churchFootprint,gateLabels:['IN DEN EICHEN','DORFWEG OST','DORFWEG WEST','KIRCHHOF WEST'],firstWave:13,lastWave:16,startEssence:245,maxTowers:10,approximate:true}
   };
   const progressKey='denkmal-progress-v2',progressVersion=1;

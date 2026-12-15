@@ -44,6 +44,8 @@ const server=http.createServer((req,res)=>{
    assert.equal(requested,0,'no terrain downloads before selecting a level');
    await page.locator('#menuCampaignBtn').click();await page.locator('#startBtn').click();
    if(await page.locator('.world-map-detail:not([hidden])').count())await page.getByRole('button',{name:'Level starten',exact:true}).click();
+   // The first monument is requested on entry. Wait for the actual next screen.
+   await page.locator('#storyContinue:visible, #tutorialSkip:visible').first().waitFor({state:'visible',timeout:20000});
    if(await page.locator('#storyContinue').isVisible())await page.locator('#storyContinue').click();
    await page.locator('#tutorialSkip').waitFor({state:'visible',timeout:10000});
    await page.locator('#tutorialSkip').click();
@@ -79,6 +81,33 @@ const server=http.createServer((req,res)=>{
    const settledCapture=await captureGameCanvas(page,name,'settled');
    results.push({touchEmulation:mobile,materialFailure:fail,requested,before,moving,after,warm,
      capture:{pending:pendingCapture,settled:settledCapture},errors,failedRequests:failed});await context.close();
+  }
+  // Fresh profiles isolate chapter IX from gallery thumbnails and prior owners.
+  for(const mobile of [false,true]){
+   const context=await browser.newContext({viewport:mobile?{width:412,height:915}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+   const page=await context.newPage(),requested=[],errors=[];
+   page.on('pageerror',err=>errors.push(err.message));
+   page.on('request',req=>requested.push(new URL(req.url()).pathname.slice(1)));
+   await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,contentType:'text/css',body:''}));
+   await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'domcontentloaded'});
+   await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
+   assert.ok(!requested.some(u=>u.startsWith('assets/harkortberg/')),'the menu must not load gameplay art');
+   await page.evaluate(()=>{DenkmalLevels.completeLevel8();DenkmalTestHooks.startGame(9,'campaign');});
+   await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing'&&DenkmalTestHooks.getGame().level===9&&DenkmalHarkortbergArt.allocations===1);
+   const report=await page.evaluate(()=>({
+    urls:DenkmalAssets.levelAssets[9],
+    wave:DenkmalTestHooks.getGame().wave,
+    slots:DenkmalLevels.levels[9].slots.map(p=>DenkmalTestHooks.placementError(p))
+   }));
+   assert.equal(report.wave,33);assert.deepEqual(report.slots,Array(15).fill(''));
+   assert.equal(report.urls.length,6);
+   const capture=await captureGameCanvas(page,mobile?'harkortturm-mobile':'harkortturm-desktop','start');
+   assert.deepEqual(requested.filter(u=>u.startsWith('assets/harkortberg/')).sort(),report.urls.slice().sort());
+   const foreign=/^assets\/(?:monument-level1|scenery-style2|witten-heven\/monument|witten-heven\/denkmal|westhofen\/westhofen-memorial|elemental\/goethestrasse-memorial|kirchende\/monument|church-ende|hohensyburg\/kaiser-wilhelm|menu\/level-gallery\/level-09-harkortberg)/;
+   assert.deepEqual(requested.filter(u=>foreign.test(u)),[]);
+   assert.deepEqual(errors,[]);
+   console.log(JSON.stringify({chapter:9,mobile,wave:report.wave,buildable:report.slots.length,art:report.urls,capture}));
+   await context.close();
   }
   fs.writeFileSync(path.join(output,'results.json'),JSON.stringify({chromium:browser.version(),physicalAndroidTested:false,fontPolicy:'app fallback fonts; external Google Fonts CSS isolated',results},null,2));
   console.log(JSON.stringify({chromium:browser.version(),menuStartupScenarios:results.length,physicalAndroidTested:false}));

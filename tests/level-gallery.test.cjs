@@ -13,7 +13,7 @@ test('gallery keeps campaign order and never reveals locked monument data', () =
   assert.deepEqual(visibleLevel(8, false), {id:8, city:'Witten', locked:true});
   assert.equal(visibleLevel(8, true).name, 'Heven');
   assert.deepEqual(visibleLevel(9, false), {id:9, city:'Wetter', locked:true});
-  assert.equal(visibleLevel(9, true).name, 'Harkortberg');
+  assert.equal(visibleLevel(9, true).name, 'Harkortturm');
   assert.deepEqual(visibleLevel(3, false), {id:3, city:'Herdecke', locked:true});
   assert.equal(visibleLevel(3, true).name, 'Kirchende');
 });
@@ -101,12 +101,12 @@ test('level preview starts only on confirmation and preserves locked chapters',(
 test('Heven artwork is separately versioned and reuses the gallery frame',()=>{
   const {imageUrl,levelMeta}=require(path.join(root,'level-gallery.js'));
   assert.equal(imageUrl(levelMeta[7].image),'assets/menu/level-gallery/level-08-witten-heven.webp?v=heven-art-20261130');
-  assert.equal(imageUrl(levelMeta[8].image),'assets/menu/level-gallery/level-09-harkortberg.webp?v=harkortberg-art-20261215');
+  assert.equal(imageUrl(levelMeta[8].image),'assets/menu/level-gallery/level-09-harkortturm-v3.webp?v=harkortturm-v3-20261215');
   assert.equal(imageUrl(levelMeta[6].image),'assets/menu/level-gallery/level-07-westhofen.webp?v=menu-v4a2');
   const art=fs.readFileSync(path.join(root,'assets/menu/level-gallery/level-08-witten-heven.webp'));
   assert.equal(art.toString('ascii',0,4),'RIFF');assert.equal(art.toString('ascii',8,12),'WEBP');
   assert.ok(art.length<150000,'menu art stays within mobile size budget');
-  const art9=fs.readFileSync(path.join(root,'assets/menu/level-gallery/level-09-harkortberg.webp'));
+  const art9=fs.readFileSync(path.join(root,'assets/menu/level-gallery/level-09-harkortturm-v3.webp'));
   assert.equal(art9.toString('ascii',0,4),'RIFF');assert.equal(art9.toString('ascii',8,12),'WEBP');
   assert.ok(art9.length<150000,'menu art stays within mobile size budget');
 });

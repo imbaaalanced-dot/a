@@ -86,6 +86,8 @@ const server=http.createServer((req,res)=>{
    for(const id of ['menuSoundBtn','menuGraphicsBtn','menuZoomBtn']){const text=await page.locator('#'+id).textContent();await page.locator('#'+id).click();assert.notEqual(await page.locator('#'+id).textContent(),text,id+' works');}
    await page.locator('#menuBackBtn').click();await page.locator('#menuCampaignBtn').click();await page.locator('#startBtn').click();
    await page.getByRole('button',{name:'Level starten',exact:true}).click();
+   // The first monument is requested on entry. Wait for the actual next screen.
+   await page.locator('#storyContinue:visible, #tutorialSkip:visible').first().waitFor({state:'visible',timeout:20000});
    if(await page.locator('#storyContinue').isVisible())await page.locator('#storyContinue').click();
    await page.locator('#tutorialSkip').waitFor({state:'visible',timeout:15000});await page.locator('#tutorialSkip').click();
    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing',null,{timeout:15000});

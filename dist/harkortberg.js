@@ -1,8 +1,4 @@
-/* Level 9: Kaiser-Wilhelm-Turm Harkortberg (Wetter, Ruhr). Campaign waves
-   33-36 plus endless. Layout: two forest lanes (west/east) merge at the round
-   stone plaza in front of the observation tower, the broad southern staircase
-   joins from wave 35; air corridor from the north starting wave 34. Design:
-   docs/HARKORTBERG_LEVEL.md. Inspired gameplay, not surveyed paths. */
+/* Chapter IX, Harkortturm in Wetter (Ruhr). Three approaches, west/east only in wave 35. */
 (()=>{'use strict';
  const air=['shadowwing','gargoyle','stormwing'];
  // Only the four campaign waves use the tuned chapter opening (counts may
@@ -30,9 +26,6 @@
   return ground[(index+wave)%ground.length];
  }
  const names={33:'NEBEL ÜBER DEM HARKORTSEE',34:'DIE VIER WEGE',35:'STURM VOM BERG',36:'DIE LETZTE WACHT AM TURM'};
- const waveName=wave=>names[wave]||'WACHT AM KAISER-WILHELM-TURM';
- const warning=(wave,mode='campaign')=>wave===33&&mode==='campaign'
-  ?'BODENANGRIFF: WEST- UND OSTWEG · LUFT AB WELLE 34'
-  :'LUFTANGRIFF AUS DEM NORDEN · BOGEN, MAGIE ODER RIFTLANZE BEREITHALTEN';
- globalThis.DenkmalHarkortberg={enemyType,waveName,warning,campaignWave,waveMods};
+ const waveName=wave=>names[wave]||'WACHT AM HARKORTTURM';
+ globalThis.DenkmalHarkortberg={enemyType,waveName,campaignWave,waveMods};
 })();
