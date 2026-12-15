@@ -15,16 +15,17 @@
     {id:5, city:'Dortmund', name:'Hohensyburg', image:'level-05-hohensyburg.webp'},
     {id:6, city:'Herdecke', name:'Goethestraße', image:'level-06-goethestrasse.webp'},
     {id:7, city:'Schwerte', name:'Westhofen', image:'level-07-westhofen.webp'},
-    {id:8, city:'Witten', name:'Heven', image:'level-08-witten-heven.webp'}
+    {id:8, city:'Witten', name:'Heven', image:'level-08-witten-heven.webp'},
+    {id:9, city:'Wetter', name:'Harkortberg', image:'level-09-harkortberg.webp'}
   ];
   // Regional schematic, north up. Kirchende's two nearby landmarks are separated for touch targets.
   // Tutorial and labyrinth are fictional staging slots, not geographic sites.
   const worldMapPositions=Object.freeze({
     1:[23,86],2:[73,86],3:[35,42],4:[60,22],
-    5:[73,63],6:[42,63],7:[85,38],8:[16,16]
+    5:[73,63],6:[42,63],7:[85,38],8:[16,16],9:[14,30]
   });
   const worldMapLandmarks=Object.freeze([[1,'memorial'],[2,'keep'],[3,'memorial'],[4,'church'],
-    [5,'keep'],[6,'street'],[7,'bridge'],[8,'memorial']]);
+    [5,'keep'],[6,'street'],[7,'bridge'],[8,'memorial'],[9,'keep']]);
   const svgNS='http://www.w3.org/2000/svg';
   function marker(doc,id,extra=''){
     const svg=doc.createElementNS(svgNS,'svg'),use=doc.createElementNS(svgNS,'use');
@@ -38,7 +39,7 @@
     return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')!=='0';
   }
   function imageUrl(image) {
-    return prefix+image+'?v='+(image==='level-08-witten-heven.webp'?'heven-art-20261130':'menu-v4a2');
+    return prefix+image+'?v='+(image==='level-09-harkortberg.webp'?'harkortberg-art-20261215':image==='level-08-witten-heven.webp'?'heven-art-20261130':'menu-v4a2');
   }
   function visibleLevel(id, unlocked) {
     const level = levelMeta.find(entry => entry.id === id);
@@ -61,7 +62,7 @@
     let page=0,swipeStart=null,selected=null,forwarding=false;
     const pages=Math.ceil(buttons.length/4),campaign=doc.getElementById('campaignMenu');
     const portrait=doc.getElementById('startScreen')?.classList.contains('td2-portrait-menu')===true;
-    const portraitPositions={1:[23,82],2:[62,83],3:[77,63],4:[45,60],5:[20,45],6:[47,35],7:[77,27],8:[43,14]};
+    const portraitPositions={1:[23,82],2:[62,83],3:[77,63],4:[45,60],5:[20,45],6:[47,35],7:[77,27],8:[43,14],9:[24,30]};
     const positions=portrait?portraitPositions:worldMapPositions;
     const cardOnMap=()=>portrait&&worldMap;
     list.classList.add('level-gallery');
@@ -231,7 +232,7 @@
             if(worldMap&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
           };
           if(image){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
-            img.addEventListener('error',()=>{if(visual.dataset.image===visualKey)symbol();});img.src=artCard?'assets/menu/portrait-v095/'+image:imageUrl(image);visual.append(img);
+            img.addEventListener('error',()=>{if(visual.dataset.image===visualKey)symbol();});img.src=artCard&&data.id===9?imageUrl(levelMeta[i].image):artCard?'assets/menu/portrait-v095/'+image:imageUrl(image);visual.append(img);
             if(artCard&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
           }else symbol();
           visual.dataset.image=visualKey;
