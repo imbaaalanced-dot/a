@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta name="application-version" content="v0.99" />
-  <meta name="application-build" content="5d6c6faef9c56f24d0b69173d40fb2d7cda945ae" />
+  <meta name="application-build" content="244f159437d4a95dd67a7a63b0f7a526825b5755" />
   <meta name="application-channel" content="alpha-test" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="visual-polish.css?v=visual-polish-20261202" />
   <link rel="stylesheet" href="menu-portrait.css?v=v095-genart-20261209" />
 <link rel="stylesheet" href="menu-v095-art.css?v=menu-startup-20261211" />
+<link rel="stylesheet" href="city-campaign.css?v=20261216a" />
 </head>
 <body>
   <div id="td2Loading" role="status" aria-live="polite" aria-label="Spielgrafiken werden geladen"><img id="td2LoadArt" class="td2-load-image" data-td2-asset="assets/loading/kim-marcel-loading-v8.webp" alt="" /><div class="td2-load-panel"><h2 class="td2-load-fallback-title">DENKMAL TD</h2><div id="td2LoadTrack" class="td2-load-track" role="progressbar" aria-label="Ladefortschritt der Startgrafiken" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="td2LoadBar"></div></div><div class="td2-load-caption"><span id="td2LoadStatus">Spielgrafiken werden geladen …</span><strong id="td2LoadPercent">0%</strong></div><small id="td2LoadVersion" class="td2-load-version"></small></div></div>
@@ -128,16 +129,16 @@
         <div class="menu-content">
           <figure class="menu-hero-figure" aria-label="Die beiden Denkmalwächter Marcel und Kim"><img id="menuHeroBanner" class="hero-menu-banner" src="assets/menu/v6/marcel-wand-menu-portrait-20261117-refined.webp?v=wand-menu-refined-20261117" width="384" height="576" alt="Marcel · Der Beschützer" fetchpriority="high" /><img id="menuHeroCompanion" class="hero-menu-companion" src="assets/menu/v5-avatars/kim-marksman-v6.webp?v=portrait-v6-clean-20261117" width="661" height="1050" alt="Kim · Die Treffsichere" fetchpriority="high" /><figcaption id="menuHeroCaption">Marcel · Der Beschützer</figcaption></figure>
           <div class="menu-heading"><img class="menu-crest" data-td2-asset="assets/menu/crest-v4.webp?v=menu-v4a1" width="92" height="92" alt="Denkmal-TD-Wappen" /><div><p class="menu-kicker">DIE ERINNERUNG BRAUCHT EINEN HÜTER</p><h1 id="startTitle">Deine Wacht.<br><em>Dein Vermächtnis.</em></h1></div></div>
-          <p class="menu-intro">Acht historische Schauplätze. Eine Aufgabe: Bewahre die Erinnerung.</p>
+          <p class="menu-intro">Entdecke die Region. Deine Aufgabe: Bewahre die Erinnerung.</p>
           <nav id="menuHomeActions" class="menu-home-actions menu-primary-actions" aria-label="Hauptmenü">
-            <button id="menuCampaignBtn" class="menu-command menu-command-primary" type="button" aria-controls="campaignMenu"><span class="menu-command-mark" aria-hidden="true"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3z M9 2v17 M15 5v17"/><path d="m5 13 3-3 3 4 4-5 4 2" stroke-width="1.2"/></svg></span><span><strong>Kampagne</strong><small>Acht Schauplätze · 20 Wellen je Kapitel</small></span><span class="menu-command-arrow" aria-hidden="true">›</span></button>
+            <button id="menuCampaignBtn" class="menu-command menu-command-primary" type="button" aria-controls="campaignMenu"><span class="menu-command-mark" aria-hidden="true"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3z M9 2v17 M15 5v17"/><path d="m5 13 3-3 3 4 4-5 4 2" stroke-width="1.2"/></svg></span><span><strong>Kampagne</strong><small>Ruhrgebiet · Städte und Denkmäler</small></span><span class="menu-command-arrow" aria-hidden="true">›</span></button>
             <button id="menuCharacterBtn" class="menu-command" type="button" aria-controls="heroMenu"><span class="menu-command-mark" aria-hidden="true"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21v-4c0-3 3-5 6-5s6 2 6 5v4z M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M16 12c3 0 5 2 5 5v4h-3 M15 3a4 4 0 0 1 0 8"/></svg></span><span><strong>Helden &amp; Ausrüstung</strong><small>Marcel oder Kim wählen und Beute verwalten</small></span><span class="menu-command-arrow" aria-hidden="true">›</span></button>
             <button id="menuOptionsBtn" class="menu-command menu-command-quiet" type="button" aria-controls="optionsMenu"><span class="menu-command-mark" aria-hidden="true"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3-1-2 4 3 2v3l-2 2 2 4 3-1 3 1 1 3 4-1 1-3 3-1 3 1 1-4-3-2v-3l2-2-2-4-3 1-3-1-1-3z"/></svg></span><span><strong>Optionen</strong><small>Ton, Grafik und Spielstand</small></span><span class="menu-command-arrow" aria-hidden="true">›</span></button>
           </nav>
           <button id="campaignPilotBtn" class="menu-command" type="button" hidden><span>Kampagnenpilot · 8 Wellen</span></button><button id="portalNewBtn" class="menu-command" type="button" hidden><span>Portalreise · Neuer Durchlauf</span></button><button id="portalResumeBtn" class="menu-command" type="button" hidden><span>Portalreise · Fortsetzen</span></button>
           <button id="menuBackBtn" class="menu-back" type="button" hidden>‹ Zurück zum Hauptmenü</button>
           <div class="menu-actions" aria-label="Spielmodi">
-            <section class="menu-section campaign-menu" id="campaignMenu" hidden aria-labelledby="campaignTitle">
+            <section class="menu-section campaign-menu" id="campaignMenu" data-city-campaign="true" hidden aria-labelledby="campaignTitle">
               <div class="menu-section-heading"><div><p class="menu-kicker">DEIN WEG DURCH DIE KAMPAGNE</p><h2 id="campaignTitle">KAMPAGNE</h2></div><span class="menu-section-mark" aria-hidden="true">I–VIII</span></div>
               <button id="menuArcadeBtn" class="campaign-endless-link" type="button" aria-controls="endlessMenu">Freigeschaltete Karten endlos spielen <span aria-hidden="true">∞ ›</span></button>
               <div class="map-card-list">
@@ -439,7 +440,8 @@
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
   <script src="menu-v095-art.js?v=menu-startup-20261211"></script>
   <script src="menu-portrait.js?v=portrait-chronik-20261215-see3"></script>
-  <script src="level-gallery.js?v=harkortberg-gallery-20261215-see3"></script>
+  <script src="level-gallery.js?v=city-campaign-20261216"></script>
+  <script src="city-campaign.js?v=20261216a"></script>
 <script id="td2-v095-navigation">
 document.querySelector('.v095-bottom-nav').addEventListener('click',function(event){
   const button=event.target.closest('button[data-menu-target]');
@@ -477,4 +479,5 @@ document.querySelector('.v095-bottom-nav').addEventListener('click',function(eve
 </script>
 </body>
 </html>
+
 
