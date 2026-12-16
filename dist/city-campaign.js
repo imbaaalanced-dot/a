@@ -40,7 +40,6 @@
   terrain.setAttribute('aria-hidden','true');
   map.append(terrain);
   let selected=null, origin=null;
-  const pinButtons = new Map();
   for(const region of regions){
     const pin=create('button',`city-pin city-pin-${region.id}`);
     pin.type='button';
@@ -48,7 +47,6 @@
       create('small','city-pin-status',region.levels.length ? `${region.levels.length} Level` : 'In Planung'));
     pin.setAttribute('aria-label',`${region.name}: ${region.levels.length ? `${region.levels.length} Level` : 'in Planung'}`);
     pin.addEventListener('click',()=>open(region,pin));
-    pinButtons.set(region.id,pin);
     map.append(pin);
   }
   const intro=create('button','city-prologue','Prolog · Einleitung & Labyrinth  ›');
@@ -93,12 +91,12 @@
   back.addEventListener('click',()=>close());
   // The main back button and Escape first return from a city to the map.
   document.getElementById('menuBackBtn')?.addEventListener('click',event=>{
-    if(selected && screen.dataset.menuPanel==='campaign'){
+    if(selected && !screen.classList.contains('hidden') && screen.dataset.menuPanel==='campaign'){
       event.preventDefault();event.stopImmediatePropagation();close();
     }
   },true);
   document.addEventListener('keydown',event=>{
-    if(selected && screen.dataset.menuPanel==='campaign' && ['Escape','BrowserBack','GoBack'].includes(event.key)){
+    if(selected && !screen.classList.contains('hidden') && screen.dataset.menuPanel==='campaign' && ['Escape','BrowserBack','GoBack'].includes(event.key)){
       event.preventDefault();event.stopImmediatePropagation();close();
     }
   },true);
