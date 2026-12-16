@@ -69,6 +69,13 @@
     ctx.restore();
   }
 
+  // Pixel offsets on the upright 112px sprites, relative to the build pad.
+  const shotTips={
+    frost:[[1,-56],[1,-60],[1,-63],[2,-67],[0,-69]],
+    lightning:[[0,-59],[0,-61],[0,-63],[0,-69],[0,-72]],
+    poison:[[0,-69],[-1,-74],[0,-77],[0,-82],[0,-85]]
+  };
+  // Procedural fallback for missing or undecodable artwork.
   // Local coordinates are relative to the centre of the foundation.
   const art=new Map();
   function paint(kind,level){
@@ -131,9 +138,11 @@
     return canvas;
   }
   function draw(ctx,t){
+    if(globalThis.TD2TowerArt?.drawTower(ctx,t.kind,t.x,t.y,t.level))return;
     const key=t.kind+t.level;
     if(!art.has(key))art.set(key,paint(t.kind,t.level));
     ctx.drawImage(art.get(key),t.x-56,t.y-105,112,128);
   }
-  globalThis.TD2Elements={specs,kinds,hit,tick,status,draw};
+  globalThis.TD2Elements={specs,kinds,hit,tick,status,draw,shotTips};
+  for(const kind of kinds)globalThis.TD2TowerArt?.warm?.(kind,1);
 })();

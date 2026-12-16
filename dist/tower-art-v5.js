@@ -1,12 +1,14 @@
 /* Canonical, same-origin building sprites. Stars, units and effects are separate. */
 (()=>{'use strict';
   const kinds=new Set(['bow','cannon','mage','rift','barracks']);
-  const entries=new Map(); // At most the 25 canonical files, loaded on demand.
+  const entries=new Map(); // Shared across previews and built towers.
   const dimensions=512, size=112, foot=488/dimensions;
   let pending=0;
+  const isElement=kind=>globalThis.TD2Elements?.kinds.includes(kind);
   function urlFor(kind,tier){
-    if(!kinds.has(kind))return null;
     const level=Math.max(1,Math.min(5,Math.floor(Number(tier)||1)));
+    if(!kinds.has(kind))return isElement(kind)
+      ? `assets/element-towers-v1/${kind}-${level}.webp?v=20261216` : null;
     return `assets/towers-v5/${kind}-${level}.webp?v=${kind==='rift'?'rift-art-20261202':'20261202'}`;
   }
   function load(url){
@@ -27,9 +29,13 @@
     img.src=url;
     return entry;
   }
+  function warm(kind,tier){
+    const url=urlFor(kind,tier);
+    if(url)load(url);
+  }
   // Flat contact, in world space, beneath the existing sprite foot. No extra texture.
   function drawContact(ctx,kind,x,y,tier){
-    if(!kinds.has(kind))return false;
+    if(!kinds.has(kind)&&!isElement(kind))return false;
     const level=Math.max(1,Math.min(5,Math.floor(Number(tier)||1)));
     const half=(kind==='rift'?18:22)+(level-1)*3;
     const fill=ctx.fillStyle;
@@ -45,7 +51,11 @@
   function drawTower(ctx,kind,x,y,tier){
     const url=urlFor(kind,tier);
     if(!url)return false;
-    const entry=load(url);
+    let entry=load(url);
+    // Keep the last decoded upgrade on screen while the next file arrives.
+    if(!entry?.ready&&isElement(kind)){
+      for(let i=Math.min(5,tier)-1;i>=1&&!entry?.ready;i--)entry=entries.get(urlFor(kind,i));
+    }
     if(!entry?.ready)return false;
     ctx.save();
     try{ctx.drawImage(entry.img,x-size/2,y+13-size*foot,size,size);}
@@ -62,7 +72,7 @@
   function shotTip(kind,level){
     const index=Math.max(0,Math.min(4,Math.floor(level||1)-1));
     if(kind==='rift')return globalThis.TD2RiftArt?.tip?.(level);
-    return tips[kind]?.[index];
+    return tips[kind]?.[index]??globalThis.TD2Elements?.shotTips[kind]?.[index];
   }
   // Ease the sprite down to its true path before the predicted first hit.
   // The collision segment, save data and piercing continuation never move.
@@ -167,5 +177,5 @@
       }
     }finally{ctx.restore();}
   }
-  globalThis.TD2TowerArt=Object.freeze({urlFor,drawTower,drawContact,shotTip,trackShot,projectileView,drawShot,drawUpgrade});
+  globalThis.TD2TowerArt=Object.freeze({urlFor,warm,drawTower,drawContact,shotTip,trackShot,projectileView,drawShot,drawUpgrade});
 })();
