@@ -1,4 +1,24 @@
-# Abschluss v0.98 und Beginn der Prüfung für v0.99
+# Alpha v0.99 · Abschluss am 16.12.2026
+
+Der Projektinhaber hat nach der AUTO-Korrektur beide betroffenen Wellen auf Android als bestanden bestätigt (Kirchende 4, Westhofen 2). Der damit verbundene Releaseblocker ist geschlossen. Die Bestätigung enthält keine Gerätewerte oder exakte Build-ID. Eine dauerhaft erreichte Mindestbildrate lässt sich daraus nicht ableiten.
+
+## Gemeinsame Prüfung
+
+- PASS · Kapitel I–VIII. Der Integrationstest hat 4 036 Gegner in 160 Wellen erzeugt. Die Regression für Bossphasen, Geschwindigkeit, Pause, Kapiteltransfer und persistierte Freischaltungen bestand.
+- PASS · Kapitel IX. Der erweiterte Test nach dem Übergang aus Heven prüft jetzt die vier Wellen 33–36 mit 44, 52, 58 und 64 Gegnern. Geprüft sind Fluggegner, der ruhende Südzugang in Welle 35, der Boss in Welle 36, Freischaltung und Endlosstart bei 37. Die Tests entnehmen Gegner nach der Erzeugung und simulieren den Wellenabschluss. Sie belegen keine 164 vollständig ausgespielten Kämpfe.
+- PASS · Desktop und Mobilkonfiguration mit je 107 Gameplay-Prüfungen, Asset- und Menütests, Cache-Schlüssel, alle neun Kapitelstarts per Touch und separate Vorschau. Die Ober- und Untergrenzen des Zeichentests bleiben unverändert. Ein fester Zufallsstartwert im Testprofil macht dessen Kampflast wiederholbar.
+
+## Bildvergleich und Rückfall
+
+Aus dem Quellstand `72128c6` wurde das Verzeichnis dist separat aus Git extrahiert und die Startseite mit dessen vollständiger Build-ID über tools/stamp-build-metadata.cjs rekonstruiert. Die Datei entsprach bytegenau der bisherigen HTTPS-Startseite (Pages-Commit `b8332fd`). Zwei getrennte lokale Server lieferten Rückfallstand und Kandidat aus. Die einzige Änderung in dist ist die Alpha-Kennung.
+
+Chromium 156 mit Touch, 412 × 915 CSS-Pixel, frisches Entwicklerprofil pro Kapitel. Die Bildpaare folgen zeilenweise der Kapitelreihenfolge. Jeweils links der Rückfallstand, rechts v0.99. Denkmäler, Wege und Bedienflächen zeigten keine sichtbaren Verschiebungen. Nach der Aufnahme wurde in allen 18 Starts die erste Welle angetippt und der erste Gegner beobachtet.
+
+![Neun Spielansichten im paarweisen Vergleich](neun-level.webp)
+
+Die folgenden Einträge beschreiben frühere Prüfschritte. Für den Freigabestand gilt die Zusammenfassung oben.
+
+## Historischer Prüfstand vom 14.12.2026
 
 14.12.2026 · Die Alpha übernimmt die Spielgrafiken und Spiellogik aus `726d4cf`. In der Spielauslieferung ändert sich ausschließlich die Versionsangabe auf v0.98. Die separate Menüvorschau behält v0.95.
 
@@ -95,4 +115,4 @@ Die Laufspitzen wurden pro Animationscallback abgefragt. Der Bericht erfasst nur
 
 - PASS in separaten Touch-Läufen bei 320 × 640 und 360 × 800. Nach einem vollständigen Fenster den Denkmalverlust im Testprofil auslösen, Bericht antippen und neu starten. Der Bericht erscheint nach der Niederlage und der neue Lauf beginnt ohne alte Messwerte. Bei abgeschalteter Anzeige bleibt der Bericht nach Heldenverlust verborgen.
 - Automatisierter Ablauf in `tools/verify-game-cold-start-browser.cjs`. Ergänzend prüft `tests/cpu-render-profiling.test.cjs` die Fensterauswahl.
-- BLOCKED für die Gerätefreigabe. Die Messung auf dem betroffenen Android-Gerät fehlt. Grafikqualität, Wellen, Freischaltungen und Ansturm bleiben unverändert.
+- Zum Zeitpunkt des Tests war die Gerätefreigabe gesperrt. Die Nachprüfung wurde anschließend bestätigt. Grafikqualität, Wellen, Freischaltungen und Ansturm bleiben unverändert.

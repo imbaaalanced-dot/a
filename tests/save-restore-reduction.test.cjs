@@ -108,6 +108,10 @@ function makeCtx(){
     return require('./helpers/game.cjs');
   })();
   const {t,box,element}=makeGame();
+  // Replay the same combat and cosmetic rolls for the draw-call budget.
+  let seed=1;
+  box.Math=Object.create(Math);
+  box.Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   t.startGame(1,'campaign');
   for(let i=0;i<10&&t.state==='story';i++)element('storyContinue').onclick();
   const g=t.game;

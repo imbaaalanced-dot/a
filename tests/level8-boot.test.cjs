@@ -107,7 +107,27 @@ for(const slot of sandbox.DenkmalLevels.levels[9].slots){
  assert.equal(sandbox.DenkmalTestHooks.placementError(slot),'');
  for(const path of sandbox.DenkmalLevels.levels[9].paths)assert.ok(sandbox.DenkmalLevels.pathDistance(slot,path)>=90);
 }
-t.game.wave=36;t.endWave();assert.equal(t.state,'levelcomplete');
+// Exercise chapter IX through the live spawn dispatch without exceeding
+// the simultaneous enemy cap or changing combat progression in the fixture.
+for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
+ assert.equal(t.game.wave,wave);
+ assert.equal(t.game.waveTotal,total);
+ t.launchWave();
+ for(let i=0;i<total;i++){
+  t.spawnEnemy();
+  const enemy=t.game.enemies.pop();
+  assert.ok(enemy&&Number.isFinite(enemy.x)&&Number.isFinite(enemy.y)&&enemy.hp>0);
+  assert.equal(enemy.type,sandbox.DenkmalHarkortberg.enemyType(wave,i));
+  assert.equal(enemy.type==='boss',wave===36&&i===0);
+  assert.equal(!!enemy.flying,wave>=34&&i%8===7);
+  if(wave===35&&!enemy.flying)assert.notEqual(enemy.gateIndex,2,'south gate rests');
+ }
+ assert.equal(t.game.waveSpawned,total);
+ t.game.waveKilled=total;
+ t.endWave();
+ if(t.state==='perk')t.selectPerk(t.getPerks()[0]);
+}
+assert.equal(t.state,'levelcomplete');
 assert.equal(sandbox.DenkmalLevels.level9Completed,true);
 element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.game.wave,37);
 element('pauseMenuBtn').onclick();
