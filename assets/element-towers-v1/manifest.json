@@ -1,0 +1,177 @@
+{
+  "width": 512,
+  "height": 512,
+  "baseline": 488,
+  "sheets": {
+    "frost": "74e084330b1d63f9fe9c975ae5c17813d99c191c97da41eb2bfe88fa79640c35",
+    "lightning": "24c406fb237547f7a1ae86258774bdd2550299aa11d9ec4f0fd541eacaef6ac4",
+    "poison": "86245af67b37eb6f4524ef428ba2e078000a1fb00f07e8a68af4f1c1a84191fe"
+  },
+  "assets": {
+    "frost-1": {
+      "file": "frost-1.webp",
+      "bytes": 35312,
+      "sha256": "ca595be76f30cc1372445833b76ef976dba5b18a027414b69a8b2ea5e42b2c31",
+      "alphaBounds": [
+        120,
+        99,
+        390,
+        488
+      ]
+    },
+    "frost-2": {
+      "file": "frost-2.webp",
+      "bytes": 42176,
+      "sha256": "f6f1ccb01c0d7dae1f6df1126561667d2debcd529699035c6d3215df8b2c9699",
+      "alphaBounds": [
+        124,
+        79,
+        387,
+        488
+      ]
+    },
+    "frost-3": {
+      "file": "frost-3.webp",
+      "bytes": 56338,
+      "sha256": "7f80bc6f10341d0b8712484a164cea62c7f0a9a9a80cd597562502b7e4c1bb91",
+      "alphaBounds": [
+        101,
+        65,
+        411,
+        488
+      ]
+    },
+    "frost-4": {
+      "file": "frost-4.webp",
+      "bytes": 56492,
+      "sha256": "d6c724272bcc3b2b3cc11932d4569e719acd930b33493428c42895f317e864c1",
+      "alphaBounds": [
+        115,
+        40,
+        395,
+        488
+      ]
+    },
+    "frost-5": {
+      "file": "frost-5.webp",
+      "bytes": 71232,
+      "sha256": "9334a9dabbaacfdafda0cfd0ee0deb1c6b0b92e1d0b3af74b5e4737ba61a5dd2",
+      "alphaBounds": [
+        91,
+        29,
+        418,
+        488
+      ]
+    },
+    "lightning-1": {
+      "file": "lightning-1.webp",
+      "bytes": 40560,
+      "sha256": "745d200a3d972c5c79c7140b1c4516848379913b1a34244b92496c811f7373ce",
+      "alphaBounds": [
+        133,
+        100,
+        377,
+        488
+      ]
+    },
+    "lightning-2": {
+      "file": "lightning-2.webp",
+      "bytes": 47380,
+      "sha256": "5aa0d9e78ce70b1a6d09c2649d7ec28eecaa4f0f7e201c00a8a3b43fd974dd4d",
+      "alphaBounds": [
+        127,
+        79,
+        384,
+        488
+      ]
+    },
+    "lightning-3": {
+      "file": "lightning-3.webp",
+      "bytes": 55844,
+      "sha256": "08c6ad1b527e9d2d2d7c526be243749485c78ca1b20f8c820d10ee0a04e4559a",
+      "alphaBounds": [
+        120,
+        65,
+        391,
+        488
+      ]
+    },
+    "lightning-4": {
+      "file": "lightning-4.webp",
+      "bytes": 63102,
+      "sha256": "6d4c0827b8166fb86a93949ceec79791c59525942561eec434d5dce035fca6f8",
+      "alphaBounds": [
+        109,
+        40,
+        402,
+        488
+      ]
+    },
+    "lightning-5": {
+      "file": "lightning-5.webp",
+      "bytes": 79198,
+      "sha256": "d7d88a9bfa0cfe1cf69e60fe444ac114b31dd87ba194abd65976a1feab07d7b1",
+      "alphaBounds": [
+        90,
+        29,
+        420,
+        488
+      ]
+    },
+    "poison-1": {
+      "file": "poison-1.webp",
+      "bytes": 39594,
+      "sha256": "70a1471f6f2d193b7f6069798ae9264ba92263ca4b57a4f7a562a263c1cf33bc",
+      "alphaBounds": [
+        112,
+        99,
+        398,
+        488
+      ]
+    },
+    "poison-2": {
+      "file": "poison-2.webp",
+      "bytes": 48670,
+      "sha256": "8259ae9656c9d57249f21139acf1a04e68128f3889208c9143231512d29a23f4",
+      "alphaBounds": [
+        113,
+        79,
+        397,
+        488
+      ]
+    },
+    "poison-3": {
+      "file": "poison-3.webp",
+      "bytes": 60340,
+      "sha256": "39a9b926586c1f6bfc9f23d41a0e9edd41aec45e81b573bae9171ad0f0e92cf9",
+      "alphaBounds": [
+        89,
+        65,
+        422,
+        488
+      ]
+    },
+    "poison-4": {
+      "file": "poison-4.webp",
+      "bytes": 65364,
+      "sha256": "b957410ba940b63f0ae2b35a9fc525157323a041ab8ad12053cd65fd272f5978",
+      "alphaBounds": [
+        87,
+        40,
+        424,
+        488
+      ]
+    },
+    "poison-5": {
+      "file": "poison-5.webp",
+      "bytes": 80082,
+      "sha256": "0cd13aba4853ef988524992e6416e0f29125adfd14ede02a789ad0f160febb64",
+      "alphaBounds": [
+        69,
+        29,
+        441,
+        488
+      ]
+    }
+  }
+}
