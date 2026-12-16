@@ -47,34 +47,42 @@ class Image{
   set src(url){this.url=url;requests.push(this);}
   finish(){this.naturalWidth=512;this.naturalHeight=512;this.onload();}
 }
-const preview={location:{search:'?elemente=1'},Image};
-vm.runInNewContext(fs.readFileSync('dist/tower-art-v5.js','utf8'),preview);
-const art=preview.TD2TowerArt;
-assert.equal(art.urlFor('frost',1),null);
-vm.runInNewContext(source,preview);
-assert.equal(requests.length,3,'only trial tier I is warmed');
-requests.forEach(image=>image.finish());
-const ctx={save(){},restore(){},drawImage(image,...rect){draws.push([image.url,...rect]);}};
-for(const kind of preview.TD2Elements.kinds){
-  for(let level=1;level<=5;level++){
-    const tower={kind,level,x:100,y:100};
-    const draw=()=>preview.TD2Elements.draw(ctx,tower);
-    if(level>1){
+for(const version of [1,2]){
+  requests.length=0;
+  draws.length=0;
+  const preview={location:{search:'?elemente='+version},Image};
+  vm.runInNewContext(fs.readFileSync('dist/tower-art-v5.js','utf8'),preview);
+  const art=preview.TD2TowerArt;
+  assert.equal(art.urlFor('frost',1),null);
+  vm.runInNewContext(source,preview);
+  assert.equal(requests.length,3,'only trial tier I is warmed');
+  requests.forEach(image=>image.finish());
+  const ctx={save(){},restore(){},drawImage(image,...rect){draws.push([image.url,...rect]);}};
+  for(const kind of preview.TD2Elements.kinds){
+    for(let level=1;level<=5;level++){
+      const tower={kind,level,x:100,y:100};
+      const draw=()=>preview.TD2Elements.draw(ctx,tower);
+      if(level>1){
+        draw();
+        assert.equal(draws.at(-1)[0],art.urlFor(kind,level-1),'prior sprite retained until decoded');
+        requests.at(-1).finish();
+      }
       draw();
-      assert.equal(draws.at(-1)[0],art.urlFor(kind,level-1),'prior sprite retained until decoded');
-      requests.at(-1).finish();
+      const [url,...rect]=draws.at(-1);
+      assert.equal(url.split('?')[0],'assets/element-towers-v'+version+'/'+kind+'-'+level+'.webp');
+      assert.deepEqual(rect,[44,113-112*488/512,112,112]);
+      const bullet={kind,level,x:100,y:100,life:1.1};
+      art.trackShot(bullet,.25);
+      const launch=art.projectileView(bullet);
+      const [dx,dy]=preview.TD2Elements.shotTips[kind][level-1];
+      assert.deepEqual([launch.x,launch.y],[100+dx,100+dy]);
+      assert.ok(launch.y<100&&launch.y>rect[1]);
+      if(version===1)assert.ok(launch.y<50);
+      assert.equal(bullet.y,100,'only the artwork moves');
+      bullet.life-=.26;
+      assert.equal(art.projectileView(bullet),bullet);
     }
-    draw();
-    const [url,...rect]=draws.at(-1);
-    assert.equal(url.split('?')[0],'assets/element-towers-v1/'+kind+'-'+level+'.webp');
-    assert.deepEqual(rect,[44,113-112*488/512,112,112]);
-    const bullet={kind,level,x:100,y:100,life:1.1};
-    art.trackShot(bullet,.25);
-    assert.ok(art.projectileView(bullet).y<50);
-    assert.equal(bullet.y,100,'only the artwork moves');
-    bullet.life-=.26;
-    assert.equal(art.projectileView(bullet),bullet);
   }
+  assert.equal(requests.length,15);
 }
-assert.equal(requests.length,15);
-console.log('Elementtürme: alle 15 Stufen, Fußpunkt, Ladeübergang und Schussursprung geprüft');
+console.log('Beide Serien mit jeweils 15 Stufen, Fußpunkt, Ladeübergang und Schussursprung geprüft');
