@@ -247,14 +247,13 @@
   function clearInput(){keys={};touch={x:0,y:0};if(pointerId!==null&&stick.hasPointerCapture?.(pointerId)){try{stick.releasePointerCapture(pointerId);}catch{}}pointerId=null;activeTouchId=null;$('joystick').firstElementChild.style.transform='translate(0,0)';}
   function focusModal(el){touchContextUI?.close?.();clearInput();document.querySelectorAll('#app > :not(.modal)').forEach(n=>n.inert=true);if(el.id==='startScreen')$(menuPanel==='home'?'menuCampaignBtn':'menuBackBtn').focus();else el.querySelector('button')?.focus();}
   function focusGame(){document.querySelectorAll('#app > :not(.modal)').forEach(n=>n.inert=false);canvas.focus({preventScroll:true});}
-  function showFrameReport(){
+  function showFrameReport(lines=frameReport?.lines()||[]){
     const panel=$('frameReport');
     if(!panel)return;
     panel.hidden=!telemetryOn;panel.open=false;
     if(!telemetryOn){$('frameReadings').textContent='';return;}
-    const lines=frameReport?.lines()||[];
     $('frameReadings').textContent=lines.length
-      ?lines.join('\n\n')+'\n\nJe Welle das langsamste Messfenster ab 2 s. E und FX sind Spitzenwerte.'
+      ?lines.join('\n\n')+'\n\nJe Welle das langsamste Messfenster ab 2 s. E und FX sind Spitzenwerte in diesem Fenster.'
       :'Für einen Messwert mindestens zwei Sekunden in einer laufenden Welle spielen.';
   }
   function pauseGame(){if(state!=='playing'||tutorialActive)return;state='paused';frameReport?.interrupt();showFrameReport();touchContextUI?.close?.();clearInput();saga.stopVoice();$('pauseScreen').classList.remove('hidden');focusModal($('pauseScreen'));globalThis.DenkmalAudio?.pause(true);syncDeveloperPanel();updateUI();}
@@ -267,6 +266,13 @@
   let originalIntroSlots=null;
   function reset(level=1,mode='campaign'){
     frameReport?.clear();
+    // Return the shared report to its normal home before starting a new run.
+    const reportPanel=$('frameReport');
+    if(reportPanel?.parentElement===ui.gameover){
+      $('resumeBtn').after(reportPanel);
+      reportPanel.hidden=true;reportPanel.open=false;
+      $('frameReadings').textContent='';
+    }
     if(level===4)globalThis.DenkmalChurch?.requestChurch?.();
     if(!originalIntroSlots)originalIntroSlots=campaign.levels[1].slots;campaign.levels[1].slots=mode==='campaign-pilot'?CampaignBalance.profile(1,{pilot:true}).slots:originalIntroSlots;
     clearInput();speedMultiplier=1;time=0;shake=0;hitStop=0;facing={x:1,y:0};moveIntent={x:0,y:0};cameraLeadState={x:0,y:0};
@@ -1085,7 +1091,14 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     saga.chapter(game.wave);
     updateUI();
   }
-  function gameOver(){if(state==='gameover')return;if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';ui.gameoverStats.textContent=`${campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1} Wellen überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}ui.gameover.classList.remove('hidden');focusModal(ui.gameover);fx.sfx?.('defeat',game.hero.hp<=0?game.hero.character:undefined);}
+  function gameOver(){if(state==='gameover')return;if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';ui.gameoverStats.textContent=`${campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1} Wellen überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}
+    // Defeat closes the pause menu. Keep completed samples accessible until restart.
+    const readings=telemetryOn&&frameReport?.lines();
+    if(readings?.length){
+      showFrameReport(readings);
+      $('restartBtn').after($('frameReport'));
+    }
+    ui.gameover.classList.remove('hidden');focusModal(ui.gameover);fx.sfx?.('defeat',game.hero.hp<=0?game.hero.character:undefined);}
 
 
   // The church blocks the player, even during a dodge. Movement resolves each
