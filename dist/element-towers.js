@@ -1,0 +1,139 @@
+// v1.00 campaign trial. No registrations, art buffers or controls outside the trial.
+(()=>{
+  'use strict';
+  if(!/[?&]elemente=1(?:&|$)/.test(globalThis.location?.search||''))return;
+  const specs={
+    frost:{name:'FROSTTURM',cost:40,damage:10,rate:1,range:270,color:'#89edff'},
+    lightning:{name:'BLITZTURM',cost:60,damage:24,rate:.95,range:300,color:'#ffdb65'},
+    poison:{name:'GIFTTURM',cost:45,damage:7,rate:1.15,range:265,color:'#a2fa54'}
+  };
+  const kinds=Object.keys(specs);
+  function hit(b,target,enemies,hurt,isBoss,bolt){
+    const tier=b.level-1;
+    if(b.kind==='frost'&&!target.dead&&!(target.frostLock>0)){
+      target.frozen=(.35+.1*tier)*(isBoss(target) ? .25 : 1);
+      target.frostLock=2.5;
+    }
+    if(b.kind==='lightning'){
+      const visited=new Set([target]);
+      let from=target;
+      for(let hop=1;hop<=2+tier;hop++){
+        let next=null,best=130**2;
+        for(const e of enemies){
+          if(e.dead||visited.has(e))continue;
+          const d=(e.x-from.x)**2+(e.y-from.y)**2;
+          if(d<=best){next=e;best=d;}
+        }
+        if(!next)break;
+        visited.add(next);
+        hurt(next,b.damage*.7**hop,{towerShot:true});
+        bolt(from,next);
+        from=next;
+      }
+    }
+    if(b.kind==='poison'){
+      for(const e of enemies){
+        if(e.dead||e.flying||(e.x-target.x)**2+(e.y-target.y)**2>(65+5*tier)**2)continue;
+        // A refresh never delays a pending tick or prolongs a stronger dose.
+        if(e.poisonTicks>0&&e.poisonDamage>b.damage*.6)continue;
+        if(!(e.poisonTicks>0))e.poisonTime=.5;
+        e.poisonTicks=3+Math.floor(tier/2);
+        e.poisonDamage=b.damage*.6;
+      }
+    }
+  }
+  function tick(e,dt,hurt){
+    if(e.poisonTicks>0){
+      e.poisonTime-=dt;
+      while(e.poisonTicks>0&&e.poisonTime<=0){
+        e.poisonTime+=.5;
+        e.poisonTicks--;
+        hurt(e,e.poisonDamage,{towerShot:true});
+        if(e.dead)return true;
+      }
+    }
+    if(e.frostLock>0)e.frostLock-=dt;
+    if(e.frozen>0){e.frozen-=dt;return true;}
+    return false;
+  }
+  function status(ctx,e){
+    if(!(e.frozen>0||e.poisonTicks>0))return;
+    ctx.save();
+    ctx.lineWidth=2;
+    for(const kind of ['frost','poison']){
+      if(!(kind==='frost'?e.frozen>0:e.poisonTicks>0))continue;
+      const r=e.r+(kind==='frost'?7:2);
+      ctx.strokeStyle=specs[kind].color;
+      ctx.beginPath();ctx.ellipse(e.x,e.y,r,r*.48,0,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Local coordinates are relative to the centre of the foundation.
+  const art=new Map();
+  function paint(kind,level){
+    const canvas=document.createElement('canvas');
+    canvas.width=224;canvas.height=256;
+    const c=canvas.getContext('2d'),light=specs[kind].color;
+    c.scale(2,2);c.translate(56,105);c.lineJoin='round';
+    function shape(fill,...points){
+      c.beginPath();c.moveTo(points[0],points[1]);
+      for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+      c.closePath();c.fillStyle=fill;c.fill();
+      c.strokeStyle='#101828';c.lineWidth=1.3;c.stroke();
+    }
+    function metal(w,colors){
+      const g=c.createLinearGradient(-w,0,w,0);
+      colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));
+      return g;
+    }
+    const brass=metal(25,['#573620','#ffedaa','#be833b','#513322','#d69c51']);
+    const stone=metal(24,['#222331','#808392','#424359','#232635','#111827']);
+    function band(y,w,h,fill){
+      shape(fill,-w,y,-w*.58,y-6,w*.58,y-6,w,y,w,y+h,0,y+h+8,-w,y+h);
+      shape('#33384b',-w,y,0,y-9,w,y,0,y+7);
+    }
+    band(-5,31,9,stone);band(-10,27,6,brass);
+    const top=-31-level*3;
+    for(let i=0;i<4;i++)band(-14+i*(top+14)/4,22-i,8,stone);
+    for(const s of [-1,1]){
+      shape(brass,s*19,top,s*14,top,s*16,-8,s*24,-11);
+      for(let i=1;i<level;i++)shape(light,s*6,-8-i*5,s*12,-10-i*5,s*12,-7-i*5,s*6,-5-i*5);
+    }
+    band(top,25,5,brass);
+    c.translate(0,top);
+    const glow=c.createRadialGradient(0,-16,1,0,-16,39);
+    glow.addColorStop(0,light);glow.addColorStop(1,light+'00');
+    c.fillStyle=glow;c.fillRect(-40,-56,80,74);
+    if(kind==='frost'){
+      for(const s of [-1,1,0]){
+        c.save();c.translate(s*9,0);c.rotate(s*.57);
+        const h=s?30:47;
+        shape('#2689c8',0,-h,10,-16,5,0,-6,0,-10,-16);
+        shape(light,0,-h,1,-2,-10,-16);
+        shape('#ecffff',0,-h,9,-16,1,-21);
+        c.restore();
+      }
+    }else if(kind==='lightning'){
+      for(const s of [-1,1]){
+        shape(brass,s*8,0,s*21,-2,s*25,-36,s*13,-22);
+        for(let i=0;i<3;i++)shape('#ffcd56',s*10,-6-i*5,s*24,-9-i*5,s*24,-6-i*5,s*10,-3-i*5);
+      }
+      shape('#fffab5',10,-49,-13,-19,-2,-20,-9,4,14,-28,3,-26);
+    }else{
+      shape('#153936',-8,-36,8,-36,8,-27,20,-13,15,0,0,5,-15,0,-20,-13,-8,-27);
+      shape(metal(17,['#4a8f16','#caff44','#65ae12','#193e21']),-16,-14,-8,-18,14,-16,17,-12,12,-2,0,2,-12,-2);
+      band(-38,11,5,brass);
+      for(const [x,y,r] of [[-8,-11,3],[3,-7,2],[-5,-22,2],[5,-49,3],[-7,-54,2]]){
+        c.fillStyle='#edffb9';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+      }
+    }
+    return canvas;
+  }
+  function draw(ctx,t){
+    const key=t.kind+t.level;
+    if(!art.has(key))art.set(key,paint(t.kind,t.level));
+    ctx.drawImage(art.get(key),t.x-56,t.y-105,112,128);
+  }
+  globalThis.TD2Elements={specs,kinds,hit,tick,status,draw};
+})();
