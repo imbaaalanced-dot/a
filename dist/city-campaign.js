@@ -9,10 +9,9 @@
   const regions = [
     {id:'oberhausen', name:'Oberhausen', levels:[]},
     {id:'essen', name:'Essen', levels:[]},
-    {id:'dortmund', name:'Dortmund', levels:[5]},
+    {id:'dortmund', name:'Dortmund', levels:[5,7]},
     {id:'muelheim', name:'Mülheim', levels:[]},
     {id:'bochum', name:'Bochum', levels:[]},
-    {id:'schwerte', name:'Schwerte', levels:[7]},
     {id:'witten', name:'Witten', levels:[8]},
     {id:'herdecke', name:'Herdecke', levels:[3,4,6]},
     {id:'hagen', name:'Hagen', levels:[]},
@@ -34,15 +33,18 @@
   const mapSection=create('section','city-map-section');
   mapSection.setAttribute('aria-label','Kampagnenkarte Ruhrgebiet');
   const heading=create('h3','city-map-title','Entdecke das Ruhrgebiet');
-  const note=create('p','city-map-note','Wähle eine Stadt · Karte schematisch');
+  const note=create('p','city-map-note','Neun Stadtkampagnen · West nach Ost · schematische Karte');
   const map=create('div','city-map');
   const terrain=create('div','city-map-terrain');
   terrain.setAttribute('aria-hidden','true');
   map.append(terrain);
+  map.setAttribute('role','group');
+  map.setAttribute('aria-label','Schematische Ruhrgebietskarte mit neun auswählbaren Städten');
   let selected=null, origin=null;
   for(const region of regions){
     const pin=create('button',`city-pin city-pin-${region.id}`);
     pin.type='button';
+    pin.dataset.city=region.id;
     pin.append(create('span','city-pin-symbol','◆'),create('span','city-pin-name',region.name),
       create('small','city-pin-status',region.levels.length ? `${region.levels.length} Level` : 'In Planung'));
     pin.setAttribute('aria-label',`${region.name}: ${region.levels.length ? `${region.levels.length} Level` : 'in Planung'}`);
@@ -72,9 +74,10 @@
     mapSection.hidden=true;
     citySection.hidden=false;
     title.textContent=region.name;
-    description.textContent=region.id==='prolog' ? 'Lerne die Grundlagen und bereite dich auf deine Reise vor.' : 'Wähle ein Denkmal für deine Wacht.';
+    description.textContent=region.id==='prolog' ? 'Lerne die Grundlagen und bereite dich auf deine Reise vor.' : region.id==='dortmund' ? 'Hohensyburg · dazu Westhofen (Schwerte) als regionales Gastlevel.' : 'Wähle ein Denkmal für deine Wacht.';
     empty.hidden=region.levels.length>0;
     list.hidden=region.levels.length===0;
+    list.setAttribute('aria-label',`Levelauswahl ${region.name}`);
     for (const [id,button] of buttons) button.hidden=!region.levels.includes(id);
     title.focus();
   }
