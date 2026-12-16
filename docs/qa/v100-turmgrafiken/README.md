@@ -20,4 +20,5 @@ Chromium mit [Desktop 1366 × 810](desktop-welle.png) und Touch-Emulation 412 ×
 - [Stufe I](mobile1.png), alle zwölf Ausbauten bis [Stufe V](mobile5.png) und [Start der ersten Welle](mobile-welle.png) geprüft. In beiden Browserkonfigurationen für alle 15 Dateien den tatsächlichen Aufruf von `drawImage` beobachtet. Keine JavaScript-Ausnahme.
 - Beim Neuladen ohne Testparameter fünf reguläre Bauoptionen und keine Anforderung aus `assets/element-towers-v1/`.
 - Desktop- und Mobilspieltests sowie Assettests bestanden. `node tests/element-towers.test.cjs` prüft zusätzlich die Ladeübergänge und den unveränderten simulierten Schuss. Der bisherige V5-Bestand wurde mit den Turm- und Effekttests geprüft.
-- Offen bleiben der Sichttest auf einem physischen Android-Gerät und die spätere Freigabe der Türme für die reguläre Kampagne.
+- Der Projektinhaber bestätigt den Sichttest der drei Türme und die Nachprüfung der Bauplatzauswahl auf einem physischen Android-Gerät als bestanden. Weitere Geräteangaben und Messwerte wurden nicht übermittelt.
+- Die Abstimmung von Kosten und Wirkung sowie die Integration in die reguläre Kampagne bleiben offen.
