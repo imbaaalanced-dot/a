@@ -39,7 +39,7 @@
   terrain.setAttribute('aria-hidden','true');
   map.append(terrain);
   map.setAttribute('role','group');
-  map.setAttribute('aria-label','Schematische Ruhrgebietskarte mit neun auswählbaren Städten');
+  map.setAttribute('aria-label','Schematische Ruhrgebietskarte mit zehn auswählbaren Städten');
   let selected=null, origin=null;
   for(const region of regions){
     const pin=create('button',`city-pin city-pin-${region.id}`);
