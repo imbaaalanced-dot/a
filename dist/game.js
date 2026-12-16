@@ -1757,6 +1757,8 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(document.querySelector('.modal:not(.hidden)'))return;
     const menu=$('hudMenu');
     if(menu?.open&&!menu.contains(e.target)){menu.open=false;return;}
+    // Suppress the compatibility click, which can hit the menu opened on pointerup.
+    if(e.pointerType!=='mouse'&&e.cancelable)e.preventDefault();
     tapDown=e.pointerType==='mouse'?null:{x:e.clientX,y:e.clientY};
   });
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
