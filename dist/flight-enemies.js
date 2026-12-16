@@ -5,7 +5,7 @@ const specs={
  gargoyle:{hp:138,speed:43,damage:24,r:19,bounty:5,armor:.25,flying:true,focusMonument:true},
  stormwing:{hp:88,speed:65,damage:17,r:16,bounty:4,flying:true,focusMonument:true}
 };
-const canHit=(attack,enemy)=>!enemy.flying||!!attack.heroShot||['bow','mage','rift','magic'].includes(attack.kind);
+const canHit=(attack,enemy)=>!enemy.flying||!!attack.heroShot||['bow','mage','rift','magic','lightning'].includes(attack.kind);
 function advance(e,target,dt){
  const distance=Math.hypot(target.x-e.x,target.y-e.y),reach=e.r+target.r;
  const step=Math.min(Math.max(0,distance-reach),e.speed*(e.slow>0?(e.slowFactor||.58):1)*Math.max(0,dt));

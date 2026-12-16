@@ -93,6 +93,9 @@
   const level5Preview=style2Preview||!!globalThis.location?.pathname?.includes('/v4-level5/');
   const enabledTowers=new Set(['bow','cannon','mage','rift','barracks']);
   const towerRoles={
+    frost:{label:'EINFRIEREN',icon:'❄'},
+    lightning:{label:'KETTENBLITZ',icon:'ϟ'},
+    poison:{label:'GIFTWOLKE',icon:'☠'},
     bow:{label:'PRÄZISION',icon:'➶'},
     cannon:{label:'FLÄCHE',icon:'✹'},
     mage:{label:'KONTROLLE',icon:'✦'},
@@ -125,7 +128,9 @@
   if(lootModel.profile.level2&&!campaign.unlocked)campaign.unlock();
   if(campaign.unlocked&&!lootModel.profile.level2)lootModel.unlockLevel();
   const lootUI=globalThis.DenkmalLootUI?.create(lootModel,{editable:()=>inventoryReturn==='start',getHero:()=>inventoryReturn==='start'?selectedCharacter:game?.hero.character,onSelectHero:character=>chooseCharacter(character),onClose:()=>closeInventory(),onImport:()=>{if(lootModel.profile.level2)campaign.unlock();menuStatus();}});
+  const elements=globalThis.TD2Elements;
   const towerSpecs={
+    ...elements?.specs,
     boomerang:{name:'BUMERANGTURM',cost:48,damage:8,rate:1.75,range:265,color:'#d9b976'},
     bow:{name:'BOGENTURM',cost:25,damage:12,rate:.50,range:300,color:'#d4b879'},
     cannon:{name:'KANONENTURM',cost:35,damage:34,rate:1.15,range:275,color:'#d7a16c',splash:64},
@@ -265,6 +270,15 @@
   let selectedCharacter=preferences.character,runSerial=0;
   let originalIntroSlots=null;
   function reset(level=1,mode='campaign'){
+    if(elements){
+      const active=mode==='campaign';
+      for(const kind of elements.kinds){
+        if(active)enabledTowers.add(kind);
+        else enabledTowers.delete(kind);
+        $('arsenal').querySelector('[data-tower="'+kind+'"]').style.setProperty('display',active?'':'none','important');
+      }
+      $('arsenal').style.flexWrap=active?'wrap':'';
+    }
     frameReport?.clear();
     // Return the shared report to its normal home before starting a new run.
     const reportPanel=$('frameReport');
@@ -284,7 +298,7 @@
         globalThis.DenkmalWittenHevenArt?.release?.();
       }
     }
-    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,heroProgress:{level:1,xp:0,offer:[],perks:new Set()},level,mode,firstWave,wave:firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode,developerDrops:false,developerLoot:null,kills:0,waveSpawned:0,developerBossesThisWave:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,
+    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,heroProgress:{level:1,xp:0,offer:[],perks:new Set()},level,mode,firstWave,wave:firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode||!!elements&&mode==='campaign',developerDrops:false,developerLoot:null,kills:0,waveSpawned:0,developerBossesThisWave:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,
       hero:{character:selectedCharacter,x:WORLD_W*.5+140,y:WORLD_H*.5+80,r:13,hp:100,maxHp:100,speed:205,damage:18,fireRate:.47,fireCd:0,range:340,dodgeCd:0,dodge:0,invuln:0,kind:'wand'},
       monument:{x:WORLD_W*.5,y:WORLD_H*.5,r:48,hp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0))),maxHp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0)))},
       enemies:[],militia:[],bullets:[],particles:[],damageTexts:[],loot:[],inventory:[],maxInventory:30,rewardedWaves:new Set(),towers:[],maxTowers:definition.maxTowers??(level===1?6:level===2?6:4)};
@@ -387,6 +401,7 @@
     setMapStatus('endless4Btn',campaign.level4Completed);
     const chapter=campaign.level9Completed?'Kampagne abgeschlossen':campaign.level8Completed?'Kapitel 9 · Harkortturm spielbar':campaign.level7Completed?'Kapitel 8 · Witten-Heven spielbar':`Kampagne · Kapitel ${campaign.level6Completed?7:campaign.level5Completed?6:campaign.level4Completed?5:lootModel.profile.kirchendeCompleted?4:lootModel.profile.level3?3:campaign.unlocked?2:1} von 9`;
     $('menuCompactStatus').textContent=`${chapter} · Rucksack: ${lootModel.view(selectedCharacter).bag.length}/30${lootModel.view(selectedCharacter).overflow.length?' · '+lootModel.view(selectedCharacter).overflow.length+' weitere Gegenstände':''}`;
+    if(elements)$('menuCompactStatus').textContent='ELEMENTTÜRME · Kampagnentest ohne Fortschritt und Beute';
     $('menuStorageWarning').textContent=lootModel.status;
     $('menuStorageWarning').hidden=!lootModel.status;
     if($('collectionSummary'))$('collectionSummary').textContent=`${lootModel.view(selectedCharacter).bag.length} von 30 Plätzen belegt · ${lootModel.view(selectedCharacter).overflow.length} weitere Gegenstände · Ausrüstung im Hauptmenü wechseln`;
@@ -1134,6 +1149,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     let heroPursuers=0;
     for(const e of game.enemies){
       if(e.dead)continue;e.hit-=dt;e.hitKick=Math.max(0,(e.hitKick||0)-dt*5);e.attackAnim=Math.max(0,(e.attackAnim||0)-dt);e.attackCd-=dt;e.slow=Math.max(0,(e.slow||0)-dt);if(e.slow===0)e.slowFactor=1;
+      if(elements?.tick(e,dt,hurtEnemy))continue;
       e.targetX=m.x;e.targetY=m.y;
       const speedMul=e.slow>0?(e.slowFactor||.58):1;
       if(e.flying){
@@ -1221,6 +1237,8 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
         const synergy=projectileSynergy(b,e);
         const shotDamage=b.damage*(b.kind==='bow'&&b.level>=4?Math.pow(.76,b.hitTargets?.size||0):1);
         const dealt=hurtEnemy(e,shotDamage*synergy.impact,{shake:b.impactShake||0,hitStop:b.hitStop||0,heroShot:b.heroShot,towerShot:!b.heroShot,fixedDamage:!!b.boomerang});
+        if(elements?.specs[b.kind])elements.hit(b,e,game.enemies,hurtEnemy,isBoss,
+          (from,to)=>fx.bolt?.(game,from,to,b.color,lowFX(),b.kind));
         if(b.heroShot&&h.hp>0)h.hp=Math.min(h.maxHp,h.hp+dealt*(h.gear?.leech||0));
         if(b.slow&&!e.dead){e.slow=Math.max(e.slow||0,b.slowDuration||1.4);e.slowFactor=Math.min(e.slowFactor||1,b.slow);}
         if(b.slow&&b.slowSplash>0){const slowRadius2=b.slowSplash*b.slowSplash;for(const other of game.enemies){if(other!==e&&!other.dead&&(!other.flying||globalThis.FlightEnemies?.canHit(b,other))){const dx=other.x-e.x,dy=other.y-e.y;if(dx*dx+dy*dy<slowRadius2){other.slow=Math.max(other.slow||0,b.slowDuration||1.4);other.slowFactor=Math.min(other.slowFactor||1,b.slow);}}}}
@@ -1367,6 +1385,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     }
     ctx.restore();
     if(deathProgress!==null)return;
+    elements?.status(ctx,e);
     if(e.shield>0){ctx.strokeStyle='#e8c574';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y-e.r,e.r+6,0,7);ctx.stroke();}if(e.type==='uprooted'&&e.charge>0){ctx.strokeStyle='#ef9a57';ctx.lineWidth=5;ctx.beginPath();ctx.arc(e.x,e.y,60,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-e.charge/2));ctx.stroke();}
     if(!isBoss(e)&&e.hp<e.maxHp){const hpRatio=clamp(e.hp/e.maxHp,0,1),ghRatio=clamp((e.ghostHp??e.hp)/e.maxHp,0,1);ctx.fillStyle='#111a1d';ctx.fillRect(e.x-e.r,e.y+18,e.r*2,4);ctx.fillStyle=e.armor?'#b6a56c':e.slow>0?'#72b9d5':hpRatio<.25?'#d88559':hpRatio<.5?'#e49b61':'#e0bd76';ctx.fillRect(e.x-e.r,e.y+18,e.r*2*hpRatio,4);if(ghRatio>hpRatio){ctx.fillStyle='#fff8e1c0';ctx.fillRect(e.x-e.r+e.r*2*hpRatio,e.y+18,Math.max(.5,e.r*2*(ghRatio-hpRatio)),4);}}
     if(isBoss(e)&&e.hp<e.maxHp){const hpRatio=clamp(e.hp/e.maxHp,0,1),bw=78,by=e.y-(e.type==='uprooted'?134:106);ctx.fillStyle='#0d1417';ctx.fillRect(e.x-bw/2,by,bw,6);ctx.fillStyle=e.phase>=3?'#e0533d':e.phase===2?'#e89a4e':'#d8b45e';ctx.fillRect(e.x-bw/2,by,bw*hpRatio,6);ctx.strokeStyle='#f2dca055';ctx.lineWidth=1;ctx.strokeRect(e.x-bw/2+.5,by+.5,bw-1,5);}
@@ -1392,6 +1411,11 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   function drawTowerBody(t){
     if(!globalThis.TD2TowerArt?.drawContact?.(ctx,t.kind,t.x,t.y,t.level))shadow(t.x,t.y,24);
     runeAnchor(t.x,t.y+4,30,(t.x+t.y)*.01);
+    if(elements?.specs[t.kind]){
+      elements.draw(ctx,t);
+      globalThis.DenkmalTerrain?.drawStars(ctx,t.x,t.y,t.level,lowFX());
+      return;
+    }
     globalThis.UserStyle2Towers?.warmProjectile?.(t.kind,t.level);
     if(globalThis.TD2TowerArt?.drawTower(ctx,t.kind,t.x,t.y,t.level)){
       globalThis.DenkmalTerrain?.drawStars(ctx,t.x,t.y,t.level,lowFX());return;
@@ -1670,6 +1694,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(e.code==='KeyQ'&&state==='playing'){if(e.shiftKey)openTouchTowerContext(nearbyTower());else upgradeTower();}
     if(e.code==='KeyX'&&state==='playing')sellTower();
     if(e.code==='KeyT'&&state==='playing')cycleTargetMode();
+    if(state==='playing'&&elements&&/^Digit[6-8]$/.test(e.code))selectTower(elements.kinds[Number(e.code[5])-6]);
     if(state==='playing'&&/^Digit[1-5]$/.test(e.code))selectTower(({Digit1:'bow',Digit2:'cannon',Digit3:'mage',Digit4:'rift',Digit5:'barracks'})[e.code]);
     if(e.code==='KeyR'&&state==='gameover')startGame(game.level);
     if(state==='perk'&&['Digit1','Digit2','Digit3'].includes(e.code))ui.perkGrid.children[+e.code.slice(-1)-1]?.click();
@@ -1714,6 +1739,13 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   if($('campaignPilotBtn')){$('campaignPilotBtn').hidden=!/(?:[?&])td2CampaignPilot(?:=1)?(?:&|$)/.test(globalThis.location?.search||'');$('campaignPilotBtn').onclick=()=>startGame(1,'campaign-pilot');}
   if($('portalNewBtn'))$('portalNewBtn').onclick=()=>startPortalRun({resume:false});if($('portalResumeBtn'))$('portalResumeBtn').onclick=()=>startPortalRun({resume:true});
   $('startBtn').onclick=()=>startGame(1);$('level2Btn').onclick=()=>startGame(2);$('nextLevelBtn').onclick=()=>game.level===9||game.level===7&&style2Preview&&!campaign.level7Completed||game.level===6&&style2Preview&&!campaign.level6Completed||game.level===5&&level5Preview?continueEndless():startGame(game.level+1);$('continueEndlessBtn').onclick=continueEndless;$('level3Btn').onclick=()=>startGame(3);$('level4Btn').onclick=()=>startGame(4);$('level5Btn').onclick=()=>startGame(5);$('level6Btn').onclick=()=>startGame(6);$('level7Btn').onclick=()=>startGame(7);$('level8Btn').onclick=()=>startGame(8);$('level9Btn').onclick=()=>startGame(9);$('endless6Btn').onclick=()=>startGame(6,'endless');$('endless7Btn').onclick=()=>startGame(7,'endless');$('endless8Btn').onclick=()=>startGame(8,'endless');$('endless9Btn').onclick=()=>startGame(9,'endless');$('endless1Btn').onclick=()=>startGame(1,'endless');$('endlessBtn').onclick=()=>startGame(2,'endless');$('endless3Btn').onclick=()=>startGame(3,'endless');$('endless4Btn').onclick=()=>startGame(4,'endless');$('endless5Btn').onclick=()=>startGame(5,'endless');$('completeMenuBtn').onclick=mainMenu;$('pauseMenuBtn').onclick=mainMenu;$('gameoverMenuBtn').onclick=mainMenu;$('restartBtn').onclick=()=>startGame(game.level,game.mode);$('pauseBtn').onclick=pauseGame;$('speedBtn').onclick=toggleSpeed;$('resumeBtn').onclick=resumeGame;$('dodgeBtn').onclick=()=>{dodge();canvas.focus();};$('buildBtn').onclick=()=>{buildTower();canvas.focus();};
+  elements?.kinds.forEach((kind,index)=>{
+    const button=document.createElement('button'),spec=towerSpecs[kind];
+    button.dataset.tower=kind;
+    button.title=spec.name+' · '+towerRoles[kind].label;
+    button.innerHTML=`<kbd>${6+index}</kbd><span>${spec.name.replace('TURM','')}</span><b>${spec.cost}</b>`;
+    $('arsenal').append(button);
+  });
   document.querySelectorAll('.arsenal button').forEach(b=>b.onclick=()=>{if(state==='playing'){selectTower(b.dataset.tower);canvas.focus();}});
   $('mobileNextWaveBtn').onclick=launchWave;
   $('specializeBtn').onclick=()=>openTouchTowerContext(nearbyTower());

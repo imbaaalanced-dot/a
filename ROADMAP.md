@@ -20,6 +20,22 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 ## Patchfolge
 
+### v1.00 · Erster Spieltest der Elementtürme
+
+[Spieltest öffnen](https://imbaaalanced-dot.github.io/a/?elemente=1) und die Kampagne starten. Dieser Testlauf speichert weder Fortschritt noch Beute. Die reguläre URL behält das bisherige Sortiment. Level bearbeitet der Projektinhaber separat. Die beiden weiteren Turmideen bleiben zurückgestellt.
+
+| Turm | Taste | Essenz im Test | Wirkung von Stufe I bis V |
+| --- | --- | --- | --- |
+| Frostturm | 6 | 40 | Hält ein Bodenziel 0,35 bis 0,75 s an. Bosse erhalten ein Viertel der Dauer. Pro Ziel frühestens nach 2,5 s erneut. |
+| Blitzturm | 7 | 60 | Springt 2 bis 6 Mal zum nächsten ungetroffenen Ziel in Reichweite, auch in der Luft. Pro Sprung bleiben 70 % des vorigen Grundschadens. |
+| Giftturm | 8 | 45 | Vergiftet Bodenziele im Umkreis für 3 bis 5 Schadensimpulse im Abstand von 0,5 s. Erneute Treffer stapeln das Gift nicht. |
+
+[Grafikvergleich bei 64 px](docs/qa/v100-elemente/64.png) · [128 px](docs/qa/v100-elemente/128.png) · [Bauauswahl](docs/qa/v100-elemente/auswahl.png) · [Touch](docs/qa/v100-elemente/mobile.png) · [Welle 1](docs/qa/v100-elemente/welle.png) · [Stufe V](docs/qa/v100-elemente/stufe5.png) · [Desktop](docs/qa/v100-elemente/desktop.png)
+
+Für die Aufnahmen in der Einleitung wurden Testessenz und Bauzeit erhöht. Vor Übernahme ins reguläre Spiel stehen die physische Android-Prüfung, die Bewertung der Lesbarkeit und die Abstimmung von Kosten und Wirkung aus. Zurück zum normalen Spiel durch Neuladen ohne `?elemente=1`.
+
+### Bisherige Freigaben und Releaseziele
+
 **v0.99 abgeschlossen · 16.12.2026.** Der Projektinhaber bestätigt die Android-Nachprüfung für Kirchende Welle 4 und Westhofen Welle 2 nach der AUTO-Korrektur. [Prüfbericht für alle neun Level und Rückfallstand](docs/qa/v099/README.md). Die Planung des größeren v1.00-Patches und die öffentliche Beta folgen gesondert.
 
 Stand 14.12.2026 · Die Geräteprüfungen für `9d6cff7` und `81fd1bc` sind bestätigt. Der [Dateiabgleich und die Bauplatzprüfung für Level 4](docs/qa/v096-kirchhof-20261213.md) wurden durch einen [Fotovergleich aller sechs Orte](docs/qa/v096-orte/README.md) auf `7f76199` ergänzt. Nach der positiven Rückmeldung zu den Denkmälern folgt der [Vergleich der Böden und Umgebungen für Level 3–8](docs/qa/v098-boeden/README.md). Die Gerätebestätigung für `81fd1bc` bezieht sich auf den Stand vor diesem Folgepatch.
