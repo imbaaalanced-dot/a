@@ -30,6 +30,8 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 | Blitzturm | 7 | 60 | Springt 2 bis 6 Mal zum nächsten ungetroffenen Ziel in Reichweite, auch in der Luft. Pro Sprung bleiben 70 % des vorigen Grundschadens. |
 | Giftturm | 8 | 45 | Vergiftet Bodenziele im Umkreis für 3 bis 5 Schadensimpulse im Abstand von 0,5 s. Erneute Treffer stapeln das Gift nicht. |
 
+Beide Testlinks zeigen den Eisdrachen ab Stufe I. Die Auswahl der Grafikserie betrifft Blitz und Gift. Die folgenden Bilder dokumentieren die ursprüngliche erste Serie mit Eiskristallen.
+
 Die drei Turmklassen verwenden 15 eigene WebPs mit dem V5-Fußpunkt. [Grafikvergleich bei 64 px](docs/qa/v100-turmgrafiken/64.png) · [128 px](docs/qa/v100-turmgrafiken/128.png) · [256 px](docs/qa/v100-turmgrafiken/256.png) · [Touch Stufe I](docs/qa/v100-turmgrafiken/mobile1.png) · [Stufe V](docs/qa/v100-turmgrafiken/mobile5.png) · [Welle 1](docs/qa/v100-turmgrafiken/mobile-welle.png) · [Desktop](docs/qa/v100-turmgrafiken/desktop-welle.png) · [Prüfbericht](docs/qa/v100-turmgrafiken/README.md)
 
 [Zweite Grafikserie ausprobieren](https://imbaaalanced-dot.github.io/a/?elemente=2) · [Vergleich und Ingame-Aufnahmen](docs/qa/v100-turmgrafiken-v2/README.md). Eisdrache, Blitzring und Giftbrunnen verwenden dieselben Spielwerte wie Serie 1. Der Sichttest von Serie 2 auf einem physischen Android-Gerät steht aus.

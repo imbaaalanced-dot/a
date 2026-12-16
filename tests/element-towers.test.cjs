@@ -69,7 +69,8 @@ for(const version of [1,2]){
       }
       draw();
       const [url,...rect]=draws.at(-1);
-      assert.equal(url.split('?')[0],'assets/element-towers-v'+version+'/'+kind+'-'+level+'.webp');
+      const expectedVersion=kind==='frost'?2:version;
+      assert.equal(url.split('?')[0],'assets/element-towers-v'+expectedVersion+'/'+kind+'-'+level+'.webp');
       assert.deepEqual(rect,[44,113-112*488/512,112,112]);
       const bullet={kind,level,x:100,y:100,life:1.1};
       art.trackShot(bullet,.25);
@@ -77,7 +78,8 @@ for(const version of [1,2]){
       const [dx,dy]=preview.TD2Elements.shotTips[kind][level-1];
       assert.deepEqual([launch.x,launch.y],[100+dx,100+dy]);
       assert.ok(launch.y<100&&launch.y>rect[1]);
-      if(version===1)assert.ok(launch.y<50);
+      if(kind==='frost')assert.ok(launch.x<100,'shot starts at the left-facing dragon mouth');
+      if(expectedVersion===1)assert.ok(launch.y<50);
       assert.equal(bullet.y,100,'only the artwork moves');
       bullet.life-=.26;
       assert.equal(art.projectileView(bullet),bullet);
