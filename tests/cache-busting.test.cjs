@@ -33,7 +33,9 @@ const expectedVersions = new Map([
   ['combat-hud-layout-v3.css','td2hud-layout-20261113a'],
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
-  ['level-gallery.js', 'harkortberg-gallery-20261215-see3'],
+  ['level-gallery.js', 'city-campaign-20261216']
+  ,['city-campaign.js', '20261216a']
+  ,['city-campaign.css', '20261216a'],
   ['menu-portrait.js', 'portrait-chronik-20261215-see3'],
   ['menu-portrait.css', 'v095-genart-20261209'],
   ['menu-v095-art.css', 'menu-startup-20261211'],
@@ -143,3 +145,4 @@ assert.match(gameSource,/qualityTier==='medium'\?\(mobileRender\?\.85:1\.25\):mo
 assert.match(gameSource,/qualityTier==='high'\?1400000:qualityTier==='medium'\?650000:320000/,'mobile low tier stays within a 320k pixel budget');
 assert.match(gameSource,/for\(let s=0;s<steps;s\+\+\)update\(FIXED_STEP\)/,'simulation stays on the fixed 60 Hz path');
 console.log('TD2 V6 preview metadata and ' + resources.length + ' static JS/CSS cache references verified.');
+
