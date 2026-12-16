@@ -72,15 +72,16 @@
   }
 
   // Pixel offsets on the upright 112px sprites, relative to the build pad.
-  const shotTips=artVersion===2?{
+  const shotTips={
     // Dragon mouth, lightning ring and glass reservoir.
     frost:[[-16,-31],[-10,-43],[-14,-52],[-14,-51],[-13,-55]],
-    lightning:[[0,-46],[1,-49],[2,-56],[0,-55],[1,-56]],
-    poison:[[-3,-43],[-2,-45],[-4,-56],[7,-63],[7,-63]]
-  }:{
-    frost:[[1,-56],[1,-60],[1,-63],[2,-67],[0,-69]],
-    lightning:[[0,-59],[0,-61],[0,-63],[0,-69],[0,-72]],
-    poison:[[0,-69],[-1,-74],[0,-77],[0,-82],[0,-85]]
+    ...(artVersion===2?{
+      lightning:[[0,-46],[1,-49],[2,-56],[0,-55],[1,-56]],
+      poison:[[-3,-43],[-2,-45],[-4,-56],[7,-63],[7,-63]]
+    }:{
+      lightning:[[0,-59],[0,-61],[0,-63],[0,-69],[0,-72]],
+      poison:[[0,-69],[-1,-74],[0,-77],[0,-82],[0,-85]]
+    })
   };
   // Procedural fallback for missing or undecodable artwork.
   // Local coordinates are relative to the centre of the foundation.
@@ -120,14 +121,13 @@
     glow.addColorStop(0,light);glow.addColorStop(1,light+'00');
     c.fillStyle=glow;c.fillRect(-40,-56,80,74);
     if(kind==='frost'){
-      for(const s of [-1,1,0]){
-        c.save();c.translate(s*9,0);c.rotate(s*.57);
-        const h=s?30:47;
-        shape('#2689c8',0,-h,10,-16,5,0,-6,0,-10,-16);
-        shape(light,0,-h,1,-2,-10,-16);
-        shape('#ecffff',0,-h,9,-16,1,-21);
-        c.restore();
-      }
+      // Preserve the dragon silhouette even if the WebP fails to load.
+      shape('#15608c',-7,1,0,-18,8,-33,28,-36,17,-24,27,-25,16,-14,19,1);
+      shape('#ddffff',-9,-27,6,-41,28,-49,10,-32);
+      shape('#43cbeb',-29,-18,-15,-24,-8,-33,14,-34,5,-18,-9,-11,-24,-10,-30,-13);
+      shape('#ecffff',-13,-25,0,-28,-7,-22);
+      shape(light,-24,-5,-10,-10,5,-18,-6,-3,-18,0);
+      shape('#fff',-26,-11,-21,-11,-24,-6);
     }else if(kind==='lightning'){
       for(const s of [-1,1]){
         shape(brass,s*8,0,s*21,-2,s*25,-36,s*13,-22);
