@@ -32,7 +32,7 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 Die drei Turmklassen verwenden 15 eigene WebPs mit dem V5-Fußpunkt. [Grafikvergleich bei 64 px](docs/qa/v100-turmgrafiken/64.png) · [128 px](docs/qa/v100-turmgrafiken/128.png) · [256 px](docs/qa/v100-turmgrafiken/256.png) · [Touch Stufe I](docs/qa/v100-turmgrafiken/mobile1.png) · [Stufe V](docs/qa/v100-turmgrafiken/mobile5.png) · [Welle 1](docs/qa/v100-turmgrafiken/mobile-welle.png) · [Desktop](docs/qa/v100-turmgrafiken/desktop-welle.png) · [Prüfbericht](docs/qa/v100-turmgrafiken/README.md)
 
-Für die Aufnahmen in der Einleitung wurden Testessenz und Bauzeit erhöht. Vor Übernahme ins reguläre Spiel stehen die physische Android-Prüfung, die Bewertung der Lesbarkeit und die Abstimmung von Kosten und Wirkung aus. Zurück zum normalen Spiel durch Neuladen ohne `?elemente=1`.
+Für die Aufnahmen in der Einleitung wurden Testessenz und Bauzeit erhöht. Der Projektinhaber bestätigt die physische Android-Prüfung für die Grafiken von Frost-, Blitz- und Giftturm sowie die Bauplatzauswahl als bestanden. Für die reguläre Kampagne stehen die Abstimmung von Kosten und Wirkung und die Integration noch aus. Zurück zum normalen Spiel durch Neuladen ohne `?elemente=1`.
 
 ### Bisherige Freigaben und Releaseziele
 
