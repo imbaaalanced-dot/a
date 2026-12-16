@@ -53,6 +53,8 @@
     return Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5?(dx<0?1:-1):0;
   }
   function mount(doc) {
+    // The city campaign owns the same original level buttons and replaces this view.
+    if (doc.getElementById('campaignMenu')?.dataset.cityCampaign === 'true') return;
     const list=doc.querySelector('#campaignMenu .map-card-list');
     if(!list||list.dataset.galleryMounted)return;
     const buttons=levelMeta.map(({id})=>doc.getElementById(id===1?'startBtn':`level${id}Btn`));
@@ -265,3 +267,4 @@
   }
   return {levelMeta, visibleLevel, worldMapEnabled, worldMapPositions, worldMapLandmarks, imageUrl, swipePageDelta, mount};
 });
+

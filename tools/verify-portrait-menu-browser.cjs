@@ -31,12 +31,9 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       page.on('pageerror',error=>errors.push(error.message));
       page.on('response',response=>{if(response.url().includes('/portrait-v095/')&&response.status()>=400)assetFailures.push(response.url());});
       await page.goto(local,{waitUntil:'domcontentloaded'});await ready(page);
-      const shell=page.locator('#startScreen.td2-portrait-menu'), map=page.locator('#campaignMenu .world-map');
+      const shell=page.locator('#startScreen.td2-portrait-menu'), map=page.locator('#campaignMenu .city-map');
       await shell.waitFor({state:'visible'});await map.waitFor({state:'visible'});
-      await page.locator('.world-map-detail button:not([hidden])').filter({hasText:'Spielen'}).waitFor({state:'visible'});
-      assert.equal(await map.locator('.map-card').count(),9);
-      assert.equal(await map.locator('.map-card:disabled').count(),8);
-      assert.equal(await page.locator('#startBtn').getAttribute('aria-current'),'true');
+      assert.equal(await map.locator('.city-pin').count(),10);
       assert.equal(await page.locator('#menuHomeActions').isVisible(),false);
       assert.equal(await page.locator('.portrait-ansturm').getAttribute('href'),'ansturm/');
       const icons=await page.locator('.v095-bottom-nav span').evaluateAll(elements=>elements.map(e=>getComputedStyle(e).backgroundImage));
@@ -45,21 +42,28 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       assert.match(await page.locator('#menuVersionTop').innerText(),/ALPHA · LOKAL/);
       const regions=await page.evaluate(()=>{
         const rect=s=>document.querySelector(s).getBoundingClientRect();
-        const nodes=[...document.querySelectorAll('.world-map .map-card')].map(e=>{
-          const {left,right,top,bottom}=e.getBoundingClientRect();return {left,right,top,bottom};
+        const nodes=[...document.querySelectorAll('.city-map .city-pin')].map(e=>{
+          const {left,right,top,bottom,width,height}=e.getBoundingClientRect();return {left,right,top,bottom,width,height};
         });
-        return {overflow:document.documentElement.scrollWidth>innerWidth,map:rect('.world-map').toJSON(),nodes};
+        return {overflow:document.documentElement.scrollWidth>innerWidth,map:rect('.city-map').toJSON(),nodes};
       });
       assert.equal(regions.overflow,false);
-      for(const q of regions.nodes)assert.ok(q.left>=regions.map.left-1&&q.right<=regions.map.right+1&&q.top>=regions.map.top-1&&q.bottom<=regions.map.bottom+1,`chapter within map ${width}: ${JSON.stringify(q)}`);
-      const chapterImages=await map.locator('.map-card img').evaluateAll(imgs=>imgs.length);
-      assert.equal(chapterImages,9);
-      if(output) {
-        await page.locator('#campaignMenu .map-card img').evaluateAll(async images=>{
-          await Promise.all(images.map(img=>img.decode()));
-        });
-        await page.screenshot({path:path.join(output,`portrait-${width}.png`),animations:'disabled'});
+      for(const q of regions.nodes){
+        assert.ok(q.left>=regions.map.left-1&&q.right<=regions.map.right+1&&q.top>=regions.map.top-1&&q.bottom<=regions.map.bottom+1,`city within map ${width}: ${JSON.stringify(q)}`);
+        assert.ok(q.width>=44&&q.height>=44,'city targets support touch');
       }
+      if(output)await page.screenshot({path:path.join(output,`portrait-${width}.png`),animations:'disabled'});
+      await page.locator('.city-pin-herdecke').tap();
+      assert.equal(await page.locator('#cityLevelsTitle').innerText(),'Herdecke');
+      assert.equal(await page.locator('#level3Btn').isVisible(),true);
+      assert.equal(await page.locator('#level4Btn').isVisible(),true);
+      assert.equal(await page.locator('#level6Btn').isVisible(),true);
+      assert.equal(await page.locator('#level5Btn').isVisible(),false);
+      assert.equal(await page.locator('#level3Btn').isDisabled(),true);
+      await page.locator('.city-back').tap();
+      await page.locator('.city-pin-oberhausen').tap();
+      assert.equal(await page.locator('.city-empty').isVisible(),true);
+      await page.locator('.city-back').tap();
       const journalToggle=page.locator('[data-menu-journal]');
       const chronicle=page.locator('#portraitChronicle');
       await journalToggle.tap();
@@ -83,15 +87,13 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       await page.locator('#inventoryClose').tap();
       await page.locator('[data-menu-target="menuCampaignBtn"]').tap();
       await map.waitFor({state:'visible'});
-      await page.locator('.campaign-view-switch button').filter({hasText:'Levelgalerie'}).tap();
-      assert.equal(await map.count(),0,'legacy gallery remains accessible');
-      await page.locator('.campaign-view-switch button').filter({hasText:'Kampagnenkarte'}).tap();
-      await map.waitFor({state:'visible'});
-      await page.locator('.world-map-detail button:not([hidden])').filter({hasText:'Spielen'}).tap();
+      await page.locator('.city-prologue').tap();
+      assert.equal(await page.locator('#startBtn').isEnabled(),true);
+      await page.locator('#startBtn').tap();
       await page.waitForFunction(()=>['story','levelintro','playing'].includes(DenkmalTestHooks.getState()),null,{timeout:20000});
       assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().level),1);
       assert.deepEqual(errors,[]);assert.deepEqual(assetFailures,[]);
-      console.log(`PASS Android portrait ${width} × ${height}: landing, 9 chapters, 8 locked, chronicle, options, inventory, gallery and level start`);
+      console.log(`PASS Android portrait ${width} × ${height}: city map, locks, chronicle, options, inventory and level start`);
       await context.close();
     }
     const saved=await browser.newPage({...devices['Pixel 5'],viewport:{width:360,height:800}});
@@ -119,3 +121,4 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
     console.log('PASS desktop keeps its existing landing');
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>server.close());
+
