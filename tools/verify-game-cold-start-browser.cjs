@@ -42,7 +42,7 @@ const server=http.createServer((req,res)=>{
    await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
    assert.equal(await page.evaluate(()=>Style2Maps.stats().builds),0,'no map built behind menu');
    assert.equal(requested,0,'no terrain downloads before selecting a level');
-   await page.locator('#menuCampaignBtn').click();await page.locator('#startBtn').click();
+   await page.locator('#menuCampaignBtn').click();await page.locator('.city-prologue').click();await page.locator('#startBtn').click();
    if(await page.locator('.world-map-detail:not([hidden])').count())await page.getByRole('button',{name:'Level starten',exact:true}).click();
    // The first monument is requested on entry. Wait for the actual next screen.
    await page.locator('#storyContinue:visible, #tutorialSkip:visible').first().waitFor({state:'visible',timeout:20000});
@@ -149,3 +149,4 @@ const server=http.createServer((req,res)=>{
   console.log(JSON.stringify({chromium:browser.version(),menuStartupScenarios:results.length,physicalAndroidTested:false}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());
+
