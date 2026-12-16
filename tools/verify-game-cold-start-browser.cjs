@@ -125,10 +125,23 @@ const server=http.createServer((req,res)=>{
     assert.ok(await page.locator('#frameReadings').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await page.locator('#resumeBtn').tap();
     await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
+    await page.evaluate(()=>{DenkmalTestHooks.getGame().monument.hp=0;});
+    await page.locator('#gameover #frameReport summary').tap();
+    assert.match(await page.locator('#frameReadings').innerText(),/Level 7 · Welle 1 .*FPS/s);
+    await page.locator('#restartBtn').tap();
+    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
+    assert.deepEqual(await page.evaluate(()=>DenkmalTestHooks.frameReadings()),[]);
+    assert.equal(await page.locator('#pauseScreen #frameReport').count(),1);
+    assert.equal(await page.locator('#frameReadings').textContent(),'');
+    await page.evaluate(()=>DenkmalTestHooks.launchWave());
+    await page.waitForFunction(()=>DenkmalTestHooks.frameReadings().length>0,null,{timeout:30000,polling:150});
     await page.evaluate(()=>document.getElementById('telemetryBtn').click());
     assert.deepEqual(await page.evaluate(()=>DenkmalTestHooks.frameReadings()),[]);
     assert.deepEqual(errors,[]);
-    console.log('Westhofen touch profile: FPS report, pause and resume passed');
+    await page.evaluate(()=>{DenkmalTestHooks.getGame().hero.hp=0;});
+    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='gameover');
+    assert.equal(await page.locator('#frameReport').isVisible(),false);
+    console.log('Westhofen touch profile: pause, defeat report, restart and disabled telemetry passed');
    }
    await context.close();
   }

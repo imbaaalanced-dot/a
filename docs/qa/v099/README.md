@@ -75,3 +75,24 @@ Bauphase, Pause, Hintergrund, Wellenwechsel, Wechsel von Auflösung, Tempo oder 
 - Westhofen nutzt auf niedriger Touch-Stufe 300 × 200 statt 900 × 600 Pixel für die zusätzlich erzeugte Denkmalkopie. Die WebP-Quelle, Position und Größe in der Spielwelt bleiben gleich. Ein Wechsel zu hoher Qualität erzeugt wieder die volle Auflösung. Der lokale Bildvergleich mit 252 × 560 Canvas-Pixeln zeigt dieselbe Position und freie seitliche Bauplätze.
 - Rechnerische RGBA-Größen bei vier Byte pro Pixel sind 9 MiB je Boden und rund 0,23 statt 2,06 MiB für die Denkmalkopie. Dies sind keine Messungen des Geräte-RAM oder eines FPS-Gewinns.
 - Wiederholbar mit den Node-Tests `tests/terrain-polish.test.cjs`, `tests/level67-single-image-owner.test.cjs` und `tests/cpu-render-profiling.test.cjs`. Der kontrollierte Test mit 250 ms Bildabstand muss 4 FPS und P95 von 250 ms erhalten, auch wenn sich die Bildrate danach erholt. Der Chromium-Test `tools/verify-game-cold-start-browser.cjs` öffnet den Verlauf in einem separaten Touch-Profil und setzt das Spiel fort.
+
+### 16.12.2026 · Laufende Kämpfe und Zugriff nach der Niederlage
+
+Auf `0e3db31` blieben Messwerte nach einer Niederlage im Speicher, waren aber nur über die dann unerreichbare Pause einsehbar. Das Ergebnisfenster zeigt bei eingeschalteter FPS-Anzeige denselben aufklappbaren Bericht, sobald mindestens ein vollständiges Messfenster vorliegt. Vor dem Neustart oder der Menürückkehr öffnen. Beim Neustart wird der Verlauf gelöscht. Es entsteht kein zusätzlicher Spielstand.
+
+#### Vergleich auf dem Ausgangsstand
+
+Chromium 156, isolierte Touch-Profile, 360 × 800 CSS-Pixel, DPR 3, AUTO 252 × 560, 1×. Im lokalen Entwicklerlauf wurde direkt vor dem Wellenstart die Wellen-ID mit zugehöriger Gegnerzahl gesetzt. In Westhofen stand ein Magieturm der Stufe 5 auf dem denkmalnächsten Bauplatz, in Kirchende kein Turm. Die normale Simulation lief bei stehendem Helden bis zur Niederlage. Diese Lastprobe prüft die Messfunktion. Sie bewertet weder Spielbalance noch reale Android-Leistung.
+
+| Fall | Erzeugte Gegner | Max. gleichzeitig / Effekte im Lauf | Langsamstes vollständiges Fenster | Gegner / Effekte im Fenster |
+| --- | ---: | ---: | ---: | ---: |
+| Westhofen 2 (122) | 17 / 17 | 15 / 29 | 58,0 FPS · P95 16,8 ms | 8 / 0 |
+| Kirchende 4 (44) | 15 / 15 | 15 / 30 | 59,0 FPS · P95 16,8 ms | 13 / 17 |
+
+Die Laufspitzen wurden pro Animationscallback abgefragt. Der Bericht erfasst nur das langsamste vollständige Messfenster je Welle. Die Zeit mit den meisten Effekten kann außerhalb dieses Fensters liegen.
+
+#### Regression
+
+- PASS in separaten Touch-Läufen bei 320 × 640 und 360 × 800. Nach einem vollständigen Fenster den Denkmalverlust im Testprofil auslösen, Bericht antippen und neu starten. Der Bericht erscheint nach der Niederlage und der neue Lauf beginnt ohne alte Messwerte. Bei abgeschalteter Anzeige bleibt der Bericht nach Heldenverlust verborgen.
+- Automatisierter Ablauf in `tools/verify-game-cold-start-browser.cjs`. Ergänzend prüft `tests/cpu-render-profiling.test.cjs` die Fensterauswahl.
+- BLOCKED für die Gerätefreigabe. Die Messung auf dem betroffenen Android-Gerät fehlt. Grafikqualität, Wellen, Freischaltungen und Ansturm bleiben unverändert.

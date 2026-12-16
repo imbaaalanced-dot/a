@@ -78,7 +78,7 @@ const expectedVersions = new Map([
   ['rift-shot-art.js','tower-effects-20261211'],
   ['tower-art-v5.js','tower-effects-20261211'],
   ['frame-report.js','android-20261215'],
-  ['game.js', 'android-20261215'],
+  ['game.js', 'fps-result-20261216'],
   ['boss-fx-v5.js', 'enemy-anchor-20261213'],
   ['level-intro.js', 'levelintro2'],
   ['level-intro.css', 'levelintro1'],
