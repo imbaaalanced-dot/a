@@ -25,6 +25,7 @@ jobs:
       - name: Campaign map, Heven and cache regression checks
         run: |
           node --test tests/campaign-navigation.test.cjs tests/level-gallery.test.cjs
+          node tests/city-campaign.test.cjs
           node tests/heven-courtyard.test.cjs
           node tests/style2-maps.test.cjs
           node tests/cache-busting.test.cjs
@@ -314,3 +315,4 @@ jobs:
           name: v096-image-startup
           path: /tmp/td2-image-startup.json
           if-no-files-found: error
+
