@@ -37,3 +37,6 @@ repeating-linear-gradient(22deg,transparent 0 27px,#d3bd6c0b 28px 29px,transpare
 #campaignMenu .city-pin-hagen{left:48%;top:91%}
 #campaignMenu .city-map:after{content:"RUHRGEBIET · WEST → OST";position:absolute;bottom:4px;left:8px;font:600 9px system-ui;letter-spacing:.13em;color:#e3c98e;pointer-events:none}
 @media(min-width:650px){#campaignMenu .city-map{min-height:440px}#campaignMenu .city-pin{width:24%}}
+
+/* Schwerte hosts the introductory Westhofen monument. */
+#campaignMenu .city-pin-schwerte{left:86%;top:91%}
