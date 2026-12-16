@@ -8,7 +8,7 @@
   function urlFor(kind,tier){
     const level=Math.max(1,Math.min(5,Math.floor(Number(tier)||1)));
     if(!kinds.has(kind))return isElement(kind)
-      ? `assets/element-towers-v${globalThis.TD2Elements.artVersion}/${kind}-${level}.webp?v=20261216` : null;
+      ? `assets/element-towers-v${kind==='frost'?2:globalThis.TD2Elements.artVersion}/${kind}-${level}.webp?v=20261216` : null;
     return `assets/towers-v5/${kind}-${level}.webp?v=${kind==='rift'?'rift-art-20261202':'20261202'}`;
   }
   function load(url){
