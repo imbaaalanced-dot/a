@@ -1,7 +1,9 @@
 // v1.00 campaign trial. No registrations, art buffers or controls outside the trial.
 (()=>{
   'use strict';
-  if(!/[?&]elemente=1(?:&|$)/.test(globalThis.location?.search||''))return;
+  const trial=/[?&]elemente=([12])(?:&|$)/.exec(globalThis.location?.search||'');
+  if(!trial)return;
+  const artVersion=Number(trial[1]);
   const specs={
     frost:{name:'FROSTTURM',cost:40,damage:10,rate:1,range:270,color:'#89edff'},
     lightning:{name:'BLITZTURM',cost:60,damage:24,rate:.95,range:300,color:'#ffdb65'},
@@ -70,7 +72,12 @@
   }
 
   // Pixel offsets on the upright 112px sprites, relative to the build pad.
-  const shotTips={
+  const shotTips=artVersion===2?{
+    // Dragon mouth, lightning ring and glass reservoir.
+    frost:[[-16,-31],[-10,-43],[-14,-52],[-14,-51],[-13,-55]],
+    lightning:[[0,-46],[1,-49],[2,-56],[0,-55],[1,-56]],
+    poison:[[-3,-43],[-2,-45],[-4,-56],[7,-63],[7,-63]]
+  }:{
     frost:[[1,-56],[1,-60],[1,-63],[2,-67],[0,-69]],
     lightning:[[0,-59],[0,-61],[0,-63],[0,-69],[0,-72]],
     poison:[[0,-69],[-1,-74],[0,-77],[0,-82],[0,-85]]
@@ -143,6 +150,6 @@
     if(!art.has(key))art.set(key,paint(t.kind,t.level));
     ctx.drawImage(art.get(key),t.x-56,t.y-105,112,128);
   }
-  globalThis.TD2Elements={specs,kinds,hit,tick,status,draw,shotTips};
+  globalThis.TD2Elements={specs,kinds,hit,tick,status,draw,shotTips,artVersion};
   for(const kind of kinds)globalThis.TD2TowerArt?.warm?.(kind,1);
 })();
