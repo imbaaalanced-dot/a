@@ -1,8 +1,12 @@
 # Denkmal TD2 – Release-Status
 
+## Alpha v0.99 vom 16.12.2026
+
+Alle neun Kapitel sind gemeinsam geprüft. Kirchende Welle 4 und Westhofen Welle 2 haben laut Projektinhaber die Android-Nachprüfung bestanden. Es liegen keine neuen FPS-Einzelwerte vor. [Abnahme, Bildvergleich und Rückfallprüfung](docs/qa/v099/README.md). Die öffentliche Beta bleibt gesondert freizugeben.
+
 ## Android-Praxistest vom 15.12.2026
 
-Der Projektinhaber bestätigt den Praxistest von Level 9 auf dem veröffentlichten Stand `573b1f6` aus [PR #629](https://github.com/imbaaalanced-dot/a/pull/629). Einzelmesswerte liegen nicht vor. Der [Leistungstest in Kirchende und Westhofen](docs/qa/v099/README.md) bleibt für v0.99 offen.
+Der Projektinhaber bestätigt den Praxistest von Level 9 auf dem veröffentlichten Stand `573b1f6` aus [PR #629](https://github.com/imbaaalanced-dot/a/pull/629). Einzelmesswerte liegen nicht vor. Der [Leistungstest in Kirchende und Westhofen](docs/qa/v099/README.md) war zu diesem Zeitpunkt noch offen.
 
 ## Alpha v0.98 vom 14.12.2026
 
