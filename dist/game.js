@@ -363,7 +363,7 @@
   function menuStatus(){
     setMapStatus('startBtn',true,campaign.unlocked);
     setMapStatus('level2Btn',campaign.unlocked||alpha8Preview,lootModel.profile.level3);
-    setMapStatus('level3Btn',lootModel.profile.level3||style2Preview,lootModel.profile.kirchendeCompleted);
+    setMapStatus('level3Btn',campaign.level7Completed||lootModel.profile.level3||style2Preview,lootModel.profile.kirchendeCompleted);
     if(!developerMode&&style2Preview&&!lootModel.profile.level3){
       const label=$('level3Btn')?.querySelector('[data-map-status]');
       if(label)label.textContent='TESTVORSCHAU';
@@ -377,9 +377,9 @@
     if(!developerMode&&level5Preview&&!campaign.level4Completed){const label=$('level5Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
     setMapStatus('level6Btn',campaign.level5Completed||campaign.level6Completed||style2Preview,campaign.level6Completed);
     if(!developerMode&&style2Preview&&!campaign.level5Completed){const label=$('level6Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
-    setMapStatus('level7Btn',campaign.level6Completed||campaign.level7Completed||style2Preview,campaign.level7Completed);
+    setMapStatus('level7Btn',true,campaign.level7Completed);
     if(!developerMode&&style2Preview&&!campaign.level6Completed){const label=$('level7Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
-    setMapStatus('level8Btn',campaign.level7Completed||campaign.level8Completed||style2Preview,campaign.level8Completed);
+    setMapStatus('level8Btn',campaign.level6Completed||campaign.level8Completed||style2Preview,campaign.level8Completed);
     if(!developerMode&&style2Preview&&!campaign.level7Completed){const label=$('level8Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
     setMapStatus('level9Btn',campaign.level8Completed||campaign.level9Completed||style2Preview,campaign.level9Completed);
     // The Chronik shows saved progress, not temporary developer/preview access.
@@ -615,10 +615,10 @@
     if(!developerMode){
       if(level===5&&!campaign.level4Completed&&!level5Preview)return;
       if(level===6&&!campaign.level5Completed&&!campaign.level6Completed&&!style2Preview)return;
-      if(level===7&&!campaign.level6Completed&&!campaign.level7Completed&&!style2Preview)return;
-      if(level===8&&!campaign.level7Completed&&!campaign.level8Completed&&!style2Preview)return;
+      // Westhofen (Schwerte) is the new first campaign level.
+      if(level===8&&!campaign.level6Completed&&!campaign.level8Completed&&!style2Preview)return;
       if(level===9&&!campaign.level8Completed&&!campaign.level9Completed&&!style2Preview)return;
-      if(level===2&&!campaign.unlocked&&!alpha8Preview||level===3&&!lootModel.profile.level3&&!style2Preview||level===4&&!lootModel.profile.kirchendeCompleted&&!level4Preview)return;
+      if(level===2&&!campaign.unlocked&&!alpha8Preview||level===3&&!campaign.level7Completed&&!lootModel.profile.level3&&!style2Preview||level===4&&!lootModel.profile.kirchendeCompleted&&!level4Preview)return;
       if(mode==='endless'&&(level===6&&!campaign.level6Completed||level===7&&!campaign.level7Completed||level===9&&!campaign.level9Completed||level===8&&!campaign.level8Completed||level===1&&!campaign.unlocked||level===2&&!lootModel.profile.level3||level===3&&!lootModel.profile.kirchendeCompleted||level===4&&!campaign.level4Completed||level===5&&!campaign.level5Completed))return;
     }
     const request=++levelLoadRequest,art=globalThis.KirchendeArt;
