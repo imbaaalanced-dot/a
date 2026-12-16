@@ -9,15 +9,15 @@
   const regions = [
     {id:'oberhausen', name:'Oberhausen', levels:[]},
     {id:'essen', name:'Essen', levels:[]},
-    {id:'dortmund', name:'Dortmund', levels:[5,7]},
+    {id:'dortmund', name:'Dortmund', levels:[5]},
     {id:'muelheim', name:'Mülheim', levels:[]},
     {id:'bochum', name:'Bochum', levels:[]},
+    {id:'schwerte', name:'Schwerte', levels:[7]},
     {id:'witten', name:'Witten', levels:[8]},
     {id:'herdecke', name:'Herdecke', levels:[3,4,6]},
     {id:'hagen', name:'Hagen', levels:[]},
     {id:'wetter', name:'Wetter', levels:[9]}
   ];
-  const prologue = {id:'prolog', name:'Prolog', levels:[1,2]};
   const buttons = new Map(Array.from({length:9}, (_,i) => {
     const n=i+1;
     return [n, document.getElementById(n===1 ? 'startBtn' : `level${n}Btn`)];
@@ -33,7 +33,7 @@
   const mapSection=create('section','city-map-section');
   mapSection.setAttribute('aria-label','Kampagnenkarte Ruhrgebiet');
   const heading=create('h3','city-map-title','Entdecke das Ruhrgebiet');
-  const note=create('p','city-map-note','Neun Stadtkampagnen · West nach Ost · schematische Karte');
+  const note=create('p','city-map-note','Schwerte: Kampagnenstart · Ruhrgebietskarte schematisch');
   const map=create('div','city-map');
   const terrain=create('div','city-map-terrain');
   terrain.setAttribute('aria-hidden','true');
@@ -51,10 +51,7 @@
     pin.addEventListener('click',()=>open(region,pin));
     map.append(pin);
   }
-  const intro=create('button','city-prologue','Prolog · Einleitung & Labyrinth  ›');
-  intro.type='button';
-  intro.addEventListener('click',()=>open(prologue,intro));
-  mapSection.append(heading,note,map,intro);
+  mapSection.append(heading,note,map);
 
   const citySection=create('section','city-levels');
   citySection.hidden=true;
@@ -74,7 +71,7 @@
     mapSection.hidden=true;
     citySection.hidden=false;
     title.textContent=region.name;
-    description.textContent=region.id==='prolog' ? 'Lerne die Grundlagen und bereite dich auf deine Reise vor.' : region.id==='dortmund' ? 'Hohensyburg · dazu Westhofen (Schwerte) als regionales Gastlevel.' : 'Wähle ein Denkmal für deine Wacht.';
+    description.textContent=region.id==='schwerte' ? 'Kampagnenstart · Westhofen führt in die Denkmalwacht ein.' : 'Wähle ein Denkmal für deine Wacht.';
     empty.hidden=region.levels.length>0;
     list.hidden=region.levels.length===0;
     list.setAttribute('aria-label',`Levelauswahl ${region.name}`);
