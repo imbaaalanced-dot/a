@@ -30,7 +30,7 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 | Blitzturm | 7 | 60 | Springt 2 bis 6 Mal zum nächsten ungetroffenen Ziel in Reichweite, auch in der Luft. Pro Sprung bleiben 70 % des vorigen Grundschadens. |
 | Giftturm | 8 | 45 | Vergiftet Bodenziele im Umkreis für 3 bis 5 Schadensimpulse im Abstand von 0,5 s. Erneute Treffer stapeln das Gift nicht. |
 
-[Grafikvergleich bei 64 px](docs/qa/v100-elemente/64.png) · [128 px](docs/qa/v100-elemente/128.png) · [Bauauswahl](docs/qa/v100-elemente/auswahl.png) · [Touch](docs/qa/v100-elemente/mobile.png) · [Welle 1](docs/qa/v100-elemente/welle.png) · [Stufe V](docs/qa/v100-elemente/stufe5.png) · [Desktop](docs/qa/v100-elemente/desktop.png)
+Die drei Turmklassen verwenden 15 eigene WebPs mit dem V5-Fußpunkt. [Grafikvergleich bei 64 px](docs/qa/v100-turmgrafiken/64.png) · [128 px](docs/qa/v100-turmgrafiken/128.png) · [256 px](docs/qa/v100-turmgrafiken/256.png) · [Touch Stufe I](docs/qa/v100-turmgrafiken/mobile1.png) · [Stufe V](docs/qa/v100-turmgrafiken/mobile5.png) · [Welle 1](docs/qa/v100-turmgrafiken/mobile-welle.png) · [Desktop](docs/qa/v100-turmgrafiken/desktop-welle.png) · [Prüfbericht](docs/qa/v100-turmgrafiken/README.md)
 
 Für die Aufnahmen in der Einleitung wurden Testessenz und Bauzeit erhöht. Vor Übernahme ins reguläre Spiel stehen die physische Android-Prüfung, die Bewertung der Lesbarkeit und die Abstimmung von Kosten und Wirkung aus. Zurück zum normalen Spiel durch Neuladen ohne `?elemente=1`.
 
