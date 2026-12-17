@@ -28,6 +28,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'enemy-animations.js'),'utf8'),sa
 vm.runInContext(fs.readFileSync(path.join(root,'goethestrasse.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(root,'hohensyburg.js'),'utf8'),sandbox);
 if(elementTrial){
+  for(const name of ['westhofen.js','witten-heven.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),sandbox);
   sandbox.location={search:'?elemente=2'};
   element('arsenal').append=button=>element('arsenal').appendChild(button);
   element('arsenal').querySelector().style.setProperty=()=>{};
