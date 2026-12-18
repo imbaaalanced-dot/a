@@ -363,7 +363,7 @@
   function menuStatus(){
     setMapStatus('startBtn',true,campaign.unlocked);
     setMapStatus('level2Btn',campaign.unlocked||alpha8Preview,lootModel.profile.level3);
-    setMapStatus('level3Btn',lootModel.profile.level3||style2Preview,lootModel.profile.kirchendeCompleted);
+    setMapStatus('level3Btn',campaign.level7Completed||lootModel.profile.level3||style2Preview,lootModel.profile.kirchendeCompleted);
     if(!developerMode&&style2Preview&&!lootModel.profile.level3){
       const label=$('level3Btn')?.querySelector('[data-map-status]');
       if(label)label.textContent='TESTVORSCHAU';
@@ -377,9 +377,9 @@
     if(!developerMode&&level5Preview&&!campaign.level4Completed){const label=$('level5Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
     setMapStatus('level6Btn',campaign.level5Completed||campaign.level6Completed||style2Preview,campaign.level6Completed);
     if(!developerMode&&style2Preview&&!campaign.level5Completed){const label=$('level6Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
-    setMapStatus('level7Btn',campaign.level6Completed||campaign.level7Completed||style2Preview,campaign.level7Completed);
+    setMapStatus('level7Btn',true,campaign.level7Completed);
     if(!developerMode&&style2Preview&&!campaign.level6Completed){const label=$('level7Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
-    setMapStatus('level8Btn',campaign.level7Completed||campaign.level8Completed||style2Preview,campaign.level8Completed);
+    setMapStatus('level8Btn',campaign.level6Completed||campaign.level8Completed||style2Preview,campaign.level8Completed);
     if(!developerMode&&style2Preview&&!campaign.level7Completed){const label=$('level8Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
     setMapStatus('level9Btn',campaign.level8Completed||campaign.level9Completed||style2Preview,campaign.level9Completed);
     // The Chronik shows saved progress, not temporary developer/preview access.
@@ -617,10 +617,10 @@
     if(!developerMode){
       if(level===5&&!campaign.level4Completed&&!level5Preview)return;
       if(level===6&&!campaign.level5Completed&&!campaign.level6Completed&&!style2Preview)return;
-      if(level===7&&!campaign.level6Completed&&!campaign.level7Completed&&!style2Preview)return;
-      if(level===8&&!campaign.level7Completed&&!campaign.level8Completed&&!style2Preview)return;
+      // Westhofen (Schwerte) is the new first campaign level.
+      if(level===8&&!campaign.level6Completed&&!campaign.level8Completed&&!style2Preview)return;
       if(level===9&&!campaign.level8Completed&&!campaign.level9Completed&&!style2Preview)return;
-      if(level===2&&!campaign.unlocked&&!alpha8Preview||level===3&&!lootModel.profile.level3&&!style2Preview||level===4&&!lootModel.profile.kirchendeCompleted&&!level4Preview)return;
+      if(level===2&&!campaign.unlocked&&!alpha8Preview||level===3&&!campaign.level7Completed&&!lootModel.profile.level3&&!style2Preview||level===4&&!lootModel.profile.kirchendeCompleted&&!level4Preview)return;
       if(mode==='endless'&&(level===6&&!campaign.level6Completed||level===7&&!campaign.level7Completed||level===9&&!campaign.level9Completed||level===8&&!campaign.level8Completed||level===1&&!campaign.unlocked||level===2&&!lootModel.profile.level3||level===3&&!lootModel.profile.kirchendeCompleted||level===4&&!campaign.level4Completed||level===5&&!campaign.level5Completed))return;
     }
     const request=++levelLoadRequest,art=globalThis.KirchendeArt;
@@ -740,8 +740,8 @@
     $('levelCompleteTitle').textContent=game.level===9?'HARKORTTURM IST SICHER':game.level===8?'HEVEN IST SICHER':game.level===7?'WESTHOFEN IST SICHER':game.level===6?'DIE GOETHESTRASSE IST SICHER':game.level===5?'HOHENSYBURG IST SICHER':game.level===1?'DAS LABYRINTH IST OFFEN':game.level===2?'KIRCHENDE IST OFFEN':game.level===3?'DIE DORFKIRCHE IST OFFEN':'DER SCHLAFENDE LÖWE IST SICHER';
     $('levelSaveNote').textContent=game.developerRun?'DEVELOPER-TESTLAUF · Kein Kampagnenfortschritt und keine Beute gespeichert.':(style2Preview&&game.level===6||level5Preview&&game.level===5||style2Preview&&game.level===7)?'Testvorschau abgeschlossen · Kampagnenfortschritt wurde nicht verändert.':lootModel.status||(!campaign.storageAvailable?'Speichern nicht möglich · Fortschritt gilt nur für diese Sitzung.':'Fortschritt und Beute wurden gespeichert.');
     $('levelCompleteInfo').textContent=game.level===9?'Harkortturm verteidigt · Kampagne abgeschlossen · Endlosmodus für Level 9 freigeschaltet.':game.level===8?'Kriegerdenkmal Heven verteidigt · Endlosmodus für Level 8 freigeschaltet.':game.level===7?'Westhofen verteidigt · Endlosmodus freigeschaltet.':game.level===6?'Ehrenmal verteidigt · Westhofen ist jetzt spielbar.':game.level===5?'Kaiser-Wilhelm-Denkmal verteidigt · Goethestraße ist jetzt spielbar.':game.level===1?'Das Labyrinth ist freigeschaltet. Bereite dich auf neue Wege vor.':game.level===2?'Kirchende ist freigeschaltet. Verteidige das Kriegerdenkmal.':game.level===3?'Kirchende verteidigt · Die Ender Dorfkirche ist freigeschaltet.':'Löwendenkmal verteidigt · Endlosmodus für die Dorfkirche freigeschaltet.';
-    if(campaign20Plan(game.wave))$('levelCompleteInfo').textContent=game.level===8?'Alle 20 Wellen geschafft · Level 9 freigeschaltet · Heven-Endlos freigeschaltet.':game.level===7?'Alle 20 Wellen geschafft · Witten-Heven und Endlosmodus für Westhofen freigeschaltet.':`Alle 20 Wellen geschafft · Kapitel ${game.level+1} ist freigeschaltet.`;
-    $('nextLevelBtn').textContent=game.level===9?'HARKORTTURM ENDLOS':game.level===8?'LEVEL 9 STARTEN':game.level===7?(style2Preview&&!campaign.level7Completed?'WESTHOFEN ENDLOS':'LEVEL 8 STARTEN'):game.level===6?(style2Preview&&!campaign.level6Completed?'GOETHESTRASSE ENDLOS':'LEVEL 7 STARTEN'):game.level===5?(level5Preview?'HOHENSYBURG ENDLOS':'LEVEL 6 STARTEN'):game.level===4?'LEVEL 5 STARTEN':game.level===1?'LEVEL 2 STARTEN':game.level===2?'LEVEL 3 STARTEN':game.level===3?'LEVEL 4 STARTEN':'DORFKIRCHE ENDLOS';
+    if(campaign20Plan(game.wave))$('levelCompleteInfo').textContent=game.level===8?'Alle 20 Wellen geschafft · Level 9 freigeschaltet · Heven-Endlos freigeschaltet.':game.level===7?'Alle 20 Wellen geschafft · Kirchende ist freigeschaltet.':`Alle 20 Wellen geschafft · Kapitel ${game.level+1} ist freigeschaltet.`;
+    $('nextLevelBtn').textContent=game.level===9?'HARKORTTURM ENDLOS':game.level===8?'LEVEL 9 STARTEN':game.level===7?'KIRCHENDE STARTEN':game.level===6?(style2Preview&&!campaign.level6Completed?'GOETHESTRASSE ENDLOS':'HEVEN STARTEN'):game.level===5?(level5Preview?'HOHENSYBURG ENDLOS':'LEVEL 6 STARTEN'):game.level===4?'LEVEL 5 STARTEN':game.level===1?'LEVEL 2 STARTEN':game.level===2?'LEVEL 3 STARTEN':game.level===3?'LEVEL 4 STARTEN':'DORFKIRCHE ENDLOS';
     if(!game.developerRun&&game.mode!=='portal'&&game.mode!=='campaign-pilot'){
       const r=readRestoration(game.level);
       $('levelSaveNote').textContent+=` · Denkmal-Restaurierung: Stufe ${r}/3 · +${r*10}% Denkmal-Gesundheit auf dieser Karte`;
@@ -1742,7 +1742,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   }
   if($('campaignPilotBtn')){$('campaignPilotBtn').hidden=!/(?:[?&])td2CampaignPilot(?:=1)?(?:&|$)/.test(globalThis.location?.search||'');$('campaignPilotBtn').onclick=()=>startGame(1,'campaign-pilot');}
   if($('portalNewBtn'))$('portalNewBtn').onclick=()=>startPortalRun({resume:false});if($('portalResumeBtn'))$('portalResumeBtn').onclick=()=>startPortalRun({resume:true});
-  $('startBtn').onclick=()=>startGame(1);$('level2Btn').onclick=()=>startGame(2);$('nextLevelBtn').onclick=()=>game.level===9||game.level===7&&style2Preview&&!campaign.level7Completed||game.level===6&&style2Preview&&!campaign.level6Completed||game.level===5&&level5Preview?continueEndless():startGame(game.level+1);$('continueEndlessBtn').onclick=continueEndless;$('level3Btn').onclick=()=>startGame(3);$('level4Btn').onclick=()=>startGame(4);$('level5Btn').onclick=()=>startGame(5);$('level6Btn').onclick=()=>startGame(6);$('level7Btn').onclick=()=>startGame(7);$('level8Btn').onclick=()=>startGame(8);$('level9Btn').onclick=()=>startGame(9);$('endless6Btn').onclick=()=>startGame(6,'endless');$('endless7Btn').onclick=()=>startGame(7,'endless');$('endless8Btn').onclick=()=>startGame(8,'endless');$('endless9Btn').onclick=()=>startGame(9,'endless');$('endless1Btn').onclick=()=>startGame(1,'endless');$('endlessBtn').onclick=()=>startGame(2,'endless');$('endless3Btn').onclick=()=>startGame(3,'endless');$('endless4Btn').onclick=()=>startGame(4,'endless');$('endless5Btn').onclick=()=>startGame(5,'endless');$('completeMenuBtn').onclick=mainMenu;$('pauseMenuBtn').onclick=mainMenu;$('gameoverMenuBtn').onclick=mainMenu;$('restartBtn').onclick=()=>startGame(game.level,game.mode);$('pauseBtn').onclick=pauseGame;$('speedBtn').onclick=toggleSpeed;$('resumeBtn').onclick=resumeGame;$('dodgeBtn').onclick=()=>{dodge();canvas.focus();};$('buildBtn').onclick=()=>{buildTower();canvas.focus();};
+  $('startBtn').onclick=()=>startGame(1);$('level2Btn').onclick=()=>startGame(2);$('nextLevelBtn').onclick=()=>game.level===9||game.level===6&&style2Preview&&!campaign.level6Completed||game.level===5&&level5Preview?continueEndless():startGame(game.level===7?3:game.level===6?8:game.level+1);$('continueEndlessBtn').onclick=continueEndless;$('level3Btn').onclick=()=>startGame(3);$('level4Btn').onclick=()=>startGame(4);$('level5Btn').onclick=()=>startGame(5);$('level6Btn').onclick=()=>startGame(6);$('level7Btn').onclick=()=>startGame(7);$('level8Btn').onclick=()=>startGame(8);$('level9Btn').onclick=()=>startGame(9);$('endless6Btn').onclick=()=>startGame(6,'endless');$('endless7Btn').onclick=()=>startGame(7,'endless');$('endless8Btn').onclick=()=>startGame(8,'endless');$('endless9Btn').onclick=()=>startGame(9,'endless');$('endless1Btn').onclick=()=>startGame(1,'endless');$('endlessBtn').onclick=()=>startGame(2,'endless');$('endless3Btn').onclick=()=>startGame(3,'endless');$('endless4Btn').onclick=()=>startGame(4,'endless');$('endless5Btn').onclick=()=>startGame(5,'endless');$('completeMenuBtn').onclick=mainMenu;$('pauseMenuBtn').onclick=mainMenu;$('gameoverMenuBtn').onclick=mainMenu;$('restartBtn').onclick=()=>startGame(game.level,game.mode);$('pauseBtn').onclick=pauseGame;$('speedBtn').onclick=toggleSpeed;$('resumeBtn').onclick=resumeGame;$('dodgeBtn').onclick=()=>{dodge();canvas.focus();};$('buildBtn').onclick=()=>{buildTower();canvas.focus();};
   elements?.kinds.forEach((kind,index)=>{
     const button=document.createElement('button'),spec=towerSpecs[kind];
     button.dataset.tower=kind;

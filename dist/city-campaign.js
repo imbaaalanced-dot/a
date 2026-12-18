@@ -18,7 +18,6 @@
     {id:'hagen', name:'Hagen', levels:[]},
     {id:'wetter', name:'Wetter', levels:[9]}
   ];
-  const prologue = {id:'prolog', name:'Prolog', levels:[1,2]};
   const buttons = new Map(Array.from({length:9}, (_,i) => {
     const n=i+1;
     return [n, document.getElementById(n===1 ? 'startBtn' : `level${n}Btn`)];
@@ -34,25 +33,25 @@
   const mapSection=create('section','city-map-section');
   mapSection.setAttribute('aria-label','Kampagnenkarte Ruhrgebiet');
   const heading=create('h3','city-map-title','Entdecke das Ruhrgebiet');
-  const note=create('p','city-map-note','Wähle eine Stadt · Karte schematisch');
+  const note=create('p','city-map-note','Schwerte: Kampagnenstart · Ruhrgebietskarte schematisch');
   const map=create('div','city-map');
   const terrain=create('div','city-map-terrain');
   terrain.setAttribute('aria-hidden','true');
   map.append(terrain);
+  map.setAttribute('role','group');
+  map.setAttribute('aria-label','Schematische Ruhrgebietskarte mit zehn auswählbaren Städten');
   let selected=null, origin=null;
   for(const region of regions){
     const pin=create('button',`city-pin city-pin-${region.id}`);
     pin.type='button';
+    pin.dataset.city=region.id;
     pin.append(create('span','city-pin-symbol','◆'),create('span','city-pin-name',region.name),
       create('small','city-pin-status',region.levels.length ? `${region.levels.length} Level` : 'In Planung'));
     pin.setAttribute('aria-label',`${region.name}: ${region.levels.length ? `${region.levels.length} Level` : 'in Planung'}`);
     pin.addEventListener('click',()=>open(region,pin));
     map.append(pin);
   }
-  const intro=create('button','city-prologue','Prolog · Einleitung & Labyrinth  ›');
-  intro.type='button';
-  intro.addEventListener('click',()=>open(prologue,intro));
-  mapSection.append(heading,note,map,intro);
+  mapSection.append(heading,note,map);
 
   const citySection=create('section','city-levels');
   citySection.hidden=true;
@@ -72,9 +71,10 @@
     mapSection.hidden=true;
     citySection.hidden=false;
     title.textContent=region.name;
-    description.textContent=region.id==='prolog' ? 'Lerne die Grundlagen und bereite dich auf deine Reise vor.' : 'Wähle ein Denkmal für deine Wacht.';
+    description.textContent=region.id==='schwerte' ? 'Kampagnenstart · Westhofen führt in die Denkmalwacht ein.' : 'Wähle ein Denkmal für deine Wacht.';
     empty.hidden=region.levels.length>0;
     list.hidden=region.levels.length===0;
+    list.setAttribute('aria-label',`Levelauswahl ${region.name}`);
     for (const [id,button] of buttons) button.hidden=!region.levels.includes(id);
     title.focus();
   }

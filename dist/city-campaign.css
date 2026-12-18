@@ -16,3 +16,27 @@
 #campaignMenu .map-card-list:not(.level-gallery) .map-card{width:100%;min-height:68px}
 #startScreen.td2-portrait-menu #campaignMenu .city-map-section,#startScreen.td2-portrait-menu #campaignMenu .city-levels{width:100%}
 #startScreen.td2-portrait-menu #campaignMenu .campaign-endless-link{position:static;width:100%;margin:5px 0 8px;min-height:44px}
+
+/* Ruhrgebietkarte v2: geographic west-to-east schematic, not a street map. */
+#campaignMenu .city-map{display:block;min-height:390px;padding:0;overflow:hidden;background:radial-gradient(ellipse at 63% 55%,#344b38 0%,#1d302d 55%,#0e191d 100%)}
+#campaignMenu .city-map-terrain{opacity:1;background:
+linear-gradient(166deg,transparent 39%,#648f92 42%,#234954 45%,#102e3c 48%,#567c7d 51%,transparent 54%),
+repeating-linear-gradient(22deg,transparent 0 27px,#d3bd6c0b 28px 29px,transparent 30px 56px)}
+#campaignMenu .city-pin{position:absolute;width:29%;min-height:52px;padding:5px 2px;transform:translate(-50%,-50%);z-index:1;background:#111b1be8;box-shadow:0 3px 12px #000b}
+#campaignMenu .city-pin:hover,#campaignMenu .city-pin:focus-visible{z-index:3;border-color:#9ce9ee;box-shadow:0 0 0 2px #9ce9ee77,0 6px 18px #000c}
+#campaignMenu .city-pin-name{font-size:clamp(11px,3vw,14px)}
+#campaignMenu .city-pin-status{font-size:10px}
+#campaignMenu .city-pin-oberhausen{left:16%;top:16%}
+#campaignMenu .city-pin-muelheim{left:25%;top:34%}
+#campaignMenu .city-pin-essen{left:47%;top:20%}
+#campaignMenu .city-pin-bochum{left:71%;top:34%}
+#campaignMenu .city-pin-dortmund{left:83%;top:15%}
+#campaignMenu .city-pin-witten{left:65%;top:54%}
+#campaignMenu .city-pin-wetter{left:39%;top:73%}
+#campaignMenu .city-pin-herdecke{left:76%;top:76%}
+#campaignMenu .city-pin-hagen{left:48%;top:91%}
+#campaignMenu .city-map:after{content:"RUHRGEBIET · WEST → OST";position:absolute;bottom:4px;left:8px;font:600 9px system-ui;letter-spacing:.13em;color:#e3c98e;pointer-events:none}
+@media(min-width:650px){#campaignMenu .city-map{min-height:440px}#campaignMenu .city-pin{width:24%}}
+
+/* Schwerte hosts the introductory Westhofen monument. */
+#campaignMenu .city-pin-schwerte{left:86%;top:91%}
