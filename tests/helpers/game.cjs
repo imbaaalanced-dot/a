@@ -29,7 +29,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'goethestrasse.js'),'utf8'),sandb
 vm.runInContext(fs.readFileSync(path.join(root,'hohensyburg.js'),'utf8'),sandbox);
 if(elementTrial||elementCampaign){
   for(const name of ['westhofen.js','witten-heven.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),sandbox);
-  sandbox.location={search:elementCampaign?'?elemente=kampagne':balanceTrial?'?elemente=2&balance=1':'?elemente=2'};
+  sandbox.location={search:elementCampaign?'':balanceTrial?'?elemente=2&balance=1':'?elemente=2'};
   element('arsenal').append=button=>element('arsenal').appendChild(button);
   element('arsenal').querySelector().style.setProperty=()=>{};
   vm.runInContext(fs.readFileSync(path.join(root,'element-towers.js'),'utf8'),sandbox);
