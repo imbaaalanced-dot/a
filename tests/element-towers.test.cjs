@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync('dist/element-towers.js','utf8');
+const source=fs.readFileSync(require.resolve('../dist/element-towers.js'),'utf8');
 function trial(search){
   const box={location:{search}};
   vm.runInNewContext(source,box);
@@ -51,7 +51,7 @@ const hops=[];
 hit(shot('lightning'),group[0],[...group].reverse(),hurt,null,(a,b)=>hops.push([a.x,b.x]));
 assert.deepEqual(hops,[[0,100],[100,220]]);
 assert.ok(group[1].hp<group[2].hp&&group[2].hp<100);
-const box={};vm.runInNewContext(fs.readFileSync('dist/flight-enemies.js','utf8'),box);
+const box={};vm.runInNewContext(fs.readFileSync(require.resolve('../dist/flight-enemies.js'),'utf8'),box);
 for(const kind of Object.keys(specs))assert.equal(box.FlightEnemies.canHit(shot(kind),group[2]),kind==='lightning');
 const cloud=[enemy(0),enemy(60),enemy(90),group[2]];
 cloud[3].x=0;
@@ -76,7 +76,7 @@ for(const version of [1,2]){
   requests.length=0;
   draws.length=0;
   const preview={location:{search:'?elemente='+version},Image};
-  vm.runInNewContext(fs.readFileSync('dist/tower-art-v5.js','utf8'),preview);
+  vm.runInNewContext(fs.readFileSync(require.resolve('../dist/tower-art-v5.js'),'utf8'),preview);
   const art=preview.TD2TowerArt;
   assert.equal(art.urlFor('frost',1),null);
   vm.runInNewContext(source,preview);

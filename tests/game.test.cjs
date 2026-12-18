@@ -842,5 +842,6 @@ require('./audio-catalog.test.cjs');
 
 require('./rift-art.test.cjs');
 require('./tower-effects.test.cjs');
+require('./element-towers.test.cjs');
 
 require('./visual-polish.test.cjs');

@@ -18,7 +18,7 @@ const hasId = id => html.includes('id="' + id + '"');
 
 // --- 1) Version consistency across meta, menu and loading screen ----------
 const version = html.match(/<meta name="application-version" content="([^"]+)"/)?.[1];
-assert.ok(version && /^v0\.\d+$/.test(version), 'application-version meta is a roadmap version');
+assert.equal(version, 'v1.00', 'application-version matches the current alpha');
 for (const id of ['menuVersionTop', 'menuVersion', 'td2LoadVersion'])
   assert.ok(hasId(id), 'version badge element ' + id + ' exists');
 assert.ok(html.includes('td2-version-label'), 'version controller script present');
