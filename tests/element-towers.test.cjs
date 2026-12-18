@@ -6,6 +6,17 @@ function trial(search){
   return box.TD2Elements;
 }
 for(const search of ['','?elemente=0','?elemente=10','?noelemente=1'])assert.equal(trial(search),undefined);
+assert.equal(trial('?balance=1'),undefined);
+for(const version of [1,2]){
+  const normal=trial('?elemente='+version);
+  const boosted=trial('?balance=1&elemente='+version);
+  assert.equal(boosted.artVersion,version);
+  assert.equal(trial('?elemente='+version+'&balance=10').balanceTrial,false);
+  for(const [kind,before,after] of [['frost',10,14],['lightning',24,24],['poison',7,10]]){
+    assert.equal(normal.specs[kind].damage,before);
+    assert.deepEqual({...boosted.specs[kind]},{...normal.specs[kind],damage:after});
+  }
+}
 const {hit,tick,specs}=trial('?qa=1&elemente=1');
 assert.deepEqual(Object.keys(specs),['frost','lightning','poison']);
 const shot=(kind,level=1)=>({kind,level,damage:specs[kind].damage});

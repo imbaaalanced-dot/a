@@ -1,6 +1,6 @@
 # Elementtürme im Kampagnentest
 
-**Empfehlung für den nächsten Spieltest** – Blitz bei 60 Essenz und 24 Grundschaden belassen. Frost bei 40 Essenz mit 14 statt 10 Grundschaden und Gift bei 45 Essenz mit 10 statt 7 ausprobieren. Die höheren Werte sind ausschließlich im Vergleichswerkzeug hinterlegt. Kosten und Spielwerte im veröffentlichten Test bleiben erhalten.
+**Empfehlung für den nächsten Spieltest** – Blitz bei 60 Essenz und 24 Grundschaden belassen. Frost bei 40 Essenz mit 14 statt 10 Grundschaden und Gift bei 45 Essenz mit 10 statt 7 ausprobieren. Die höheren Werte können im [Balancetest](https://imbaaalanced-dot.github.io/a/?elemente=2&balance=1) ausprobiert werden.
 
 ## Einleitung, erste Welle
 

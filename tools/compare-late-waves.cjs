@@ -12,12 +12,8 @@ const teams=[
   ['poison','lightning','mage']
 ];
 function run(level,local,tier,cap,team,rotation,trial){
-  const {box,t,saga}=setup({campaign20:true,developerMode:true,elementTrial:true});
+  const {box,t,saga}=setup({campaign20:true,developerMode:true,elementTrial:true,balanceTrial:trial});
   box.Math=Object.create(Math,{random:{value:()=>.5}});
-  if(trial){
-    t.towerSpecs.frost.damage=14;
-    t.towerSpecs.poison.damage=10;
-  }
   t.startGame(level);
   if(t.state==='story')saga.continueStory();
   const g=t.game;
