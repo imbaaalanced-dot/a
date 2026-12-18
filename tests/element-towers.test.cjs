@@ -99,3 +99,25 @@ for(const version of [1,2]){
   assert.equal(requests.length,15);
 }
 console.log('Beide Serien mit jeweils 15 Stufen, Fußpunkt, Ladeübergang und Schussursprung geprüft');
+
+// Exercise campaign completion with the developer switch explicitly disabled.
+// A trial must not unlock chapter 2 or write rewards to the regular profile.
+const setupCampaign=require('./helpers/game.cjs');
+for(const [elementTrial,balanceTrial] of [[false,false],[true,false],[true,true]]){
+  const {box,t,saga}=setupCampaign({campaign20:true,developerMode:false,elementTrial,balanceTrial});
+  t.startGame(1);
+  if(t.state==='story')saga.continueStory();
+  assert.equal(t.state,'playing');
+  assert.equal(t.game.developerRun,elementTrial);
+  for(const kind of ['frost','lightning','poison']){
+    t.selectTower(kind);
+    assert.equal(t.game.selectedTower,elementTrial?kind:'bow');
+  }
+  const before=new Map(box.localStorage.data);
+  t.completeLevel();
+  assert.equal(t.state,'levelcomplete');
+  if(elementTrial)assert.deepEqual(box.localStorage.data,before);
+  t.startGame(2);
+  assert.equal(t.game.level,elementTrial?1:2);
+}
+console.log('Kampagnenabschluss und Freischaltung mit und ohne Elementtest geprüft');

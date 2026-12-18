@@ -69,3 +69,31 @@ Frost trifft ausschließlich Bodenziele. Die Tabelle zählt Siege über ganze We
 
 - [Sechs Türme](elementtuerme-frost.csv) mit `node tools/compare-late-waves.cjs --frost-support`
 - [Neun oder zwölf Türme](elementtuerme-frost-ausbau.csv) mit `node tools/compare-late-waves.cjs --frost-support --expanded`
+
+## Wie viel bringt das Einfrieren?
+
+**Empfehlung für v1.00** – Die abgenommene Frostdauer bei 14 Grundschaden beibehalten. Ohne Einfrieren verlor das Team zwei zusätzliche Wellen. Eine um 50 % längere Dauer gegen normale Bodengegner brachte insgesamt keinen weiteren Sieg.
+
+| Türme | Aufstellungen | Ohne Einfrieren | Abgenommene Dauer | Längere Dauer |
+| --- | ---: | ---: | ---: | ---: |
+| 6 | 36 | 1 | 2 | 3 |
+| 9 bzw. 12 | 36 | 16 | 17 | 16 |
+| Gesamt | 72 | 17 | 19 | 19 |
+
+Nur in drei Aufstellungen änderte sich der Ausgang zwischen den Varianten.
+
+- In Herdecke, Welle 10, sechs Türme, Rotation 1, überlebte der Held nur mit der längeren Dauer.
+- In Westhofen, Welle 16, sechs Türme, Rotation 0, gewann das Team mit beiden Frostdauern.
+- In Westhofen, Welle 20, zwölf Türme, Rotation 2, gewann es nur mit der abgenommenen Dauer. Bei längerem Einfrieren fiel das Denkmal nach 39 von 41 besiegten Gegnern.
+
+Alle 216 Läufe verwenden die Aufstellungen mit Riftlanze, Magie und Frost aus dem vorigen Abschnitt. Der Frostturm hält Gegner kurz an. Die Verlangsamung des Magieturms bleibt in allen Varianten aktiv. Die Simulation ändert ausschließlich den Effekt nach dem direkten Treffer.
+
+- `trial` verwendet die abgenommene Dauer von 0,55 / 0,65 / 0,75 Sekunden auf Stufe III / IV / V. Bosse erhalten ein Viertel davon. Alle 72 Referenzläufe stimmen in sämtlichen CSV-Feldern mit der vorigen Messreihe überein.
+- `off` entfernt das Einfrieren auch bei Bossen.
+- `long` multipliziert die Dauer bei normalen Gegnern mit 1,5. Bossdauer und die Sperrzeit von 2,5 Sekunden pro Ziel bleiben unverändert.
+
+[Sechs Türme](frostdauer.csv) mit `node tools/compare-late-waves.cjs --freeze` und [mehr Türme](frostdauer-ausbau.csv) mit `node tools/compare-late-waves.cjs --freeze --expanded` reproduzieren. Die Varianten sind ausschließlich im Messwerkzeug verfügbar.
+
+### Abgrenzung zur regulären Kampagne
+
+`node tests/element-towers.test.cjs` prüft den Abschluss der Einleitung bei deaktiviertem Entwicklermodus. In beiden Elementtests bleiben die simulierten Speicherdaten unverändert und Kapitel 2 gesperrt. Im regulären Spiel lässt sich Kapitel 2 anschließend starten. Der Elementtest setzt in der Kampagne selbst das Kennzeichen `developerRun`. Für die reguläre Integration muss die Turmauswahl vom Testlauf getrennt werden, damit die normalen Belohnungen und Freischaltungen erhalten bleiben.

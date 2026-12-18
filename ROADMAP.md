@@ -22,7 +22,7 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 ### v1.00 · Erster Spieltest der Elementtürme
 
-**Android-Abnahme des Balancetests bestanden.** Der Projektinhaber bestätigt den Test auf einem physischen Android-Gerät mit Grafikserie 2 und 14 Grundschaden für Frost, 24 für Blitz und 10 für Gift. Die Übernahme in die reguläre Kampagne bleibt offen.
+**Android-Abnahme des Balancetests bestanden.** Der Projektinhaber bestätigt den Test auf einem physischen Android-Gerät mit Grafikserie 2 und 14 Grundschaden für Frost, 24 für Blitz und 10 für Gift. Der [Vergleich der Frostdauer](docs/qa/elementtuerme-spaetwellen.md#wie-viel-bringt-das-einfrieren) spricht für die bisherige Dauer. Die Übernahme in die reguläre Kampagne bleibt offen.
 
 [Vergleich von Kosten und Wirkung](docs/qa/elementtuerme-wirkung.md) mit allen 20 Bauplätzen der Einleitung und separaten Tests für Gruppen, Bosse und Flugziele. [Spätere Wellen und Turmkombinationen](docs/qa/elementtuerme-spaetwellen.md) mit 864 Einzelläufen und [144 zusätzlichen Läufen mit Frost, Riftlanze und Magie](docs/qa/elementtuerme-spaetwellen.md#frost-mit-riftlanze-und-magie). [Balancetest spielen](https://imbaaalanced-dot.github.io/a/?elemente=2&balance=1) oder [mit bisherigen Werten vergleichen](https://imbaaalanced-dot.github.io/a/?elemente=2). Beide Links verwenden dieselben Grafiken. Im Balancetest steigt der Grundschaden von Frost von 10 auf 14 und von Gift von 7 auf 10. Blitz bleibt bei 24. Die stärkere Giftdosis erhöht auch den Folgeschaden. Der Test speichert weder Kampagnenfortschritt noch Beute.
 
