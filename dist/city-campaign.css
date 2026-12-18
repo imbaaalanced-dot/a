@@ -1,18 +1,194 @@
-#campaignMenu .city-map-section[hidden],#campaignMenu .city-levels[hidden],
-#campaignMenu .map-card-list[hidden],#campaignMenu .map-card[hidden],#campaignMenu .city-empty[hidden]{display:none!important}
-#campaignMenu .city-map-title,#campaignMenu .city-levels-title{margin:8px 0 3px;color:#f6dfa9;font:700 clamp(19px,5vw,26px)/1.2 Georgia,serif;text-align:center}
-#campaignMenu .city-map-note,#campaignMenu .city-levels-description{margin:0 0 10px;color:#d9c89e;font:500 12px/1.4 system-ui;text-align:center}
-#campaignMenu .city-map{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;isolation:isolate;padding:15px 8px;overflow:hidden;border:1px solid #9a7946;border-radius:8px;background:radial-gradient(ellipse at 70% 38%,#485b3c 0,#243b31 35%,#192827 75%,#111b1c 100%);box-shadow:inset 0 0 35px #0b100e}
-#campaignMenu .city-map-terrain{position:absolute;inset:0;z-index:-1;opacity:.65;background:linear-gradient(166deg,transparent 46%,#83a8a0 47%,#345c61 48.5%,transparent 50%),repeating-linear-gradient(35deg,transparent 0 25px,#b5a4760d 26px 28px,transparent 29px 49px)}
-#campaignMenu .city-pin{min-width:0;min-height:72px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:5px 2px;color:#f9e5b7;border:1px solid #ac895c9c;border-radius:6px;background:#151e1ce8;box-shadow:0 2px 6px #0009;text-align:center;cursor:pointer}
-#campaignMenu .city-pin:focus-visible,#campaignMenu .city-back:focus-visible,#campaignMenu .city-prologue:focus-visible{outline:3px solid #f7d887;outline-offset:2px}
-#campaignMenu .city-pin-symbol{color:#e2b55d;font-size:15px;line-height:1}
-#campaignMenu .city-pin-name{font:700 clamp(10px,2.9vw,14px)/1.15 system-ui;overflow-wrap:anywhere}
-#campaignMenu .city-pin-status{color:#d4c398;font:500 10px/1.1 system-ui}
-#campaignMenu .city-pin-wetter{grid-column:2}
-#campaignMenu .city-prologue,#campaignMenu .city-back{display:block;width:100%;min-height:44px;margin:9px 0;padding:8px 12px;color:#f8dfac;border:1px solid #a88854;border-radius:5px;background:#25281e;font:700 14px/1.2 system-ui;cursor:pointer}
-#campaignMenu .city-empty{padding:18px 12px;color:#e2d4b8;text-align:center;font:14px/1.4 system-ui}
-#campaignMenu .map-card-list:not(.level-gallery){display:grid;grid-template-columns:1fr;gap:8px}
-#campaignMenu .map-card-list:not(.level-gallery) .map-card{width:100%;min-height:68px}
-#startScreen.td2-portrait-menu #campaignMenu .city-map-section,#startScreen.td2-portrait-menu #campaignMenu .city-levels{width:100%}
-#startScreen.td2-portrait-menu #campaignMenu .campaign-endless-link{position:static;width:100%;margin:5px 0 8px;min-height:44px}
+/* Ruhrgebiet campaign. Keep the unenhanced button list usable if mounting fails. */
+#campaignMenu [hidden],#startScreen #campaignMenu[data-atlas] [hidden],
+#startScreen #campaignMenu[data-atlas]>.menu-section-heading{display:none!important}
+#startScreen #campaignMenu[data-atlas]{
+  --brass:#ad8950;--cream:#ffe8b5;--blue:#acebec;--ink:#0c1416;
+  padding:0;margin:0;border:0;background:none;box-shadow:none;
+  color:var(--cream);text-align:left;
+}
+#startScreen #campaignMenu[data-atlas] button{
+  margin:0;min-width:0;letter-spacing:normal;text-transform:none;
+  font:700 14px/1.2 Georgia,serif;color:inherit;touch-action:manipulation;
+}
+#startScreen #campaignMenu[data-atlas] button:focus-visible{
+  outline:3px solid #fff3bb;outline-offset:1px;z-index:4;
+}
+#campaignMenu .city-header,#campaignMenu .city-levels{
+  display:flex;align-items:center;gap:7px;min-height:54px;margin-bottom:6px;flex-wrap:wrap;
+}
+#campaignMenu .city-heading{flex:1}
+#startScreen #campaignMenu .city-map-title,#startScreen #campaignMenu .city-levels-title{
+  margin:0;letter-spacing:.02em;color:var(--cream);text-transform:none;
+  font:700 clamp(20px,5.6vw,27px)/1.15 Georgia,serif;text-shadow:0 2px 3px #000;
+}
+#campaignMenu .city-progress{margin-top:3px;color:#dacaa8;font:500 12px/1.25 system-ui;letter-spacing:.02em}
+#startScreen #campaignMenu[data-atlas] :is(.city-overview,.campaign-endless-link,.city-back){
+  display:block;position:static;width:auto;min-height:44px;float:none;
+  background:linear-gradient(#293131dd,#10191bf5);border:1px solid #ad8950a8;
+  border-radius:5px;padding:7px clamp(8px,2.4vw,16px);font-size:clamp(13px,3.8vw,15px);
+}
+#startScreen #campaignMenu[data-atlas] .city-back{min-width:74px;margin-right:5px}
+#campaignMenu .city-empty{flex-basis:100%;margin:12px 0;color:#ddd2be;font:15px/1.5 system-ui}
+#campaignMenu .city-map-section{display:grid;gap:9px}
+#campaignMenu .city-map{
+  position:relative;isolation:isolate;container-type:size;overflow:hidden;
+  height:clamp(280px,calc(100dvh - 345px),560px);
+  border:1px solid #b69458;border-radius:9px;
+  background:linear-gradient(150deg,#0e242929,#0d241d57 55%,#0a1a1b66),
+    var(--td2-worldmap-bg,none) center/cover no-repeat,#283a30;
+  box-shadow:inset 0 0 42px #050b0a,0 5px 12px #0006;
+}
+#campaignMenu .city-map::after{
+  content:"";position:absolute;inset:4px;pointer-events:none;border:1px solid #edcd8459;border-radius:5px
+}
+#campaignMenu .city-map-terrain{position:absolute;inset:0;pointer-events:none}
+#campaignMenu .city-map-terrain svg{width:100%;height:100%;fill:none}
+#campaignMenu .city-map-terrain path,#campaignMenu .city-map-terrain use{vector-effect:non-scaling-stroke}
+#campaignMenu .river-bed{stroke:#163b43;stroke-width:6;opacity:.76}
+#campaignMenu .river{stroke:#77b7bc;stroke-width:2.5;opacity:.85}
+#campaignMenu .trail{stroke:#f7d796;stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round;filter:drop-shadow(0 1px 1px #201004)}
+#campaignMenu .city-compass{
+  position:absolute;right:4%;bottom:6%;border:1px solid #e4c078ad;border-radius:50%;
+  font:30px/1 Georgia,serif;width:30px;text-align:center;color:#ffe1a3;text-shadow:0 1px 4px #000
+}
+#campaignMenu .city-compass::before{content:"N";position:absolute;top:-12px;left:0;right:0;font:700 10px Georgia,serif}
+#campaignMenu .city-legend{
+  position:absolute;bottom:9px;left:12px;padding:2px 5px;color:#e5d7bc;background:#101817b8;
+  border-radius:3px;font:500 11px/1.2 system-ui;letter-spacing:normal
+}
+#startScreen #campaignMenu[data-atlas] .city-pin{
+  position:absolute;transform:translate(-50%,-50%);width:28%;min-height:44px;
+  display:flex;align-items:center;flex-direction:column;justify-content:center;
+  gap:0;padding:0;box-shadow:none;border:0;background:none;outline-offset:-1px;
+  font-size:clamp(13px,4cqw,17px);text-shadow:0 1px 2px #000;
+}
+#campaignMenu .city-emblem{
+  position:relative;display:grid;place-items:center;box-sizing:border-box;
+  width:clamp(36px,13cqh,76px);aspect-ratio:1;border-radius:50%;
+  background:#1b2221;border:2px solid #cea768;
+  box-shadow:0 0 0 2px #291f13,0 4px 10px #000a,inset 0 0 0 2px #39250f;
+}
+#campaignMenu .city-mini{width:100%;height:100%;position:absolute;inset:0;border-radius:50%;object-fit:cover}
+#campaignMenu .city-pin-name{
+  position:relative;margin-top:-3px;border:1px solid var(--brass);background:#10181af7;
+  color:var(--cream);border-radius:4px;padding:3px 7px;white-space:nowrap;box-shadow:0 3px 6px #0009
+}
+#campaignMenu .city-badge{
+  position:absolute;right:-8px;top:-3px;border-radius:16px;background:#0d191b;min-width:19px;
+  height:19px;display:grid;place-items:center;border:1px solid #ffdc8a;font:700 11px/1 system-ui;padding:0 3px;
+}
+#campaignMenu [data-state="current"] .city-emblem{
+  border-color:#ffe19b;box-shadow:0 0 0 2px #7f541f,0 0 0 4px #ffe4a3,0 0 24px 6px #f4ac43a3;
+}
+#campaignMenu [data-state="current"] :is(.city-pin-name,.city-badge){
+  color:#25190b;text-shadow:none;background:linear-gradient(#ffe6a5,#dba34c);border-color:#ffebbe
+}
+#campaignMenu [data-state="locked"] .city-mini{filter:saturate(.38)}
+#campaignMenu [data-state="locked"] :is(.city-emblem,.city-pin-name,.city-badge){border-color:#bbb4a0;color:#eeeadc}
+#campaignMenu [data-state="locked"] .city-badge::before{
+  content:"";position:absolute;width:6px;height:7px;top:3px;border:1.6px solid currentColor;border-radius:5px
+}
+#campaignMenu [data-state="locked"] .city-badge::after{
+  content:"";position:absolute;width:9px;height:7px;top:8px;background:currentColor;border-radius:1px
+}
+#campaignMenu [data-state="complete"] :is(.city-emblem,.city-badge){border-color:var(--blue);color:var(--blue)}
+#campaignMenu [data-state="planned"] .city-emblem{
+  box-shadow:none;width:auto;height:14px;aspect-ratio:auto;background:none;border:0;color:#dac9ae;font:18px/1 Georgia,serif;
+}
+#campaignMenu [data-state="planned"] .city-pin-name{
+  border:none;box-shadow:none;margin:3px 0 0;background:#111b19a6;color:#e6d9c2;
+  padding:2px 4px;font:500 clamp(11px,3.35cqw,14px)/1.15 Georgia,serif;
+}
+#startScreen #campaignMenu[data-atlas] .city-resume{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;
+  min-height:clamp(88px,15dvh,134px);border:1px solid #d5ab62;border-radius:8px;background:#182124;
+  padding:12px clamp(10px,4vw,24px);text-align:left;text-shadow:0 2px 3px #000;
+}
+#campaignMenu .city-cover,#campaignMenu .city-cover::after{position:absolute;inset:0;z-index:-1}
+#campaignMenu .city-feature{width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+#campaignMenu .city-cover::after{content:"";z-index:0;background:linear-gradient(90deg,#081516ed,#0b1719a6 38%,#0a0c0c0e 72%,#15120d70)}
+#campaignMenu .city-eyebrow{
+  color:#ffdf9a;font:700 clamp(10px,2.7vw,12px)/1.4 system-ui;
+  letter-spacing:.09em;text-transform:uppercase;
+}
+#campaignMenu .city-focus{font:700 clamp(18px,5.75vw,30px)/1.3 Georgia,serif;color:#fff4d7;margin-top:3px}
+#campaignMenu .city-action{
+  min-height:44px;display:grid;align-items:center;padding:0 13px;
+  border:1px solid #ffe4a1;border-radius:5px;white-space:nowrap;
+  font:700 clamp(15px,4vw,19px) Georgia,serif;color:#291a0c;text-shadow:0 1px #ffeda480;
+  background:linear-gradient(#ffdf94,#d89b46);box-shadow:inset 0 0 0 2px #78501e,0 2px 8px #0007
+}
+#startScreen #campaignMenu[data-atlas] .map-card-list{display:grid;grid-template-columns:1fr;gap:8px}
+#startScreen #campaignMenu[data-atlas] .map-card{
+  display:grid;grid-template-columns:clamp(74px,26%,155px) minmax(0,1fr) 24px;align-items:center;
+  gap:12px;min-height:90px;padding:0;box-shadow:none;background:linear-gradient(110deg,#233335,#0f191b);
+  overflow:hidden;text-align:left;border:1px solid var(--brass);opacity:1;filter:none;border-radius:7px;
+}
+#startScreen #campaignMenu[data-atlas] .map-card>:is(.map-copy,.map-number,.map-status){display:none}
+#startScreen #campaignMenu[data-atlas] .map-card::before,#startScreen #campaignMenu[data-atlas] .map-card::after{content:none}
+#startScreen #campaignMenu[data-atlas] .map-card:disabled{border-color:#807664;cursor:default}
+#campaignMenu .city-photo{width:100%;height:100%;min-height:88px;object-fit:cover;position:relative}
+#campaignMenu .map-card:disabled .city-photo{filter:saturate(.38) brightness(.83)}
+#campaignMenu .city-card-copy{padding:9px 0}
+#campaignMenu .city-step,#campaignMenu .city-card-state{display:block;color:#edd09a;font:600 11px/1.35 system-ui;letter-spacing:.02em}
+#campaignMenu .city-place{font:700 clamp(17px,4.7vw,22px)/1.2 Georgia,serif;color:#fff0cd;margin:3px 0}
+#campaignMenu .city-card-state{font-size:12px;color:var(--blue)}
+#campaignMenu .map-card:disabled .city-card-state{color:#d2cec4}
+#campaignMenu .city-arrow{font-size:28px}
+#campaignMenu .map-card:disabled .city-arrow{
+  position:relative;width:12px;height:10px;background:#d2cec4;border-radius:2px;font-size:0;
+}
+#campaignMenu .map-card:disabled .city-arrow::before{
+  content:"";position:absolute;left:2px;bottom:8px;width:8px;height:8px;border:2px solid #d2cec4;
+  border-bottom:0;border-radius:6px 6px 0 0;box-sizing:border-box;
+}
+#startScreen[data-menu-panel="campaign"]:has(#campaignMenu[data-view="levels"]) #menuBackBtn{display:none}
+#startScreen #campaignMenu[data-atlas] button:hover:not(:disabled){filter:brightness(1.13)}
+#startScreen #campaignMenu[data-atlas] .city-pin:active .city-emblem{scale:.95}
+#startScreen.td2-portrait-menu #campaignMenu .city-map{height:clamp(266px,calc(85dvh - 219px),636px)}
+@media(max-height:650px){
+  #campaignMenu .city-header{min-height:44px;margin-bottom:4px}
+  #campaignMenu .city-map-section{gap:5px}
+  #startScreen #campaignMenu[data-atlas] .city-resume{min-height:72px}
+  #campaignMenu .city-pin-name{padding:2px 5px}
+}
+@media(min-width:701px){
+  #startScreen #campaignMenu[data-atlas] .map-card-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #campaignMenu .city-map{height:clamp(315px,calc(100dvh - 410px),550px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #campaignMenu .city-map-section{grid-template-columns:minmax(274px,1.75fr) minmax(0,1fr)}
+  #startScreen #campaignMenu[data-atlas] .city-resume{flex-direction:column;justify-content:flex-end;align-items:start;gap:14px}
+  #campaignMenu .city-focus{font-size:clamp(16px,3vw,23px);overflow-wrap:anywhere}
+  #campaignMenu .city-cover::after{background:linear-gradient(transparent,#071112eb)}
+}
+/* Avoid covering short maps and long lists with the sticky footer. */
+#startScreen[data-menu-panel="campaign"] .v095-bottom-nav{position:static;margin-top:auto}
+#startScreen[data-menu-panel="campaign"] .menu-footer{display:none}
+#startScreen[data-menu-panel="campaign"] .menu-shell{padding-bottom:0}
+#startScreen[data-menu-panel="campaign"] #campaignMenu[data-atlas] .campaign-endless-link{min-height:44px}
+#startScreen #campaignMenu[data-atlas] .city-pin[data-state="planned"]{width:22%;font-size:12px}
+#startScreen #campaignMenu[data-atlas] .city-pin.city-pin-oberhausen[data-state="planned"]{width:29%}
+#startScreen #campaignMenu[data-atlas] .city-pin-witten{width:21%}
+#startScreen #campaignMenu[data-atlas] .city-pin-wetter{width:24%}
+#startScreen #campaignMenu[data-atlas] .city-pin-herdecke{width:26%}
+#startScreen #campaignMenu[data-atlas] .city-pin-schwerte{width:26%}
+#startScreen #campaignMenu[data-atlas] .city-pin-dortmund{width:27%}
+#startScreen #campaignMenu[data-atlas] [data-state="planned"] .city-pin-name{white-space:nowrap}
+#startScreen #campaignMenu[data-atlas] .city-levels{position:sticky;top:0;z-index:2;background:linear-gradient(90deg,#0d1519,#101a1eb8)}
+#startScreen #campaignMenu[data-atlas] .map-card{scroll-margin-block:65px 10px}
+#startScreen #campaignMenu[data-atlas] .city-header{padding:0 1px}
+#startScreen :is(#endless1Btn,#endlessBtn):disabled{display:none}
+@media(max-width:700px){
+  #startScreen:not(.td2-portrait-menu) #campaignMenu .city-map{height:clamp(267px,calc(85dvh - 284px),555px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #startScreen[data-menu-panel="campaign"] .menu-masthead{display:none}
+  #startScreen[data-menu-panel="campaign"] .menu-content{position:relative}
+  #startScreen[data-menu-panel="campaign"] #campaignMenu[data-atlas] .city-header{padding-right:185px}
+  #startScreen[data-menu-panel="campaign"] #menuBackBtn{position:absolute;right:0;top:2px;z-index:3;min-height:44px;padding:4px 10px;margin:0 0 0 12px;font-size:12px}
+  #startScreen[data-menu-panel="campaign"] .city-header,#startScreen[data-menu-panel="campaign"] .city-levels{overflow:hidden;min-height:44px;position:static}
+  #startScreen[data-menu-panel="campaign"] #campaignMenu .city-map{height:clamp(260px,calc(100dvh - 133px),374px)}
+  #startScreen[data-menu-panel="campaign"] .v095-bottom-nav{padding:1px}
+  #startScreen[data-menu-panel="campaign"] .v095-bottom-nav button{min-height:44px;display:flex;justify-content:center;align-items:center}
+}

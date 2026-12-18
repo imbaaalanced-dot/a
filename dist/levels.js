@@ -212,10 +212,12 @@
     9:{name:'HARKORTTURM · WETTER',gates:harkortbergPaths.map(p=>p[0]),paths:harkortbergPaths,slots:harkortbergSlots,airGate:point(0,-1040),gateLabels:['WALDWEG WEST','WALDWEG OST','WIESENWEG SÜD'],firstWave:33,lastWave:36,startEssence:380,maxTowers:12,approximate:true},
     4:{name:'DORFKIRCHE UND SCHLAFENDER LÖWE',gates:churchPaths.map(p=>p[0]),paths:churchPaths,slots:churchSlots,churchFootprint,gateLabels:['IN DEN EICHEN','DORFWEG OST','DORFWEG WEST','KIRCHHOF WEST'],firstWave:13,lastWave:16,startEssence:245,maxTowers:10,approximate:true}
   };
+  // Presentation order is independent of IDs used by combat, saves and assets.
+  const route=Object.freeze([7,3,4,5,6,8,9]);
   const progressKey='denkmal-progress-v2',progressVersion=1;
   const progressDefaults={level2:false,level4:false,level5:false,level6:false,level7:false,level8:false,level9:false};
   // Levels 7 and 8 are additive: saves written before them lack the field and stay valid.
-  const validateProgress=p=>!!p&&typeof p==='object'&&!Array.isArray(p)&&['level2','level4','level5','level6'].every(k=>typeof p[k]==='boolean')&&(p.level7===undefined||typeof p.level7==='boolean')&&(p.level8===undefined||typeof p.level8==='boolean')&&(p.level9===undefined||typeof p.level9==='boolean');
+  const validateProgress=p=>!!p&&typeof p==='object'&&!Array.isArray(p)&&['level2','level4','level5','level6'].every(k=>typeof p[k]==='boolean')&&(p.introOnly===undefined||typeof p.introOnly==='boolean')&&(p.level7===undefined||typeof p.level7==='boolean')&&(p.level8===undefined||typeof p.level8==='boolean')&&(p.level9===undefined||typeof p.level9==='boolean');
   let storage;try{storage=localStorage;}catch{}
   const progressStore=globalThis.DenkmalPersistence.create(storage);
   const oldKeys={level2:'denkmal-level2-unlocked-v1',level4:'denkmal-level4-completed-v1',level5:'denkmal-level5-completed-v1',level6:'denkmal-level6-completed-v1',level7:'denkmal-level7-completed-v1',level8:'denkmal-level8-completed-v1',level9:'denkmal-level9-completed-v1'};
@@ -228,20 +230,30 @@
   function saveFlag(flag){progress[flag]=true;storageAvailable=progressStore.save(progressKey,progressVersion,progress,validateProgress);return storageAvailable;}
   // Chapter transfer is deliberately separate from loot and developer preferences.
   const chapterFlags=['level2','level4','level5','level6','level7','level8','level9'],chapterFormat='denkmal-td2/chapter-flags/v1';
-  function exportCampaign(){return JSON.stringify({format:chapterFormat,flags:Object.fromEntries(chapterFlags.map(flag=>[flag,progress[flag]===true]))});}
-  function validateCampaign(text){
+  // Legacy Westhofen victories also unlocked Heven. Only a new intro win
+  // needs distinguishing, until Goethestraße unlocks Heven on the new route.
+  const introFormat='denkmal-td2/chapter-flags/v2';
+  function exportCampaign(){
+    const format=progress.introOnly&&!progress.level6?introFormat:chapterFormat;
+    return JSON.stringify({format,flags:Object.fromEntries(chapterFlags.map(flag=>[flag,progress[flag]===true]))});}
+  function readTransfer(text){
     if(typeof text!=='string'||text.length>65536)throw Error('Ungültige Kapitelsicherung');
     const envelope=JSON.parse(text);
-    if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||envelope.format!==chapterFormat||Object.keys(envelope).sort().join(',')!=='flags,format')throw Error('Ungültige Kapitelsicherung');
+    if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||![chapterFormat,introFormat].includes(envelope.format)||Object.keys(envelope).sort().join(',')!=='flags,format')throw Error('Ungültige Kapitelsicherung');
     const imported=envelope.flags;
     if(!imported||typeof imported!=='object'||Array.isArray(imported)||Object.keys(imported).sort().join(',')!==chapterFlags.slice().sort().join(','))throw Error('Ungültige Kapitelsicherung');
     for(const flag of chapterFlags)if(typeof imported[flag]!=='boolean')throw Error('Ungültige Kapitelsicherung');
-    return Object.fromEntries(chapterFlags.map(flag=>[flag,imported[flag]]));
+    return {flags:imported,introOnly:envelope.format===introFormat};
   }
+  function validateCampaign(text){return readTransfer(text).flags;}
   function validCampaign(text){try{validateCampaign(text);return true;}catch{return false;}}
   function importCampaign(text){
-    let imported;try{imported=validateCampaign(text);}catch{return false;}
+    let transfer;try{transfer=readTransfer(text);}catch{return false;}
+    const imported=transfer.flags;
     const next={...progress};let changed=false;
+    if(imported.level7&&(!progress.level7||progress.introOnly&&!transfer.introOnly)){
+      next.introOnly=transfer.introOnly;changed=true;
+    }
     for(const flag of chapterFlags)if(imported[flag]&&!next[flag]){next[flag]=true;changed=true;}
     if(!changed)return true;
     // Persist first: quota errors and stale tabs must not alter either stored or live progress.
@@ -253,10 +265,14 @@
   function completeLevel4(){return saveFlag('level4');}
   function completeLevel5(){return saveFlag('level5');}
   function completeLevel6(){return saveFlag('level6');}
-  function completeLevel7(){return saveFlag('level7');}
+  function completeLevel7(){
+    if(!progress.level7)progress.introOnly=true;
+    return saveFlag('level7');
+  }
+  function hevenUnlocked(){return !!(progress.level6||progress.level8||progress.level7&&!progress.introOnly);}
   function completeLevel8(){return saveFlag('level8');}
   function completeLevel9(){return saveFlag('level9');}
   function nearestSlot(p,level=2,radius=88){let best=null,d=Infinity;for(const slot of (levels[level]?.slots||[])){const next=Math.hypot(p.x-slot.x,p.y-slot.y);if(next<d){best=slot;d=next;}}return d<=radius?best:null;}
   function advance(enemy,dt,path=maze){if(!path.length||!Number.isFinite(dt)||dt<=0)return;let budget=Math.max(0,enemy.speed*dt);while(enemy.waypoint<path.length&&budget>0){const p=path[enemy.waypoint],dx=p.x-enemy.x,dy=p.y-enemy.y,d=Math.hypot(dx,dy);if(d<=budget){enemy.x=p.x;enemy.y=p.y;budget-=d;enemy.waypoint++;}else{enemy.x+=dx/d*budget;enemy.y+=dy/d*budget;budget=0;}}}
-  globalThis.DenkmalLevels={levels,center,configureHeven,exportCampaign,validateCampaign,validCampaign,importCampaign,unlock,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,completeLevel9,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},get level9Completed(){return progress.level9;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
+  globalThis.DenkmalLevels={levels,center,route,hevenUnlocked,configureHeven,exportCampaign,validateCampaign,validCampaign,importCampaign,unlock,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,completeLevel9,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},get level9Completed(){return progress.level9;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
 })();

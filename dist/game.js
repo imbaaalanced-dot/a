@@ -158,6 +158,10 @@
   };
   const waveSizes=[0,9,12,15,18,21,23,26,29];
   function campaign20Plan(wave){return game?.mode==='campaign'&&campaign20?.describe(game.level,wave,'campaign')||null;}
+  function chapterNumber(){
+    const index=game.mode==='campaign'?campaign.route.indexOf(game.level):-1;
+    return index<0?game.level:index+1;
+  }
   function campaignWaveLabel(wave){return campaign20Plan(wave)?.localWave??wave;}
   // Avoid the old abrupt 8 -> 9 jump while increasing endless pressure.
   function waveSize(wave){if(inPortal())return portalRun.section===3&&portalRun.waveInSection===2?12:10+portalRun.section*3;const p=campaign20Plan(wave);if(p)return p.count;const opening=game?.level===5?globalThis.DenkmalHohensyburg.campaignWave(wave,game.mode):game?.level===7?globalThis.DenkmalWesthofen.campaignWave(wave,game.mode):game?.level===9?globalThis.DenkmalHarkortberg.campaignWave(wave,game.mode):game?.level===8?globalThis.DenkmalWittenHeven.campaignWave(wave,game.mode):null;return opening?.count??(waveSizes[wave]||Math.min(48,30+(wave-8)*3));}
@@ -205,7 +209,7 @@
   ];
   function wavePlan(wave){
     if(inPortal())return {name:'PORTALREISE · ABSCHNITT '+portalRun.section};
-    const p=campaign20Plan(wave);if(p)return {name:p.boss?(game.level===8?'DENKMAL-BOSS · DER PFEILERWÄCHTER':'DENKMAL-BOSS · KAPITEL '+game.level):'KAPITEL '+game.level+' · ANGRIFF '+p.localWave+'/20',speedAll:1};
+    const p=campaign20Plan(wave);if(p)return {name:p.boss?(game.level===8?'DENKMAL-BOSS · DER PFEILERWÄCHTER':'DENKMAL-BOSS · KAPITEL '+chapterNumber()):'KAPITEL '+chapterNumber()+' · ANGRIFF '+p.localWave+'/20',speedAll:1};
     if(game?.mode==='campaign-pilot')return {name:wave<=2?'DIE SÜDFLANKE':wave<=5?'ZWEI FRONTEN':'VIER TORE',speedAll:1};
     if(game?.level===6)return {name:globalThis.DenkmalGoethe.waveName(wave)};
     if(game?.level===7)return {name:globalThis.DenkmalWesthofen.waveName(wave)};
@@ -360,36 +364,34 @@
     button.setAttribute('aria-label',(button.querySelector('.map-copy strong')?.textContent||'Karte')+' · '+label.toLowerCase());
   }
 
-  function menuStatus(){
-    setMapStatus('startBtn',true,campaign.unlocked);
-    setMapStatus('level2Btn',campaign.unlocked||alpha8Preview,lootModel.profile.level3);
-    setMapStatus('level3Btn',lootModel.profile.level3||style2Preview,lootModel.profile.kirchendeCompleted);
-    if(!developerMode&&style2Preview&&!lootModel.profile.level3){
-      const label=$('level3Btn')?.querySelector('[data-map-status]');
-      if(label)label.textContent='TESTVORSCHAU';
-    }
-    setMapStatus('level4Btn',lootModel.profile.kirchendeCompleted||level4Preview,campaign.level4Completed);
-    if(!developerMode&&level4Preview&&!lootModel.profile.kirchendeCompleted){
-      const label=$('level4Btn')?.querySelector('[data-map-status]');
-      if(label)label.textContent='TESTVORSCHAU';
-    }
-    setMapStatus('level5Btn',campaign.level4Completed||level5Preview,campaign.level5Completed);
-    if(!developerMode&&level5Preview&&!campaign.level4Completed){const label=$('level5Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
-    setMapStatus('level6Btn',campaign.level5Completed||campaign.level6Completed||style2Preview,campaign.level6Completed);
-    if(!developerMode&&style2Preview&&!campaign.level5Completed){const label=$('level6Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
-    setMapStatus('level7Btn',campaign.level6Completed||campaign.level7Completed||style2Preview,campaign.level7Completed);
-    if(!developerMode&&style2Preview&&!campaign.level6Completed){const label=$('level7Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
-    setMapStatus('level8Btn',campaign.level7Completed||campaign.level8Completed||style2Preview,campaign.level8Completed);
-    if(!developerMode&&style2Preview&&!campaign.level7Completed){const label=$('level8Btn')?.querySelector('[data-map-status]');if(label)label.textContent='TESTVORSCHAU';}
-    setMapStatus('level9Btn',campaign.level8Completed||campaign.level9Completed||style2Preview,campaign.level9Completed);
-    // The Chronik shows saved progress, not temporary developer/preview access.
-    const completed=[campaign.unlocked,lootModel.profile.level3,lootModel.profile.kirchendeCompleted,
-      campaign.level4Completed,campaign.level5Completed,campaign.level6Completed,campaign.level7Completed,campaign.level8Completed,campaign.level9Completed];
-    completed.forEach((done,i)=>{
-      const progress=$(i===0?'startBtn':`level${i+1}Btn`)?.dataset;
-      const next=done?'complete':i===0||completed[i-1]?'open':'locked';
-      if(progress&&progress.campaignProgress!==next)progress.campaignProgress=next;
+  // The map, chronicle, quick start and gameplay guard share the same unlock rules.
+  function campaignState(){
+    const profile=lootModel.profile;
+    const complete=[false,campaign.unlocked,profile.level3,profile.kirchendeCompleted,
+      campaign.level4Completed,campaign.level5Completed,campaign.level6Completed,
+      campaign.level7Completed,campaign.level8Completed,campaign.level9Completed];
+    const open=[false,true,campaign.unlocked];
+    campaign.route.forEach((id,index)=>{
+      open[id]=!!(complete[id]||index===0||complete[campaign.route[index-1]]||
+        (id===3&&profile.level3)||(id===8&&campaign.hevenUnlocked()));
     });
+    const preview=[false,false,alpha8Preview,style2Preview,level4Preview,level5Preview,
+      style2Preview,style2Preview,style2Preview,style2Preview];
+    return {complete,open,preview};
+  }
+  function menuStatus(){
+    const {complete,open,preview}=campaignState();
+    for(let id=1;id<=9;id++){
+      const key=id===1?'startBtn':`level${id}Btn`;
+      setMapStatus(key,open[id]||preview[id],complete[id]);
+      const button=$(key);
+      if(!developerMode&&preview[id]&&!open[id]){
+        const label=button?.querySelector('[data-map-status]');
+        if(label)label.textContent='TESTVORSCHAU';
+      }
+      const progress=complete[id]?'complete':open[id]?'open':'locked';
+      if(button?.dataset&&button.dataset.campaignProgress!==progress)button.dataset.campaignProgress=progress;
+    }
     setMapStatus('endless5Btn',campaign.level5Completed);
     setMapStatus('endless6Btn',campaign.level6Completed);
     setMapStatus('endless7Btn',campaign.level7Completed);
@@ -399,7 +401,8 @@
     setMapStatus('endlessBtn',lootModel.profile.level3);
     setMapStatus('endless3Btn',lootModel.profile.kirchendeCompleted);
     setMapStatus('endless4Btn',campaign.level4Completed);
-    const chapter=campaign.level9Completed?'Kampagne abgeschlossen':campaign.level8Completed?'Kapitel 9 · Harkortturm spielbar':campaign.level7Completed?'Kapitel 8 · Witten-Heven spielbar':`Kampagne · Kapitel ${campaign.level6Completed?7:campaign.level5Completed?6:campaign.level4Completed?5:lootModel.profile.kirchendeCompleted?4:lootModel.profile.level3?3:campaign.unlocked?2:1} von 9`;
+    const cleared=campaign.route.filter(id=>complete[id]).length;
+    const chapter=cleared===campaign.route.length?'Kampagne abgeschlossen':`Ruhrgebiet · ${cleared} von ${campaign.route.length} Denkmälern verteidigt`;
     $('menuCompactStatus').textContent=`${chapter} · Rucksack: ${lootModel.view(selectedCharacter).bag.length}/30${lootModel.view(selectedCharacter).overflow.length?' · '+lootModel.view(selectedCharacter).overflow.length+' weitere Gegenstände':''}`;
     if(elements)$('menuCompactStatus').textContent=elements.balanceTrial
       ? `TEST · Frost ${towerSpecs.frost.damage} · Gift ${towerSpecs.poison.damage} · Ohne Fortschritt und Beute`
@@ -408,7 +411,7 @@
     $('menuStorageWarning').hidden=!lootModel.status;
     if($('collectionSummary'))$('collectionSummary').textContent=`${lootModel.view(selectedCharacter).bag.length} von 30 Plätzen belegt · ${lootModel.view(selectedCharacter).overflow.length} weitere Gegenstände · Ausrüstung im Hauptmenü wechseln`;
     if($('saveStatus'))$('saveStatus').textContent=lootModel.status||'Deine Beute und Ausrüstung werden auf diesem Gerät gespeichert.';
-    $('levelProgress').textContent=campaign.level9Completed?'Kampagne abgeschlossen · Endlosmodus für Level 9 freigeschaltet':campaign.level8Completed?'Heven verteidigt · Level 9 (Harkortturm) · Endlosmodus für Level 8 freigeschaltet':campaign.level7Completed?'Westhofen verteidigt · Level 8 (Witten-Heven) und Endlosmodus für Level 7 freigeschaltet':campaign.level6Completed?'Goethestraße verteidigt · Level 7 und Endlosmodus für Level 6 freigeschaltet':campaign.level5Completed?'Hohensyburg verteidigt · Level 6 und Endlosmodus für Level 5 freigeschaltet':campaign.level4Completed?'Dorfkirche verteidigt · Level 5 und Endlosmodus für Level 4 freigeschaltet':lootModel.profile.kirchendeCompleted?'Dorfkirche freigeschaltet · Beschütze den schlafenden Löwen':lootModel.profile.level3?'Kirchende freigeschaltet · Level 3 und Endlosmodus verfügbar':campaign.unlocked?(campaign.storageAvailable?'Labyrinth freigeschaltet · Level 2 ist jederzeit spielbar':'Labyrinth freigeschaltet · Fortschritt gilt nur für diese Sitzung'):'Schließe Kapitel I ab, um das Labyrinth freizuschalten.';
+    $('levelProgress').textContent=chapter+(campaign.storageAvailable?'':' · Fortschritt gilt nur für diese Sitzung');
   }
   // V4 alpha.4: the HUD menu is a <details> overlay; every screen switch must close it.
   function closeHudMenu(){const menu=$('hudMenu');if(menu)menu.open=false;return true;}
@@ -417,7 +420,7 @@
     {title:'Bewegen & angreifen',text:'Bewege deinen Helden am PC mit WASD oder den Pfeiltasten. Auf dem Handy nutzt du den linken Steuerstick. Dein Held greift Gegner automatisch an.',target:()=>mobileRender?$('joystick'):$('game')},
     {title:'Seelenruf & Ausweichen',text:'Marcels Seelenruf schießt einen blauen Fernzauber auf einen Gegner und trifft dessen Umgebung. Kim behält ihren Schutzruf in der Nähe. Aktiviere ihn mit F oder per Touch. Mit der Leertaste oder der Ausweich-Taste entgehst du Angriffen.',target:()=>$('soulBtn')},
     {title:'Türme bauen & verbessern',text:mobileRender?'Tippe auf einen freien Bauplatz, wähle einen Turm und bestätige den Bau. Tippe auf einen fertigen Turm, um ihn aufzuwerten, sein Ziel zu ändern oder ihn zu verkaufen.':'Wähle einen Turm in der Leiste und errichte ihn mit E auf einem markierten Bauplatz. Dafür benötigst du Essenz. Bereits gebaute Türme kannst du aufwerten oder verkaufen.',target:()=>mobileRender?$('game'):$('arsenal')},
-    {title:'Wellen & Spieltempo',text:mobileRender?'In der Baupause kannst du Türme errichten und die nächste Welle früh starten. Ab Level 2 lässt sich das Tempo zwischen 1× und 2× umschalten.':'Nutze die Baupause, um deine Verteidigung vorzubereiten. Starte die nächste Welle mit WELLE STARTEN. Ab Level 2 sind 1× und 2× Tempo verfügbar.',target:()=>mobileRender?$('compactHud'):$('objective')},
+    {title:'Wellen & Spieltempo',text:mobileRender?'In der Baupause kannst du Türme errichten und die nächste Welle früh starten. Mit der Tempotaste wechselst du zwischen 1× und 2×, sobald sie aktiv ist.':'Nutze die Baupause, um deine Verteidigung vorzubereiten. Starte die nächste Welle mit WELLE STARTEN. Mit der Tempotaste wechselst du zwischen 1× und 2×, sobald sie aktiv ist.',target:()=>mobileRender?$('compactHud'):$('objective')},
     {title:'Beute & Ausrüstung',text:'Für besiegte Gegner erhält dein Held Erfahrung. Beim Stufenaufstieg wählst du nach der Welle ein Vermächtnis für diesen Lauf. Beute bleibt auch nach Niederlagen erhalten. Öffne deinen Rucksack mit I oder über MENÜ → BEUTE. Ausrüstung wechselst du im Hauptmenü.',target:()=>document.querySelector('.hud-menu summary')}
   ];
   function tutorialSeen(){return preferences.tutorialSeen;}
@@ -443,15 +446,18 @@
     $('tutorialNext').textContent=tutorialStepIndex===introTutorialSteps.length-1?'LOS GEHT’S':'WEITER';
     requestAnimationFrame(positionTutorialArrow);
   }
+  function isIntro(){
+    return game?.level===1||(game?.level===campaign.route[0]&&game.mode==='campaign'&&!game.developerRun&&!style2Preview&&!campaign.level7Completed);
+  }
   function showIntroTutorial(){
-    if(tutorialSeen()||!game||game.level!==1||state!=='playing'){tutorialPending=false;return;}
+    if(tutorialSeen()||!isIntro()||state!=='playing'){tutorialPending=false;return;}
     tutorialPending=false;tutorialActive=true;tutorialStepIndex=0;
     $('introTutorial').classList.remove('hidden');renderIntroTutorialStep();focusModal($('introTutorial'));
   }
   function queueIntroTutorial(){
-    if(tutorialSeen()||!game||game.level!==1)return;
+    if(tutorialSeen()||!isIntro())return;
     tutorialPending=true;
-    requestAnimationFrame(()=>{if(state==='playing'&&game?.level===1)showIntroTutorial();else tutorialPending=false;});
+    requestAnimationFrame(()=>{if(state==='playing'&&isIntro())showIntroTutorial();else tutorialPending=false;});
   }
   function finishIntroTutorial(){
     if(!tutorialActive)return;
@@ -615,13 +621,8 @@
     level=[1,2,3,4,5,6,7,8,9].includes(level)?level:1;
     // Developer access never writes real unlock flags.
     if(!developerMode){
-      if(level===5&&!campaign.level4Completed&&!level5Preview)return;
-      if(level===6&&!campaign.level5Completed&&!campaign.level6Completed&&!style2Preview)return;
-      if(level===7&&!campaign.level6Completed&&!campaign.level7Completed&&!style2Preview)return;
-      if(level===8&&!campaign.level7Completed&&!campaign.level8Completed&&!style2Preview)return;
-      if(level===9&&!campaign.level8Completed&&!campaign.level9Completed&&!style2Preview)return;
-      if(level===2&&!campaign.unlocked&&!alpha8Preview||level===3&&!lootModel.profile.level3&&!style2Preview||level===4&&!lootModel.profile.kirchendeCompleted&&!level4Preview)return;
-      if(mode==='endless'&&(level===6&&!campaign.level6Completed||level===7&&!campaign.level7Completed||level===9&&!campaign.level9Completed||level===8&&!campaign.level8Completed||level===1&&!campaign.unlocked||level===2&&!lootModel.profile.level3||level===3&&!lootModel.profile.kirchendeCompleted||level===4&&!campaign.level4Completed||level===5&&!campaign.level5Completed))return;
+      const {complete,open,preview}=campaignState();
+      if(mode==='endless'?!complete[level]:!open[level]&&!preview[level])return;
     }
     const request=++levelLoadRequest,art=globalThis.KirchendeArt;
     if(pendingMemorial(level)){
@@ -668,7 +669,10 @@
       assetLevel=level;
     }
     closeScreens();reset(level,mode);state='playing';focusGame();fx.sfx?.('gameStart');last=performance.now();
-    if(level===1){const storyShown=saga.chapter(1);if(!storyShown)queueIntroTutorial();}else if(level===3&&mode==='campaign'&&globalThis.DenkmalLevelIntro?.show(level)){}else showToast(`LEVEL ${level} · ${campaign.levels[level].name}`);updateUI();
+    if(level===1){const storyShown=saga.chapter(1);if(!storyShown)queueIntroTutorial();}
+    else if(isIntro()&&!tutorialSeen())queueIntroTutorial();
+    else if(!(level===3&&mode==='campaign'&&globalThis.DenkmalLevelIntro?.show(level)))showToast(campaign.levels[level].name);
+    updateUI();
   }
   // A temporary same-page history entry makes Android/WebView Back dismiss the
   // inventory instead of accidentally leaving the game. No persistent state changes.
@@ -722,6 +726,13 @@
     if(game.heroProgress.perks.has('Nachschub'))game.essence+=12;
   }
   function isBoss(e){return e.type==='boss'||e.type==='uprooted';}
+  function nextChapter(){
+    if(game.level===7&&style2Preview&&!campaign.level7Completed||
+       game.level===6&&style2Preview&&!campaign.level6Completed||
+       game.level===5&&level5Preview)return null;
+    if(game.level<3)return game.level+1; // legacy tutorial runs
+    return campaign.route[campaign.route.indexOf(game.level)+1]??null;
+  }
   function completeLevel(){
     collectWaveLoot();rewardWave();
     if(!game.developerRun){
@@ -739,9 +750,13 @@
     saga.stopVoice();state='levelcomplete';clearInput();game.enemies=[];game.bullets=[];game.loot=[];
     $('levelCompleteTitle').textContent=game.level===9?'HARKORTTURM IST SICHER':game.level===8?'HEVEN IST SICHER':game.level===7?'WESTHOFEN IST SICHER':game.level===6?'DIE GOETHESTRASSE IST SICHER':game.level===5?'HOHENSYBURG IST SICHER':game.level===1?'DAS LABYRINTH IST OFFEN':game.level===2?'KIRCHENDE IST OFFEN':game.level===3?'DIE DORFKIRCHE IST OFFEN':'DER SCHLAFENDE LÖWE IST SICHER';
     $('levelSaveNote').textContent=game.developerRun?'DEVELOPER-TESTLAUF · Kein Kampagnenfortschritt und keine Beute gespeichert.':(style2Preview&&game.level===6||level5Preview&&game.level===5||style2Preview&&game.level===7)?'Testvorschau abgeschlossen · Kampagnenfortschritt wurde nicht verändert.':lootModel.status||(!campaign.storageAvailable?'Speichern nicht möglich · Fortschritt gilt nur für diese Sitzung.':'Fortschritt und Beute wurden gespeichert.');
-    $('levelCompleteInfo').textContent=game.level===9?'Harkortturm verteidigt · Kampagne abgeschlossen · Endlosmodus für Level 9 freigeschaltet.':game.level===8?'Kriegerdenkmal Heven verteidigt · Endlosmodus für Level 8 freigeschaltet.':game.level===7?'Westhofen verteidigt · Endlosmodus freigeschaltet.':game.level===6?'Ehrenmal verteidigt · Westhofen ist jetzt spielbar.':game.level===5?'Kaiser-Wilhelm-Denkmal verteidigt · Goethestraße ist jetzt spielbar.':game.level===1?'Das Labyrinth ist freigeschaltet. Bereite dich auf neue Wege vor.':game.level===2?'Kirchende ist freigeschaltet. Verteidige das Kriegerdenkmal.':game.level===3?'Kirchende verteidigt · Die Ender Dorfkirche ist freigeschaltet.':'Löwendenkmal verteidigt · Endlosmodus für die Dorfkirche freigeschaltet.';
-    if(campaign20Plan(game.wave))$('levelCompleteInfo').textContent=game.level===8?'Alle 20 Wellen geschafft · Level 9 freigeschaltet · Heven-Endlos freigeschaltet.':game.level===7?'Alle 20 Wellen geschafft · Witten-Heven und Endlosmodus für Westhofen freigeschaltet.':`Alle 20 Wellen geschafft · Kapitel ${game.level+1} ist freigeschaltet.`;
-    $('nextLevelBtn').textContent=game.level===9?'HARKORTTURM ENDLOS':game.level===8?'LEVEL 9 STARTEN':game.level===7?(style2Preview&&!campaign.level7Completed?'WESTHOFEN ENDLOS':'LEVEL 8 STARTEN'):game.level===6?(style2Preview&&!campaign.level6Completed?'GOETHESTRASSE ENDLOS':'LEVEL 7 STARTEN'):game.level===5?(level5Preview?'HOHENSYBURG ENDLOS':'LEVEL 6 STARTEN'):game.level===4?'LEVEL 5 STARTEN':game.level===1?'LEVEL 2 STARTEN':game.level===2?'LEVEL 3 STARTEN':game.level===3?'LEVEL 4 STARTEN':'DORFKIRCHE ENDLOS';
+    const next=nextChapter();
+    const destination=globalThis.TD2LevelGallery?.levelMeta.find(entry=>entry.id===next)?.name||
+      (next?campaign.levels[next].name:'');
+    $('levelCompleteInfo').textContent=next?`Nächstes Ziel · ${destination}`:
+      game.level===9?'Harkortturm verteidigt · Ende der Route.':'Vorschau beendet · Weiter im Endlosmodus.';
+    $('nextLevelBtn').textContent=next?`${destination.toUpperCase()} STARTEN`:
+      game.level===9?'HARKORTTURM ENDLOS':game.level===7?'WESTHOFEN ENDLOS':game.level===6?'GOETHESTRASSE ENDLOS':'HOHENSYBURG ENDLOS';
     if(!game.developerRun&&game.mode!=='portal'&&game.mode!=='campaign-pilot'){
       const r=readRestoration(game.level);
       $('levelSaveNote').textContent+=` · Denkmal-Restaurierung: Stufe ${r}/3 · +${r*10}% Denkmal-Gesundheit auf dieser Karte`;
@@ -1282,7 +1297,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     const progress=inPortal()?'':xp>=threshold?'Aufstieg nach der Welle':`Stufe ${level} · ${xp}/${threshold} EP`;
     setText($('heroProgress'),progress);
     setText($('compactHeroProgress'),progress);
-    setHidden($('compactHud'),!playing);setText($('compactHp'),`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);setText($('compactMonument'),`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText($('compactEssence'),game.essence);setText($('compactWave'),campaignWaveLabel(game.wave));setText($('compactSoul'),`${Math.ceil(h.soul)}%`);const remainingEnemies=Math.max(0,game.waveTotal-game.waveKilled);const enemyLabel=remainingEnemies===1?'FEIND':'FEINDE';const wavePrefix=game.intermission>0?'NÄCHSTE WELLE · ':'';setText($('compactEnemies'),`${wavePrefix}${remainingEnemies} ${enemyLabel}`);setText($('compactTowers'),`${game.towers.length} / ${game.maxTowers} TÜRME`);setText($('compactDodge'),h.dodgeCd>0?`${h.dodgeCd.toFixed(1)}s`:'BEREIT');setWidth($('compactHpBar'),`${clamp(h.hp/h.maxHp*100,0,100)}%`);setWidth($('compactMonumentBar'),`${clamp(m.hp/m.maxHp*100,0,100)}%`);setHidden($('mobileNextWaveBtn'),!playing||game.intermission<=0||(inPortal()&&portalRun.phase!=='build'));setHidden($('compactObjective'),!playing||!inPortal()||portalRun.phase!=='exit');setText($('compactObjective'),inPortal()&&portalRun.phase==='exit'?'↑ PORTAL OBEN · GEHE HINDURCH':'');const speedBtn=$('speedBtn'),speedAvailable=game.developerRun||game.level>=2||game.mode==='endless';setHidden(speedBtn,!speedAvailable);setDisabled(speedBtn,!playing||!speedAvailable);setText(speedBtn,`TEMPO: ${speedMultiplier}×`);speedBtn.setAttribute('aria-pressed',String(speedMultiplier!==1));const preview=$('wavePreview');if(preview){setText(preview,game.intermission>0?`VORSCHAU · ${wavePlan(game.wave).name} · ${wavePreviewText()}${campaign20Plan(game.wave)?bossAhead(game.wave):game.level===8?' · '+globalThis.DenkmalWittenHeven.warning(game.wave,game.mode):game.level===7?' · '+globalThis.DenkmalWesthofen.warning(game.wave,game.mode):game.level===6?' · '+globalThis.DenkmalGoethe.warning(game.wave):game.level===5?' · '+globalThis.DenkmalHohensyburg.warning(game.wave,game.mode):''}${game.level>=3?' · ZULÄUFE '+campaign.getWaveGates(game.level,game.wave,game.mode).map(i=>i+1).join(', '):''}`:`NÄCHSTE WELLE · ${wavePlan(game.wave+1).name} · ${wavePreviewText(game.wave+1)}${campaign20Plan(game.wave+1)?bossAhead(game.wave+1):''}`);setHidden(preview,!playing||inPortal()&&portalRun.phase!=='build');if(playing&&game.intermission>0&&!inPortal()&&bossVoiceSeen!==game.wave&&campaign20Plan(game.wave)&&!campaign20Plan(game.wave).boss&&campaign20Plan(game.wave+1)?.boss){bossVoiceSeen=game.wave;saga.speak('bossnear');}}setText(ui.wave,campaignWaveLabel(game.wave));setText($('levelLabel'),game.developerRun?`DEV · LEVEL ${game.level}`:game.level===1?'EINLEITUNG':`LEVEL ${game.level}`);const hpPct=clamp(h.hp/h.maxHp*100,0,100);setWidth(ui.playerHp,hpPct+'%');ui.playerHp.classList.toggle('low',hpPct<50&&hpPct>=25);ui.playerHp.classList.toggle('critical',hpPct<25);setText(ui.playerHpText,`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);const mPct=clamp(m.hp/m.maxHp*100,0,100);setWidth(ui.monumentHp,mPct+'%');ui.monumentHp.classList.toggle('low',mPct<50&&mPct>=25);ui.monumentHp.classList.toggle('critical',mPct<25);setText(ui.monumentHpText,`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText(ui.essence,game.essence);setText($('inventoryCount'),`${lootModel.count} / 30`);setDisabled($('inventoryBtn'),!playing);setText(ui.towerCount,game.towers.length);setText(ui.towerMax,game.maxTowers);setWidth(ui.waveProgress,`${game.waveKilled/game.waveTotal*100}%`);setText(ui.enemyCount,`${Math.max(0,game.waveTotal-game.waveKilled)} FEINDE VERBLEIBEN`);const objPanel=$('objective');objPanel.classList.toggle('urgent',playing&&game.intermission>0&&game.intermission<=5&&!inPortal());setText(ui.objectiveText,state==='perk'?'WELLE ABGESCHLOSSEN':state==='paused'?'WACHT PAUSIERT':game.intermission>0?`BAUPAUSE · ${Math.ceil(game.intermission)} s`:campaign20Plan(game.wave)?.boss||game.wave===5||game.level===4&&game.wave===16||game.level===8&&game.wave===32||game.level===9&&game.wave===36?'BOSSWELLE':`WELLE ${campaignWaveLabel(game.wave)}`);const nextWave=$('nextWaveBtn');setHidden(nextWave,!playing||game.intermission<=0);setText(ui.storyText,game.level===8?'WITTEN-HEVEN · WALDRAND WEST/OST · ZUGANG SÜD · LUFT AUS DEM NORDEN':game.level===7?'WESTHOFEN · ZWEI STRASSEN · GRÜNZUG · LUFTANGRIFFE':game.level===6?'GOETHESTRASSE · DREI WEGE · LUFTANGRIFFE':game.level===4?'ENDER DORFKIRCHE · SCHLAFENDER LÖWE':game.level===3?'KIRCHENDE · VIER ZULÄUFE':game.level===2?'LABYRINTH · MARKIERTE BAUPLÄTZE':`VIER TORE · MARKIERTE BAUPLÄTZE · WELLE ${campaignWaveLabel(game.wave)} / ${campaign20Plan(game.wave)?20:5}`);setDisabled($('pauseBtn'),!playing);setDisabled($('menuPauseBtn'),!playing);setDisabled($('dodgeBtn'),!playing||h.dodgeCd>0);setText($('dodgeText'),h.dodgeCd>0?`BEREIT IN ${h.dodgeCd.toFixed(1)} s`:'AUSWEICHEN');setDisabled($('buildBtn'),!playing||game.essence<towerSpecs[game.selectedTower].cost||game.towers.length>=game.maxTowers);setText($('buildText'),game.towers.length>=game.maxTowers?'TURMLIMIT':`${towerSpecs[game.selectedTower].name.replace('TURM','')} · ${towerSpecs[game.selectedTower].cost}`);const boss=game.enemies.find(e=>isBoss(e)&&!e.dead);setHidden(ui.bossHud,!boss);setText($('bossName'),boss?`${boss.type==='uprooted'?'DER ENTWURZELTE':game.level===8?'DER PFEILERWÄCHTER':game.level===4?'DER GRABWÄCHTER':'DER BELAGERER'} · ${boss.charge>0?'LÄDT '+boss.charge.toFixed(1)+' s':bossPhaseLabel(boss.phase)}`:'DER BELAGERER');ui.bossHud.classList.toggle('phase-2',!!boss&&boss.phase===2);ui.bossHud.classList.toggle('phase-3',!!boss&&boss.phase===3);if(boss)setWidth(ui.bossHp,`${clamp(boss.hp/boss.maxHp*100,0,100)}%`);const buildContext=buildContextActive();setHidden($('arsenal'),!playing);setHidden($('buildBtn'),!playing);setDisabled($('buildBtn'),!playing||!buildContext);const nearby=nearbyTower();setHidden($('upgradeBtn'),!nearby);setHidden($('specializeBtn'),!nearby||mobileRender);setHidden($('sellBtn'),!nearby);setHidden($('targetBtn'),!nearby);setDisabled($('upgradeBtn'),!playing||!nearby||nearby.level>=TOWER_MAX_LEVEL||game.essence<tierCost(nearby));setText($('upgradeText'),nearby?(nearby.level>=TOWER_MAX_LEVEL?'STUFE V':`AUFWERTEN · ${tierCost(nearby)}`):'AUFWERTEN');setDisabled($('sellBtn'),!playing||!nearby);setText($('sellText'),nearby?`VERKAUFEN · +${(inPortal()?nearby.spent*(portalRun.phase==='build'?1:.75):Math.floor(nearby.spent*.8))}`:'VERKAUFEN');setDisabled($('targetBtn'),!playing||!nearby);setText($('targetText'),nearby?`ZIEL · ${targetLabels[nearby.targetMode||'first']}`:'ZIEL');if(game.mode==='campaign-pilot'){setText($('levelLabel'),'KAMPAGNENPILOT');setText(ui.storyText,'DREI KAMPFPHASEN · WELLE '+game.wave+' / 8');}if(game.mode==='endless'){const endlessRecord=readEndlessRecord(game.level);if(endlessRecord>0)setText($('levelLabel'),'ENDLOS · REKORD WELLE '+endlessRecord);}if(inPortal()){setText($('wavePreview'),portalRun.phase==='build'?'VORSCHAU · '+wavePreviewText()+' · ZULÄUFE '+portalGates(portalRun.section).map(g=>g+1).join(', '):'');setText($('levelLabel'),'PORTALREISE '+portalRun.section+' / 3'+(readPortalRecord()>0?' · REKORD '+readPortalRecord():''));setText(ui.storyText,portalRun.phase==='exit'?'↑ PORTAL OBEN · GEHE HINDURCH':'VERTEIDIGE DEN SCHUTZPUNKT');setText(ui.objectiveText,portalRun.phase==='exit'?'ABSCHNITT GESICHERT':portalRun.phase==='build'?'BAUPHASE · BEREIT?':'WELLE '+portalRun.waveInSection+' / 2');setText(ui.essence,Number(game.essence.toFixed(2)));setHidden($('nextWaveBtn'),portalRun.phase!=='build');setHidden($('arsenal'),!playing||portalRun.phase==='exit');setHidden($('buildBtn'),!playing||portalRun.phase==='exit');setDisabled($('buildBtn'),!playing||!buildContext||portalRun.phase==='exit');}}
+    setHidden($('compactHud'),!playing);setText($('compactHp'),`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);setText($('compactMonument'),`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText($('compactEssence'),game.essence);setText($('compactWave'),campaignWaveLabel(game.wave));setText($('compactSoul'),`${Math.ceil(h.soul)}%`);const remainingEnemies=Math.max(0,game.waveTotal-game.waveKilled);const enemyLabel=remainingEnemies===1?'FEIND':'FEINDE';const wavePrefix=game.intermission>0?'NÄCHSTE WELLE · ':'';setText($('compactEnemies'),`${wavePrefix}${remainingEnemies} ${enemyLabel}`);setText($('compactTowers'),`${game.towers.length} / ${game.maxTowers} TÜRME`);setText($('compactDodge'),h.dodgeCd>0?`${h.dodgeCd.toFixed(1)}s`:'BEREIT');setWidth($('compactHpBar'),`${clamp(h.hp/h.maxHp*100,0,100)}%`);setWidth($('compactMonumentBar'),`${clamp(m.hp/m.maxHp*100,0,100)}%`);setHidden($('mobileNextWaveBtn'),!playing||game.intermission<=0||(inPortal()&&portalRun.phase!=='build'));setHidden($('compactObjective'),!playing||!inPortal()||portalRun.phase!=='exit');setText($('compactObjective'),inPortal()&&portalRun.phase==='exit'?'↑ PORTAL OBEN · GEHE HINDURCH':'');const speedBtn=$('speedBtn'),speedAvailable=game.developerRun||game.level>=2||game.mode==='endless';setHidden(speedBtn,!speedAvailable);setDisabled(speedBtn,!playing||!speedAvailable);setText(speedBtn,`TEMPO: ${speedMultiplier}×`);speedBtn.setAttribute('aria-pressed',String(speedMultiplier!==1));const preview=$('wavePreview');if(preview){setText(preview,game.intermission>0?`VORSCHAU · ${wavePlan(game.wave).name} · ${wavePreviewText()}${campaign20Plan(game.wave)?bossAhead(game.wave):game.level===8?' · '+globalThis.DenkmalWittenHeven.warning(game.wave,game.mode):game.level===7?' · '+globalThis.DenkmalWesthofen.warning(game.wave,game.mode):game.level===6?' · '+globalThis.DenkmalGoethe.warning(game.wave):game.level===5?' · '+globalThis.DenkmalHohensyburg.warning(game.wave,game.mode):''}${game.level>=3?' · ZULÄUFE '+campaign.getWaveGates(game.level,game.wave,game.mode).map(i=>i+1).join(', '):''}`:`NÄCHSTE WELLE · ${wavePlan(game.wave+1).name} · ${wavePreviewText(game.wave+1)}${campaign20Plan(game.wave+1)?bossAhead(game.wave+1):''}`);setHidden(preview,!playing||inPortal()&&portalRun.phase!=='build');if(playing&&game.intermission>0&&!inPortal()&&bossVoiceSeen!==game.wave&&campaign20Plan(game.wave)&&!campaign20Plan(game.wave).boss&&campaign20Plan(game.wave+1)?.boss){bossVoiceSeen=game.wave;saga.speak('bossnear');}}setText(ui.wave,campaignWaveLabel(game.wave));setText($('levelLabel'),game.developerRun?`DEV · LEVEL ${game.level}`:game.level===1?'EINLEITUNG':`LEVEL ${chapterNumber()}`);const hpPct=clamp(h.hp/h.maxHp*100,0,100);setWidth(ui.playerHp,hpPct+'%');ui.playerHp.classList.toggle('low',hpPct<50&&hpPct>=25);ui.playerHp.classList.toggle('critical',hpPct<25);setText(ui.playerHpText,`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);const mPct=clamp(m.hp/m.maxHp*100,0,100);setWidth(ui.monumentHp,mPct+'%');ui.monumentHp.classList.toggle('low',mPct<50&&mPct>=25);ui.monumentHp.classList.toggle('critical',mPct<25);setText(ui.monumentHpText,`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText(ui.essence,game.essence);setText($('inventoryCount'),`${lootModel.count} / 30`);setDisabled($('inventoryBtn'),!playing);setText(ui.towerCount,game.towers.length);setText(ui.towerMax,game.maxTowers);setWidth(ui.waveProgress,`${game.waveKilled/game.waveTotal*100}%`);setText(ui.enemyCount,`${Math.max(0,game.waveTotal-game.waveKilled)} FEINDE VERBLEIBEN`);const objPanel=$('objective');objPanel.classList.toggle('urgent',playing&&game.intermission>0&&game.intermission<=5&&!inPortal());setText(ui.objectiveText,state==='perk'?'WELLE ABGESCHLOSSEN':state==='paused'?'WACHT PAUSIERT':game.intermission>0?`BAUPAUSE · ${Math.ceil(game.intermission)} s`:campaign20Plan(game.wave)?.boss||game.wave===5||game.level===4&&game.wave===16||game.level===8&&game.wave===32||game.level===9&&game.wave===36?'BOSSWELLE':`WELLE ${campaignWaveLabel(game.wave)}`);const nextWave=$('nextWaveBtn');setHidden(nextWave,!playing||game.intermission<=0);setText(ui.storyText,game.level===8?'WITTEN-HEVEN · WALDRAND WEST/OST · ZUGANG SÜD · LUFT AUS DEM NORDEN':game.level===7?'WESTHOFEN · ZWEI STRASSEN · GRÜNZUG · LUFTANGRIFFE':game.level===6?'GOETHESTRASSE · DREI WEGE · LUFTANGRIFFE':game.level===4?'ENDER DORFKIRCHE · SCHLAFENDER LÖWE':game.level===3?'KIRCHENDE · VIER ZULÄUFE':game.level===2?'LABYRINTH · MARKIERTE BAUPLÄTZE':`VIER TORE · MARKIERTE BAUPLÄTZE · WELLE ${campaignWaveLabel(game.wave)} / ${campaign20Plan(game.wave)?20:5}`);setDisabled($('pauseBtn'),!playing);setDisabled($('menuPauseBtn'),!playing);setDisabled($('dodgeBtn'),!playing||h.dodgeCd>0);setText($('dodgeText'),h.dodgeCd>0?`BEREIT IN ${h.dodgeCd.toFixed(1)} s`:'AUSWEICHEN');setDisabled($('buildBtn'),!playing||game.essence<towerSpecs[game.selectedTower].cost||game.towers.length>=game.maxTowers);setText($('buildText'),game.towers.length>=game.maxTowers?'TURMLIMIT':`${towerSpecs[game.selectedTower].name.replace('TURM','')} · ${towerSpecs[game.selectedTower].cost}`);const boss=game.enemies.find(e=>isBoss(e)&&!e.dead);setHidden(ui.bossHud,!boss);setText($('bossName'),boss?`${boss.type==='uprooted'?'DER ENTWURZELTE':game.level===8?'DER PFEILERWÄCHTER':game.level===4?'DER GRABWÄCHTER':'DER BELAGERER'} · ${boss.charge>0?'LÄDT '+boss.charge.toFixed(1)+' s':bossPhaseLabel(boss.phase)}`:'DER BELAGERER');ui.bossHud.classList.toggle('phase-2',!!boss&&boss.phase===2);ui.bossHud.classList.toggle('phase-3',!!boss&&boss.phase===3);if(boss)setWidth(ui.bossHp,`${clamp(boss.hp/boss.maxHp*100,0,100)}%`);const buildContext=buildContextActive();setHidden($('arsenal'),!playing);setHidden($('buildBtn'),!playing);setDisabled($('buildBtn'),!playing||!buildContext);const nearby=nearbyTower();setHidden($('upgradeBtn'),!nearby);setHidden($('specializeBtn'),!nearby||mobileRender);setHidden($('sellBtn'),!nearby);setHidden($('targetBtn'),!nearby);setDisabled($('upgradeBtn'),!playing||!nearby||nearby.level>=TOWER_MAX_LEVEL||game.essence<tierCost(nearby));setText($('upgradeText'),nearby?(nearby.level>=TOWER_MAX_LEVEL?'STUFE V':`AUFWERTEN · ${tierCost(nearby)}`):'AUFWERTEN');setDisabled($('sellBtn'),!playing||!nearby);setText($('sellText'),nearby?`VERKAUFEN · +${(inPortal()?nearby.spent*(portalRun.phase==='build'?1:.75):Math.floor(nearby.spent*.8))}`:'VERKAUFEN');setDisabled($('targetBtn'),!playing||!nearby);setText($('targetText'),nearby?`ZIEL · ${targetLabels[nearby.targetMode||'first']}`:'ZIEL');if(game.mode==='campaign-pilot'){setText($('levelLabel'),'KAMPAGNENPILOT');setText(ui.storyText,'DREI KAMPFPHASEN · WELLE '+game.wave+' / 8');}if(game.mode==='endless'){const endlessRecord=readEndlessRecord(game.level);if(endlessRecord>0)setText($('levelLabel'),'ENDLOS · REKORD WELLE '+endlessRecord);}if(inPortal()){setText($('wavePreview'),portalRun.phase==='build'?'VORSCHAU · '+wavePreviewText()+' · ZULÄUFE '+portalGates(portalRun.section).map(g=>g+1).join(', '):'');setText($('levelLabel'),'PORTALREISE '+portalRun.section+' / 3'+(readPortalRecord()>0?' · REKORD '+readPortalRecord():''));setText(ui.storyText,portalRun.phase==='exit'?'↑ PORTAL OBEN · GEHE HINDURCH':'VERTEIDIGE DEN SCHUTZPUNKT');setText(ui.objectiveText,portalRun.phase==='exit'?'ABSCHNITT GESICHERT':portalRun.phase==='build'?'BAUPHASE · BEREIT?':'WELLE '+portalRun.waveInSection+' / 2');setText(ui.essence,Number(game.essence.toFixed(2)));setHidden($('nextWaveBtn'),portalRun.phase!=='build');setHidden($('arsenal'),!playing||portalRun.phase==='exit');setHidden($('buildBtn'),!playing||portalRun.phase==='exit');setDisabled($('buildBtn'),!playing||!buildContext||portalRun.phase==='exit');}}
 
   function diamond(x,y,w,h,fill,stroke){ctx.beginPath();ctx.moveTo(x,y-h);ctx.lineTo(x+w,y);ctx.lineTo(x,y+h);ctx.lineTo(x-w,y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
   let groundCache=null;
@@ -1742,7 +1757,11 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   }
   if($('campaignPilotBtn')){$('campaignPilotBtn').hidden=!/(?:[?&])td2CampaignPilot(?:=1)?(?:&|$)/.test(globalThis.location?.search||'');$('campaignPilotBtn').onclick=()=>startGame(1,'campaign-pilot');}
   if($('portalNewBtn'))$('portalNewBtn').onclick=()=>startPortalRun({resume:false});if($('portalResumeBtn'))$('portalResumeBtn').onclick=()=>startPortalRun({resume:true});
-  $('startBtn').onclick=()=>startGame(1);$('level2Btn').onclick=()=>startGame(2);$('nextLevelBtn').onclick=()=>game.level===9||game.level===7&&style2Preview&&!campaign.level7Completed||game.level===6&&style2Preview&&!campaign.level6Completed||game.level===5&&level5Preview?continueEndless():startGame(game.level+1);$('continueEndlessBtn').onclick=continueEndless;$('level3Btn').onclick=()=>startGame(3);$('level4Btn').onclick=()=>startGame(4);$('level5Btn').onclick=()=>startGame(5);$('level6Btn').onclick=()=>startGame(6);$('level7Btn').onclick=()=>startGame(7);$('level8Btn').onclick=()=>startGame(8);$('level9Btn').onclick=()=>startGame(9);$('endless6Btn').onclick=()=>startGame(6,'endless');$('endless7Btn').onclick=()=>startGame(7,'endless');$('endless8Btn').onclick=()=>startGame(8,'endless');$('endless9Btn').onclick=()=>startGame(9,'endless');$('endless1Btn').onclick=()=>startGame(1,'endless');$('endlessBtn').onclick=()=>startGame(2,'endless');$('endless3Btn').onclick=()=>startGame(3,'endless');$('endless4Btn').onclick=()=>startGame(4,'endless');$('endless5Btn').onclick=()=>startGame(5,'endless');$('completeMenuBtn').onclick=mainMenu;$('pauseMenuBtn').onclick=mainMenu;$('gameoverMenuBtn').onclick=mainMenu;$('restartBtn').onclick=()=>startGame(game.level,game.mode);$('pauseBtn').onclick=pauseGame;$('speedBtn').onclick=toggleSpeed;$('resumeBtn').onclick=resumeGame;$('dodgeBtn').onclick=()=>{dodge();canvas.focus();};$('buildBtn').onclick=()=>{buildTower();canvas.focus();};
+  $('startBtn').onclick=()=>startGame(1);$('level2Btn').onclick=()=>startGame(2);$('nextLevelBtn').onclick=()=>{
+    const next=nextChapter();
+    if(next)startGame(next);else continueEndless();
+  };
+  $('continueEndlessBtn').onclick=continueEndless;$('level3Btn').onclick=()=>startGame(3);$('level4Btn').onclick=()=>startGame(4);$('level5Btn').onclick=()=>startGame(5);$('level6Btn').onclick=()=>startGame(6);$('level7Btn').onclick=()=>startGame(7);$('level8Btn').onclick=()=>startGame(8);$('level9Btn').onclick=()=>startGame(9);$('endless6Btn').onclick=()=>startGame(6,'endless');$('endless7Btn').onclick=()=>startGame(7,'endless');$('endless8Btn').onclick=()=>startGame(8,'endless');$('endless9Btn').onclick=()=>startGame(9,'endless');$('endless1Btn').onclick=()=>startGame(1,'endless');$('endlessBtn').onclick=()=>startGame(2,'endless');$('endless3Btn').onclick=()=>startGame(3,'endless');$('endless4Btn').onclick=()=>startGame(4,'endless');$('endless5Btn').onclick=()=>startGame(5,'endless');$('completeMenuBtn').onclick=mainMenu;$('pauseMenuBtn').onclick=mainMenu;$('gameoverMenuBtn').onclick=mainMenu;$('restartBtn').onclick=()=>startGame(game.level,game.mode);$('pauseBtn').onclick=pauseGame;$('speedBtn').onclick=toggleSpeed;$('resumeBtn').onclick=resumeGame;$('dodgeBtn').onclick=()=>{dodge();canvas.focus();};$('buildBtn').onclick=()=>{buildTower();canvas.focus();};
   elements?.kinds.forEach((kind,index)=>{
     const button=document.createElement('button'),spec=towerSpecs[kind];
     button.dataset.tower=kind;

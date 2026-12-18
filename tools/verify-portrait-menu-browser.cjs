@@ -52,7 +52,19 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
         assert.ok(q.left>=regions.map.left-1&&q.right<=regions.map.right+1&&q.top>=regions.map.top-1&&q.bottom<=regions.map.bottom+1,`city within map ${width}: ${JSON.stringify(q)}`);
         assert.ok(q.width>=44&&q.height>=44,'city targets support touch');
       }
+      for(const [i,a] of regions.nodes.entries())for(const b of regions.nodes.slice(i+1)){
+        assert.ok(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top,'city hit areas must not overlap');
+      }
+      const start=await page.locator('.city-resume').boundingBox();
+      const nav=await page.locator('.v095-bottom-nav').boundingBox();
+      assert.ok(start.y+start.height<=Math.min(height,nav.y),'first mission is fully visible');
+      assert.equal(await page.locator('.city-focus').textContent(),'Westhofen');
       if(output)await page.screenshot({path:path.join(output,`portrait-${width}.png`),animations:'disabled'});
+      await page.locator('.city-overview').tap();
+      assert.deepEqual(await page.locator('#campaignMenu .map-card:visible').evaluateAll(nodes=>nodes.map(node=>node.id)),
+        [7,3,4,5,6,8,9].map(n=>'level'+n+'Btn'));
+      assert.equal(await page.locator('#campaignMenu .map-card:visible:enabled').count(),1);
+      await page.keyboard.press('Escape');
       await page.locator('.city-pin-herdecke').tap();
       assert.equal(await page.locator('#cityLevelsTitle').innerText(),'Herdecke');
       assert.equal(await page.locator('#level3Btn').isVisible(),true);
@@ -70,9 +82,9 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       await chronicle.waitFor({state:'visible'});
       assert.equal(await journalToggle.getAttribute('aria-current'),'page');
       assert.equal(await page.locator('#characterScreen').isVisible(),false);
-      assert.equal(await chronicle.locator('.chronicle-entry').count(),9);
-      assert.equal(await chronicle.locator('[data-state="locked"]').count(),8);
-      assert.equal(await chronicle.locator('.chronicle-featured h3').innerText(),'Einleitung');
+      assert.equal(await chronicle.locator('.chronicle-entry').count(),7);
+      assert.equal(await chronicle.locator('.chronicle-entry[data-state="locked"]').count(),6);
+      assert.equal(await chronicle.locator('.chronicle-featured h3').innerText(),'Westhofen');
       assert.equal(await chronicle.locator('progress').getAttribute('value'),'0');
       if(output)await page.screenshot({path:path.join(output,`chronicle-${width}.png`),animations:'disabled'});
       await page.locator('[data-menu-target="menuCampaignBtn"]').tap();
@@ -87,11 +99,28 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       await page.locator('#inventoryClose').tap();
       await page.locator('[data-menu-target="menuCampaignBtn"]').tap();
       await map.waitFor({state:'visible'});
-      await page.locator('.city-prologue').tap();
-      assert.equal(await page.locator('#startBtn').isEnabled(),true);
-      await page.locator('#startBtn').tap();
+      if(width===320){
+        await page.locator('.city-pin-schwerte').tap();
+        await page.locator('#level7Btn').tap();
+      }else await page.locator('.city-resume').tap();
       await page.waitForFunction(()=>['story','levelintro','playing'].includes(DenkmalTestHooks.getState()),null,{timeout:20000});
-      assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().level),1);
+      assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().level),7);
+      await page.locator('#tutorialSkip').tap();
+      await page.evaluate(()=>{
+        DenkmalTestHooks.getGame().wave=DenkmalCampaign20.chapter(7).lastWave;
+        DenkmalTestHooks.endWave();
+      });
+      assert.match(await page.locator('#nextLevelBtn').textContent(),/KIRCHENDE/);
+      if(width===360){
+        await page.locator('#nextLevelBtn').tap();
+        await page.waitForFunction(()=>DenkmalTestHooks.getGame().level===3);
+        await page.reload({waitUntil:'domcontentloaded'});await ready(page);
+      }else await page.locator('#completeMenuBtn').tap();
+      await map.waitFor({state:'visible'});
+      assert.equal(await page.locator('.city-focus').textContent(),'Kirchende');
+      assert.equal(await page.locator('#level8Btn').isDisabled(),true);
+      assert.equal(await page.locator('#endless7Btn').isEnabled(),true);
+      assert.equal(await page.locator('#level3Btn').isEnabled(),true);
       assert.deepEqual(errors,[]);assert.deepEqual(assetFailures,[]);
       console.log(`PASS Android portrait ${width} × ${height}: city map, locks, chronicle, options, inventory and level start`);
       await context.close();
@@ -99,15 +128,16 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
     const saved=await browser.newPage({...devices['Pixel 5'],viewport:{width:360,height:800}});
     await saved.addInitScript(()=>{
       localStorage.setItem('denkmal-level2-unlocked-v1','true');
+      localStorage.setItem('denkmal-level7-completed-v1','true');
       localStorage.setItem('td2-developer-mode-v2','enabled');
     });
     await saved.goto(local,{waitUntil:'domcontentloaded'});await ready(saved);
-    assert.equal(await saved.locator('#level8Btn').isEnabled(),true,'developer map access is temporary');
+    assert.equal(await saved.locator('#level9Btn').isEnabled(),true,'developer map access is temporary');
     await saved.locator('[data-menu-journal]').tap();
     const savedBook=saved.locator('#portraitChronicle');
     assert.equal(await savedBook.locator('.chronicle-entry[data-state="complete"]').count(),1);
-    assert.equal(await savedBook.locator('.chronicle-entry[data-state="open"] h3').innerText(),'Labyrinth');
-    assert.equal(await savedBook.locator('.chronicle-entry[data-state="locked"]').count(),7);
+    assert.deepEqual(await savedBook.locator('.chronicle-entry[data-state="open"] h3').allTextContents(),['Kirchende','Heven']);
+    assert.equal(await savedBook.locator('.chronicle-entry[data-state="locked"]').count(),4);
     assert.equal(await savedBook.locator('progress').getAttribute('value'),'1');
     await saved.close();
     console.log('PASS saved campaign progress is separate from developer map access');
