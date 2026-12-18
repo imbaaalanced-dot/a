@@ -401,7 +401,9 @@
     setMapStatus('endless4Btn',campaign.level4Completed);
     const chapter=campaign.level9Completed?'Kampagne abgeschlossen':campaign.level8Completed?'Kapitel 9 · Harkortturm spielbar':campaign.level7Completed?'Kapitel 8 · Witten-Heven spielbar':`Kampagne · Kapitel ${campaign.level6Completed?7:campaign.level5Completed?6:campaign.level4Completed?5:lootModel.profile.kirchendeCompleted?4:lootModel.profile.level3?3:campaign.unlocked?2:1} von 9`;
     $('menuCompactStatus').textContent=`${chapter} · Rucksack: ${lootModel.view(selectedCharacter).bag.length}/30${lootModel.view(selectedCharacter).overflow.length?' · '+lootModel.view(selectedCharacter).overflow.length+' weitere Gegenstände':''}`;
-    if(elements)$('menuCompactStatus').textContent='ELEMENTTÜRME · Kampagnentest ohne Fortschritt und Beute';
+    if(elements)$('menuCompactStatus').textContent=elements.balanceTrial
+      ? `TEST · Frost ${towerSpecs.frost.damage} · Gift ${towerSpecs.poison.damage} · Ohne Fortschritt und Beute`
+      : 'ELEMENTTÜRME · Kampagnentest ohne Fortschritt und Beute';
     $('menuStorageWarning').textContent=lootModel.status;
     $('menuStorageWarning').hidden=!lootModel.status;
     if($('collectionSummary'))$('collectionSummary').textContent=`${lootModel.view(selectedCharacter).bag.length} von 30 Plätzen belegt · ${lootModel.view(selectedCharacter).overflow.length} weitere Gegenstände · Ausrüstung im Hauptmenü wechseln`;
@@ -998,7 +1000,9 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
   function openTouchBuildContext(slot){
     if(!touchContextUI||!game||placementError(slot))return;
     const kinds=[...enabledTowers];
-    touchContextUI.openBuild(slot,kinds.map(kind=>({kind,label:towerSpecs[kind].name.replace('TURM',''),cost:towerSpecs[kind].cost,enabled:game.essence>=towerSpecs[kind].cost&&game.towers.length<game.maxTowers})));
+    const heading=elements?.balanceTrial&&enabledTowers.has('frost')
+      ? `TEST · SCHADEN FROST ${towerSpecs.frost.damage} / GIFT ${towerSpecs.poison.damage}` : undefined;
+    touchContextUI.openBuild(slot,kinds.map(kind=>({kind,label:towerSpecs[kind].name.replace('TURM',''),cost:towerSpecs[kind].cost,enabled:game.essence>=towerSpecs[kind].cost&&game.towers.length<game.maxTowers})),heading);
   }
   function openTouchTowerContext(tower){
     if(!tower||!game.towers.includes(tower)||!ensureTouchContext())return;
