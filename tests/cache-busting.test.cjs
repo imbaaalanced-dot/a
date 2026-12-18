@@ -80,7 +80,7 @@ const expectedVersions = new Map([
   ['rift-shot-art.js','tower-effects-20261211'],
   ['tower-art-v5.js','frost-dragon-20261216'],
   ['frame-report.js','android-20261215'],
-  ['element-towers.js', 'element-kampagne-1'],
+  ['element-towers.js', 'element-standard-1'],
   ['game.js', 'element-kampagne-1'],
   ['boss-fx-v5.js', 'enemy-anchor-20261213'],
   ['level-intro.js', 'levelintro2'],

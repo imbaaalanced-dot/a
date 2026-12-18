@@ -22,13 +22,13 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 ### v1.00 · Elementtürme in der Kampagne
 
-**[Kampagne mit Elementtürmen spielen](https://imbaaalanced-dot.github.io/a/?elemente=kampagne)**. Dieser Link verwendet den regulären Spielstand auf dem Gerät. Bei ausgeschaltetem Entwicklermodus werden Beute und Fortschritt wie gewohnt gespeichert. Das Sortiment umfasst in der Kampagne acht Türme. Ohne Parameter stehen wieder die bisherigen fünf zur Verfügung. Die Auswahl wird nicht im Spielstand gespeichert. Endlosmodus und Ansturm bleiben unverändert.
+**[Kampagne mit acht Türmen spielen](https://imbaaalanced-dot.github.io/a/)**. Frost, Blitz und Gift sind standardmäßig verfügbar. Die Tasten 6, 7 und 8 wählen sie am Desktop aus. Auf dem Touchscreen öffnet ein Tipp auf den Bauplatz die Auswahl. Der bisherige [Kampagnenlink](https://imbaaalanced-dot.github.io/a/?elemente=kampagne) bleibt gültig. Beide verwenden denselben Spielstand. Der [Rückfalllink mit fünf Türmen](https://imbaaalanced-dot.github.io/a/?elemente=0) behält den regulären Fortschritt. Endlosmodus und Ansturm bleiben unverändert.
 
-**Android-Abnahme des Balancetests bestanden.** Der Projektinhaber bestätigt den Test auf einem physischen Android-Gerät mit Grafikserie 2 und 14 Grundschaden für Frost, 24 für Blitz und 10 für Gift. Der [Vergleich der Frostdauer](docs/qa/elementtuerme-spaetwellen.md#wie-viel-bringt-das-einfrieren) spricht für die bisherige Dauer. Die physische Android-Prüfung des neuen Kampagnenlinks mit Fortschritt steht noch aus.
+**Android-Abnahme bestanden.** Der Projektinhaber bestätigte zuerst die Grafikserie 2 und den Balancetest mit 14 Grundschaden für Frost, 24 für Blitz und 10 für Gift. Beim anschließenden Gerätetest über den Kampagnenlink blieben Fortschritt und Beute nach dem Neuladen erhalten. Danach gab er die acht Türme für den Standardstart frei. Die [Frostdauer](docs/qa/elementtuerme-spaetwellen.md#wie-viel-bringt-das-einfrieren) bleibt unverändert.
 
 [Vergleich von Kosten und Wirkung](docs/qa/elementtuerme-wirkung.md) mit allen 20 Bauplätzen der Einleitung und separaten Tests für Gruppen, Bosse und Flugziele. [Spätere Wellen und Turmkombinationen](docs/qa/elementtuerme-spaetwellen.md) mit 864 Einzelläufen und [144 zusätzlichen Läufen mit Frost, Riftlanze und Magie](docs/qa/elementtuerme-spaetwellen.md#frost-mit-riftlanze-und-magie). [Balancetest spielen](https://imbaaalanced-dot.github.io/a/?elemente=2&balance=1) oder [mit bisherigen Werten vergleichen](https://imbaaalanced-dot.github.io/a/?elemente=2). Beide Links verwenden dieselben Grafiken. Im Balancetest steigt der Grundschaden von Frost von 10 auf 14 und von Gift von 7 auf 10. Blitz bleibt bei 24. Die stärkere Giftdosis erhöht auch den Folgeschaden. Der Test speichert weder Kampagnenfortschritt noch Beute.
 
-[Spieltest öffnen](https://imbaaalanced-dot.github.io/a/?elemente=1) und die Kampagne starten. Dieser Testlauf speichert weder Fortschritt noch Beute. Die reguläre URL behält das bisherige Sortiment. Level bearbeitet der Projektinhaber separat. Die beiden weiteren Turmideen bleiben zurückgestellt.
+[Spieltest öffnen](https://imbaaalanced-dot.github.io/a/?elemente=1) und die Kampagne starten. Dieser Testlauf speichert weder Fortschritt noch Beute. Level bearbeitet der Projektinhaber separat. Die beiden weiteren Turmideen bleiben zurückgestellt.
 
 | Turm | Taste | Essenz | Wirkung von Stufe I bis V |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Die drei Turmklassen verwenden 15 eigene WebPs mit dem V5-Fußpunkt. [Grafikverg
 
 [Zweite Grafikserie ausprobieren](https://imbaaalanced-dot.github.io/a/?elemente=2) · [Vergleich und Ingame-Aufnahmen](docs/qa/v100-turmgrafiken-v2/README.md). Eisdrache, Blitzring und Giftbrunnen verwenden dieselben Spielwerte wie Serie 1.
 
-Für die Aufnahmen in der Einleitung wurden Testessenz und Bauzeit erhöht. Der Projektinhaber bestätigt die physische Android-Prüfung für die erste Grafikserie von Frost-, Blitz- und Giftturm sowie die Bauplatzauswahl als bestanden. [Reguläres Spiel ohne Testparameter öffnen](https://imbaaalanced-dot.github.io/a/).
+Für die Aufnahmen in der Einleitung wurden Testessenz und Bauzeit erhöht. Der Projektinhaber bestätigt die physische Android-Prüfung für die erste Grafikserie von Frost-, Blitz- und Giftturm sowie die Bauplatzauswahl als bestanden.
 
 ### Bisherige Freigaben und Releaseziele
 

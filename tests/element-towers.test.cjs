@@ -5,10 +5,15 @@ function trial(search){
   vm.runInNewContext(source,box);
   return box.TD2Elements;
 }
-for(const search of ['','?elemente=0','?elemente=10','?noelemente=1'])assert.equal(trial(search),undefined);
-assert.equal(trial('?balance=1'),undefined);
-assert.equal(trial('?elemente=kampagne2'),undefined);
-const campaignTowers=trial('?elemente=kampagne');
+for(const search of ['?elemente=0','?elemente=10','?elemente=kampagne2'])assert.equal(trial(search),undefined);
+const campaignTowers=trial('');
+for(const search of ['?elemente=kampagne','?balance=1','?noelemente=1','?utm_source=menu']){
+  const regular=trial(search);
+  assert.equal(regular.campaign,true);
+  assert.equal(regular.balanceTrial,false);
+  assert.equal(regular.artVersion,2);
+  assert.equal(JSON.stringify(regular.specs),JSON.stringify(campaignTowers.specs));
+}
 assert.equal(campaignTowers.campaign,true);
 assert.equal(campaignTowers.balanceTrial,false);
 assert.equal(campaignTowers.artVersion,2);

@@ -1,10 +1,10 @@
-// Opt-in campaign and isolated trials. No registration on regular startup.
+// Standard campaign and isolated trials. Keep the five-tower fallback for elemente=0.
 (()=>{
   'use strict';
   const search=globalThis.location?.search||'';
   // A trial URL must remain isolated even if another parameter is appended.
   const trial=/[?&]elemente=([12])(?:&|$)/.exec(search);
-  const campaign=!trial&&/[?&]elemente=kampagne(?:&|$)/.test(search);
+  const campaign=!trial&&(!/[?&]elemente=/.test(search)||/[?&]elemente=kampagne(?:&|$)/.test(search));
   if(!trial&&!campaign)return;
   const artVersion=campaign?2:Number(trial[1]);
   const balanceTrial=!!trial&&/[?&]balance=1(?:&|$)/.test(search);

@@ -1,4 +1,4 @@
-/* TD2: five-tower arsenal and separated desktop/mobile toolbar browser QA. */
+/* TD2: eight-tower arsenal and separated desktop/mobile toolbar browser QA. */
 'use strict';
 const {chromium}=require('playwright');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
@@ -31,7 +31,7 @@ function checkRect(r,w,h,label){
    const page=await context.newPage(),errors=[],failed=[];
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(r.status()>=400&&(r.url().includes('game.js')||r.url().includes('combat-hud-layout-v3.css')))failed.push(r.url());});
-   await page.addInitScript(()=>localStorage.setItem('td2-v4-intro-tutorial','done'));
+   await page.addInitScript(()=>{localStorage.setItem('td2-v4-intro-tutorial','done');localStorage.setItem('td2-developer-mode-v2','enabled')});
    const navigation=await page.goto('http://127.0.0.1:'+server.address().port+'/v4-alpha9/index.html',{waitUntil:'domcontentloaded'});
    assert.equal(navigation.status(),200,t.name+' game document must load');
    await page.waitForFunction(()=>globalThis.DenkmalTestHooks&&globalThis.HeroSaga&&!document.getElementById('td2Loading'),null,{timeout:45000});
@@ -39,20 +39,22 @@ function checkRect(r,w,h,label){
    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing',null,{timeout:20000});
    await page.waitForTimeout(180);
    assert.equal(await page.locator('[data-tower="boomerang"]').count(),0,t.name+' retired tower is not offered');
-   assert.equal(await page.locator('#arsenal button').count(),5,t.name+' has five tower types');
-   assert.deepEqual(await page.locator('#arsenal button').evaluateAll(btns=>btns.map(b=>b.dataset.tower)),['bow','cannon','mage','rift','barracks']);
+   assert.equal(await page.locator('#arsenal button').count(),8,t.name+' has eight tower types');
+   assert.deepEqual(await page.locator('#arsenal button').evaluateAll(btns=>btns.map(b=>b.dataset.tower)),['bow','cannon','mage','rift','barracks','frost','lightning','poison']);
    if(!t.touch){
     assert.equal(await page.locator('#arsenal').isVisible(),true,t.name+' arsenal visible');
     const ars=await page.locator('#arsenal').boundingBox(),ctrl=await page.locator('#controls').boundingBox();
     checkRect(ars,t.width,t.height,t.name+' arsenal');checkRect(ctrl,t.width,t.height,t.name+' actions');
     assert.ok(ars.y+ars.height<=ctrl.y-3,t.name+' arsenal must clear actions by >=3px, '+JSON.stringify({ars,ctrl}));
-    assert.ok(ars.x>=ctrl.x-350||t.width<1000,t.name+' tower row aligned on right side');
+    assert.ok(Math.abs((ars.x+ars.width)-(ctrl.x+ctrl.width))<=2,t.name+' tower and action rows share a right edge '+JSON.stringify({ars,ctrl}));
     await page.keyboard.press('Digit5');
     assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().selectedTower),'barracks','key 5 selects barracks');
     await page.keyboard.press('Digit1');
     assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().selectedTower),'bow','key 1 selects bow');
-    await page.keyboard.press('Digit6');
-    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().selectedTower),'bow','key 6 no longer selects an extra tower');
+    for(const [key,kind] of [[6,'frost'],[7,'lightning'],[8,'poison']]){
+      await page.keyboard.press('Digit'+key);
+      assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().selectedTower),kind);
+    }
    }else{
     assert.equal(await page.locator('#arsenal').isVisible(),false,t.name+' touch context replaces desktop arsenal');
     assert.equal(await page.locator('#compactHud').isVisible(),true,t.name+' compact status displayed');
