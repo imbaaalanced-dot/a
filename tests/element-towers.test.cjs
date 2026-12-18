@@ -7,6 +7,15 @@ function trial(search){
 }
 for(const search of ['','?elemente=0','?elemente=10','?noelemente=1'])assert.equal(trial(search),undefined);
 assert.equal(trial('?balance=1'),undefined);
+assert.equal(trial('?elemente=kampagne2'),undefined);
+const campaignTowers=trial('?elemente=kampagne');
+assert.equal(campaignTowers.campaign,true);
+assert.equal(campaignTowers.balanceTrial,false);
+assert.equal(campaignTowers.artVersion,2);
+assert.equal(JSON.stringify(campaignTowers.specs),JSON.stringify(trial('?elemente=2&balance=1').specs));
+for(const search of ['?elemente=kampagne&elemente=1','?elemente=2&elemente=kampagne']){
+  assert.equal(trial(search).campaign,false);
+}
 for(const version of [1,2]){
   const normal=trial('?elemente='+version);
   const boosted=trial('?balance=1&elemente='+version);
@@ -100,24 +109,50 @@ for(const version of [1,2]){
 }
 console.log('Beide Serien mit jeweils 15 Stufen, Fußpunkt, Ladeübergang und Schussursprung geprüft');
 
-// Exercise campaign completion with the developer switch explicitly disabled.
+// Exercise regular play, isolated trials and the developer override.
 // A trial must not unlock chapter 2 or write rewards to the regular profile.
 const setupCampaign=require('./helpers/game.cjs');
-for(const [elementTrial,balanceTrial] of [[false,false],[true,false],[true,true]]){
-  const {box,t,saga}=setupCampaign({campaign20:true,developerMode:false,elementTrial,balanceTrial});
+for(const options of [{},{elementTrial:true},{elementTrial:true,balanceTrial:true},
+  {elementCampaign:true},{elementCampaign:true,developerMode:true}]){
+  const isolated=!!(options.elementTrial||options.developerMode);
+  const hasElements=options.elementTrial||options.elementCampaign;
+  const {box,t,saga}=setupCampaign({campaign20:true,developerMode:false,...options});
   t.startGame(1);
   if(t.state==='story')saga.continueStory();
   assert.equal(t.state,'playing');
-  assert.equal(t.game.developerRun,elementTrial);
+  assert.equal(t.game.developerRun,isolated);
   for(const kind of ['frost','lightning','poison']){
     t.selectTower(kind);
-    assert.equal(t.game.selectedTower,elementTrial?kind:'bow');
+    assert.equal(t.game.selectedTower,hasElements?kind:'bow');
   }
   const before=new Map(box.localStorage.data);
+  t.game.wave=20;
+  t.spawnEnemy('boss');
+  const boss=t.game.enemies.at(-1);
+  t.hurtEnemy(boss,1e7,{fixedDamage:true});
+  t.hurtEnemy(boss,1e7,{fixedDamage:true});
+  assert.equal(t.game.inventory.length,isolated?0:1);
   t.completeLevel();
   assert.equal(t.state,'levelcomplete');
-  if(elementTrial)assert.deepEqual(box.localStorage.data,before);
+  if(isolated)assert.deepEqual(box.localStorage.data,before);
+  else{
+    assert.equal(JSON.parse(box.localStorage.getItem('denkmal-progress-v2')).data.level2,true);
+    assert.equal(JSON.parse(box.localStorage.getItem('denkmal-loot-v1')).profile.level2,true);
+    assert.equal(box.localStorage.getItem('td2.restoration.level1'),'1');
+  }
+  if(options.developerMode)continue;
   t.startGame(2);
-  assert.equal(t.game.level,elementTrial?1:2);
+  assert.equal(t.game.level,isolated?1:2);
+  if(options.elementCampaign){
+    t.startGame(1,'endless');
+    assert.equal(t.game.mode,'endless');
+    for(const kind of campaignTowers.kinds){
+      t.selectTower(kind);
+      assert.equal(t.game.selectedTower,'bow');
+    }
+    t.startGame(1);
+    t.selectTower('frost');
+    assert.equal(t.game.selectedTower,'frost');
+  }
 }
 console.log('Kampagnenabschluss und Freischaltung mit und ohne Elementtest geprüft');

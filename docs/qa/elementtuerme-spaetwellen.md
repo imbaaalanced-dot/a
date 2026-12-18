@@ -96,4 +96,6 @@ Alle 216 Läufe verwenden die Aufstellungen mit Riftlanze, Magie und Frost aus d
 
 ### Abgrenzung zur regulären Kampagne
 
-`node tests/element-towers.test.cjs` prüft den Abschluss der Einleitung bei deaktiviertem Entwicklermodus. In beiden Elementtests bleiben die simulierten Speicherdaten unverändert und Kapitel 2 gesperrt. Im regulären Spiel lässt sich Kapitel 2 anschließend starten. Der Elementtest setzt in der Kampagne selbst das Kennzeichen `developerRun`. Für die reguläre Integration muss die Turmauswahl vom Testlauf getrennt werden, damit die normalen Belohnungen und Freischaltungen erhalten bleiben.
+`node tests/element-towers.test.cjs` prüft den Abschluss der Einleitung bei deaktiviertem Entwicklermodus. In beiden Elementtests bleiben die simulierten Speicherdaten unverändert und Kapitel 2 gesperrt. Im regulären Spiel lässt sich Kapitel 2 anschließend starten. Der Elementtest setzt in der Kampagne selbst das Kennzeichen `developerRun`. Der [Kampagnenlink](https://imbaaalanced-dot.github.io/a/?elemente=kampagne) aktiviert die drei Türme mit den abgenommenen Werten und lässt den Entwicklermodus unverändert. Bei widersprüchlichen Parametern hat ein isolierter Test Vorrang.
+
+Der automatisierte Test prüft die Bossbelohnung, die Freischaltung von Kapitel 2, die Restaurierung und den Wechsel in den Endlosmodus und zurück. Mit aktiviertem Entwicklermodus bleibt auch beim Kampagnenlink der Spielstand unverändert. Der Abschluss wird im Test ausgelöst. Die Prüfung umfasst keinen vollständigen Durchlauf aller Wellen.

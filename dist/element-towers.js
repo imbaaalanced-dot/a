@@ -1,14 +1,18 @@
-// v1.00 campaign trial. No registrations, art buffers or controls outside the trial.
+// Opt-in campaign and isolated trials. No registration on regular startup.
 (()=>{
   'use strict';
-  const trial=/[?&]elemente=([12])(?:&|$)/.exec(globalThis.location?.search||'');
-  if(!trial)return;
-  const artVersion=Number(trial[1]);
-  const balanceTrial=/[?&]balance=1(?:&|$)/.test(globalThis.location.search);
+  const search=globalThis.location?.search||'';
+  // A trial URL must remain isolated even if another parameter is appended.
+  const trial=/[?&]elemente=([12])(?:&|$)/.exec(search);
+  const campaign=!trial&&/[?&]elemente=kampagne(?:&|$)/.test(search);
+  if(!trial&&!campaign)return;
+  const artVersion=campaign?2:Number(trial[1]);
+  const balanceTrial=!!trial&&/[?&]balance=1(?:&|$)/.test(search);
+  const approved=campaign||balanceTrial;
   const specs={
-    frost:{name:'FROSTTURM',cost:40,damage:balanceTrial?14:10,rate:1,range:270,color:'#89edff'},
+    frost:{name:'FROSTTURM',cost:40,damage:approved?14:10,rate:1,range:270,color:'#89edff'},
     lightning:{name:'BLITZTURM',cost:60,damage:24,rate:.95,range:300,color:'#ffdb65'},
-    poison:{name:'GIFTTURM',cost:45,damage:balanceTrial?10:7,rate:1.15,range:265,color:'#a2fa54'}
+    poison:{name:'GIFTTURM',cost:45,damage:approved?10:7,rate:1.15,range:265,color:'#a2fa54'}
   };
   const kinds=Object.keys(specs);
   function hit(b,target,enemies,hurt,isBoss,bolt){
@@ -151,6 +155,6 @@
     if(!art.has(key))art.set(key,paint(t.kind,t.level));
     ctx.drawImage(art.get(key),t.x-56,t.y-105,112,128);
   }
-  globalThis.TD2Elements={specs,kinds,hit,tick,status,draw,shotTips,artVersion,balanceTrial};
+  globalThis.TD2Elements={specs,kinds,hit,tick,status,draw,shotTips,artVersion,balanceTrial,campaign};
   for(const kind of kinds)globalThis.TD2TowerArt?.warm?.(kind,1);
 })();
