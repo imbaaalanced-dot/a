@@ -1,5 +1,5 @@
 /* Level 4 in-game options menu: real DOM/CSS bounds and click QA.
- * The five-tower shop and its CSS are intentionally not modified. */
+ * The eight-tower shop and its CSS are intentionally not modified. */
 'use strict';
 const {chromium}=require('playwright');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
@@ -28,7 +28,7 @@ const server=http.createServer((req,res)=>{
     const page=await context.newPage(),errors=[],failed=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('response',r=>{if(r.status()>=400&&/level4-options-menu-compact\.css|game\.js/.test(r.url()))failed.push(r.url());});
-    await page.addInitScript(()=>localStorage.setItem('td2-v4-intro-tutorial','done'));
+    await page.addInitScript(()=>{localStorage.setItem('td2-v4-intro-tutorial','done');localStorage.setItem('td2-developer-mode-v2','enabled')});
     const navigation=await page.goto('http://127.0.0.1:'+server.address().port+'/v4-alpha9/index.html',{waitUntil:'domcontentloaded'});
     assert.equal(navigation&&navigation.status(),200,'game document must load');
     await page.waitForFunction(()=>globalThis.DenkmalTestHooks&&globalThis.HeroSaga&&!document.getElementById('td2Loading'),null,{timeout:45000});
@@ -61,7 +61,7 @@ const server=http.createServer((req,res)=>{
     assert.ok(layout.minBtnHeight>=(t.touch?47:37),t.name+' minimum settings button size');
     assert.equal(layout.visibleBtnCount,10,t.name+' every settings button rendered');
     assert.ok(!layout.touchingToolbar,t.name+' menu clears bottom gameplay controls');
-    assert.deepEqual(layout.tower,['bow','cannon','mage','rift','barracks'],t.name+' tower roster preserved');
+    assert.deepEqual(layout.tower,['bow','cannon','mage','rift','barracks','frost','lightning','poison'],t.name+' tower roster preserved');
     const oldLabel=await page.locator('#soundBtn').textContent();
     await page.locator('#soundBtn').click();
     assert.notEqual(await page.locator('#soundBtn').textContent(),oldLabel,t.name+' setting still interactive');

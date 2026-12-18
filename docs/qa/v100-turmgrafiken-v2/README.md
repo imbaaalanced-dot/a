@@ -16,6 +16,6 @@ In der Einleitung wurden für die Aufnahmen Testessenz und Bauzeit erhöht. In C
 
 - Touch-Emulation mit 412 × 915 Pixeln, [Stufe I](mobile1.png), [Stufe V](mobile5.png) und [Welle 1](mobile-welle.png). Ein Tipp auf den Platz öffnete die Auswahl, die folgende Turmwahl löste den Bau aus.
 - [Desktop mit 1366 × 810 Pixeln](desktop-welle.png). Der Held wurde zu den Bauplätzen versetzt. Die Auswahl erfolgte mit 6–8, Bau und Ausbau mit E und Q.
-- Ohne Testparameter blieben fünf Bauoptionen aktiv und der Browser forderte keine Bilder der zweiten Serie an.
+- Zum Zeitpunkt dieser Aufnahmen blieben ohne Testparameter fünf Bauoptionen aktiv. Inzwischen gehören die drei Elementtürme zur regulären Kampagne.
 
-Die Android-Abnahme des Projektinhabers gilt für die erste Serie und die Bauplatzauswahl. Der Sichttest der zweiten Serie auf einem physischen Android-Gerät steht aus.
+Der Projektinhaber hat nach der ersten Serie und der Bauplatzauswahl auch den [Balancetest mit Serie 2](https://imbaaalanced-dot.github.io/a/?elemente=2&balance=1) auf einem physischen Android-Gerät als bestanden bestätigt. Der Test verwendet Frost 14, Blitz 24 und Gift 10 als Grundschaden. Eine gesonderte Sichtprüfung jeder einzelnen Ausbaustufe wurde dabei nicht protokolliert.

@@ -4,15 +4,31 @@
 const assert=require('node:assert/strict');
 const setup=require('../tests/helpers/game.cjs');
 const expanded=process.argv.includes('--expanded');
-const teams=[
+const compareFreeze=process.argv.includes('--freeze');
+const frostSupport=compareFreeze||process.argv.includes('--frost-support');
+const teams=frostSupport?[['rift','mage','frost']]:[
   ['bow','cannon','mage'],
   ['rift','mage','cannon'],
   ['frost','lightning','poison'],
   ['frost','lightning','cannon'],
   ['poison','lightning','mage']
 ];
-function run(level,local,tier,cap,team,rotation,trial){
+function run(level,local,tier,cap,team,rotation,trial,freeze){
   const {box,t,saga}=setup({campaign20:true,developerMode:true,elementTrial:true,balanceTrial:trial});
+  // The direct hit is dealt before TD2Elements.hit. Only change the status
+  // in this isolated simulation, keeping the lock and boss cap for longer freezes.
+  if(freeze){
+    const elements=box.TD2Elements;
+    assert.equal(elements.specs.frost.damage,14);
+    const hit=elements.hit;
+    elements.hit=(shot,target,enemies,hurt,isBoss,bolt)=>{
+      if(shot.kind==='frost'&&freeze==='off')return;
+      const extend=freeze==='long'&&shot.kind==='frost'&&!target.dead&&
+        !(target.frostLock>0)&&!isBoss(target);
+      hit(shot,target,enemies,hurt,isBoss,bolt);
+      if(extend)target.frozen*=1.5;
+    };
+  }
   box.Math=Object.create(Math,{random:{value:()=>.5}});
   t.startGame(level);
   if(t.state==='story')saga.continueStory();
@@ -52,16 +68,26 @@ function run(level,local,tier,cap,team,rotation,trial){
   assert.equal(boss,plan.boss);
   const won=g.kills===count&&g.monument.hp>0&&g.hero.hp>0;
   assert.ok(won||t.state==='gameover',[level,local,t.state,ticks,g.kills,count]);
-  return [level,local,team.join('+'),rotation,trial?'trial':'base',cost,count,g.kills,
+  return [level,local,team.join('+'),rotation,freeze??(trial?'trial':'base'),cost,count,g.kills,
     Number(won),Math.max(0,g.monument.hp).toFixed(1),Math.max(0,g.hero.hp).toFixed(1),air,ticks];
 }
 console.log('level,wave,team,rotation,variant,cost,count,kills,won,monument,hero,air,ticks');
-const levels=process.argv.slice(2).filter(s=>s!=='--expanded').map(Number);
-const chapters=expanded?[5,6,7,8]:[1,2,3,4,5,6,7,8];
+const levels=process.argv.slice(2).filter(s=>s!=='--expanded'&&s!=='--frost-support'&&s!=='--freeze').map(Number);
+const chapters=expanded||frostSupport?[5,6,7,8]:[1,2,3,4,5,6,7,8];
 for(const level of levels.length?levels:chapters){
   assert.ok(chapters.includes(level),'invalid chapter for selected comparison');
   for(const [local,tier,cap] of [[10,3,700],[16,4,1050],[20,5,1500]]){
     for(const team of teams)for(let rotation=0;rotation<3;rotation++){
+      if(compareFreeze){
+        const reference=run(level,local,tier,cap,team,rotation,true);
+        console.log(reference.join(','));
+        for(const variant of ['off','long']){
+          const result=run(level,local,tier,cap,team,rotation,true,variant);
+          assert.equal(reference[5],result[5]);
+          console.log(result.join(','));
+        }
+        continue;
+      }
       const base=run(level,local,tier,cap,team,rotation,false);
       console.log(base.join(','));
       if(team.includes('frost')||team.includes('poison')){

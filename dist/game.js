@@ -302,7 +302,7 @@
         globalThis.DenkmalWittenHevenArt?.release?.();
       }
     }
-    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,heroProgress:{level:1,xp:0,offer:[],perks:new Set()},level,mode,firstWave,wave:firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode||!!elements&&mode==='campaign',developerDrops:false,developerLoot:null,kills:0,waveSpawned:0,developerBossesThisWave:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,
+    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,heroProgress:{level:1,xp:0,offer:[],perks:new Set()},level,mode,firstWave,wave:firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode||!!elements&&!elements.campaign&&mode==='campaign',developerDrops:false,developerLoot:null,kills:0,waveSpawned:0,developerBossesThisWave:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,
       hero:{character:selectedCharacter,x:WORLD_W*.5+140,y:WORLD_H*.5+80,r:13,hp:100,maxHp:100,speed:205,damage:18,fireRate:.47,fireCd:0,range:340,dodgeCd:0,dodge:0,invuln:0,kind:'wand'},
       monument:{x:WORLD_W*.5,y:WORLD_H*.5,r:48,hp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0))),maxHp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0)))},
       enemies:[],militia:[],bullets:[],particles:[],damageTexts:[],loot:[],inventory:[],maxInventory:30,rewardedWaves:new Set(),towers:[],maxTowers:definition.maxTowers??(level===1?6:level===2?6:4)};
@@ -404,7 +404,8 @@
     const cleared=campaign.route.filter(id=>complete[id]).length;
     const chapter=cleared===campaign.route.length?'Kampagne abgeschlossen':`Ruhrgebiet · ${cleared} von ${campaign.route.length} Denkmälern verteidigt`;
     $('menuCompactStatus').textContent=`${chapter} · Rucksack: ${lootModel.view(selectedCharacter).bag.length}/30${lootModel.view(selectedCharacter).overflow.length?' · '+lootModel.view(selectedCharacter).overflow.length+' weitere Gegenstände':''}`;
-    if(elements)$('menuCompactStatus').textContent=elements.balanceTrial
+    if(elements?.campaign)$('menuCompactStatus').textContent+=' · Elementtürme aktiv';
+    else if(elements)$('menuCompactStatus').textContent=elements.balanceTrial
       ? `TEST · Frost ${towerSpecs.frost.damage} · Gift ${towerSpecs.poison.damage} · Ohne Fortschritt und Beute`
       : 'ELEMENTTÜRME · Kampagnentest ohne Fortschritt und Beute';
     $('menuStorageWarning').textContent=lootModel.status;
