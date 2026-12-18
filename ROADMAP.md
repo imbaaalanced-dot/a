@@ -22,7 +22,9 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 ### v1.00 · Erster Spieltest der Elementtürme
 
-[Vergleich von Kosten und Wirkung](docs/qa/elementtuerme-wirkung.md) mit allen 20 Bauplätzen der Einleitung und separaten Tests für Gruppen, Bosse und Flugziele. [Spätere Wellen und Turmkombinationen](docs/qa/elementtuerme-spaetwellen.md) mit 864 Einzelläufen. [Balancetest spielen](https://imbaaalanced-dot.github.io/a/?elemente=2&balance=1) oder [mit bisherigen Werten vergleichen](https://imbaaalanced-dot.github.io/a/?elemente=2). Beide Links verwenden dieselben Grafiken. Im Balancetest steigt der Grundschaden von Frost von 10 auf 14 und von Gift von 7 auf 10. Blitz bleibt bei 24. Die stärkere Giftdosis erhöht auch den Folgeschaden. Der Test speichert weder Kampagnenfortschritt noch Beute.
+**Android-Abnahme des Balancetests bestanden.** Der Projektinhaber bestätigt den Test auf einem physischen Android-Gerät mit Grafikserie 2 und 14 Grundschaden für Frost, 24 für Blitz und 10 für Gift. Die Übernahme in die reguläre Kampagne bleibt offen.
+
+[Vergleich von Kosten und Wirkung](docs/qa/elementtuerme-wirkung.md) mit allen 20 Bauplätzen der Einleitung und separaten Tests für Gruppen, Bosse und Flugziele. [Spätere Wellen und Turmkombinationen](docs/qa/elementtuerme-spaetwellen.md) mit 864 Einzelläufen und [144 zusätzlichen Läufen mit Frost, Riftlanze und Magie](docs/qa/elementtuerme-spaetwellen.md#frost-mit-riftlanze-und-magie). [Balancetest spielen](https://imbaaalanced-dot.github.io/a/?elemente=2&balance=1) oder [mit bisherigen Werten vergleichen](https://imbaaalanced-dot.github.io/a/?elemente=2). Beide Links verwenden dieselben Grafiken. Im Balancetest steigt der Grundschaden von Frost von 10 auf 14 und von Gift von 7 auf 10. Blitz bleibt bei 24. Die stärkere Giftdosis erhöht auch den Folgeschaden. Der Test speichert weder Kampagnenfortschritt noch Beute.
 
 [Spieltest öffnen](https://imbaaalanced-dot.github.io/a/?elemente=1) und die Kampagne starten. Dieser Testlauf speichert weder Fortschritt noch Beute. Die reguläre URL behält das bisherige Sortiment. Level bearbeitet der Projektinhaber separat. Die beiden weiteren Turmideen bleiben zurückgestellt.
 
@@ -32,13 +34,13 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 | Blitzturm | 7 | 60 | Springt 2 bis 6 Mal zum nächsten ungetroffenen Ziel in Reichweite, auch in der Luft. Pro Sprung bleiben 70 % des vorigen Grundschadens. |
 | Giftturm | 8 | 45 | Vergiftet Bodenziele im Umkreis für 3 bis 5 Schadensimpulse im Abstand von 0,5 s. Erneute Treffer stapeln das Gift nicht. |
 
-Beide Testlinks zeigen den Eisdrachen ab Stufe I. Die Auswahl der Grafikserie betrifft Blitz und Gift. Die folgenden Bilder dokumentieren die ursprüngliche erste Serie mit Eiskristallen.
+Beide Grafikserien zeigen den Eisdrachen ab Stufe I. Die Auswahl der Grafikserie betrifft Blitz und Gift. Die folgenden Bilder dokumentieren die ursprüngliche erste Serie mit Eiskristallen.
 
 Die drei Turmklassen verwenden 15 eigene WebPs mit dem V5-Fußpunkt. [Grafikvergleich bei 64 px](docs/qa/v100-turmgrafiken/64.png) · [128 px](docs/qa/v100-turmgrafiken/128.png) · [256 px](docs/qa/v100-turmgrafiken/256.png) · [Touch Stufe I](docs/qa/v100-turmgrafiken/mobile1.png) · [Stufe V](docs/qa/v100-turmgrafiken/mobile5.png) · [Welle 1](docs/qa/v100-turmgrafiken/mobile-welle.png) · [Desktop](docs/qa/v100-turmgrafiken/desktop-welle.png) · [Prüfbericht](docs/qa/v100-turmgrafiken/README.md)
 
-[Zweite Grafikserie ausprobieren](https://imbaaalanced-dot.github.io/a/?elemente=2) · [Vergleich und Ingame-Aufnahmen](docs/qa/v100-turmgrafiken-v2/README.md). Eisdrache, Blitzring und Giftbrunnen verwenden dieselben Spielwerte wie Serie 1. Der Sichttest von Serie 2 auf einem physischen Android-Gerät steht aus.
+[Zweite Grafikserie ausprobieren](https://imbaaalanced-dot.github.io/a/?elemente=2) · [Vergleich und Ingame-Aufnahmen](docs/qa/v100-turmgrafiken-v2/README.md). Eisdrache, Blitzring und Giftbrunnen verwenden dieselben Spielwerte wie Serie 1.
 
-Für die Aufnahmen in der Einleitung wurden Testessenz und Bauzeit erhöht. Der Projektinhaber bestätigt die physische Android-Prüfung für die erste Grafikserie von Frost-, Blitz- und Giftturm sowie die Bauplatzauswahl als bestanden. Für die reguläre Kampagne stehen die Abstimmung von Kosten und Wirkung und die Integration noch aus. Zurück zum normalen Spiel durch Neuladen ohne `?elemente=1`.
+Für die Aufnahmen in der Einleitung wurden Testessenz und Bauzeit erhöht. Der Projektinhaber bestätigt die physische Android-Prüfung für die erste Grafikserie von Frost-, Blitz- und Giftturm sowie die Bauplatzauswahl als bestanden. Für die reguläre Kampagne stehen die Abstimmung von Kosten und Wirkung und die Integration noch aus. [Reguläres Spiel ohne Testparameter öffnen](https://imbaaalanced-dot.github.io/a/).
 
 ### Bisherige Freigaben und Releaseziele
 
