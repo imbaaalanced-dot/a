@@ -4,7 +4,7 @@
 
 Für den nächsten Praxistest empfehlen sich **14 Grundschaden für Frost und 10 für Gift** bei unveränderten Kosten von 40 und 45 Essenz. Blitz bleibt bei 24 Schaden für 60 Essenz. Der Vergleich untersucht nur die beiden Schadensänderungen. Die Preise und Blitzwerte wurden nicht variiert. Diese Empfehlung ist keine Freigabe zur Übernahme in die reguläre Kampagne.
 
-In 324 direkten Vergleichen ergaben sich insgesamt sechs zusätzliche Siege. Sie löste die Probleme der reinen Elementverteidigung in den späteren Kapiteln nicht. Dort ist Gift mit Blitz und Magie die erfolgreichste der drei untersuchten Kombinationen mit Elementtürmen. Für die nächste Beurteilung von Frost bietet sich eine Kombination mit Riftlanze und Magie an, da beide auch Fluggegner treffen.
+In 324 direkten Vergleichen ergaben sich insgesamt sechs zusätzliche Siege. Der höhere Schaden löste die Probleme der reinen Elementverteidigung in den späteren Kapiteln nicht. Dort ist Gift mit Blitz und Magie die erfolgreichste der drei untersuchten Kombinationen mit Elementtürmen. Der [Folgetest mit Riftlanze und Magie](#frost-mit-riftlanze-und-magie) untersucht zwei Partner, die beide Fluggegner treffen.
 
 ## Ergebnisse aus 864 Einzelläufen
 
@@ -45,3 +45,27 @@ Im zweiten Durchgang mit mehr Türmen wurden die nächstgelegenen neun Plätze i
 Der [Balancetest](https://imbaaalanced-dot.github.io/a/?elemente=2&balance=1) und das Vergleichswerkzeug verwenden dieselben Turmwerte.
 
 `node tools/compare-late-waves.cjs` schreibt die [Einzelergebnisse](elementtuerme-spaetwellen.csv) als CSV. Der Aufruf mit `--expanded` liefert die [zweite Messreihe](elementtuerme-ausbau.csv). Mit `node tools/compare-late-waves.cjs 3 7` lassen sich beispielsweise Kirchende und Westhofen einzeln vergleichen. Die Spalte `air` kennzeichnet Läufe mit beobachteten Fluggegnern. `ticks` zählt Simulationsschritte mit 1/60 s Eingabezeit einschließlich spielinterner Zeitlupe.
+
+## Frost mit Riftlanze und Magie
+
+**14 Frostschaden bleibt ein Testwert.** Von 72 festen Aufstellungen gewannen mit 10 Schaden 18 und mit 14 Schaden 19. In 69 Fällen blieb der Ausgang gleich. Für den nächsten Gerätetest sind die beiden Wellen in Westhofen und die Gegenprobe in Herdecke besonders aufschlussreich.
+
+| Türme | Fluggegner beobachtet | Aufstellungen | Siege mit Frost 10 | Siege mit Frost 14 | Siege mit Kanone |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 6 | Nein | 9 | 2 | 1 | 5 |
+| 6 | Ja | 27 | 0 | 1 | 1 |
+| 9 bzw. 12 | Nein | 9 | 6 | 6 | 8 |
+| 9 bzw. 12 | Ja | 27 | 10 | 11 | 14 |
+
+- **Westhofen, Welle 16**, sechs Türme, Rotation 0. Mit 14 Schaden überlebte das Denkmal mit 27,7 Lebenspunkten. Mit 10 Schaden fiel es nach 32 von 36 Gegnern.
+- **Westhofen, Welle 20**, zwölf Türme, Rotation 2. Mit 14 Schaden blieben alle 500 Denkmalpunkte erhalten. Mit 10 Schaden fiel das Denkmal nach 40 von 41 Gegnern.
+- **Goethestraße Herdecke, Welle 10**, sechs Türme, Rotation 1. Mit 14 Schaden starb der Held nach 25 von 27 Gegnern. Mit 10 Schaden überlebte er mit 55,1 Lebenspunkten. Das Denkmal blieb in beiden Läufen unbeschädigt. Die Messung zeigt keine Ursache für den Unterschied.
+
+Die 144 zusätzlichen Einzelläufe verwenden den oben beschriebenen Aufbau für Kapitel V–VIII. Ab dem denkmalnächsten Platz wiederholt sich die Reihenfolge Riftlanze, Magie, Frost. Rotation 1 startet mit Magie, Rotation 2 mit Frost. Die Kanonenspalte verwendet die vorhandenen Referenzläufe mit Kanone auf dem Frostplatz. Die tatsächlichen Kosten der Kanone und des Frostturms unterscheiden sich auf Stufe III und V. Nur innerhalb der Frostpaare ist der Grundschaden die einzige veränderte Turmeigenschaft.
+
+Frost trifft ausschließlich Bodenziele. Die Tabelle zählt Siege über ganze Wellen, keine Abschüsse von Fluggegnern. Aus den zwei zusätzlichen Siegen in gemischten Wellen lässt sich keine direkte Wirkung auf Flugziele ableiten.
+
+### Messreihen reproduzieren
+
+- [Sechs Türme](elementtuerme-frost.csv) mit `node tools/compare-late-waves.cjs --frost-support`
+- [Neun oder zwölf Türme](elementtuerme-frost-ausbau.csv) mit `node tools/compare-late-waves.cjs --frost-support --expanded`
