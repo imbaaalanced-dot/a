@@ -42,4 +42,6 @@ Im zweiten Durchgang mit mehr Türmen wurden die nächstgelegenen neun Plätze i
 
 ## Reproduktion
 
+Der [Balancetest](https://imbaaalanced-dot.github.io/a/?elemente=2&balance=1) und das Vergleichswerkzeug verwenden dieselben Turmwerte.
+
 `node tools/compare-late-waves.cjs` schreibt die [Einzelergebnisse](elementtuerme-spaetwellen.csv) als CSV. Der Aufruf mit `--expanded` liefert die [zweite Messreihe](elementtuerme-ausbau.csv). Mit `node tools/compare-late-waves.cjs 3 7` lassen sich beispielsweise Kirchende und Westhofen einzeln vergleichen. Die Spalte `air` kennzeichnet Läufe mit beobachteten Fluggegnern. `ticks` zählt Simulationsschritte mit 1/60 s Eingabezeit einschließlich spielinterner Zeitlupe.

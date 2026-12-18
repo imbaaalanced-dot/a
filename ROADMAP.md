@@ -22,7 +22,7 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 ### v1.00 · Erster Spieltest der Elementtürme
 
-[Vergleich von Kosten und Wirkung](docs/qa/elementtuerme-wirkung.md) mit allen 20 Bauplätzen der Einleitung und separaten Tests für Gruppen, Bosse und Flugziele. [Spätere Wellen und Turmkombinationen](docs/qa/elementtuerme-spaetwellen.md) mit 864 Einzelläufen. Die höheren Grundschäden von 14 für Frost und 10 für Gift wurden nur im Vergleichswerkzeug getestet.
+[Vergleich von Kosten und Wirkung](docs/qa/elementtuerme-wirkung.md) mit allen 20 Bauplätzen der Einleitung und separaten Tests für Gruppen, Bosse und Flugziele. [Spätere Wellen und Turmkombinationen](docs/qa/elementtuerme-spaetwellen.md) mit 864 Einzelläufen. [Balancetest spielen](https://imbaaalanced-dot.github.io/a/?elemente=2&balance=1) oder [mit bisherigen Werten vergleichen](https://imbaaalanced-dot.github.io/a/?elemente=2). Beide Links verwenden dieselben Grafiken. Im Balancetest steigt der Grundschaden von Frost von 10 auf 14 und von Gift von 7 auf 10. Blitz bleibt bei 24. Die stärkere Giftdosis erhöht auch den Folgeschaden. Der Test speichert weder Kampagnenfortschritt noch Beute.
 
 [Spieltest öffnen](https://imbaaalanced-dot.github.io/a/?elemente=1) und die Kampagne starten. Dieser Testlauf speichert weder Fortschritt noch Beute. Die reguläre URL behält das bisherige Sortiment. Level bearbeitet der Projektinhaber separat. Die beiden weiteren Turmideen bleiben zurückgestellt.
 

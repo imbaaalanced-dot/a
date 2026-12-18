@@ -1,5 +1,5 @@
 'use strict';
-module.exports=function({developerMode,campaign20,elementTrial}={}){
+module.exports=function({developerMode,campaign20,elementTrial,balanceTrial}={}){
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
 const root=path.join(__dirname,'../../dist'),elements=new Map(),listeners={},draws=[];
 const context=new Proxy({drawImage(...args){draws.push(args);},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})}, {get:(obj,key)=>obj[key]||(()=>{})});
@@ -29,7 +29,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'goethestrasse.js'),'utf8'),sandb
 vm.runInContext(fs.readFileSync(path.join(root,'hohensyburg.js'),'utf8'),sandbox);
 if(elementTrial){
   for(const name of ['westhofen.js','witten-heven.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),sandbox);
-  sandbox.location={search:'?elemente=2'};
+  sandbox.location={search:balanceTrial?'?elemente=2&balance=1':'?elemente=2'};
   element('arsenal').append=button=>element('arsenal').appendChild(button);
   element('arsenal').querySelector().style.setProperty=()=>{};
   vm.runInContext(fs.readFileSync(path.join(root,'element-towers.js'),'utf8'),sandbox);

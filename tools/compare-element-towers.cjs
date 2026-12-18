@@ -5,12 +5,7 @@ const setup=require('../tests/helpers/game.cjs');
 const experiment=process.argv.includes('--experiment');
 const kinds=experiment?['frost','poison']:['bow','mage','cannon','rift','frost','lightning','poison'];
 function fixture(campaign20=false){
-  const run=setup({elementTrial:true,campaign20});
-  if(experiment){
-    run.t.towerSpecs.frost.damage=14;
-    run.t.towerSpecs.poison.damage=10;
-  }
-  return run;
+  return setup({elementTrial:true,campaign20,balanceTrial:experiment});
 }
 const scenarios={
   single:['wraith',[0]],
