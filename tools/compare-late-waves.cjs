@@ -4,7 +4,8 @@
 const assert=require('node:assert/strict');
 const setup=require('../tests/helpers/game.cjs');
 const expanded=process.argv.includes('--expanded');
-const teams=[
+const frostSupport=process.argv.includes('--frost-support');
+const teams=frostSupport?[['rift','mage','frost']]:[
   ['bow','cannon','mage'],
   ['rift','mage','cannon'],
   ['frost','lightning','poison'],
@@ -56,8 +57,8 @@ function run(level,local,tier,cap,team,rotation,trial){
     Number(won),Math.max(0,g.monument.hp).toFixed(1),Math.max(0,g.hero.hp).toFixed(1),air,ticks];
 }
 console.log('level,wave,team,rotation,variant,cost,count,kills,won,monument,hero,air,ticks');
-const levels=process.argv.slice(2).filter(s=>s!=='--expanded').map(Number);
-const chapters=expanded?[5,6,7,8]:[1,2,3,4,5,6,7,8];
+const levels=process.argv.slice(2).filter(s=>s!=='--expanded'&&s!=='--frost-support').map(Number);
+const chapters=expanded||frostSupport?[5,6,7,8]:[1,2,3,4,5,6,7,8];
 for(const level of levels.length?levels:chapters){
   assert.ok(chapters.includes(level),'invalid chapter for selected comparison');
   for(const [local,tier,cap] of [[10,3,700],[16,4,1050],[20,5,1500]]){
