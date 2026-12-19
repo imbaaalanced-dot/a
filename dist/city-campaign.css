@@ -192,3 +192,53 @@
   #startScreen[data-menu-panel="campaign"] .v095-bottom-nav{padding:1px}
   #startScreen[data-menu-panel="campaign"] .v095-bottom-nav button{min-height:44px;display:flex;justify-content:center;align-items:center}
 }
+
+/* Campaign selection, redesigned as a travel journal. */
+#startScreen #campaignMenu[data-atlas]{--brass:#ad8d58;--cream:#f7ecd5;--blue:#a8d9d3; color:var(--cream)}
+#campaignMenu .city-header{gap:8px; padding:8px 0 14px; align-items:end}
+#campaignMenu .city-heading{min-width:100%; display:grid; gap:4px; padding-bottom:7px; border-bottom:1px solid #c5a36d55}
+#campaignMenu .city-kicker{color:#d2ae76;font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.18em}
+#startScreen #campaignMenu .city-map-title{font:700 clamp(29px,8vw,42px)/1.05 Georgia,serif;letter-spacing:-.025em}
+#campaignMenu .city-progress{margin:0 0 3px;color:#c5c8bb;font:12px/1.5 system-ui,sans-serif}
+#startScreen #campaignMenu[data-atlas] :is(.city-overview,.campaign-endless-link,.city-back){min-height:44px;border:1px solid #a68a60;border-radius:4px;background:#172522;color:#f4e3bf;box-shadow:none;font:700 13px/1.2 system-ui,sans-serif}
+#startScreen #campaignMenu[data-atlas] :is(.city-overview,.campaign-endless-link){flex:1}
+#campaignMenu .city-map-section{gap:12px}
+#campaignMenu .city-map{border:1px solid #b69a69;border-radius:3px;background:linear-gradient(160deg,#10272077,#1d302677 55%,#0a1a1bb0),var(--td2-worldmap-bg,none) center/cover no-repeat,#283a30;box-shadow:inset 0 0 65px #020a08b8,0 8px 24px #0008}
+#campaignMenu .city-map::after{inset:7px;border-color:#e4c99752;border-radius:0}
+#campaignMenu .city-map-label{position:absolute;top:15px;left:16px;color:#eadbb8c9;font:700 9px/1 system-ui,sans-serif;letter-spacing:.18em;text-shadow:0 1px 3px #000}
+#campaignMenu .city-pin-name{border-radius:2px;background:#101c1bea;font:700 12px/1.1 system-ui,sans-serif;letter-spacing:.02em}
+#campaignMenu .city-emblem{border-color:#e4c389;box-shadow:0 0 0 3px #17201c,0 5px 12px #000b}
+#campaignMenu .city-mini{filter:saturate(.75)}
+#campaignMenu [data-state="current"] .city-emblem{box-shadow:0 0 0 3px #13211c,0 0 0 5px #efcc84,0 0 28px #e6b461}
+#startScreen #campaignMenu[data-atlas] .city-resume{min-height:128px;border-radius:3px;border-color:#ccad77;padding:17px;background:#182820}
+#campaignMenu .city-cover::after{background:linear-gradient(90deg,#091714f5,#0c1a17ca 50%,#10171255)}
+#campaignMenu .city-eyebrow{color:#e6c38b;letter-spacing:.14em}
+#campaignMenu .city-focus{display:block;font:700 clamp(21px,6vw,32px)/1.15 Georgia,serif}
+#campaignMenu .city-action{border-radius:2px;background:#e0c18c;border-color:#f6dfb4;box-shadow:none;font:700 13px/1 system-ui,sans-serif;text-shadow:none}
+#campaignMenu .city-levels{padding:10px 0 14px;gap:12px;border-bottom:1px solid #c5a36d55}
+#startScreen #campaignMenu .city-levels-title{font-size:clamp(25px,7vw,34px)}
+#startScreen #campaignMenu[data-atlas] .map-card-list{gap:12px;padding-top:8px}
+#startScreen #campaignMenu[data-atlas] .map-card{min-height:112px;grid-template-columns:34% minmax(0,1fr) 22px;gap:12px;border:1px solid #917952;border-radius:3px;background:linear-gradient(120deg,#20322c,#101c1a)}
+#campaignMenu .city-photo{min-height:110px}
+#campaignMenu .city-step{color:#ddbf88;text-transform:uppercase;letter-spacing:.07em;font-size:10px}
+#campaignMenu .city-place{display:block;color:#fff4db;font-size:clamp(18px,5vw,25px)}
+#campaignMenu .city-card-state{color:#a8d9d3;font-size:12px}
+#campaignMenu .city-arrow{color:#d4b784}
+#startScreen #campaignMenu[data-atlas] .map-card[data-state="current"]{border-color:#edcd8c;box-shadow:inset 3px 0 #e6c17c}
+@media(max-width:700px){#campaignMenu .city-map{height:clamp(300px,50dvh,520px)}}
+@media(orientation:landscape) and (max-height:520px){#campaignMenu .city-heading{min-width:0}#campaignMenu .city-header{align-items:center}#campaignMenu .city-map-title{font-size:25px!important}}
+@media(max-height:700px) and (orientation:portrait){
+  #campaignMenu .city-header{padding:0 0 5px;gap:4px}
+  #campaignMenu .city-heading{padding:0;gap:1px}
+  #startScreen #campaignMenu .city-map-title{font-size:24px}
+  #campaignMenu .city-kicker{font-size:9px}
+  #campaignMenu .city-progress{font-size:11px}
+  #startScreen.td2-portrait-menu #campaignMenu .city-map{height:clamp(210px,calc(100dvh - 370px),330px)}
+  #startScreen #campaignMenu[data-atlas] .city-resume{min-height:70px;padding:8px 10px}
+  #campaignMenu .city-focus{font-size:19px}
+  #campaignMenu .city-map-section{gap:5px}
+}
+@media (min-height:701px) and (orientation:portrait){
+  #startScreen.td2-portrait-menu #campaignMenu .city-map{height:clamp(240px,calc(85dvh - 350px),500px)}
+  #startScreen #campaignMenu[data-atlas] .city-resume{min-height:95px}
+}
