@@ -2,6 +2,8 @@
 
 ## Alpha v1.00
 
+Der Projektinhaber bestätigt die physische Android-Abnahme der Ruhrgebietskarte, der Stadtauswahl, des Tutorials und der ersten Wellen in Westhofen. [Prüfbericht](docs/qa/ruhrreise/README.md).
+
 Die [Kampagne](https://imbaaalanced-dot.github.io/a/) bietet jetzt acht Türme. Tippe auf einen Bauplatz, um die Auswahl zu öffnen. Ein zweiter Tipp auf den gewünschten Turm baut ihn. Am Desktop wählst du die neuen Türme mit den Tasten 6 bis 8 und baust mit E.
 
 | Turm | Taste | Essenz | Grundschaden | Einsatz |
