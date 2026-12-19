@@ -36,7 +36,7 @@ const expectedVersions = new Map([
   ['level-gallery.js', 'city-campaign-20261216']
   ,['city-campaign.js', 'stadtfilter-1']
   ,['city-campaign.css', 'ruhrreise-20261218'],
-  ['menu-portrait.js', 'ruhrreise-20261218'],
+  ['menu-portrait.js', 'pixelpunk-v100-1'],
   ['menu-portrait.css', 'v095-genart-20261209'],
   ['menu-v095-art.css', 'menu-startup-20261211'],
   ['menu-v095-art.js', 'menu-startup-20261211'],
@@ -81,7 +81,7 @@ const expectedVersions = new Map([
   ['tower-art-v5.js','frost-dragon-20261216'],
   ['frame-report.js','android-20261215'],
   ['element-towers.js', 'element-standard-1'],
-  ['game.js', 'ruhrreise-v100-1'],
+  ['game.js', 'pixelpunk-v100-1'],
   ['boss-fx-v5.js', 'enemy-anchor-20261213'],
   ['level-intro.js', 'ruhrreise-20261218'],
   ['level-intro.css', 'levelintro1'],

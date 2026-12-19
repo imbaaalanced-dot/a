@@ -1,6 +1,7 @@
 /* Android portrait landing. It uses the existing menu controller and storage. */
 (() => {
   'use strict';
+  if (globalThis.TD2PixelPunkDemo) return;
   const screen = document.getElementById('startScreen');
   const campaign = document.getElementById('menuCampaignBtn');
   const options = document.getElementById('menuOptionsBtn');
