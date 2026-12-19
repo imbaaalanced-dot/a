@@ -76,7 +76,7 @@ function makeSandbox() {
     assert.equal(element('levelIntroVideo').src, 'assets/intro/kirchende-intro-v1.mp4', 'composed asset path is correct');
     assert.equal(element('levelIntroVideo').muted, false, 'sound on keeps the video audible');
     assert.equal(element('levelIntroScreen').classList.contains('hidden'), false, 'overlay is visible');
-    assert.equal(element('levelIntroKicker').textContent, 'KAPITEL III');
+    assert.equal(element('levelIntroKicker').textContent, 'KAPITEL II');
     assert.equal(element('levelIntroTitle').textContent, 'KRIEGERDENKMAL KIRCHENDE');
     // Ende des Videos -> WEITER ZUR WACHT, Klick schließt und gibt das Video frei.
     element('levelIntroVideo').onended();
@@ -127,7 +127,7 @@ function makeSandbox() {
     assert.doesNotMatch(introSource, /['"]assets\/intro\/[A-Za-z0-9_.-]+\.mp4['"]/, 'asset path stays composed so the static 404 gate treats the video as optional');
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
     assert.match(html, /id="levelIntroScreen"/, 'index.html contains the intro overlay');
-    assert.match(html, /<script src="level-intro\.js\?v=levelintro2"><\/script>/, 'module loads before game.js with a cache key');
+    assert.match(html, /<script src="level-intro\.js\?v=ruhrreise-20261218"><\/script>/, 'module loads before game.js with a cache key');
     assert.match(html, /level-intro\.css\?v=levelintro1/, 'overlay styles load with a cache key');
     assert.match(html, /game\.js\?v=[a-z0-9-]+/, 'changed game.js bumps its cache key');
     assert.match(html, /id="levelIntroVideo"[^>]*preload="none"[^>]*playsinline/, 'no preload and inline playback for WebView');

@@ -33,7 +33,7 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       await page.goto(local,{waitUntil:'domcontentloaded'});await ready(page);
       const shell=page.locator('#startScreen.td2-portrait-menu'), map=page.locator('#campaignMenu .city-map');
       await shell.waitFor({state:'visible'});await map.waitFor({state:'visible'});
-      assert.equal(await map.locator('.city-pin').count(),10);
+      assert.equal(await map.locator('.city-pin').count(),5);
       assert.equal(await page.locator('#menuHomeActions').isVisible(),false);
       assert.equal(await page.locator('.portrait-ansturm').getAttribute('href'),'ansturm/');
       const icons=await page.locator('.v095-bottom-nav span').evaluateAll(elements=>elements.map(e=>getComputedStyle(e).backgroundImage));
@@ -52,7 +52,24 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
         assert.ok(q.left>=regions.map.left-1&&q.right<=regions.map.right+1&&q.top>=regions.map.top-1&&q.bottom<=regions.map.bottom+1,`city within map ${width}: ${JSON.stringify(q)}`);
         assert.ok(q.width>=44&&q.height>=44,'city targets support touch');
       }
+      for(const [i,a] of regions.nodes.entries())for(const b of regions.nodes.slice(i+1)){
+        assert.ok(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top,'city hit areas must not overlap');
+      }
+      const start=await page.locator('.city-resume').boundingBox();
+      const nav=await page.locator('.v095-bottom-nav').boundingBox();
+      assert.ok(start.y+start.height<=Math.min(height,nav.y),'first mission is fully visible');
+      assert.equal(await page.locator('.city-focus').textContent(),'Westhofen');
+      const photos=map.locator('.city-mini');
+      assert.equal(await photos.count(),5);
+      await photos.evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
+      assert.equal(await map.locator('.city-mini:visible').count(),5);
+      if(output)await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
       if(output)await page.screenshot({path:path.join(output,`portrait-${width}.png`),animations:'disabled'});
+      await page.locator('.city-overview').tap();
+      assert.deepEqual(await page.locator('#campaignMenu .map-card:visible').evaluateAll(nodes=>nodes.map(node=>node.id)),
+        [7,3,4,5,6,8,9].map(n=>'level'+n+'Btn'));
+      assert.equal(await page.locator('#campaignMenu .map-card:visible:enabled').count(),1);
+      await page.keyboard.press('Escape');
       await page.locator('.city-pin-herdecke').tap();
       assert.equal(await page.locator('#cityLevelsTitle').innerText(),'Herdecke');
       assert.equal(await page.locator('#level3Btn').isVisible(),true);
@@ -61,18 +78,17 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       assert.equal(await page.locator('#level5Btn').isVisible(),false);
       assert.equal(await page.locator('#level3Btn').isDisabled(),true);
       await page.locator('.city-back').tap();
-      await page.locator('.city-pin-oberhausen').tap();
-      assert.equal(await page.locator('.city-empty').isVisible(),true);
-      await page.locator('.city-back').tap();
+      for(const city of ['oberhausen','hagen','bochum','essen','muelheim'])
+        assert.equal(await page.locator('.city-pin-'+city).count(),0);
       const journalToggle=page.locator('[data-menu-journal]');
       const chronicle=page.locator('#portraitChronicle');
       await journalToggle.tap();
       await chronicle.waitFor({state:'visible'});
       assert.equal(await journalToggle.getAttribute('aria-current'),'page');
       assert.equal(await page.locator('#characterScreen').isVisible(),false);
-      assert.equal(await chronicle.locator('.chronicle-entry').count(),9);
-      assert.equal(await chronicle.locator('[data-state="locked"]').count(),8);
-      assert.equal(await chronicle.locator('.chronicle-featured h3').innerText(),'Einleitung');
+      assert.equal(await chronicle.locator('.chronicle-entry').count(),7);
+      assert.equal(await chronicle.locator('.chronicle-entry[data-state="locked"]').count(),6);
+      assert.equal(await chronicle.locator('.chronicle-featured h3').innerText(),'Westhofen');
       assert.equal(await chronicle.locator('progress').getAttribute('value'),'0');
       if(output)await page.screenshot({path:path.join(output,`chronicle-${width}.png`),animations:'disabled'});
       await page.locator('[data-menu-target="menuCampaignBtn"]').tap();
@@ -87,11 +103,51 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       await page.locator('#inventoryClose').tap();
       await page.locator('[data-menu-target="menuCampaignBtn"]').tap();
       await map.waitFor({state:'visible'});
-      await page.locator('.city-prologue').tap();
-      assert.equal(await page.locator('#startBtn').isEnabled(),true);
-      await page.locator('#startBtn').tap();
+      if(width===320){
+        await page.locator('.city-pin-schwerte').tap();
+        await page.locator('#level7Btn').tap();
+      }else await page.locator('.city-resume').tap();
       await page.waitForFunction(()=>['story','levelintro','playing'].includes(DenkmalTestHooks.getState()),null,{timeout:20000});
-      assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().level),1);
+      assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().level),7);
+      await page.locator('#tutorialSkip').tap();
+      if(width===412){
+        assert.deepEqual(await page.evaluate(()=>{
+          const g=DenkmalTestHooks.getGame();
+          return [g.essence,g.waveTotal,g.developerRun];
+        }),[340,16,false]);
+        const [x,y]=await page.evaluate(()=>{
+          const h=DenkmalTestHooks,g=h.getGame(),{camera,zoom,viewDepth}=h.getView();
+          return DenkmalLevels.levels[g.level].slots.filter(s=>!h.placementError(s))
+            .map(s=>[(s.x-camera.x)*zoom,(s.y-camera.y)*zoom*viewDepth])
+            .find(([x,y])=>x>50&&x<innerWidth-50&&y>180&&y<innerHeight-200);
+        });
+        await page.touchscreen.tap(x,y);
+        const choices=page.locator('.touch-context-options [data-tower]');
+        await choices.first().waitFor({state:'visible'});
+        assert.deepEqual(await choices.evaluateAll(buttons=>buttons.map(b=>b.dataset.tower)),
+          ['bow','cannon','mage','rift','barracks','frost','lightning','poison']);
+        assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().towers.length),0);
+        await page.locator('.touch-context-options [data-tower="frost"]').tap();
+        assert.deepEqual(await page.evaluate(()=>DenkmalTestHooks.getGame().towers.map(t=>[t.kind,t.damage])),[['frost',14]]);
+        await page.evaluate(()=>DenkmalTestHooks.launchWave());
+        await page.waitForFunction(()=>DenkmalTestHooks.getGame().waveSpawned>=3);
+        if(output)await page.screenshot({path:path.join(output,'westhofen-412.png')});
+      }
+      await page.evaluate(()=>{
+        DenkmalTestHooks.getGame().wave=DenkmalCampaign20.chapter(7).lastWave;
+        DenkmalTestHooks.endWave();
+      });
+      assert.match(await page.locator('#nextLevelBtn').textContent(),/KIRCHENDE/);
+      if(width===360){
+        await page.locator('#nextLevelBtn').tap();
+        await page.waitForFunction(()=>DenkmalTestHooks.getGame().level===3);
+        await page.reload({waitUntil:'domcontentloaded'});await ready(page);
+      }else await page.locator('#completeMenuBtn').tap();
+      await map.waitFor({state:'visible'});
+      assert.equal(await page.locator('.city-focus').textContent(),'Kirchende');
+      assert.equal(await page.locator('#level8Btn').isDisabled(),true);
+      assert.equal(await page.locator('#endless7Btn').isEnabled(),true);
+      assert.equal(await page.locator('#level3Btn').isEnabled(),true);
       assert.deepEqual(errors,[]);assert.deepEqual(assetFailures,[]);
       console.log(`PASS Android portrait ${width} × ${height}: city map, locks, chronicle, options, inventory and level start`);
       await context.close();
@@ -99,15 +155,16 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
     const saved=await browser.newPage({...devices['Pixel 5'],viewport:{width:360,height:800}});
     await saved.addInitScript(()=>{
       localStorage.setItem('denkmal-level2-unlocked-v1','true');
+      localStorage.setItem('denkmal-level7-completed-v1','true');
       localStorage.setItem('td2-developer-mode-v2','enabled');
     });
     await saved.goto(local,{waitUntil:'domcontentloaded'});await ready(saved);
-    assert.equal(await saved.locator('#level8Btn').isEnabled(),true,'developer map access is temporary');
+    assert.equal(await saved.locator('#level9Btn').isEnabled(),true,'developer map access is temporary');
     await saved.locator('[data-menu-journal]').tap();
     const savedBook=saved.locator('#portraitChronicle');
     assert.equal(await savedBook.locator('.chronicle-entry[data-state="complete"]').count(),1);
-    assert.equal(await savedBook.locator('.chronicle-entry[data-state="open"] h3').innerText(),'Labyrinth');
-    assert.equal(await savedBook.locator('.chronicle-entry[data-state="locked"]').count(),7);
+    assert.deepEqual(await savedBook.locator('.chronicle-entry[data-state="open"] h3').allTextContents(),['Kirchende','Heven']);
+    assert.equal(await savedBook.locator('.chronicle-entry[data-state="locked"]').count(),4);
     assert.equal(await savedBook.locator('progress').getAttribute('value'),'1');
     await saved.close();
     console.log('PASS saved campaign progress is separate from developer map access');

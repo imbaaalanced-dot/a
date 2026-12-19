@@ -109,7 +109,7 @@ check('Kirchende waits for the monument image and ignores a cancelled level load
     t.mainMenu();loaded=false;t.startGame(3);const cancelled=resume;t.startGame(1);loaded=true;cancelled();
     assert.equal(t.game.level,1,'a late image callback must not replace the chosen level');
     t.mainMenu();loaded=false;t.startGame(3);resume();assert.equal(t.state,'start','failed image load keeps the menu usable');
-  }finally{delete sandbox.KirchendeArt;}
+  }finally{vm.runInContext('delete globalThis.KirchendeArt',sandbox);}
 });
 check('Level 1 monument uses the new sprite with undistorted gameplay proportions',()=>{draws.length=0;t.drawMonument(t.game.monument);const sprite=draws.find(d=>d[0].src?.endsWith('monument-level1-style2.webp'));assert.ok(sprite,'generated Level 1 monument sprite should render');assert.equal(sprite.length,5);assert.deepEqual(sprite.slice(1),[-96,-112,192,218]);});
 check('Level 4 portrait opening reveals the church and releases the camera before combat',()=>{
@@ -143,7 +143,7 @@ check('Legacy developer preference cannot activate 3x speed or override level lo
   const hooks=sandbox.DenkmalTestHooks;
   assert.equal(listeners['td2:developer-mode'],undefined);
   assert.equal(sandbox.localStorage.getItem('td2_developer_mode_enabled'),'true');
-  assert.equal(element('level7Btn').disabled,true);
+  assert.equal(element('level7Btn').disabled,false);assert.equal(element('level8Btn').disabled,true);
   t.game.level=2;
   for(let i=0;i<8;i++){
     hooks.toggleSpeed();
@@ -155,7 +155,7 @@ check('Developer mode opens all maps and 3x without changing progression or loot
   const hooks=sandbox.DenkmalTestHooks;
   t.mainMenu();
   assert.equal(hooks.getDeveloperMode(),false,'legacy setting does not silently reenable developer mode');
-  assert.equal(element('level7Btn').disabled,true);
+  assert.equal(element('level7Btn').disabled,false);assert.equal(element('level8Btn').disabled,true);
   const flags=JSON.stringify([sandbox.DenkmalLevels.unlocked,sandbox.DenkmalLevels.level4Completed,sandbox.DenkmalLevels.level5Completed,sandbox.DenkmalLevels.level6Completed,sandbox.DenkmalLevels.level7Completed]);
   const profile=JSON.stringify(t.lootModel.profile);
   element('menuOptionsBtn').onclick();element('menuDeveloperBtn').onclick();
@@ -181,9 +181,9 @@ check('Developer mode opens all maps and 3x without changing progression or loot
   assert.equal(JSON.stringify([sandbox.DenkmalLevels.unlocked,sandbox.DenkmalLevels.level4Completed,sandbox.DenkmalLevels.level5Completed,sandbox.DenkmalLevels.level6Completed,sandbox.DenkmalLevels.level7Completed]),flags,'test run did not change campaign flags');
   assert.match(element('levelSaveNote').textContent,/DEVELOPER-TESTLAUF/);
   t.mainMenu();element('menuOptionsBtn').onclick();element('menuDeveloperBtn').onclick();
-  assert.equal(hooks.getDeveloperMode(),false);assert.equal(element('level7Btn').disabled,true);
+  assert.equal(hooks.getDeveloperMode(),false);assert.equal(element('level7Btn').disabled,false);assert.equal(element('level8Btn').disabled,true);
   assert.equal(sandbox.localStorage.getItem('td2-developer-mode-v2'),'disabled');
-  t.startGame(7);assert.equal(t.state,'start','normal launch lock restored');
+  t.startGame(8);assert.equal(t.state,'start','normal launch lock restored');
 });
 check('Prologue freezes combat and resumes exactly once',()=>{t.startGame();assert.equal(t.state,'story');t.update(2);assert.equal(t.game.elapsed,0);saga.continueStory();assert.equal(t.state,'playing');saga.continueStory();assert.equal(t.game.wave,1);});
 check('Start resources and clean restart',()=>{assert.equal(t.game.essence,90);assert.equal(t.game.wave,1);assert.equal(t.state,'playing');assert.equal(t.game.hero.soul,100);assert.equal(t.game.maxTowers,6,'level 1 fields six towers');});
@@ -735,15 +735,14 @@ check('Goethestraße gates, mixed waves, air origin, completion and endless unlo
   assert.equal(t.game.enemies.filter(e=>e.flying).length,4);
   assert.equal(new Set(t.game.enemies.filter(e=>!e.flying).map(e=>e.gateIndex)).size,3);
   t.mainMenu();t.startGame(6,'endless');assert.equal(t.state,'start','endless locked until completion');
-  t.startGame(7);assert.equal(t.state,'start','level 7 locked before Goethestraße completion');
+  t.startGame(8);assert.equal(t.state,'start','Heven locked before Goethestraße completion');
   t.startGame(6);t.game.wave=24;t.endWave();assert.equal(t.state,'levelcomplete');assert.equal(sandbox.DenkmalLevels.level6Completed,true);
   assert.match(element('levelCompleteTitle').textContent,/GOETHESTRASSE/);
-  element('nextLevelBtn').onclick();assert.equal(t.game.level,7,'regular story continues with Level 7');
-  assert.equal(t.game.wave,25);assert.ok(t.wavePreview(25).includes('GEIST'));assert.ok(!t.wavePreview(25).includes('STURMGEIST'));
+  element('nextLevelBtn').onclick();assert.equal(t.game.level,8,'Goethestraße leads to Heven');
   t.mainMenu();t.startGame(6,'endless');assert.equal(t.game.level,6);assert.equal(t.game.mode,'endless');
 });
 check('Westhofen gates progress, chapter opening, air pressure, completion and endless unlock',()=>{
-  t.mainMenu();t.startGame(7);assert.equal(t.game.level,7,'chapter VII follows the Level 6 completion');assert.equal(t.game.wave,25);assert.equal(t.game.essence,340);assert.equal(t.game.maxTowers,12);
+  t.mainMenu();t.startGame(7);assert.equal(t.game.level,7,'Westhofen remains replayable');assert.ok(t.wavePreview(25).includes('GEIST'));assert.ok(!t.wavePreview(25).includes('STURMGEIST'));assert.equal(t.game.wave,25);assert.equal(t.game.essence,340);assert.equal(t.game.maxTowers,12);
   assert.equal(sandbox.DenkmalLevels.getWaveGates(7,25).join(','),'0,1');
   t.launchWave();t.game.waveSpawned=0;for(let i=0;i<16;i++)t.spawnEnemy();
   const definition=sandbox.DenkmalLevels.levels[7];
@@ -754,7 +753,7 @@ check('Westhofen gates progress, chapter opening, air pressure, completion and e
   t.startGame(7);t.game.wave=28;t.endWave();
   assert.equal(t.state,'levelcomplete');assert.equal(sandbox.DenkmalLevels.level7Completed,true);
   assert.match(element('levelCompleteTitle').textContent,/WESTHOFEN/);
-  element('nextLevelBtn').onclick();assert.equal(t.game.level,8);assert.equal(t.game.mode,'campaign');
+  element('nextLevelBtn').onclick();assert.equal(t.game.level,3);assert.equal(t.game.mode,'campaign');
   t.startGame(7);t.game.wave=28;t.endWave();
   element('continueEndlessBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'playing');
   assert.equal(t.game.wave,29);
@@ -842,5 +841,6 @@ require('./audio-catalog.test.cjs');
 
 require('./rift-art.test.cjs');
 require('./tower-effects.test.cjs');
+require('./element-towers.test.cjs');
 
 require('./visual-polish.test.cjs');

@@ -1,6 +1,8 @@
 # Ruhrgebiet-Kampagnenkarte – Hauptmenü-Konzept (2026-12-16)
 
-Status: Entwurf, keine Gameplay-Änderung. Entscheidung: Der Nutzer wünscht eine Ruhrgebietskarte von Hagen bis Oberhausen; Stadtwahl öffnet Denkmal-Level.
+Status: Historischer Entwurf vom 16.12.2026. Die nachfolgenden Punkte dokumentieren damalige Vorschläge und sind keine Beschreibung des aktuellen Funktionsumfangs. Die veröffentlichte Karte und ihre Android-Abnahme sind in [Ruhrreise QA](qa/ruhrreise/README.md) dokumentiert. Die überarbeitete Levelauswahl stammt aus PR #655. Insbesondere Zoom, verschiebbare Karte und geplante Städte sind in diesem Entwurf genannt, aber damit nicht als umgesetzt bestätigt.
+
+Ursprüngliche Entscheidung: Der Nutzer wünscht eine Ruhrgebietskarte von Hagen bis Oberhausen; Stadtwahl öffnet Denkmal-Level.
 
 ## Navigationsfluss
 Start → interaktive Ruhrgebietskarte → Stadtkampagne → Denkmal-Levelkarte → bestehende Helden-/Levelvorbereitung → Spiel.
