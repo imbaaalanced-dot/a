@@ -34,7 +34,7 @@ const expectedVersions = new Map([
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
   ['level-gallery.js', 'city-campaign-20261216']
-  ,['city-campaign.js', 'ruhrreise-20261218']
+  ,['city-campaign.js', 'ruhrreise-v100-1']
   ,['city-campaign.css', 'ruhrreise-20261218'],
   ['menu-portrait.js', 'ruhrreise-20261218'],
   ['menu-portrait.css', 'v095-genart-20261209'],

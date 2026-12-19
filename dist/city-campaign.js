@@ -79,6 +79,8 @@
     const emblem=create('span','city-emblem');
     const badge=create('span','city-badge');
     if(local.length){
+      // The photo covers this label once decoded. Keep the marker legible offline.
+      emblem.textContent=name.slice(0,2).toUpperCase();
       emblem.append(picture('city-mini',local[0]),badge);
     }else{
       pin.dataset.state='planned';

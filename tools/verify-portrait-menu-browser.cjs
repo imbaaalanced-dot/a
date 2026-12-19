@@ -59,6 +59,11 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       const nav=await page.locator('.v095-bottom-nav').boundingBox();
       assert.ok(start.y+start.height<=Math.min(height,nav.y),'first mission is fully visible');
       assert.equal(await page.locator('.city-focus').textContent(),'Westhofen');
+      const photos=map.locator('.city-mini');
+      assert.equal(await photos.count(),5);
+      await photos.evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
+      assert.equal(await map.locator('.city-mini:visible').count(),5);
+      if(output)await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
       if(output)await page.screenshot({path:path.join(output,`portrait-${width}.png`),animations:'disabled'});
       await page.locator('.city-overview').tap();
       assert.deepEqual(await page.locator('#campaignMenu .map-card:visible').evaluateAll(nodes=>nodes.map(node=>node.id)),
@@ -106,6 +111,29 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       await page.waitForFunction(()=>['story','levelintro','playing'].includes(DenkmalTestHooks.getState()),null,{timeout:20000});
       assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().level),7);
       await page.locator('#tutorialSkip').tap();
+      if(width===412){
+        assert.deepEqual(await page.evaluate(()=>{
+          const g=DenkmalTestHooks.getGame();
+          return [g.essence,g.waveTotal,g.developerRun];
+        }),[340,16,false]);
+        const [x,y]=await page.evaluate(()=>{
+          const h=DenkmalTestHooks,g=h.getGame(),{camera,zoom,viewDepth}=h.getView();
+          return DenkmalLevels.levels[g.level].slots.filter(s=>!h.placementError(s))
+            .map(s=>[(s.x-camera.x)*zoom,(s.y-camera.y)*zoom*viewDepth])
+            .find(([x,y])=>x>50&&x<innerWidth-50&&y>180&&y<innerHeight-200);
+        });
+        await page.touchscreen.tap(x,y);
+        const choices=page.locator('.touch-context-options [data-tower]');
+        await choices.first().waitFor({state:'visible'});
+        assert.deepEqual(await choices.evaluateAll(buttons=>buttons.map(b=>b.dataset.tower)),
+          ['bow','cannon','mage','rift','barracks','frost','lightning','poison']);
+        assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().towers.length),0);
+        await page.locator('.touch-context-options [data-tower="frost"]').tap();
+        assert.deepEqual(await page.evaluate(()=>DenkmalTestHooks.getGame().towers.map(t=>[t.kind,t.damage])),[['frost',14]]);
+        await page.evaluate(()=>DenkmalTestHooks.launchWave());
+        await page.waitForFunction(()=>DenkmalTestHooks.getGame().waveSpawned>=3);
+        if(output)await page.screenshot({path:path.join(output,'westhofen-412.png')});
+      }
       await page.evaluate(()=>{
         DenkmalTestHooks.getGame().wave=DenkmalCampaign20.chapter(7).lastWave;
         DenkmalTestHooks.endWave();
