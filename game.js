@@ -1,5 +1,8 @@
 (() => {
   'use strict';
+  const pixelpunkDemo = globalThis.TD2PixelPunkDemo===true;
+  const demoLevels=[1,4,9];
+  let demoStage=0;
   const saga = globalThis.HeroSaga;
   const campaign = globalThis.DenkmalLevels;
   const campaign20 = globalThis.DenkmalCampaign20; // Only the 20-wave campaign build loads this planner.
@@ -162,9 +165,9 @@
     const index=game.mode==='campaign'?campaign.route.indexOf(game.level):-1;
     return index<0?game.level:index+1;
   }
-  function campaignWaveLabel(wave){return campaign20Plan(wave)?.localWave??wave;}
+  function campaignWaveLabel(wave){return pixelpunkDemo ? wave-game.firstWave+1 : campaign20Plan(wave)?.localWave??wave;}
   // Avoid the old abrupt 8 -> 9 jump while increasing endless pressure.
-  function waveSize(wave){if(inPortal())return portalRun.section===3&&portalRun.waveInSection===2?12:10+portalRun.section*3;const p=campaign20Plan(wave);if(p)return p.count;const opening=game?.level===5?globalThis.DenkmalHohensyburg.campaignWave(wave,game.mode):game?.level===7?globalThis.DenkmalWesthofen.campaignWave(wave,game.mode):game?.level===9?globalThis.DenkmalHarkortberg.campaignWave(wave,game.mode):game?.level===8?globalThis.DenkmalWittenHeven.campaignWave(wave,game.mode):null;return opening?.count??(waveSizes[wave]||Math.min(48,30+(wave-8)*3));}
+  function waveSize(wave){if(game?.mode==='pixelpunk-demo')return [8,10,12,14][Math.max(0,Math.min(3,wave-game.firstWave))];if(inPortal())return portalRun.section===3&&portalRun.waveInSection===2?12:10+portalRun.section*3;const p=campaign20Plan(wave);if(p)return p.count;const opening=game?.level===5?globalThis.DenkmalHohensyburg.campaignWave(wave,game.mode):game?.level===7?globalThis.DenkmalWesthofen.campaignWave(wave,game.mode):game?.level===9?globalThis.DenkmalHarkortberg.campaignWave(wave,game.mode):game?.level===8?globalThis.DenkmalWittenHeven.campaignWave(wave,game.mode):null;return opening?.count??(waveSizes[wave]||Math.min(48,30+(wave-8)*3));}
   function enemyTypeForSpawn(wave,index){
     const p=campaign20Plan(wave);if(p)return campaign20.enemyType(game.level,wave,index,'campaign');
     if(game?.mode==='campaign-pilot'){if(wave===8&&index===0)return 'boss';const pool=['wraith','runner',...(wave>=3?['archer']:[]),...(wave>=6?['guardian','sapper']:[])];return pool[index%pool.length];}
@@ -306,6 +309,7 @@
       hero:{character:selectedCharacter,x:WORLD_W*.5+140,y:WORLD_H*.5+80,r:13,hp:100,maxHp:100,speed:205,damage:18,fireRate:.47,fireCd:0,range:340,dodgeCd:0,dodge:0,invuln:0,kind:'wand'},
       monument:{x:WORLD_W*.5,y:WORLD_H*.5,r:48,hp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0))),maxHp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0)))},
       enemies:[],militia:[],bullets:[],particles:[],damageTexts:[],loot:[],inventory:[],maxInventory:30,rewardedWaves:new Set(),towers:[],maxTowers:definition.maxTowers??(level===1?6:level===2?6:4)};
+    if(pixelpunkDemo)game.developerRun=true;
     game.waveTotal=waveSize(game.wave);
     if(mode==='campaign-pilot')game.maxTowers=6;
     saga.reset(game.hero,lootModel.snapshot(selectedCharacter));game.inventory=lootModel.view(selectedCharacter).bag;updateCamera();ui.perk.classList.add('hidden');ui.gameover.classList.add('hidden');selectTower('bow');updateUI();
@@ -527,6 +531,7 @@
     saga.say?.('portal'+mapLevel);
   }
   function startPortalRun({resume=false}={}){
+    if(pixelpunkDemo)return;
     if(!portalStore||!globalThis.PortalPerks)return false;
     const saved=portalStore.load();portalSavedRevision=saved.status==='ok'?saved.run.revision:null;
     if(resume){if(saved.status!=='ok'||['finished','failed'].includes(saved.run.phase)){showToast('Kein fortsetzbarer Portalstand');return false;}portalRun=saved.run;selectedCharacter=portalRun.heroId;}
@@ -621,9 +626,13 @@
     if(mode==='portal')return startPortalRun({resume:false});
     level=[1,2,3,4,5,6,7,8,9].includes(level)?level:1;
     // Developer access never writes real unlock flags.
-    if(!developerMode){
+    if(!developerMode&&!pixelpunkDemo){
       const {complete,open,preview}=campaignState();
       if(mode==='endless'?!complete[level]:!open[level]&&!preview[level])return;
+    }
+    if(pixelpunkDemo){
+      if(!['campaign','pixelpunk-demo'].includes(mode)||level!==demoLevels[demoStage])return;
+      mode='pixelpunk-demo';
     }
     const request=++levelLoadRequest,art=globalThis.KirchendeArt;
     if(pendingMemorial(level)){
@@ -670,7 +679,14 @@
       assetLevel=level;
     }
     closeScreens();reset(level,mode);state='playing';focusGame();fx.sfx?.('gameStart');last=performance.now();
-    if(level===1){const storyShown=saga.chapter(1);if(!storyShown)queueIntroTutorial();}
+    if(level===1){
+      const storyShown=saga.chapter(1);
+      if(!storyShown)queueIntroTutorial();
+      else if(pixelpunkDemo){
+        $('storyObjective').textContent='Überstehe je vier Wellen in der Einleitung, an der Ender Dorfkirche und am Harkortturm.';
+        $('storyReward').textContent='Die Demo speichert keinen Fortschritt. Dein Kampagnenspielstand bleibt erhalten.';
+      }
+    }
     else if(isIntro()&&!tutorialSeen())queueIntroTutorial();
     else if(!(level===3&&mode==='campaign'&&globalThis.DenkmalLevelIntro?.show(level)))showToast(campaign.levels[level].name);
     updateUI();
@@ -735,6 +751,16 @@
     return campaign.route[campaign.route.indexOf(game.level)+1]??null;
   }
   function completeLevel(){
+    if(pixelpunkDemo&&game.mode==='pixelpunk-demo'){
+      saga.stopVoice();state='levelcomplete';clearInput();game.enemies=[];game.bullets=[];game.loot=[];
+      const final=demoStage===demoLevels.length-1;
+      $('levelCompleteTitle').textContent=final?'PIXELPUNK-DEMO GESCHAFFT':'VIER WELLEN GESCHAFFT';
+      $('levelSaveNote').textContent='Demo · Dein Kampagnenspielstand bleibt unverändert.';
+      $('levelCompleteInfo').textContent=final?'Alle 12 Demo-Wellen geschafft · Entdecke die vollständige Kampagne in Denkmal TD2.':'Nächster Schauplatz der PixelPunk-Demo ist bereit.';
+      $('nextLevelBtn').textContent=final?'DEMO NEU STARTEN':'NÄCHSTES DEMO-LEVEL';
+      $('continueEndlessBtn').classList.add('hidden');
+      $('levelComplete').classList.remove('hidden');focusModal($('levelComplete'));fx.sfx?.('victory');updateUI();return;
+    }
     collectWaveLoot();rewardWave();
     if(!game.developerRun){
       if(game.mode!=='endless'&&game.mode!=='campaign-pilot'&&game.mode!=='portal')writeRestoration(game.level);
@@ -765,7 +791,7 @@
     $('continueEndlessBtn').classList.toggle('hidden',game.level===1);
     $('levelComplete').classList.remove('hidden');focusModal($('levelComplete'));fx.sfx?.('victory');updateUI();
   }
-  function continueEndless(){if(state!=='levelcomplete')return;if(game.level===8&&campaign20Plan(game.wave))game.wave=campaign.levels[8].lastWave;game.mode='endless';state='playing';$('levelComplete').classList.add('hidden');endWave();}
+  function continueEndless(){if(pixelpunkDemo)return;if(state!=='levelcomplete')return;if(game.level===8&&campaign20Plan(game.wave))game.wave=campaign.levels[8].lastWave;game.mode='endless';state='playing';$('levelComplete').classList.add('hidden');endWave();}
   function hideToast(){clearTimeout(toastTimer);ui.toast.hidden=true;ui.toast.classList.remove('show');}
   function showToast(t){ui.toast.hidden=false;ui.toast.textContent=t;ui.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>ui.toast.classList.remove('show'),1500)}
   function showWaveBanner(label){
@@ -781,14 +807,14 @@
     const type=enemySpecs[typeOverride]?typeOverride:enemyTypeForSpawn(game.wave,spawnIndex),base=enemySpecs[type],plan=applyWavePlan(type,base,game.wave);
     const spawn=base.flying&&level.airGate?level.airGate:level.gates[gateIndex],{x,y}=spawn;
     // Later chapters use global wave IDs, but enemy scaling must remain relative to the chapter.
-    const chapterWave=campaign20Plan(game.wave),combatWave=chapterWave?.localWave??game.wave;
+    const chapterWave=campaign20Plan(game.wave),combatWave=campaignWaveLabel(game.wave);
     const chapterPressure=chapterWave?1+(game.level-1)*.10:1;
     const hpScale=(1+Math.max(0,combatWave-1)*.17)*plan.hp*chapterPressure,damageScale=(1+Math.max(0,combatWave-1)*.07)*plan.damage*chapterPressure,speedScale=(game.level===2?1.16:1)*plan.speed;
     const maxHp=base.hp*(inPortal()?1+.08*(portalRun.section-1):hpScale);
     const enemy={spawnId:String(++game.spawnSerial),x,y,prevX:x,prevY:y,velX:0,velY:0,ghostHp:maxHp,visualVariant:game.waveSpawned,gateIndex,waypoint:1,type,hit:0,hitKick:0,attackAnim:0,slow:0,slowFactor:1,enraged:false,shieldBroken:false,phase:(type==='boss'||type==='uprooted')?1:0,
       flying:!!base.flying,r:base.r,hp:maxHp,maxHp,speed:base.speed*(inPortal()?1:speedScale),damage:base.damage*(inPortal()?1+.05*(portalRun.section-1):damageScale),
       attackCd:0,attackRange:base.attackRange||0,attackCooldown:(base.attackCooldown||.85)*plan.cooldown,armor:clamp((base.armor||0)+plan.armor,0,.7),focusMonument:!!base.focusMonument,miniBoss:!!wavePlan(game.wave).miniBoss};
-    if(game.waveSpawned===0)showWaveBanner((type==='boss'||type==='uprooted')?`BOSSWELLE ${campaignWaveLabel(game.wave)}/20 · ${wavePlan(game.wave).name}`:`WELLE ${campaignWaveLabel(game.wave)} · ${wavePlan(game.wave).name}`);
+    if(game.waveSpawned===0)showWaveBanner((type==='boss'||type==='uprooted')?`BOSSWELLE ${campaignWaveLabel(game.wave)}/${pixelpunkDemo?4:20} · ${wavePlan(game.wave).name}`:`WELLE ${campaignWaveLabel(game.wave)} · ${wavePlan(game.wave).name}`);
     game.enemies.push(enemy);game.waveSpawned++;
     if(!base.flying&&time-lastGateSurge>1.2&&!lowFX()){lastGateSurge=time;gateSurges.push({x,y,age:0});}
     if(type==='boss'||type==='uprooted'){showToast(type==='uprooted'?'BOSSWELLE · DER ENTWURZELTE':'BOSSWELLE · DER BELAGERER');fx.sfx?.('bossSpawn',enemy)}
@@ -1033,7 +1059,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
       {label:`VERKAUFEN · +${refund}`,enabled:true,run:t=>{sellTower(t);updateUI();}}
     ]);
   }
-  function endWave(){if(state!=='playing')return;if(game.mode==='campaign-pilot'&&game.wave===8){collectWaveLoot();state='gameover';$('gameoverTitle').textContent='KAMPAGNENPILOT GESCHAFFT';ui.gameoverStats.textContent='8 Wellen · Keine Kampagnenfreischaltungen verändert';ui.gameover.classList.remove('hidden');return;}if(inPortal()){endPortalWave();return;}if(!['endless','campaign-pilot'].includes(game.mode)&&(campaign20Plan(game.wave)?game.wave===campaign20Plan(game.wave).lastWave:(game.level===1&&game.wave===5||game.level===2&&game.wave===8||game.level===3&&game.wave===12||game.level===4&&game.wave===16||game.level===5&&game.wave===20||game.level===6&&game.wave===24||game.level===7&&game.wave===28||game.level===8&&game.wave===32||game.level===9&&game.wave===36))){completeLevel();return;}
+  function endWave(){if(state!=='playing')return;if(pixelpunkDemo&&game.mode==='pixelpunk-demo'&&game.wave===game.firstWave+3){completeLevel();return;}if(game.mode==='campaign-pilot'&&game.wave===8){collectWaveLoot();state='gameover';$('gameoverTitle').textContent='KAMPAGNENPILOT GESCHAFFT';ui.gameoverStats.textContent='8 Wellen · Keine Kampagnenfreischaltungen verändert';ui.gameover.classList.remove('hidden');return;}if(inPortal()){endPortalWave();return;}if(!['endless','campaign-pilot'].includes(game.mode)&&(campaign20Plan(game.wave)?game.wave===campaign20Plan(game.wave).lastWave:(game.level===1&&game.wave===5||game.level===2&&game.wave===8||game.level===3&&game.wave===12||game.level===4&&game.wave===16||game.level===5&&game.wave===20||game.level===6&&game.wave===24||game.level===7&&game.wave===28||game.level===8&&game.wave===32||game.level===9&&game.wave===36))){completeLevel();return;}
     saga.stopVoice();
     collectWaveLoot();
     rewardWave();
@@ -1123,10 +1149,10 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     state='playing';
     ui.perk.classList.add('hidden');
     focusGame();
-    saga.chapter(game.wave);
+    if(!pixelpunkDemo)saga.chapter(game.wave);
     updateUI();
   }
-  function gameOver(){if(state==='gameover')return;if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';ui.gameoverStats.textContent=`${campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1} Wellen überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}
+  function gameOver(){if(state==='gameover')return;if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';ui.gameoverStats.textContent=`${campaignWaveLabel(game.wave)-1} Wellen überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}
     // Defeat closes the pause menu. Keep completed samples accessible until restart.
     const readings=telemetryOn&&frameReport?.lines();
     if(readings?.length){
@@ -1759,6 +1785,11 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   if($('campaignPilotBtn')){$('campaignPilotBtn').hidden=!/(?:[?&])td2CampaignPilot(?:=1)?(?:&|$)/.test(globalThis.location?.search||'');$('campaignPilotBtn').onclick=()=>startGame(1,'campaign-pilot');}
   if($('portalNewBtn'))$('portalNewBtn').onclick=()=>startPortalRun({resume:false});if($('portalResumeBtn'))$('portalResumeBtn').onclick=()=>startPortalRun({resume:true});
   $('startBtn').onclick=()=>startGame(1);$('level2Btn').onclick=()=>startGame(2);$('nextLevelBtn').onclick=()=>{
+    if(pixelpunkDemo){
+      if(state!=='levelcomplete')return;
+      demoStage=(demoLevels.indexOf(game.level)+1)%demoLevels.length;
+      return startGame(demoLevels[demoStage],'pixelpunk-demo');
+    }
     const next=nextChapter();
     if(next)startGame(next);else continueEndless();
   };
@@ -2028,5 +2059,16 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   globalThis.DenkmalLevelIntro?.init({getState:()=>state,setState:s=>{state=s;last=performance.now();},focusModal,focusGame,clearInput,updateUI,showToast,soundOn:()=>audioOn});
   $('storyContinue').addEventListener('click',()=>{if(!tutorialSeen()&&game?.level===1){tutorialPending=true;requestAnimationFrame(()=>{if(state==='playing'&&game?.level===1)showIntroTutorial();else tutorialPending=false;});}},true);
   globalThis.DenkmalTestHooks={startPortalRun,enterPortal,launchWave,getPortalRun:()=>portalRun,portalHit,projectileSynergy,wavePlan,applyWavePlan,enemyTypeForSpawn,wavePreview,placementError,resetGame:reset,getGame:()=>game,getView:()=>({camera:{...camera},zoom,viewDepth,width:W,height:H}),towerTarget,startGame,spawnEnemy,endWave,update,getState:()=>state,frameReadings:()=>frameReport?.lines()||[],simulationStepsPerFrame,toggleSpeed,getSpeedMultiplier:()=>speedMultiplier,toggleDeveloperMode,getDeveloperMode:()=>developerMode,developerAction,developerToolsAvailable,interceptPoint,projectileSpeed,shootBoomerang,moveBoomerang,closeHudMenu,churchBlocks,qualityTier:()=>qualityTier,medFX,advanceQualityMonitor,setGraphicsPreference,graphicsPreference:()=>graphicsMode};
-  resize();reset();menuStatus();focusModal(ui.start);requestAnimationFrame(loop);
+  resize();reset();menuStatus();
+  if(pixelpunkDemo){
+    document.title='Denkmal TD2 · PixelPunk Demo';
+    const start=$('menuCampaignBtn');
+    start.removeAttribute('aria-controls');
+    start.querySelector('strong').textContent='PixelPunk-Demo starten';
+    start.querySelector('small').textContent='3 Schauplätze · je 4 Wellen';
+    start.onclick=()=>{demoStage=0;startGame(demoLevels[0]);};
+    $('menuOptionsBtn').querySelector('small').textContent='Ton und Grafik';
+    for(const node of document.querySelectorAll('#menuDeveloperBtn,#menuDeveloperInfo,.menu-save-details,.v095-bottom-nav,#menuCompactStatus'))node.style.setProperty('display','none','important');
+  }
+  focusModal(ui.start);requestAnimationFrame(loop);
 })();

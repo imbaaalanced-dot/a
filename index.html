@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta name="application-version" content="v1.00" />
-  <meta name="application-build" content="8ccc774d7e51391a33ec68735526d25aef19e2d9" />
+  <meta name="application-build" content="8124cd78d84b3abb3d53ca059927907496bf4492" />
   <meta name="application-channel" content="alpha-test" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -34,6 +34,18 @@
 </head>
 <body>
   <div id="td2Loading" role="status" aria-live="polite" aria-label="Spielgrafiken werden geladen"><img id="td2LoadArt" class="td2-load-image" data-td2-asset="assets/loading/kim-marcel-loading-v8.webp" alt="" /><div class="td2-load-panel"><h2 class="td2-load-fallback-title">DENKMAL TD</h2><div id="td2LoadTrack" class="td2-load-track" role="progressbar" aria-label="Ladefortschritt der Startgrafiken" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="td2LoadBar"></div></div><div class="td2-load-caption"><span id="td2LoadStatus">Spielgrafiken werden geladen …</span><strong id="td2LoadPercent">0%</strong></div><small id="td2LoadVersion" class="td2-load-version"></small></div></div>
+  <script>
+    // Isolate every module before preloading, save migration or audio setup.
+    if(new URLSearchParams(location.search).get('pixelpunk')==='1'){
+      window.TD2PixelPunkDemo=true;
+      const memory=new Map();
+      Object.defineProperty(window,'localStorage',{configurable:true,value:{
+        getItem:key=>memory.get(String(key))??null,
+        setItem:(key,value)=>memory.set(String(key),String(value)),
+        removeItem:key=>memory.delete(String(key))
+      }});
+    }
+  </script>
   <script src="canonical-hero-art-v5.js?v=visual-polish-20261202"></script>
   <script src="cdn-asset-map.js?v=heven-cdn-20261129"></script>
   <script src="asset-manager.js?v=harkortberg-am-20261215-see3"></script>
@@ -436,10 +448,10 @@
   <script src="boss-fx-v5.js?v=enemy-anchor-20261213"></script>
   <script src="frame-report.js?v=android-20261215"></script>
   <script src="element-towers.js?v=element-standard-1"></script>
-  <script src="game.js?v=ruhrreise-v100-1"></script>
+  <script src="game.js?v=pixelpunk-v100-1"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
   <script src="menu-v095-art.js?v=menu-startup-20261211"></script>
-  <script src="menu-portrait.js?v=ruhrreise-20261218"></script>
+  <script src="menu-portrait.js?v=pixelpunk-v100-1"></script>
   <script src="level-gallery.js?v=city-campaign-20261216"></script>
   <script src="city-campaign.js?v=stadtfilter-1"></script>
 <script id="td2-v095-navigation">
