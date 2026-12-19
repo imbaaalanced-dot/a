@@ -52,7 +52,7 @@
     <use href="#cityRiver" class="river"/>
     <path class="trail" d="M302 219 C283 187 239 255 201 282 Q263 232 280 86 C230 101 195 177 201 282 Q182 179 112 201 C75 211 54 273 83 327"/>
   </svg>`;
-  map.append(terrain,create('span','city-compass','✧'),create('small','city-legend','◇ In Planung'));
+  map.append(terrain,create('span','city-compass','✧'));
   const resume=create('button','city-resume');
   const cover=create('span','city-cover');
   const callout=create('span','city-callout');
@@ -72,7 +72,7 @@
   byId('startBtn').hidden=byId('level2Btn').hidden=true;
 
   let origin=null, target=null;
-  const pins=cities.map(([key,name,x,y])=>{
+  const pins=cities.filter(([,name])=>levels.some(level=>level.city===name)).map(([key,name,x,y])=>{
     const local=levels.filter(level=>level.city===name);
     const pin=create('button','city-pin city-pin-'+key);
     pin.style.left=x+'%'; pin.style.top=y+'%';
