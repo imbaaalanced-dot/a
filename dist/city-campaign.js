@@ -34,8 +34,8 @@
   const header=create('div','city-header');
   const heading=create('div','city-heading');
   const count=create('small','city-progress');
-  heading.append(create('h3','city-map-title','Ruhrgebiet'),count);
-  const overview=create('button','city-overview','Alle Level');
+  heading.append(create('span','city-kicker','DENKMAL TD2 · KAMPAGNE'),create('h3','city-map-title','Deine Reise'),count);
+  const overview=create('button','city-overview','Alle Schauplätze');
   const endless=byId('menuArcadeBtn');
   endless.textContent='∞ Endlos';
   endless.setAttribute('aria-label','Endlosmodus öffnen');
@@ -52,7 +52,7 @@
     <use href="#cityRiver" class="river"/>
     <path class="trail" d="M302 219 C283 187 239 255 201 282 Q263 232 280 86 C230 101 195 177 201 282 Q182 179 112 201 C75 211 54 273 83 327"/>
   </svg>`;
-  map.append(terrain,create('span','city-compass','✧'));
+  map.append(terrain,create('span','city-map-label','DAS RUHRGEBIET'),create('span','city-compass','✧'));
   const resume=create('button','city-resume');
   const cover=create('span','city-cover');
   const callout=create('span','city-callout');
@@ -62,7 +62,7 @@
   resume.append(cover,callout,action);
   mapSection.append(map,resume);
   const citySection=create('section','city-levels');
-  const back=create('button','city-back','‹ Karte');
+  const back=create('button','city-back','← Zur Karte');
   const title=create('h3','city-levels-title');
   title.id='cityLevelsTitle'; title.tabIndex=-1;
   citySection.setAttribute('aria-labelledby',title.id);
