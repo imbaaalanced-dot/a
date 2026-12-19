@@ -24,7 +24,8 @@
     if (!active || chronicle.hidden) return;
     const gallery = globalThis.TD2LevelGallery;
     if (!gallery) return;
-    const entries = gallery.levelMeta.map(level => {
+    const entries = globalThis.DenkmalLevels.route.map(id => {
+      const level = gallery.levelMeta.find(entry => entry.id === id);
       const button = document.getElementById(level.id === 1 ? 'startBtn' : `level${level.id}Btn`);
       return {...level,state:button?.dataset.campaignProgress || 'locked'};
     });
@@ -32,7 +33,7 @@
     if (key === chronicleKey) return;
     chronicleKey = key;
     const completed = entries.filter(entry => entry.state === 'complete');
-    const feature = completed.at(-1) || entries.find(entry => entry.state === 'open');
+    const feature = entries.find(entry => entry.state === 'open') || completed.at(-1);
     const progress = document.getElementById('portraitChronicleMeter');
     progress.max = entries.length;
     progress.value = completed.length;
@@ -44,7 +45,7 @@
       if (value) node.textContent = value;
       return node;
     };
-    chronicleEntries.replaceChildren(...entries.map(entry => {
+    chronicleEntries.replaceChildren(...entries.map((entry,index) => {
       const row = el('li','chronicle-entry');
       row.dataset.state = entry.state;
       row.classList.toggle('chronicle-featured',entry === feature);
@@ -53,7 +54,7 @@
       media.src = entry.id===9 ? gallery.imageUrl(entry.image) : `assets/menu/portrait-v095/chapter-${entry.id}.webp`;
       const copy = el('div','chronicle-entry-copy');
       const status = {complete:'Abgeschlossen',open:'Spielbar',locked:'Noch gesperrt'}[entry.state];
-      copy.append(el('small',null,`Kapitel ${entry.id} · ${entry.city}`),el('h3',null,entry.name),el('p',null,status));
+      copy.append(el('small',null,`Kapitel ${index+1} · ${entry.city}`),el('h3',null,entry.name),el('p',null,status));
       row.append(media,copy);
       return row;
     }));

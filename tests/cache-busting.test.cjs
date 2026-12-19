@@ -34,9 +34,9 @@ const expectedVersions = new Map([
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
   ['level-gallery.js', 'city-campaign-20261216']
-  ,['city-campaign.js', '20261216a']
-  ,['city-campaign.css', '20261216a'],
-  ['menu-portrait.js', 'portrait-chronik-20261215-see3'],
+  ,['city-campaign.js', 'ruhrreise-v100-1']
+  ,['city-campaign.css', 'ruhrreise-20261218'],
+  ['menu-portrait.js', 'ruhrreise-20261218'],
   ['menu-portrait.css', 'v095-genart-20261209'],
   ['menu-v095-art.css', 'menu-startup-20261211'],
   ['menu-v095-art.js', 'menu-startup-20261211'],
@@ -46,7 +46,7 @@ const expectedVersions = new Map([
   ['preloader.js', 'preloader-menu-20261211'],
   ['persisted-state.js', 'save1'],
   ['campaign-20-wave-plan.js', 'heven-campaign-20261129'],
-  ['levels.js', 'harkortberg-level-20261215-see3'],
+  ['levels.js', 'ruhrreise-20261218'],
   ['visuals.js', 'defer-scene-20261212'],
   ['equipment-catalog.js', 'witten-heven-20261127'],
   ['loot.js', 'setboni-20261126'],
@@ -81,9 +81,9 @@ const expectedVersions = new Map([
   ['tower-art-v5.js','frost-dragon-20261216'],
   ['frame-report.js','android-20261215'],
   ['element-towers.js', 'element-standard-1'],
-  ['game.js', 'element-kampagne-1'],
+  ['game.js', 'ruhrreise-v100-1'],
   ['boss-fx-v5.js', 'enemy-anchor-20261213'],
-  ['level-intro.js', 'levelintro2'],
+  ['level-intro.js', 'ruhrreise-20261218'],
   ['level-intro.css', 'levelintro1'],
 
   ['barracks.js','audio2-militia-20261202'],

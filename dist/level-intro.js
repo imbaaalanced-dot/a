@@ -9,7 +9,7 @@
   // Overlay über den video-error-Fallback ohne die Wacht zu blockieren.
   const INTRO_VIDEOS = {
     3: {
-      kicker: 'KAPITEL III',
+      kicker: 'KAPITEL II',
       title: 'KRIEGERDENKMAL KIRCHENDE',
       src: ['assets/intro/', 'kirchende-intro-v1', '.mp4']
     }
