@@ -1,5 +1,5 @@
 'use strict';
-module.exports=function({developerMode,campaign20}={}){
+module.exports=function({developerMode,campaign20,elementTrial,balanceTrial,elementCampaign}={}){
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
 const root=path.join(__dirname,'../../dist'),elements=new Map(),listeners={},draws=[];
 const context=new Proxy({drawImage(...args){draws.push(args);},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})}, {get:(obj,key)=>obj[key]||(()=>{})});
@@ -27,6 +27,13 @@ vm.runInContext(fs.readFileSync(path.join(root,'flight-enemies.js'),'utf8'),sand
 vm.runInContext(fs.readFileSync(path.join(root,'enemy-animations.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(root,'goethestrasse.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(root,'hohensyburg.js'),'utf8'),sandbox);
+if(elementTrial||elementCampaign){
+  for(const name of ['westhofen.js','witten-heven.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),sandbox);
+  sandbox.location={search:elementCampaign?'':balanceTrial?'?elemente=2&balance=1':'?elemente=2'};
+  element('arsenal').append=button=>element('arsenal').appendChild(button);
+  element('arsenal').querySelector().style.setProperty=()=>{};
+  vm.runInContext(fs.readFileSync(path.join(root,'element-towers.js'),'utf8'),sandbox);
+}
 let source=fs.readFileSync(path.join(root,'game.js'),'utf8');source=source.replace(/\}\)\(\);\s*$/,`globalThis.test={lootModel,completeLevel,drawMonument,enemySpecs,waveSize,enemyTypeForSpawn,waveComposition,wavePreview,wavePlan,applyWavePlan,targetModes,targetLabels,mainMenu,draw,drawTower,screenToWorld,towerTarget,projectileSynergy,updateEnemyPressure,bossPhaseLabel,placementPreview,threatIndicators,portraitLayout,zoomForMode,cameraLead,joystickVector,launchWave,simulationStepsPerFrame:typeof simulationStepsPerFrame==='function'?simulationStepsPerFrame:null,toggleSpeed:typeof toggleSpeed==='function'?toggleSpeed:null,startGame,update,spawnEnemy,shoot,selectTower,upgradeTower,upgradeTowerStat,sellTower,buildTower,buildTowerAt,towerSpecs,tierCost,towerPosition,placementError,buildContextActive,cycleTargetMode,pauseGame,resumeGame,dodge,resize,selectPerk,endWave,gameOver,hurtEnemy,nearest,segmentDistance,getPerks,openInventory,closeInventory,get zoom(){return zoom},get speedMultiplier(){return typeof speedMultiplier==='undefined'?1:speedMultiplier},get game(){return game},get state(){return state},get shake(){return shake},get hitStop(){return hitStop},set facing(v){facing=v},set moveIntent(v){moveIntent=v}};})();`);
 source=source.replace('lootModel,drawMonument,','lootModel,drawMonument,drawEnemy,');
 vm.runInContext(fs.readFileSync(path.join(root,'kirchende-combat.js'),'utf8'),sandbox);vm.runInContext(source,sandbox);const t=sandbox.test,saga=sandbox.HeroSaga;

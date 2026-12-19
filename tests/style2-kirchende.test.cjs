@@ -65,8 +65,13 @@ assert.ok(html.includes('kirchende-art.js?v=sichtfeld-20261214'),'updated render
 const game=fs.readFileSync(path.join(root,'game.js'),'utf8');
 // Current game.js cache key is audited centrally in cache-busting.test.cjs.
 assert.ok(game.includes("location?.pathname?.includes('/v4-style2/')"),'style2 branch has a dedicated test-only route');
-assert.ok(game.includes('lootModel.profile.level3||style2Preview'),'Level 3 must be available to testers');
-assert.ok(game.includes('lootModel.profile.kirchendeCompleted||level4Preview'),'Level 4 preview must still be accessible');
+const states=game.slice(game.indexOf('function campaignState()'),game.indexOf('function menuStatus()'));
+const preview=vm.runInNewContext(states+';campaignState().preview',{
+  campaign:{route:[7,3,4,5,6,8,9],hevenUnlocked:()=>false},lootModel:{profile:{}},
+  style2Preview:true,level4Preview:true,level5Preview:true,alpha8Preview:false
+});
+assert.equal(preview[3],true,'Level 3 must be available to testers');
+assert.equal(preview[4],true,'Level 4 preview must still be accessible');
 assert.ok(game.includes('game.level===3&&!style2Preview'),'preview must not persist Kirchende chapter completion');
 const levels=fs.readFileSync(path.join(root,'levels.js'),'utf8');
 assert.ok(levels.includes('KIRCHENDE'),'existing Kirchende level remains available');

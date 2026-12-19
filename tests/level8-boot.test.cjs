@@ -15,7 +15,7 @@ element('heroVoice').pause=function(){this.paused=true;};
 let serial=0;
 const document={readyState:'complete',getElementById:element,querySelectorAll:()=>[],querySelector:()=>null,createElement:()=>element('new'+serial++),addEventListener(name,fn){listeners[name]=fn;}};
 const requests=[];
-const sandbox={document,URLSearchParams,Image:class{complete=true;naturalWidth=1280;naturalHeight=1280;set src(v){if(v)requests.push(v);this._src=v;}get src(){return this._src;}decode(){return Promise.resolve();}},Audio:class{play(){return Promise.resolve();};pause(){}},innerWidth:1280,innerHeight:800,devicePixelRatio:1,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:q=>({matches:false,addEventListener(){},removeEventListener(){}}),setTimeout:()=>1,clearTimeout(){},addEventListener(name,fn){listeners[name]=fn;},localStorage:{data:new Map(),getItem(k){return this.data.get(k)||null},setItem(k,v){this.data.set(k,v)}},Math,console,navigator:{userAgent:'node',maxTouchPoints:0},history:{pushState(){},back(){},state:null},crypto:{randomUUID:()=>'test-uuid'}};
+const sandbox={document,URLSearchParams,Image:class{complete=true;naturalWidth=1280;naturalHeight=1280;set src(v){if(v)requests.push(v);this._src=v;if((v?.includes('/kirchende/')||v?.includes('/reference-ground-v3/'))&&this.onload)queueMicrotask(()=>this.onload?.());}get src(){return this._src;}decode(){return Promise.resolve();}},Audio:class{play(){return Promise.resolve();};pause(){}},innerWidth:1280,innerHeight:800,devicePixelRatio:1,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:q=>({matches:false,addEventListener(){},removeEventListener(){}}),setTimeout:()=>1,clearTimeout(){},addEventListener(name,fn){listeners[name]=fn;},localStorage:{data:new Map(),getItem(k){return this.data.get(k)||null},setItem(k,v){this.data.set(k,v)}},Math,console,navigator:{userAgent:'node',maxTouchPoints:0},history:{pushState(){},back(){},state:null},crypto:{randomUUID:()=>'test-uuid'}};
 sandbox.window=sandbox;sandbox.location={pathname:process.env.TEST_PREVIEW?'/v4-style2/':'/a/',search:'',href:'http://localhost/v4-style2/'};
 sandbox.localStorage.setItem('td2-developer-mode-v2','disabled');
 vm.createContext(sandbox);
@@ -31,7 +31,7 @@ vm.runInContext(source,sandbox);const t=sandbox.test;
 (async()=>{
 const assets=sandbox.DenkmalAssets;
 await assets.retain('boot-test',[7,8].map(n=>assets.levelAssets[n][0]));
-if(!process.env.TEST_PREVIEW)sandbox.DenkmalLevels.completeLevel7();
+if(!process.env.TEST_PREVIEW)sandbox.DenkmalLevels.completeLevel6();
 t.startGame(8,'campaign');
 assert.equal(t.game.level,8,'level 8 starts instead of throwing');
 assert.equal(t.state,'playing');
@@ -57,8 +57,8 @@ for(let w=141;w<=160;w++){
 }
 assert.equal(t.state,'levelcomplete','wave 160 completes level 8');
 assert.equal(t.game.wave,160);
-assert.match(element('levelCompleteInfo').textContent,/Level 9 freigeschaltet/);
-assert.equal(element('nextLevelBtn').textContent,'LEVEL 9 STARTEN');
+assert.match(element('levelCompleteInfo').textContent,/Harkortturm/i);
+assert.equal(element('nextLevelBtn').textContent,'HARKORTTURM STARTEN');
 element('continueEndlessBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.state,'playing');assert.equal(t.game.wave,33,'continued Heven endless retains legacy numbering');
 assert.equal(sandbox.DenkmalLevels.levels[8].slots.length,17,'continuing retains the built map');
 t.startGame(8,'endless');assert.equal(sandbox.DenkmalLevels.levels[8].slots.length,13,'fresh endless restores legacy pads');
@@ -70,17 +70,18 @@ assert.ok(boss,'boss spawns on wave 160');
 assert.ok(boss.maxHp>0);
 console.log('Level 8 boot: startGame(8) works with the 20-wave planner loaded, waves 141-160 complete, boss renders');
 
-// The primary completion action must lead from Westhofen into Witten.
+// The primary completion action must lead from Westhofen into Kirchende.
 if(!process.env.TEST_PREVIEW){
  t.startGame(7,'campaign');
  t.game.wave=sandbox.DenkmalCampaign20.chapter(7).lastWave;
  t.endWave();
  assert.equal(t.state,'levelcomplete');
- assert.equal(element('nextLevelBtn').textContent,'LEVEL 8 STARTEN');
+ assert.equal(element('nextLevelBtn').textContent,'KIRCHENDE STARTEN');
  element('nextLevelBtn').onclick();
- assert.equal(t.game.level,8);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(t.game.level,3);
  assert.equal(t.game.mode,'campaign');
- assert.equal(t.game.wave,141);
+ assert.equal(t.game.wave,41);
 }else{
  t.startGame(7,'campaign');
  t.game.wave=sandbox.DenkmalCampaign20.chapter(7).lastWave;
@@ -90,7 +91,7 @@ if(!process.env.TEST_PREVIEW){
  assert.equal(t.game.level,7);
  assert.equal(t.game.mode,'endless');
 }
-console.log('Westhofen completion routes to Witten; locked preview keeps its endless fallback');
+console.log('Westhofen completion routes to Kirchende; locked preview keeps its endless fallback');
 t.startGame(8,'campaign');t.game.wave=160;t.endWave();
 element('nextLevelBtn').onclick();
 assert.equal(t.game.level,8,'hold the previous scene until all chapter IX art has decoded');
@@ -107,7 +108,27 @@ for(const slot of sandbox.DenkmalLevels.levels[9].slots){
  assert.equal(sandbox.DenkmalTestHooks.placementError(slot),'');
  for(const path of sandbox.DenkmalLevels.levels[9].paths)assert.ok(sandbox.DenkmalLevels.pathDistance(slot,path)>=90);
 }
-t.game.wave=36;t.endWave();assert.equal(t.state,'levelcomplete');
+// Exercise chapter IX through the live spawn dispatch without exceeding
+// the simultaneous enemy cap or changing combat progression in the fixture.
+for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
+ assert.equal(t.game.wave,wave);
+ assert.equal(t.game.waveTotal,total);
+ t.launchWave();
+ for(let i=0;i<total;i++){
+  t.spawnEnemy();
+  const enemy=t.game.enemies.pop();
+  assert.ok(enemy&&Number.isFinite(enemy.x)&&Number.isFinite(enemy.y)&&enemy.hp>0);
+  assert.equal(enemy.type,sandbox.DenkmalHarkortberg.enemyType(wave,i));
+  assert.equal(enemy.type==='boss',wave===36&&i===0);
+  assert.equal(!!enemy.flying,wave>=34&&i%8===7);
+  if(wave===35&&!enemy.flying)assert.notEqual(enemy.gateIndex,2,'south gate rests');
+ }
+ assert.equal(t.game.waveSpawned,total);
+ t.game.waveKilled=total;
+ t.endWave();
+ if(t.state==='perk')t.selectPerk(t.getPerks()[0]);
+}
+assert.equal(t.state,'levelcomplete');
 assert.equal(sandbox.DenkmalLevels.level9Completed,true);
 element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.game.wave,37);
 element('pauseMenuBtn').onclick();

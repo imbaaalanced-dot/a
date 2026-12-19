@@ -33,7 +33,10 @@ const hud=sandbox.DenkmalTouchContext.create(root,{
 });
 const slot={x:120,y:180};
 const types=[{kind:'bow',label:'BOGEN',cost:25,enabled:true},{kind:'cannon',label:'KANONE',cost:35,enabled:false}];
+hud.openBuild(slot,types,"TEST");
+assert.equal(title.textContent,"TEST");
 hud.openBuild(slot,types);
+assert.equal(title.textContent,"TURM BAUEN");
 assert.equal(hud.isOpen(),true,'touching a free pad opens the tower palette');
 assert.equal(choices.children.length,2,'all available choices are rendered');
 assert.equal(choices.children[0].textContent,'BOGEN · 25','the cost and name are visible');

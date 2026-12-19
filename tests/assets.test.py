@@ -1,4 +1,6 @@
 """Decode the hero assets; existence alone cannot catch corrupt image uploads."""
+import hashlib
+import json
 from pathlib import Path
 from PIL import Image
 
@@ -145,3 +147,30 @@ for actor, width in [('mistcaller', 384), ('stoneguard', 160), ('uprooted', 384)
                               for r, g, b, a in zip(*[iter(rgba)] * 4))
                 assert colored > 250 * (height / 160) ** 2, (actor, row, height, colored)
     print(f'{actor}: four colored RGBA poses, gutters and mobile budget verified')
+
+# Element tower trial uses the same baseline as the approved V5 artwork.
+hashes = set()
+for version in (1, 2):
+    elements = root.parent / f'element-towers-v{version}'
+    manifest = json.loads((elements / 'manifest.json').read_text(encoding='utf-8'))
+    assert (manifest['width'], manifest['height'], manifest['baseline']) == (512, 512, 488)
+    assert len(manifest['assets']) == 15
+    for kind in ('frost', 'lightning', 'poison'):
+        last_top = 512
+        for tier in range(1, 6):
+            key = f'{kind}-{tier}'
+            info = manifest['assets'][key]
+            assert info['file'] == key + '.webp'
+            asset = elements / info['file']
+            digest = hashlib.sha256(asset.read_bytes()).hexdigest()
+            assert asset.stat().st_size == info['bytes'] and digest == info['sha256'], key
+            assert digest not in hashes, key
+            hashes.add(digest)
+            with Image.open(asset) as image:
+                assert image.format == 'WEBP' and image.mode == 'RGBA' and image.size == (512, 512), key
+                left, top, right, bottom = image.getchannel('A').getbbox()
+                assert [left, top, right-1, bottom-1] == info['alphaBounds'], (key, left, top, right, bottom)
+                assert 0 < top < last_top and bottom == 489, key
+                assert 0 < left < right < 512 and abs(left + right - 512) <= 2, key
+                last_top = top
+    print(f'Element towers v{version}: 15 distinct WebPs, alpha bounds, progression and shared baseline verified')

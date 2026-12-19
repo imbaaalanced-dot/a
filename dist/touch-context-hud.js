@@ -23,8 +23,8 @@ globalThis.DenkmalTouchContext=(()=>{
       }
       open=true;root.hidden=false;root.classList.remove('hidden');root.setAttribute('aria-hidden','false');
     }
-    function openBuild(slot,types){
-      show('TURM BAUEN',types.map(t=>({
+    function openBuild(slot,types,heading='TURM BAUEN'){
+      show(heading,types.map(t=>({
         kind:t.kind,label:`${t.label} · ${t.cost}`,enabled:t.enabled,
         run:()=>{
           if(!actions.canBuild(slot,t.kind)){close();return false;}

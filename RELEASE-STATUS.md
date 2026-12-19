@@ -1,8 +1,32 @@
 # Denkmal TD2 – Release-Status
 
+## Alpha v1.00
+
+Der Projektinhaber bestätigt die physische Android-Abnahme der Ruhrgebietskarte, der Stadtauswahl, des Tutorials und der ersten Wellen in Westhofen. [Prüfbericht](docs/qa/ruhrreise/README.md).
+
+Die [Kampagne](https://imbaaalanced-dot.github.io/a/) bietet jetzt acht Türme. Tippe auf einen Bauplatz, um die Auswahl zu öffnen. Ein zweiter Tipp auf den gewünschten Turm baut ihn. Am Desktop wählst du die neuen Türme mit den Tasten 6 bis 8 und baust mit E.
+
+| Turm | Taste | Essenz | Grundschaden | Einsatz |
+| --- | --- | ---: | ---: | --- |
+| Frost | 6 | 40 | 14 | Hält einen Bodengegner kurz an. Bei Bossen wirkt das Eis ein Viertel so lange. |
+| Blitz | 7 | 60 | 24 | Springt auf weitere Ziele über und trifft auch Fluggegner. |
+| Gift | 8 | 45 | 10 | Vergiftet Gruppen am Boden. Weitere Treffer erneuern die Wirkung, ohne sie zu stapeln. |
+
+Alle drei Türme haben fünf Ausbaustufen. Die [bisherige Kampagnenadresse](https://imbaaalanced-dot.github.io/a/?elemente=kampagne) und der normale Einstieg nutzen denselben Spielstand. Die älteren Testlinks mit `elemente=1` oder `elemente=2` speichern weiterhin weder Beute noch Fortschritt. Endlosmodus und Ansturm bleiben unverändert.
+
+### Prüfstand
+
+Der Projektinhaber bestätigte auf Android den Balancetest und anschließend den Erhalt von Beute und Fortschritt nach dem Neuladen über den Kampagnenlink. [PR #651](https://github.com/imbaaalanced-dot/a/pull/651) machte diese Konfiguration zum Standard. Den Standardstart haben wir in Chromium mit Maus, Tastatur und Touch-Emulation geprüft. Der [Vergleich der Frostdauer](docs/qa/elementtuerme-spaetwellen.md#wie-viel-bringt-das-einfrieren) erläutert, weshalb die Dauer unverändert blieb.
+
+Bei Fehlermeldungen helfen die Build-Kennung aus dem Hauptmenü, das Kapitel, die Welle und das verwendete Gerät. Die öffentliche Beta und die finale Veröffentlichung stehen noch aus.
+
+## Alpha v0.99 vom 16.12.2026
+
+Alle neun Kapitel sind gemeinsam geprüft. Kirchende Welle 4 und Westhofen Welle 2 haben laut Projektinhaber die Android-Nachprüfung bestanden. Es liegen keine neuen FPS-Einzelwerte vor. [Abnahme, Bildvergleich und Rückfallprüfung](docs/qa/v099/README.md). Die öffentliche Beta bleibt gesondert freizugeben.
+
 ## Android-Praxistest vom 15.12.2026
 
-Der Projektinhaber bestätigt den Praxistest von Level 9 auf dem veröffentlichten Stand `573b1f6` aus [PR #629](https://github.com/imbaaalanced-dot/a/pull/629). Einzelmesswerte liegen nicht vor. Der [Leistungstest in Kirchende und Westhofen](docs/qa/v099/README.md) bleibt für v0.99 offen.
+Der Projektinhaber bestätigt den Praxistest von Level 9 auf dem veröffentlichten Stand `573b1f6` aus [PR #629](https://github.com/imbaaalanced-dot/a/pull/629). Einzelmesswerte liegen nicht vor. Der [Leistungstest in Kirchende und Westhofen](docs/qa/v099/README.md) war zu diesem Zeitpunkt noch offen.
 
 ## Alpha v0.98 vom 14.12.2026
 

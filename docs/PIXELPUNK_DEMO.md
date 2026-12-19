@@ -1,6 +1,6 @@
-# PixelPunk – separate Kurzdemo (Entwurf)
+# PixelPunk – separate Kurzdemo
 
-Status: Vorbereitung, **nicht veröffentlicht**. Keine Änderung der Hauptkampagne oder bestehender Spielstände.
+Status: Spielbare v1.00-Vorschau im Demo-Branch, keine PixelPunk-Freigabe. Einstieg über `pixelpunk-demo.html`. Alle Speichermodule verwenden in der Demo nur flüchtige Daten des aktuellen Dokuments.
 
 ## Freigegebener Umfang
 - Einleitung (Kampagnenlevel 1): 4 Wellen
@@ -19,3 +19,8 @@ Status: Vorbereitung, **nicht veröffentlicht**. Keine Änderung der Hauptkampag
 
 ## Veröffentlichung
 PixelPunk-Einreichung erst nach bestandenem Praxistest und Bestätigung der technischen Upload-/Embed-Vorgaben. Der öffentliche Kampagnen-Build bleibt unverändert. Monetarisierung und Vertragsbedingungen separat prüfen.
+
+## Reproduzierbarer Browsercheck
+Mit lokal installiertem Playwright und Chromium im Repository `python3 -m http.server 8144 -d dist` starten. In einem zweiten Terminal `node tests/pixelpunk.test.cjs` ausführen. Für System-Chromium optional `CHROMIUM=/usr/bin/chromium` setzen. Mit `DEMO_URL=https://imbaaalanced-dot.github.io/a/pixelpunk-preview/` lässt sich dieselbe Prüfung gegen die Vorschau ausführen.
+
+Der Test startet per Touch und Mausklick, erzeugt die Gegner aller zwölf Wellen und markiert sie für den beschleunigten Übergang als besiegt. Er prüft Kapitelreihenfolge, Abschluss, Neustart und einen unveränderten Kontrollwert im echten Browserspeicher. Er ersetzt weder einen regulären Spieldurchlauf noch die physische Android-Abnahme, Hörprobe oder Offline-Prüfung.

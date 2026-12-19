@@ -23,4 +23,4 @@ assert.match(css,/@media \(hover:hover\) and \(pointer:fine\) and \(min-width:70
 assert.match(css,/#arsenal:not\(\.hidden\)/,'preserve hidden arsenal semantics');
 assert.match(css,/@media \(hover:hover\) and \(pointer:fine\) and \(max-width:700px\)/,'narrow mouse layout');
 assert.doesNotMatch(css,/@media\s*\(pointer:coarse\)\s*\{/, 'touch HUD 2.0 must remain untouched');
-console.log('Five active tower types, retired Boomerang purchase paths, mobile-safe HUD layout and historical compatibility passed');
+console.log('Five base tower buttons, retired Boomerang purchase paths, mobile-safe HUD layout and historical compatibility passed');

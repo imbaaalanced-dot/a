@@ -20,8 +20,33 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 ## Patchfolge
 
-**v0.98 abgeschlossen · v0.99 in Arbeit.** [Kampagnenprüfung, Bildvergleich und Rückfallstand](docs/qa/v099/README.md) vom 14.12.2026. Die Böden auf `726d4cf` sind laut [PR #620](https://github.com/imbaaalanced-dot/a/pull/620) abgenommen.
-**v0.99 bleibt gesperrt.** Stand 15.12.2026 · Der [Harkortturm](docs/HARKORTBERG_LEVEL.md) ist nach Heven spielbar und auf Android bestätigt. Für den Leistungsvergleich steht bei aktivierter FPS-Anzeige der Verlauf im Pausenmenü bereit. Die [Android-Einbrüche in Kirchende und Westhofen](docs/qa/v099/README.md) müssen nach der AUTO-Korrektur auf dem Gerät nachgeprüft werden.
+### v1.00 · Elementtürme in der Kampagne
+
+**[Kampagne mit acht Türmen spielen](https://imbaaalanced-dot.github.io/a/)**. Frost, Blitz und Gift sind standardmäßig verfügbar. Die Tasten 6, 7 und 8 wählen sie am Desktop aus. Auf dem Touchscreen öffnet ein Tipp auf den Bauplatz die Auswahl. Der bisherige [Kampagnenlink](https://imbaaalanced-dot.github.io/a/?elemente=kampagne) bleibt gültig. Beide verwenden denselben Spielstand. Der [Rückfalllink mit fünf Türmen](https://imbaaalanced-dot.github.io/a/?elemente=0) behält den regulären Fortschritt. Endlosmodus und Ansturm bleiben unverändert.
+
+**Android-Abnahme bestanden.** Der Projektinhaber bestätigte zuerst die Grafikserie 2 und den Balancetest mit 14 Grundschaden für Frost, 24 für Blitz und 10 für Gift. Beim anschließenden Gerätetest über den Kampagnenlink blieben Fortschritt und Beute nach dem Neuladen erhalten. Danach gab er die acht Türme für den Standardstart frei. Die [Frostdauer](docs/qa/elementtuerme-spaetwellen.md#wie-viel-bringt-das-einfrieren) bleibt unverändert.
+
+[Vergleich von Kosten und Wirkung](docs/qa/elementtuerme-wirkung.md) mit allen 20 Bauplätzen der Einleitung und separaten Tests für Gruppen, Bosse und Flugziele. [Spätere Wellen und Turmkombinationen](docs/qa/elementtuerme-spaetwellen.md) mit 864 Einzelläufen und [144 zusätzlichen Läufen mit Frost, Riftlanze und Magie](docs/qa/elementtuerme-spaetwellen.md#frost-mit-riftlanze-und-magie). [Balancetest spielen](https://imbaaalanced-dot.github.io/a/?elemente=2&balance=1) oder [mit bisherigen Werten vergleichen](https://imbaaalanced-dot.github.io/a/?elemente=2). Beide Links verwenden dieselben Grafiken. Im Balancetest steigt der Grundschaden von Frost von 10 auf 14 und von Gift von 7 auf 10. Blitz bleibt bei 24. Die stärkere Giftdosis erhöht auch den Folgeschaden. Der Test speichert weder Kampagnenfortschritt noch Beute.
+
+[Spieltest öffnen](https://imbaaalanced-dot.github.io/a/?elemente=1) und die Kampagne starten. Dieser Testlauf speichert weder Fortschritt noch Beute. Level bearbeitet der Projektinhaber separat. Die beiden weiteren Turmideen bleiben zurückgestellt.
+
+| Turm | Taste | Essenz | Wirkung von Stufe I bis V |
+| --- | --- | --- | --- |
+| Frostturm | 6 | 40 | Hält ein Bodenziel 0,35 bis 0,75 s an. Bosse erhalten ein Viertel der Dauer. Pro Ziel frühestens nach 2,5 s erneut. |
+| Blitzturm | 7 | 60 | Springt 2 bis 6 Mal zum nächsten ungetroffenen Ziel in Reichweite, auch in der Luft. Pro Sprung bleiben 70 % des vorigen Grundschadens. |
+| Giftturm | 8 | 45 | Vergiftet Bodenziele im Umkreis für 3 bis 5 Schadensimpulse im Abstand von 0,5 s. Erneute Treffer stapeln das Gift nicht. |
+
+Beide Grafikserien zeigen den Eisdrachen ab Stufe I. Die Auswahl der Grafikserie betrifft Blitz und Gift. Die folgenden Bilder dokumentieren die ursprüngliche erste Serie mit Eiskristallen.
+
+Die drei Turmklassen verwenden 15 eigene WebPs mit dem V5-Fußpunkt. [Grafikvergleich bei 64 px](docs/qa/v100-turmgrafiken/64.png) · [128 px](docs/qa/v100-turmgrafiken/128.png) · [256 px](docs/qa/v100-turmgrafiken/256.png) · [Touch Stufe I](docs/qa/v100-turmgrafiken/mobile1.png) · [Stufe V](docs/qa/v100-turmgrafiken/mobile5.png) · [Welle 1](docs/qa/v100-turmgrafiken/mobile-welle.png) · [Desktop](docs/qa/v100-turmgrafiken/desktop-welle.png) · [Prüfbericht](docs/qa/v100-turmgrafiken/README.md)
+
+[Zweite Grafikserie ausprobieren](https://imbaaalanced-dot.github.io/a/?elemente=2) · [Vergleich und Ingame-Aufnahmen](docs/qa/v100-turmgrafiken-v2/README.md). Eisdrache, Blitzring und Giftbrunnen verwenden dieselben Spielwerte wie Serie 1.
+
+Für die Aufnahmen in der Einleitung wurden Testessenz und Bauzeit erhöht. Der Projektinhaber bestätigt die physische Android-Prüfung für die erste Grafikserie von Frost-, Blitz- und Giftturm sowie die Bauplatzauswahl als bestanden.
+
+### Bisherige Freigaben und Releaseziele
+
+**v0.99 abgeschlossen · 16.12.2026.** Der Projektinhaber bestätigt die Android-Nachprüfung für Kirchende Welle 4 und Westhofen Welle 2 nach der AUTO-Korrektur. [Prüfbericht für alle neun Level und Rückfallstand](docs/qa/v099/README.md). Die Planung des größeren v1.00-Patches und die öffentliche Beta folgen gesondert.
 
 Stand 14.12.2026 · Die Geräteprüfungen für `9d6cff7` und `81fd1bc` sind bestätigt. Der [Dateiabgleich und die Bauplatzprüfung für Level 4](docs/qa/v096-kirchhof-20261213.md) wurden durch einen [Fotovergleich aller sechs Orte](docs/qa/v096-orte/README.md) auf `7f76199` ergänzt. Nach der positiven Rückmeldung zu den Denkmälern folgt der [Vergleich der Böden und Umgebungen für Level 3–8](docs/qa/v098-boeden/README.md). Die Gerätebestätigung für `81fd1bc` bezieht sich auf den Stand vor diesem Folgepatch.
 

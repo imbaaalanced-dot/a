@@ -60,6 +60,21 @@ assert.equal(quota.importCampaign(transfer({level7:true})),false);
 assert.equal(quota.level7Completed,false);assert.equal(quotaStore.getItem('denkmal-progress-v2'),null);
 quotaStore.blocked=false;assert.equal(quota.importCampaign(transfer({level7:true})),true);assert.equal(quota.level7Completed,true);
 
+// A new Westhofen intro unlocks Kirchende only. A v1 win used to unlock Heven too.
+const introStore=memory(),intro=openLevels(introStore);
+intro.completeLevel7();
+assert.equal(openLevels(introStore).hevenUnlocked(),false);
+const restored=openLevels(memory());
+assert.equal(restored.importCampaign(intro.exportCampaign()),true);
+assert.equal(restored.level7Completed,true);
+assert.equal(restored.hevenUnlocked(),false);
+assert.equal(restored.importCampaign(transfer({level7:true})),true);
+assert.equal(restored.hevenUnlocked(),true);
+assert.equal(restored.importCampaign(intro.exportCampaign()),true);
+assert.equal(restored.hevenUnlocked(),true,'new intro must not revoke legacy access');
+intro.completeLevel6();
+assert.equal(openLevels(introStore).hevenUnlocked(),true);
+
 // A stale tab cannot overwrite a newer chapter save.
 const shared=memory(),first=openLevels(shared),stale=openLevels(shared);
 assert.equal(first.completeLevel5(),true);const current=shared.getItem('denkmal-progress-v2');

@@ -42,8 +42,9 @@ const server=http.createServer((req,res)=>{
    await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
    assert.equal(await page.evaluate(()=>Style2Maps.stats().builds),0,'no map built behind menu');
    assert.equal(requested,0,'no terrain downloads before selecting a level');
-   await page.locator('#menuCampaignBtn').click();await page.locator('#startBtn').click();
-   if(await page.locator('.world-map-detail:not([hidden])').count())await page.getByRole('button',{name:'Level starten',exact:true}).click();
+   // The legacy terrain fixture is no longer a selectable campaign destination.
+   // verify-portrait-menu-browser covers the actual Westhofen start button.
+   await page.evaluate(()=>DenkmalTestHooks.startGame(1,'campaign'));
    // The first monument is requested on entry. Wait for the actual next screen.
    await page.locator('#storyContinue:visible, #tutorialSkip:visible').first().waitFor({state:'visible',timeout:20000});
    if(await page.locator('#storyContinue').isVisible())await page.locator('#storyContinue').click();
@@ -125,10 +126,23 @@ const server=http.createServer((req,res)=>{
     assert.ok(await page.locator('#frameReadings').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await page.locator('#resumeBtn').tap();
     await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
+    await page.evaluate(()=>{DenkmalTestHooks.getGame().monument.hp=0;});
+    await page.locator('#gameover #frameReport summary').tap();
+    assert.match(await page.locator('#frameReadings').innerText(),/Level 7 · Welle 1 .*FPS/s);
+    await page.locator('#restartBtn').tap();
+    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
+    assert.deepEqual(await page.evaluate(()=>DenkmalTestHooks.frameReadings()),[]);
+    assert.equal(await page.locator('#pauseScreen #frameReport').count(),1);
+    assert.equal(await page.locator('#frameReadings').textContent(),'');
+    await page.evaluate(()=>DenkmalTestHooks.launchWave());
+    await page.waitForFunction(()=>DenkmalTestHooks.frameReadings().length>0,null,{timeout:30000,polling:150});
     await page.evaluate(()=>document.getElementById('telemetryBtn').click());
     assert.deepEqual(await page.evaluate(()=>DenkmalTestHooks.frameReadings()),[]);
     assert.deepEqual(errors,[]);
-    console.log('Westhofen touch profile: FPS report, pause and resume passed');
+    await page.evaluate(()=>{DenkmalTestHooks.getGame().hero.hp=0;});
+    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='gameover');
+    assert.equal(await page.locator('#frameReport').isVisible(),false);
+    console.log('Westhofen touch profile: pause, defeat report, restart and disabled telemetry passed');
    }
    await context.close();
   }
@@ -136,3 +150,4 @@ const server=http.createServer((req,res)=>{
   console.log(JSON.stringify({chromium:browser.version(),menuStartupScenarios:results.length,physicalAndroidTested:false}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());
+

@@ -7,7 +7,7 @@ const dist = path.resolve(__dirname, '../dist');
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 
 assert.ok(!html.includes('class="release-badge"'), 'main menu must not show a patch badge');
-assert.ok(html.includes('<meta name="application-version" content="v0.98"'), 'v0.98 version remains available as metadata');
+assert.ok(html.includes('<meta name="application-version" content="v1.00"'), 'v1.00 version remains available as metadata');
 assert.match(html, /id="td2-version-label"/, 'menu version labels use the canonical metadata');
 
 // Asset versions are intentionally per-file, not one global version.
@@ -33,8 +33,10 @@ const expectedVersions = new Map([
   ['combat-hud-layout-v3.css','td2hud-layout-20261113a'],
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
-  ['level-gallery.js', 'harkortberg-gallery-20261215-see3'],
-  ['menu-portrait.js', 'portrait-chronik-20261215-see3'],
+  ['level-gallery.js', 'city-campaign-20261216']
+  ,['city-campaign.js', 'stadtfilter-1']
+  ,['city-campaign.css', 'ruhrreise-20261218'],
+  ['menu-portrait.js', 'pixelpunk-v100-1'],
   ['menu-portrait.css', 'v095-genart-20261209'],
   ['menu-v095-art.css', 'menu-startup-20261211'],
   ['menu-v095-art.js', 'menu-startup-20261211'],
@@ -44,7 +46,7 @@ const expectedVersions = new Map([
   ['preloader.js', 'preloader-menu-20261211'],
   ['persisted-state.js', 'save1'],
   ['campaign-20-wave-plan.js', 'heven-campaign-20261129'],
-  ['levels.js', 'harkortberg-level-20261215-see3'],
+  ['levels.js', 'ruhrreise-20261218'],
   ['visuals.js', 'defer-scene-20261212'],
   ['equipment-catalog.js', 'witten-heven-20261127'],
   ['loot.js', 'setboni-20261126'],
@@ -62,7 +64,7 @@ const expectedVersions = new Map([
   ['style2-markers.js', 'markers2'],
   ['ground-v3.js','boeden-20261214'],
   ['style2-maps.js','intro-maze-20261213-v097'],
-  ['flight-enemies.js', 'lesbarkeit-20261125'],
+  ['flight-enemies.js', 'elemente-20261216'],
   ['goethestrasse.js', 'goethe2'],
   ['goethestrasse-art.js','boeden-20261214'],
   ['westhofen.js', 'westhofen2'],
@@ -76,15 +78,16 @@ const expectedVersions = new Map([
   ['audio-media-compat.js','media-voice-level-20261206'],
   ['audio-catalog.js','audio-099'],
   ['rift-shot-art.js','tower-effects-20261211'],
-  ['tower-art-v5.js','tower-effects-20261211'],
+  ['tower-art-v5.js','frost-dragon-20261216'],
   ['frame-report.js','android-20261215'],
-  ['game.js', 'android-20261215'],
+  ['element-towers.js', 'element-standard-1'],
+  ['game.js', 'pixelpunk-v100-1'],
   ['boss-fx-v5.js', 'enemy-anchor-20261213'],
-  ['level-intro.js', 'levelintro2'],
+  ['level-intro.js', 'ruhrreise-20261218'],
   ['level-intro.css', 'levelintro1'],
 
   ['barracks.js','audio2-militia-20261202'],
-  ['touch-context-hud.js','v5hud2a1'],
+  ['touch-context-hud.js','element-balance-1'],
   ['portal-run.js','save2'],
   ['portal-perks.js','portal1'],
   ['campaign-balance.js','portal1'],
@@ -142,3 +145,4 @@ assert.match(gameSource,/qualityTier==='medium'\?\(mobileRender\?\.85:1\.25\):mo
 assert.match(gameSource,/qualityTier==='high'\?1400000:qualityTier==='medium'\?650000:320000/,'mobile low tier stays within a 320k pixel budget');
 assert.match(gameSource,/for\(let s=0;s<steps;s\+\+\)update\(FIXED_STEP\)/,'simulation stays on the fixed 60 Hz path');
 console.log('TD2 V6 preview metadata and ' + resources.length + ' static JS/CSS cache references verified.');
+
