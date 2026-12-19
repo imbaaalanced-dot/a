@@ -33,7 +33,7 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       await page.goto(local,{waitUntil:'domcontentloaded'});await ready(page);
       const shell=page.locator('#startScreen.td2-portrait-menu'), map=page.locator('#campaignMenu .city-map');
       await shell.waitFor({state:'visible'});await map.waitFor({state:'visible'});
-      assert.equal(await map.locator('.city-pin').count(),10);
+      assert.equal(await map.locator('.city-pin').count(),5);
       assert.equal(await page.locator('#menuHomeActions').isVisible(),false);
       assert.equal(await page.locator('.portrait-ansturm').getAttribute('href'),'ansturm/');
       const icons=await page.locator('.v095-bottom-nav span').evaluateAll(elements=>elements.map(e=>getComputedStyle(e).backgroundImage));
@@ -78,9 +78,8 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       assert.equal(await page.locator('#level5Btn').isVisible(),false);
       assert.equal(await page.locator('#level3Btn').isDisabled(),true);
       await page.locator('.city-back').tap();
-      await page.locator('.city-pin-oberhausen').tap();
-      assert.equal(await page.locator('.city-empty').isVisible(),true);
-      await page.locator('.city-back').tap();
+      for(const city of ['oberhausen','hagen','bochum','essen','muelheim'])
+        assert.equal(await page.locator('.city-pin-'+city).count(),0);
       const journalToggle=page.locator('[data-menu-journal]');
       const chronicle=page.locator('#portraitChronicle');
       await journalToggle.tap();
