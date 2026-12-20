@@ -7,6 +7,8 @@ function element(id){
   if(elements.has(id))return elements.get(id);
   const classes=new Set();
   const e={id,style:{},dataset:{},children:[],inert:false,disabled:false,textContent:'',firstElementChild:{style:{}},classList:{add(...cs){cs.forEach(c=>classes.add(c));},remove(...cs){cs.forEach(c=>classes.delete(c));},toggle(c,b){if(b===undefined)b=!classes.has(c);b?classes.add(c):classes.delete(c);},contains:c=>classes.has(c)},focus(){document.activeElement=this;},setAttribute(k,v){this[k]=v;},getAttribute(k){return this[k]??null;},hasAttribute(k){return k==='inert'?this.inert!==false&&this.inert!==undefined:Object.hasOwn(this,k);},removeAttribute(k){if(k==='inert')this.inert=false;else delete this[k];},remove(){},querySelector(){return element(id+'Button');},addEventListener(name,fn){this[name]=fn;},appendChild(b){this.children.push(b);},getBoundingClientRect:()=>({left:0,top:0,width:sandbox.innerWidth,height:sandbox.innerHeight}),getContext:()=>context};
+  e.append=(...children)=>e.children.push(...children);
+  e.style.setProperty=(name,value)=>{e.style[name]=value;};
   Object.defineProperty(e,'innerHTML',{set(v){this._html=v;this.children=[];},get(){return this._html||'';}});
   elements.set(id,e);return e;
 }
