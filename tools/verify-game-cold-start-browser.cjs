@@ -100,6 +100,11 @@ const server=http.createServer((req,res)=>{
    await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'domcontentloaded'});
    await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
    assert.ok(!requested.some(u=>u.startsWith('assets/harkortberg/')),'the menu must not load gameplay art');
+   // A stale optional module or missing audio catalog must not block a level.
+   if(!mobile)await page.evaluate(()=>{
+    delete DenkmalAudio.ambience;
+    window.TD2TowerArt={...TD2TowerArt,preload:undefined};
+   });
    await page.evaluate(()=>{DenkmalLevels.completeLevel8();DenkmalTestHooks.startGame(9,'campaign');});
    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing'&&DenkmalTestHooks.getGame().level===9&&DenkmalHarkortbergArt.allocations===1);
    const report=await page.evaluate(()=>({
