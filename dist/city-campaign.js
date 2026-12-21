@@ -72,7 +72,7 @@
   byId('startBtn').hidden=byId('level2Btn').hidden=true;
 
   let origin=null, target=null;
-  const pins=cities.filter(([,name])=>levels.some(level=>level.city===name)).map(([key,name,x,y])=>{
+  const pins=cities.map(([key,name,x,y])=>{
     const local=levels.filter(level=>level.city===name);
     const pin=create('button','city-pin city-pin-'+key);
     pin.style.left=x+'%'; pin.style.top=y+'%';
