@@ -106,6 +106,7 @@ function warm(url){
  }
  if(!entry){
   entry={img:new Image(),failed:false,retryAt:0,started:false};entry.img.crossOrigin='anonymous';cache.set(url,entry);
+  entry.loaded=new Promise(resolve=>{entry.finish=resolve;});
   queue.push(url);pump();
  }
  return entry;
@@ -116,8 +117,11 @@ function pump(){
   if(!entry||entry.started)continue;
   entry.started=true;loading++;
   entry.img.decoding='async';
-  entry.img.onload=()=>{loading--;pump();};
-  entry.img.onerror=()=>{entry.failed=true;entry.retryAt=Date.now()+RETRY_MS;loading--;pump();};
+  entry.img.onload=()=>{
+   loading--;pump();
+   Promise.resolve(entry.img.decode?.()).then(()=>{entry.decoded=true;entry.finish(true);},()=>entry.finish(false));
+  };
+  entry.img.onerror=()=>{entry.finish(false);entry.failed=true;entry.retryAt=Date.now()+RETRY_MS;loading--;pump();};
   entry.img.src=CDN+'/'+url;
  }
 }
@@ -204,5 +208,16 @@ function draw(ctx,e,face=1,time=0,options={}){
   return false;
  }finally{ctx.restore();}
 }
-globalThis.DenkmalEnemyArtV5={draw,stats:()=>({images:cache.size,bakes:bakeCache.size})};
+function preload(types){
+ const strips=[];
+ for(const type of types){
+  for(const [url] of Object.values(STRIPS[type]||{}))strips.push(warm(url).loaded);
+ }
+ return Promise.all(strips);
+}
+function decoded(type){
+ return Object.values(STRIPS[type]).every(([url])=>cache.get(url)?.decoded);
+}
+function poseUrls(types){return types.map(type=>POSES[type]?.url).filter(Boolean);}
+globalThis.DenkmalEnemyArtV5={draw,preload,decoded,poseUrls,stats:()=>({images:cache.size,bakes:bakeCache.size})};
 })();

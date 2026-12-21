@@ -536,7 +536,11 @@
     const saved=portalStore.load();portalSavedRevision=saved.status==='ok'?saved.run.revision:null;
     if(resume){if(saved.status!=='ok'||['finished','failed'].includes(saved.run.phase)){showToast('Kein fortsetzbarer Portalstand');return false;}portalRun=saved.run;selectedCharacter=portalRun.heroId;}
     else {if(saved.status==='incompatible'||saved.status==='corrupt'){showToast('Portalstand unlesbar · bestehende Daten bleiben erhalten');return false;}portalRun=PortalRun.create({runId:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),seed:Math.floor(Math.random()*4294967296),heroId:selectedCharacter,startBudget:towerSpecs.bow.cost*3,maxSections:3});}
-    levelLoadRequest++;portalRewardPending=null;saga.stopVoice();
+    const section=portalRun.section+(resume&&portalRun.phase==='loading'?1:0);
+    return prepareLevel(portalMapForSection(section),'portal',()=>beginPortalRun(resume));
+  }
+  function beginPortalRun(resume){
+    portalRewardPending=null;saga.stopVoice();
     if(resume&&portalRun.phase==='combat'){
       const candidate=JSON.parse(JSON.stringify(portalRun));candidate.phase='build';candidate.revision++;
       if(!commitPortal(candidate))return false;
@@ -572,6 +576,9 @@
   }
   function enterPortal(){
     if(!inPortal()||portalRun.phase!=='exit')return false;
+    return prepareLevel(portalMapForSection(portalRun.section+1),'portal',finishPortalEntry);
+  }
+  function finishPortalEntry(){
     if(!portalTransition({type:'ENTER',gold:game.essence,monumentHp:game.monument.hp,towers:game.towers,hp:game.hero.hp,maxHp:game.hero.maxHp}))return false;
     const candidate=PortalRun.reduce(portalRun,{type:'READY'}).run;
     setupPortalSection(candidate);candidate.checkpoint=portalSnapshot();
@@ -634,7 +641,25 @@
       if(!['campaign','pixelpunk-demo'].includes(mode)||level!==demoLevels[demoStage])return;
       mode='pixelpunk-demo';
     }
-    const request=++levelLoadRequest,art=globalThis.KirchendeArt;
+    return prepareLevel(level,mode,()=>beginLevel(level,mode));
+  }
+  function prepareLevel(level,mode,enter){
+    const request=++levelLoadRequest;
+    if(!globalThis.TD2PrepareMap)return enter();
+    const fromState=state,actor=selectedCharacter;
+    globalThis.TD2PrepareMap(level,mode,actor,'prepare:'+request,()=>{
+      if(request!==levelLoadRequest||state!==fromState||actor!==selectedCharacter)return false;
+      enter();
+      return assetLevel===level;
+    }).catch(error=>{
+      if(request!==levelLoadRequest)return;
+      console.error('Karte konnte nicht geladen werden',error);
+      showToast('Laden fehlgeschlagen · bitte erneut versuchen');
+    });
+    return true;
+  }
+  function beginLevel(level,mode){
+    const request=levelLoadRequest,art=globalThis.KirchendeArt;
     if(pendingMemorial(level)){
       const fromState=state,deadline=performance.now()+15000;
       showToast('Denkmalgrafik wird geladen …');
@@ -1883,6 +1908,8 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   const menuEntries={campaign:'menuCampaignBtn',arcade:'menuArcadeBtn',hero:'menuCharacterBtn',options:'menuOptionsBtn'};
   function showMenuPanel(panel,moveFocus=true){
     if(state!=='start')return;
+    levelLoadRequest++;
+    globalThis.TD2PrepareMap?.cancel();
     const previous=menuPanel;
     const chronicle=$('portraitChronicle');
     menuPanel=panel==='chronicle'&&chronicle&&ui.start.classList.contains('td2-portrait-menu')?panel:panel in menuEntries?panel:'home';

@@ -4,8 +4,9 @@
   const entries=new Map();
   const retryDelay=10000;
   const debug=typeof URLSearchParams==='function'&&new URLSearchParams(globalThis.location?.search||'').get('td2Style2Debug')==='1';
+  const impactUrl=kind=>`assets/style2-user-towers-v4/runtime-webp/impact_${kind}_6x3.webp?v=impactv3-20261122`;
   function warm(kind){
-    const url=`assets/style2-user-towers-v4/runtime-webp/impact_${kind}_6x3.webp?v=impactv3-20261122`;
+    const url=impactUrl(kind);
     const assets=globalThis.DenkmalAssets;
     if(!assets?.retain||!assets?.ready)return null;
     let entry=entries.get(kind);
@@ -42,5 +43,5 @@
       return true;
     }catch{if(debug)return false;return false;}finally{ctx.restore();}
   }
-  globalThis.Style2ImpactsV4={draw,getDiagnostics:()=>({retained:entries.size,pending:[...entries.keys()].filter(k=>!globalThis.DenkmalAssets?.ready?.(`assets/style2-user-towers-v4/runtime-webp/impact_${k}_6x3.webp?v=style2-v4`)).length})};
+  globalThis.Style2ImpactsV4={impactUrl,draw,getDiagnostics:()=>({retained:entries.size,pending:[...entries.keys()].filter(k=>!globalThis.DenkmalAssets?.ready?.(impactUrl(k))).length})};
 })();

@@ -26,12 +26,19 @@
     const match=url.match(/\/projectile_([a-z]+)_lv([1-3])\.webp/);
     if(match)prewarmedProjectiles.delete(`${match[1]}:${match[2]}`);
   }
-  function get(kind,tier){
-    if(!enabled||!kinds.has(kind))return null;
+  function projectileUrl(kind,tier){
     const id=`projectile_${kind}_lv${level(tier)}`;
     const refreshed=projectileRefresh&&refreshProjectiles.has(id);
-    const url=refreshed?`assets/style2-reference-projectiles-v1/runtime-webp/projectiles/${id}.webp?v=reference-1`:
+    return refreshed?`assets/style2-reference-projectiles-v1/runtime-webp/projectiles/${id}.webp?v=reference-1`:
       `assets/style2-user-towers-v4/runtime-webp/projectiles/${id}.webp?v=style2-v4`;
+  }
+  function projectileUrls(){
+    if(!enabled)return [];
+    return ['bow','cannon','mage'].flatMap(kind=>[1,2,3].map(tier=>projectileUrl(kind,tier)));
+  }
+  function get(kind,tier){
+    if(!enabled||!kinds.has(kind))return null;
+    const url=projectileUrl(kind,tier);
     const assets=globalThis.DenkmalAssets;
     if(assets?.retain&&assets?.ready){
       let current=known.get(url);
@@ -208,5 +215,5 @@
       return false;
     }finally{ctx.restore();}
   }
-  globalThis.UserStyle2Towers={enabled,warmProjectile,drawProjectile,drawImpact,getDiagnostics:()=>({enabled,projectileRefresh,debug,...diagnostics,requested:known.size,managerPending:[...known.values()].filter(e=>e.loading).length,fallbackLoaded:[...fallbackImages.values()].filter(e=>e.ready).length,fallbackFailed:[...fallbackImages.values()].filter(e=>e.failed).length})};
+  globalThis.UserStyle2Towers={enabled,projectileUrls,warmProjectile,drawProjectile,drawImpact,getDiagnostics:()=>({enabled,projectileRefresh,debug,...diagnostics,requested:known.size,managerPending:[...known.values()].filter(e=>e.loading).length,fallbackLoaded:[...fallbackImages.values()].filter(e=>e.ready).length,fallbackFailed:[...fallbackImages.values()].filter(e=>e.failed).length})};
 })();

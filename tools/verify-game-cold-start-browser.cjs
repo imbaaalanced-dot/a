@@ -45,23 +45,31 @@ const server=http.createServer((req,res)=>{
    // The legacy terrain fixture is no longer a selectable campaign destination.
    // verify-portrait-menu-browser covers the actual Westhofen start button.
    await page.evaluate(()=>DenkmalTestHooks.startGame(1,'campaign'));
-   // The first monument is requested on entry. Wait for the actual next screen.
+   // The map must stay behind the loader even if the monument loads first.
+   try{
+    await page.waitForFunction(()=>document.querySelector('#td2LoadStatus')?.textContent.includes('Karte'));
+    await page.waitForTimeout(300);
+    assert.ok(requested>0,'map selection schedules terrain immediately');
+    assert.equal(await page.evaluate(()=>Style2Maps.stats().builds),0,'never bake placeholder terrain');
+    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getState()),'start');
+   }finally{release();}
    await page.locator('#storyContinue:visible, #tutorialSkip:visible').first().waitFor({state:'visible',timeout:20000});
    if(await page.locator('#storyContinue').isVisible())await page.locator('#storyContinue').click();
    await page.locator('#tutorialSkip').waitFor({state:'visible',timeout:10000});
    await page.locator('#tutorialSkip').click();
    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing'&&Style2Maps.stats().activeLevel===1);
    const snapshot=()=>page.evaluate(()=>{const g=DenkmalTestHooks.getGame();return {level:g.level,state:DenkmalTestHooks.getState(),hero:{x:g.hero.x,y:g.hero.y},loaded:TD2GroundV3.loadedCount,revision:TD2GroundV3.revision,maps:Style2Maps.stats()};});
-   const before=await snapshot();assert.equal(requested,9,'entering level one must request V3 without prewarming');assert.equal(before.loaded,0);
+   await page.waitForFunction(expected=>Style2Maps.stats().builds>=expected,1,{polling:200,timeout:15000});
+   const before=await snapshot();assert.equal(requested,9,'entering level one must request V3 without prewarming');assert.equal(before.loaded,fail?0:9);
+   assert.equal(before.maps.builds,1,'one initial build, including offline fallback');
    await page.locator('#game').focus();
    await page.keyboard.down('ArrowRight');
    try{await page.waitForFunction(p=>{const h=DenkmalTestHooks.getGame().hero;return Math.hypot(h.x-p.x,h.y-p.y)>2;},before.hero,{polling:100,timeout:5000});}
    catch(error){const diagnostic={mobile,fail,requested,before,after:await snapshot(),errors,failed,focus:await page.evaluate(()=>({active:document.activeElement?.id,hidden:document.hidden,appInert:document.getElementById('app')?.inert,canvasInert:document.getElementById('game')?.inert,visibility:document.visibilityState}))};fs.writeFileSync(path.join(output,`${mobile?'touch':'desktop'}-${fail?'failed':'delayed'}-movement-timeout.json`),JSON.stringify(diagnostic,null,2));console.error('Cold-start movement diagnostics:',JSON.stringify(diagnostic));throw error;}
    finally{await page.keyboard.up('ArrowRight');}
-   const moving=await snapshot();assert.ok(Math.hypot(moving.hero.x-before.hero.x,moving.hero.y-before.hero.y)>2,'player can move while material downloads are pending');
+   const moving=await snapshot();assert.ok(Math.hypot(moving.hero.x-before.hero.x,moving.hero.y-before.hero.y)>2,'player can move after loading');
    const name=`${mobile?'touch':'desktop'}-${fail?'failed':'delayed'}`;
-   let pendingCapture;try{pendingCapture=await captureGameCanvas(page,name,'pending');}
-   finally{release();}
+   const initialCapture=await captureGameCanvas(page,name,'initial');
    // Explicit interval polling avoids Chromium rAF throttling while large world canvases render.
    try {
     if(fail)await page.waitForFunction(()=>TD2GroundV3.loadedCount===0&&performance.getEntriesByType('resource').filter(r=>r.name.includes('/reference-ground-v3/')).length>=9,null,{polling:200,timeout:45000});
@@ -72,16 +80,15 @@ const server=http.createServer((req,res)=>{
     console.error('Cold-start material timeout diagnostics:',JSON.stringify(diagnostics));
     throw error;
    }
-   // Wait for the renderer to consume the material revision without relying on rAF in the test runner.
-   if(!fail)await page.waitForFunction(expected=>Style2Maps.stats().builds>=expected,moving.maps.builds+1,{polling:200,timeout:15000});
-   else await page.waitForTimeout(200);
+   // The first build already contains the settled materials.
+   await page.waitForTimeout(200);
    const after=await snapshot();assert.equal(after.state,'playing');assert.equal(after.level,1);
-   assert.equal(after.maps.builds,moving.maps.builds+(fail?0:1),'only successful late decode rebuilds the tutorial map');
+   assert.equal(after.maps.builds,before.maps.builds,'no second terrain build after launch');
    await page.waitForTimeout(600);const warm=await snapshot();assert.equal(warm.maps.builds,after.maps.builds);assert.equal(requested,9,'failed downloads never cause a request loop');
    assert.deepEqual(errors,[],'material failure must not throw');assert.ok(failed.filter(r=>new URL(r.url).origin===new URL(page.url()).origin).every(r=>r.url.includes('/reference-ground-v3/')),'no unrelated local game asset failure: '+JSON.stringify(failed));
    const settledCapture=await captureGameCanvas(page,name,'settled');
    results.push({touchEmulation:mobile,materialFailure:fail,requested,before,moving,after,warm,
-     capture:{pending:pendingCapture,settled:settledCapture},errors,failedRequests:failed});await context.close();
+     capture:{initial:initialCapture,settled:settledCapture},errors,failedRequests:failed});await context.close();
   }
   // Fresh profiles isolate chapter IX from gallery thumbnails and prior owners.
   for(const mobile of [false,true]){
@@ -116,6 +123,12 @@ const server=http.createServer((req,res)=>{
      DenkmalTestHooks.startGame(7,'campaign');
     });
     await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing'&&DenkmalTestHooks.getGame().level===7);
+    assert.deepEqual(requested.filter(u=>/ground-style2-v2|scenery-style2/.test(u)),[]);
+    assert.equal(new Set(requested.filter(u=>u.startsWith('assets/towers-v5/'))).size,25);
+    assert.ok(await page.evaluate(()=>TD2GroundV3.loadedCount===9&&
+      [...DenkmalBossFX.urls(),...UserStyle2Towers.projectileUrls(),
+       ...DenkmalEnemyAnimations.actionUrls(DenkmalEnemyAnimations.forLevel(7,'campaign').local,7)]
+       .every(url=>DenkmalAssets.status(url)==='ready')),'combat art decoded before wave one');
     await page.evaluate(()=>DenkmalTestHooks.launchWave());
     await page.waitForFunction(()=>DenkmalTestHooks.frameReadings().length>0,null,{timeout:30000,polling:150});
     await page.evaluate(()=>document.getElementById('pauseBtn').click());

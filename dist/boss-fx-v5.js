@@ -62,6 +62,7 @@
   return true;
  }
  globalThis.DenkmalBossFX={draw,
+  urls:()=>Object.values(STRIPS).map(file=>'assets/bosse/'+file+'?v='+KEY),
   actions:()=>Object.keys(STRIPS).slice(),
   release(){globalThis.DenkmalAssets?.release?.('boss-fx-v5');owned.clear();cache.clear();requested.clear();}
  };

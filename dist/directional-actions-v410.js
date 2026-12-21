@@ -34,6 +34,8 @@ function pump(){
 function image(spec,actor){
  const assets=globalThis.DenkmalAssets;if(!assets?.ready||!assets?.retain)return null;
  const key=spec.file;if(!key)return null;
+ // A prepared level already owns this atlas, including its decode.
+ if(assets.status?.(key)==='ready')return assets.ready(key);
  let state=pending.get(key);
  if(state&&state.retryAt<Date.now()){release(key);state=null;}
  if(!state){
