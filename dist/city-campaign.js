@@ -60,7 +60,12 @@
   const action=create('span','city-action');
   callout.append(eyebrow,focusName);
   resume.append(cover,callout,action);
-  mapSection.append(map,resume);
+  const plannedSection=create('section','city-planned');
+  plannedSection.append(create('h3','city-planned-title','Geplant'));
+  const plannedNames=create('p','city-planned-names');
+  plannedNames.textContent=cities.filter(([,name])=>!levels.some(level=>level.city===name)).map(([,name])=>name).join(' · ');
+  plannedSection.append(plannedNames);
+  mapSection.append(map,resume,plannedSection);
   const citySection=create('section','city-levels');
   const back=create('button','city-back','← Zur Karte');
   const title=create('h3','city-levels-title');
@@ -72,7 +77,7 @@
   byId('startBtn').hidden=byId('level2Btn').hidden=true;
 
   let origin=null, target=null;
-  const pins=cities.map(([key,name,x,y])=>{
+  const pins=cities.filter(([,name])=>levels.some(level=>level.city===name)).map(([key,name,x,y])=>{
     const local=levels.filter(level=>level.city===name);
     const pin=create('button','city-pin city-pin-'+key);
     pin.style.left=x+'%'; pin.style.top=y+'%';
@@ -82,9 +87,6 @@
       // The photo covers this label once decoded. Keep the marker legible offline.
       emblem.textContent=name.slice(0,2).toUpperCase();
       emblem.append(picture('city-mini',local[0]),badge);
-    }else{
-      pin.dataset.state='planned';
-      emblem.textContent='◇';
     }
     pin.append(emblem,create('span','city-pin-name',name));
     pin.addEventListener('click',()=>open(name,local,pin));
@@ -131,9 +133,9 @@
       const done=local.filter(complete).length;
       const available=local.some(playable);
       const current=local.includes(next);
-      pin.dataset.state=!local.length?'planned':current?'current':done===local.length?'complete':available?'open':'locked';
+      pin.dataset.state=current?'current':done===local.length?'complete':available?'open':'locked';
       badge.textContent=current?'▶︎':!available?'':done===local.length?'✓':done+'/'+local.length;
-      const status=!local.length?'in Planung':(current?'nächstes Ziel':available?'spielbar':'gesperrt')+', '+done+' von '+local.length+' verteidigt';
+      const status=(current?'nächstes Ziel':available?'spielbar':'gesperrt')+', '+done+' von '+local.length+' verteidigt';
       pin.setAttribute('aria-label',name+', '+status);
     }
     for(const {level,button,step,status,index} of cards){
