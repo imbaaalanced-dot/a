@@ -683,7 +683,7 @@
       showToast('Denkmalgrafik wird geladen …');
       registry.retain(group,requiredArt).then(images=>{
         if(request!==levelLoadRequest||state!==fromState)return;
-        if(images.every(Boolean))startGame(level,mode);
+        if(images.every(Boolean))beginLevel(level,mode);
         else showToast('Denkmalgrafik nicht verfügbar · starte das Level erneut');
       }).finally(()=>registry.release(group));
       return;
@@ -692,7 +692,7 @@
       const fromState=state;showToast('Denkmalgrafik wird geladen …');
       art.load(true).then(()=>{
         if(request!==levelLoadRequest||state!==fromState)return;
-        if(art.ready('monument'))startGame(level,mode);
+        if(art.ready('monument'))beginLevel(level,mode);
         else showToast('Denkmalgrafik nicht verfügbar · starte das Level erneut');
       });
       return;
@@ -1334,7 +1334,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     const mode=state==='inventory'?inventoryReturn:state;
     if(mode==='character'||mode==='paused')return;
     const inLevel=['playing','perk','story','paused','levelintro'].includes(mode);
-    const ambience=inLevel?mixer.ambience(game?.level):null;
+    const ambience=inLevel?mixer.ambience?.(game?.level):null;
     if(ambience!==ambienceScene){
       ambienceScene=ambience;mixer.setTrack('ambient',ambience,true,.54);
     }
@@ -1909,7 +1909,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   function showMenuPanel(panel,moveFocus=true){
     if(state!=='start')return;
     levelLoadRequest++;
-    globalThis.TD2PrepareMap?.cancel();
+    globalThis.TD2PrepareMap?.cancel?.();
     const previous=menuPanel;
     const chronicle=$('portraitChronicle');
     menuPanel=panel==='chronicle'&&chronicle&&ui.start.classList.contains('td2-portrait-menu')?panel:panel in menuEntries?panel:'home';
