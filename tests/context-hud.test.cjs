@@ -41,8 +41,12 @@ assert.equal(hud.isOpen(),true,'touching a free pad opens the tower palette');
 assert.equal(choices.children.length,2,'all available choices are rendered');
 assert.equal(choices.children[0].textContent,'BOGEN · 25','the cost and name are visible');
 assert.equal(choices.children[1].disabled,true,'unaffordable choices are disabled');
-choices.children[0].click();
-assert.equal(builds,1,'the chosen tower builds once');
+choices.children[0].onclick({isTrusted:true,detail:1});
+assert.equal(builds,0,'a touch click with no press on the option never purchases');
+assert.equal(hud.isOpen(),true,'the palette stays open after a click-through');
+choices.children[0].onpointerdown();
+choices.children[0].onclick({isTrusted:true,detail:1});
+assert.equal(builds,1,'a separate press on the option builds once');
 assert.equal(spent,25,'the purchase costs the correct essence');
 assert.equal(hud.isOpen(),false,'the palette closes after building');
 
