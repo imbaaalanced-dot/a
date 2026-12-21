@@ -140,7 +140,7 @@
     const reveal=setTimeout(()=>{
       if(currentMap===token)document.body.append(cover);
     },180);
-    let deadline,remoteDeadline;
+    let deadline,remoteDeadline,entering=false;
     try{
       const hero=globalThis.TD2HeroSideAssets[actor];
       const enemies=globalThis.DenkmalEnemyAnimations;
@@ -193,20 +193,28 @@
         update(Math.floor(++done*100/tasks.length));
       })));
       const completed=await Promise.race([cancelled,ready,new Promise(resolve=>{
-        deadline=setTimeout(()=>resolve(null),30000);
+        deadline=setTimeout(()=>resolve(null),10000);
       })]);
       if(currentMap!==token)return;
-      if(!completed)throw Error('Zeitüberschreitung beim Laden der Karte');
+      // Optional graphics must never veto a start. beginLevel still checks
+      // required monument images and preserves the previous screen until ready.
+      if(!completed)console.warn('Weitere Grafiken laden im Hintergrund');
+      entering=true;
       if(enter()){
         enemies.useLocal(offline);
         assets.retain('level:'+level,urls);
       }
+    }catch(error){
+      if(entering)throw error;
+      if(currentMap!==token)return;
+      console.warn('Grafikvorbereitung unvollständig',error);
+      enter();
     }finally{
       clearTimeout(deadline);
       clearTimeout(remoteDeadline);
       clearTimeout(reveal);
       cover.remove();
-      assets.release(group);
+      assets?.release?.(group);
       if(currentMap===token)currentMap=null;
     }
   }
