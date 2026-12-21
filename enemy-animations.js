@@ -53,12 +53,50 @@ function image(){
 }
 // During loading or failure use the local fallback chain for matte-affected sets.
 const preferLocal=new Set(['runner','archer','brute','guardian','sapper','rootrunner']);
+// Follow the campaign planner and the same renderer priorities as draw().
+function forLevel(level,mode){
+ const planner=globalThis.DenkmalCampaign20;
+ const chapter=mode==='campaign'&&planner?.chapter(level);
+ const types=new Set();
+ if(chapter){
+  for(let wave=chapter.firstWave;wave<=chapter.lastWave;wave++){
+   const {count}=planner.describe(level,wave);
+   for(let i=0;i<count;i++)types.add(planner.enemyType(level,wave,i));
+  }
+ }else{
+  for(const type of ['wraith','runner','guardian','archer','brute','sapper','boss'])types.add(type);
+  if(level===3)for(const type of ['rootrunner','stoneguard','mistcaller','uprooted'])types.add(type);
+  if(level>=5)for(const type of ['shadowwing','gargoyle','stormwing'])types.add(type);
+ }
+ if(level===7||level===8)types.delete('boss');
+ const remote=[],local=[],poses=[];
+ for(const type of types){
+  if(preferLocal.has(type)||type==='shadowwing'||type==='gargoyle')local.push(type);
+  else if(type==='wraith'||type==='boss')remote.push(type);
+  else poses.push(type);
+ }
+ return {remote,local,poses};
+}
+function actionUrls(types,level){
+ const urls=new Set();
+ for(const type of types){
+  for(const skin of variants[type]||[select({type},level)]){
+   const file=globalThis.TD2DirectionalAssets?.['enemy-'+String(skin).padStart(2,'0')]?.file;
+   if(file)urls.add(file);
+  }
+ }
+ return [...urls];
+}
+// Hold the same appearance throughout a run even when a CDN response arrives late.
+let offlineTypes=new Set();
+function useLocal(types){offlineTypes=new Set(types);}
 function walkScale(type){return (heights[type]||62)*VISUAL_SCALE/136;}
 function draw(ctx,e,face=1,time=0,options={}){
- const local=preferLocal.has(e?.type);
+ const local=preferLocal.has(e?.type)||offlineTypes.has(e?.type);
  if(!local&&globalThis.DenkmalEnemyArtV5?.draw(ctx,e,face,time,options))return true;
  if(globalThis.TD2DirectionalActions?.enemy(ctx,e,options))return true;
- if(globalThis.V2Expansion?.enemy(ctx,e,face,options))return true;
+ // The old action sheet is only useful when a directional action cannot draw.
+ if((options.deathProgress!=null||e.hit>0||e.attackAnim>0)&&globalThis.V2Expansion?.enemy(ctx,e,face,options))return true;
  const row=select(e,options.level);if(row<0)return false;
  const img=image();if(!img)return false;
  const moving=Math.hypot(e.velX||0,e.velY||0)>.5;
@@ -90,5 +128,5 @@ function draw(ctx,e,face=1,time=0,options={}){
  return true;
 }
 function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
-globalThis.DenkmalEnemyAnimations={draw,select,walkScale,bakeStats:()=>({entries:bakeCache.size})};
+globalThis.DenkmalEnemyAnimations={forLevel,actionUrls,useLocal,draw,select,walkScale,bakeStats:()=>({entries:bakeCache.size})};
 })();

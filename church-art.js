@@ -12,6 +12,7 @@
   const graves=[[550,-660],[650,-600],[770,-550],[560,-490],[670,-410],[770,-300],[610,-140],[760,-100]];
   const benches=[[-500,125],[320,380]];
   let church=null,site=null,lionArt=null;
+  const sources=[];
   // Fixed-camera photographic Style-2 church asset. Keep procedural art for offline/missing files.
   // The painted building stays on the same southern footprint as Alpha 7.
   // The approved reference is 3:2; retain its proportions and the old ground anchor.
@@ -22,6 +23,7 @@
     if(churchRequested||typeof Image!=='function')return;
     churchRequested=true;
     const sprite=new Image();
+    sources.push(sprite);
     sprite.onload=()=>{
       if(sprite.naturalWidth>0&&sprite.naturalHeight>0){
         churchSprite=sprite;churchSpriteReady=true;church=null;
@@ -43,6 +45,7 @@
       }else graveAtlasFailed=true;
     };
     candidate.onerror=()=>{graveAtlasFailed=true;};
+    sources.push(candidate);
     candidate.src='assets/level4/graves-style2-20261114.png?v=1';
   }
   // The original lion-ende-style2.webp is an opaque placeholder and remains unused.
@@ -62,6 +65,7 @@
     };
     candidate.onerror=()=>{lionSpriteFailed=true;};
     try{
+      sources.push(candidate);
       candidate.src='assets/level4/lion-1879-style2-2x.webp?v=lion1879-20261213';
     }catch(error){
       lionSpriteFailed=true;
@@ -564,10 +568,16 @@
     }
     ctx.restore();
   }
+  async function preload(){
+    requestChurch();
+    requestPhotoLion();
+    requestGraveAtlas();
+    await Promise.allSettled(sources.map(image=>image.decode?.()));
+  }
   function pendingMemorial(){
     requestChurch();
     requestPhotoLion();
     return (!churchSpriteReady&&!churchSpriteFailed)||(!lionSprite&&!lionSpriteFailed);
   }
-  globalThis.DenkmalChurch={pendingMemorial,requestChurch,drawGround,drawBackdrop,drawRoad,drawSite,drawCanopies,drawLion,churchFrame,churchSpriteFrame,graveAtlasFrame,trees,graves,get churchSpriteReady(){return churchSpriteReady;},get graveAtlasReady(){return graveAtlasReady;},get graveAtlasFailed(){return graveAtlasFailed;},get lionSpriteReady(){return !!lionSprite;},get lionSpriteFailed(){return lionSpriteFailed;},get churchSpriteFailed(){return churchSpriteFailed;}};
+  globalThis.DenkmalChurch={preload,pendingMemorial,requestChurch,drawGround,drawBackdrop,drawRoad,drawSite,drawCanopies,drawLion,churchFrame,churchSpriteFrame,graveAtlasFrame,trees,graves,get churchSpriteReady(){return churchSpriteReady;},get graveAtlasReady(){return graveAtlasReady;},get graveAtlasFailed(){return graveAtlasFailed;},get lionSpriteReady(){return !!lionSprite;},get lionSpriteFailed(){return lionSpriteFailed;},get churchSpriteFailed(){return churchSpriteFailed;}};
 })();

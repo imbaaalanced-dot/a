@@ -87,7 +87,11 @@
       evict(url,value);
     }
   }
-  function level(n){return retain('level:'+n,[...(n===9?[walk]:common),...(levelAssets[n]||[])]);}
+  function level(n,group='level:'+n){
+    // Phase 6 uses the scenery sheet only where the procedural polish pass is absent.
+    const scenery=n===8||(n<8&&!globalThis.DenkmalMapPolish?.drawGround);
+    return retain(group,[...(scenery?common:[walk]),...(levelAssets[n]||[])]);
+  }
   function status(url){return entries.get(url)?.status||'unrequested';}
   globalThis.DenkmalAssets={get,ready,load,retain,release,level,status,levelAssets};
 })();

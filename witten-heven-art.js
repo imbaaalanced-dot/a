@@ -341,6 +341,11 @@
   }finally{ctx.restore();}
  }
  globalThis.DenkmalWittenHevenArt={drawGround,drawMonument,drawAirLane,drawBoss,
+  sceneUrls(){
+   // The V3 courtyard includes the walls, staircase and memorial.
+   const spots=computeSpots(globalThis.DenkmalLevels.levels[8]);
+   return [...new Set([...spots.map(spot=>spot.u),BUSHES[6],BOSS_URL])];
+  },
   release(){globalThis.DenkmalAssets?.release?.('witten-heven-art');ownedSprites.clear();ground=null;groundPaths=null;groundStairs=null;groundCourtyard=null;monument=null;monumentSprite=null;monumentRequested=false;bossSprite=null;bossRequested=false;envSpots=null;},
   get allocations(){return allocations;}};
 })();
