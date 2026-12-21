@@ -29,7 +29,7 @@ for(const name of ['persisted-state','levels','campaign-20-wave-plan','city-camp
 }
 const [observer,refresh]=observers;
 const byClass=name=>all.find(node=>node.className===name);
-assert.equal(all.filter(node=>node.className?.startsWith('city-pin city-pin-')).length,5);
+assert.equal(all.filter(node=>node.className?.startsWith('city-pin city-pin-')).length,10);
 assert.ok(list.hidden);
 byClass('city-pin city-pin-herdecke').click();
 assert.equal(byClass('city-levels-title').textContent,'Herdecke');
@@ -38,7 +38,12 @@ assert.equal(buttons[2].disabled,true,'navigation must not unlock a level');
 byClass('city-back').click();
 assert.ok(list.hidden);
 assert.equal(document.activeElement,byClass('city-pin city-pin-herdecke'));
-for(const name of ['oberhausen','hagen','bochum','essen','muelheim'])assert.equal(byClass('city-pin city-pin-'+name),undefined);
+for(const name of ['oberhausen','hagen','bochum','essen','muelheim'])assert.ok(byClass('city-pin city-pin-'+name),'planned city '+name+' must have a marker');
+byClass('city-pin city-pin-oberhausen').click();
+assert.equal(byClass('city-levels-title').textContent,'Oberhausen');
+assert.equal(byClass('city-empty').hidden,false,'planned city must show the empty-state message');
+assert.ok(list.hidden,'planned city must not show unrelated levels');
+byClass('city-back').click();
 assert.equal(byClass('city-map-section').hidden,false);
 assert.equal(byClass('city-focus').textContent,'Westhofen');
 let started=null;
