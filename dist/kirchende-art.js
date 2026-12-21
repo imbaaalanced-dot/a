@@ -11,7 +11,7 @@
   // The opt-in plaque WebP shows unverified candles and has fringe artifacts.
   // Retain the file for later review but never request it in the game.
   // The neutral, photo-positioned stone below is baked into the cached site.
-  for(const key of ['rootrunner','stoneguard','mistcaller','uprooted'])assets[key]=key+'.webp';
+  // Movement and poses now come from the shared enemy renderers.
   const images={},pending={};let loading=null,environmentLoading=null;
   function ready(key){return !!(images[key]?.complete&&images[key].naturalWidth);}
   function loadOne(key){
@@ -22,10 +22,12 @@
       const img=new Image();images[key]=img;let settled=false;
       const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);if(!ok)delete pending[key];resolve(ok);};
       const timer=setTimeout(()=>finish(false),8000);
-      img.onload=()=>finish(true);img.onerror=()=>finish(false);img.decoding='async';
+      img.onload=async()=>{
+        try{if(img.decode)await img.decode();finish(true);}catch{finish(false);}
+      };img.onerror=()=>finish(false);img.decoding='async';
       const version=key==='monument'?(assets.monument==='monument-photo-v2.webp'?'v400a5photo2':'kirchende-sockel-20261213'):key==='environment'?'kirchende-pilot2':'v400a1';
       img.src='assets/kirchende/'+assets[key]+'?v='+version;
-      if(img.complete&&img.naturalWidth)finish(true);
+      if(img.complete&&img.naturalWidth&&!img.decode)finish(true);
     });
     return pending[key];
   }

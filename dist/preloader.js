@@ -112,6 +112,106 @@
     if(status)status.textContent=!ready?'Menü öffnen · weitere Grafiken laden':failed?'Menü öffnen · Ersatzgrafiken aktiv':'Startgrafiken geladen';
     close();
   }
+  // The scene pass runs only on selection. Keep the menu interactive until a
+  // request lasts long enough to show the cover, and scope progress to that request.
+  let currentMap=null;
+  function cancelMap(){
+    currentMap?.cancel();
+    currentMap=null;
+  }
+  async function prepareMap(level,mode,actor,group,enter){
+    const assets=globalThis.DenkmalAssets;
+    cancelMap();
+    const token={};
+    const cancelled=new Promise(resolve=>{token.cancel=()=>resolve(null);});
+    currentMap=token;
+    const cover=screen.cloneNode(true);
+    cover.classList.remove('td2-loaded');
+    const caption=cover.querySelector('#td2LoadStatus');
+    caption.textContent='Karte wird vorbereitet …';
+    const progress=cover.querySelector('#td2LoadTrack');
+    const fill=cover.querySelector('#td2LoadBar');
+    const percent=cover.querySelector('#td2LoadPercent');
+    function update(value){
+      progress.setAttribute('aria-valuenow',String(value));
+      fill.style.width=percent.textContent=value+'%';
+    }
+    update(0);
+    const reveal=setTimeout(()=>{
+      if(currentMap===token)document.body.append(cover);
+    },180);
+    let deadline,remoteDeadline;
+    try{
+      const hero=globalThis.TD2HeroSideAssets[actor];
+      const enemies=globalThis.DenkmalEnemyAnimations;
+      const art=globalThis.DenkmalEnemyArtV5;
+      const types=enemies.forLevel(level,mode);
+      const urls=[
+        hero.file,...Object.values(hero.sheets),
+        ...globalThis.V2Expansion.sceneUrls(level),
+        ...enemies.actionUrls(types.local,level),
+        ...art.poseUrls(types.poses),
+        ...globalThis.UserStyle2Towers.projectileUrls()
+      ];
+      if(globalThis.UserStyle2Towers.enabled){
+        for(const kind of ['bow','cannon','mage'])urls.push(globalThis.Style2ImpactsV4.impactUrl(kind));
+      }
+      if(level===7)urls.push(...globalThis.DenkmalBossFX.urls());
+      if(level===8)urls.push(...globalThis.DenkmalWittenHevenArt.sceneUrls());
+      // A partial strip set would switch the same enemy between two styles.
+      // Choose a complete set once, then keep it until the next level starts.
+      let offline=[];
+      async function prepareEnemies(){
+        await Promise.race([
+          cancelled,art.preload(types.remote),
+          new Promise(resolve=>{remoteDeadline=setTimeout(resolve,2500);})
+        ]);
+        if(currentMap!==token)return;
+        offline=types.remote.filter(type=>!art.decoded(type));
+        if(!offline.length)return;
+        const extra=enemies.actionUrls(offline,level);
+        urls.push(...extra);
+        await assets.retain(group,extra);
+      }
+      const tasks=[
+        level<=8?globalThis.DenkmalTerrain.load():null,
+        assets.level(level,group),
+        assets.retain(group,urls),
+        globalThis.HeroSaga.walkAtlas(actor)?.decode?.(),
+        globalThis.TD2TowerArt.preload(mode==='campaign'),
+        globalThis.DenkmalBarracks.preload(),
+        globalThis.TD2RiftArt.preload(),
+        prepareEnemies()
+      ];
+      if(actor==='marcel')tasks.push(globalThis.DenkmalCombatFX.preloadStaff());
+      if(level===3)tasks.push(globalThis.KirchendeArt.load());
+      if(level>=4&&level<=7)tasks.push(globalThis.KirchendeArt.loadEnvironment());
+      if(level===4)tasks.push(globalThis.DenkmalChurch.preload());
+      if(level===5)tasks.push(globalThis.DenkmalHohensyburgArt.preload());
+      let done=0;
+      const ready=Promise.allSettled(tasks.map(task=>Promise.resolve(task).finally(()=>{
+        update(Math.floor(++done*100/tasks.length));
+      })));
+      const completed=await Promise.race([cancelled,ready,new Promise(resolve=>{
+        deadline=setTimeout(()=>resolve(null),30000);
+      })]);
+      if(currentMap!==token)return;
+      if(!completed)throw Error('Zeitüberschreitung beim Laden der Karte');
+      if(enter()){
+        enemies.useLocal(offline);
+        assets.retain('level:'+level,urls);
+      }
+    }finally{
+      clearTimeout(deadline);
+      clearTimeout(remoteDeadline);
+      clearTimeout(reveal);
+      cover.remove();
+      assets.release(group);
+      if(currentMap===token)currentMap=null;
+    }
+  }
+  prepareMap.cancel=cancelMap;
+  if(typeof HTMLImageElement!=='undefined')globalThis.TD2PrepareMap=prepareMap;
   // The menu module handles only secondary panels when this loader owns the scene.
   globalThis.TD2MenuSceneManaged=true;
   run().catch(()=>close(true));

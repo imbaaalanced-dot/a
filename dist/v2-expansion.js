@@ -100,5 +100,11 @@ function environment(ctx,level,layout,low=false){
  const points=placements(level,layout);for(let i=0;i<points.length;i++){if(low&&i%2)continue;const p=points[i],paint=()=>ctx.drawImage(art,p.index%4*128,Math.floor(p.index/4)*128,128,128,p.x-p.size/2,p.y-p.size*.75,p.size,p.size);if(!ground[level]?.includes(p.index)&&globalThis.Style2Phase6?.upright)globalThis.Style2Phase6.upright(ctx,p,paint);else paint();}
  return true;
 }
-globalThis.V2Expansion={action,enemy,hero,impact,legacy,legacyPending,environment,placements,image};
+function sceneUrls(level){
+ const files=[];
+ if(level<=2)files.push(url('legacy.webp')); // Active gates and the labyrinth monument.
+ if(level<=6)files.push(url('environment-'+level+'.webp'));
+ return files;
+}
+globalThis.V2Expansion={sceneUrls,action,enemy,hero,impact,legacy,legacyPending,environment,placements,image};
 })();

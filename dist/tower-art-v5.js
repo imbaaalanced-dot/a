@@ -17,17 +17,34 @@
     if(entry||pending>=4||typeof Image!=='function')return entry;
     const img=new Image();
     entry={img,ready:false,retryAt:0};
+    entry.loaded=new Promise(resolve=>{entry.finish=resolve;});
     entries.set(url,entry);pending++;
     img.decoding='async';
     const finish=ok=>{
       pending--;img.onload=null;img.onerror=null;
       entry.ready=ok&&img.naturalWidth===dimensions&&img.naturalHeight===dimensions;
       if(!entry.ready)entry.retryAt=Date.now()+10000;
+      entry.finish(entry.ready);
     };
-    img.onload=()=>finish(true);
+    img.onload=async()=>{
+      try{if(img.decode)await img.decode();finish(true);}catch{finish(false);}
+    };
     img.onerror=()=>finish(false);
     img.src=url;
     return entry;
+  }
+  // The shop also warms individual tier-one sprites. Join those requests and
+  // fill vacant slots without exceeding the renderer's four-decoder limit.
+  async function preload(includeElements){
+    const active=includeElements?[...kinds,...(globalThis.TD2Elements?.kinds||[])]:[...kinds];
+    const urls=active.flatMap(kind=>[1,2,3,4,5].map(tier=>urlFor(kind,tier)));
+    for(const url of urls){
+      while(!entries.has(url)&&pending>=4){
+        await Promise.race([...entries.values()].filter(e=>!e.ready&&!e.retryAt).map(e=>e.loaded));
+      }
+      load(url);
+    }
+    await Promise.all(urls.map(url=>entries.get(url)?.loaded));
   }
   function warm(kind,tier){
     const url=urlFor(kind,tier);
@@ -177,5 +194,5 @@
       }
     }finally{ctx.restore();}
   }
-  globalThis.TD2TowerArt=Object.freeze({urlFor,warm,drawTower,drawContact,shotTip,trackShot,projectileView,drawShot,drawUpgrade});
+  globalThis.TD2TowerArt=Object.freeze({urlFor,warm,preload,drawTower,drawContact,shotTip,trackShot,projectileView,drawShot,drawUpgrade});
 })();

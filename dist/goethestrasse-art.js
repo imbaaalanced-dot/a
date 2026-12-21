@@ -19,7 +19,7 @@ function environmentLamps(layout){
  });
 }
 function requestSharedEnvironment(){
- if(environmentRequested)return;
+ if(environmentRequested||globalThis.KirchendeArt?.ready?.('environment'))return;
  const load=globalThis.KirchendeArt?.loadEnvironment;
  if(typeof load!=='function')return;
  environmentRequested=true;

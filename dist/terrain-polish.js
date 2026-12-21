@@ -50,6 +50,12 @@ async function loadPilotRoads(){
 }
 function load(){
   if(groundLoading)return groundLoading;
+  const reference=globalThis.TD2GroundV3;
+  if(reference?.enabled){
+    // V3 owns the active materials. Never download the superseded moss tile first.
+    groundLoading=Promise.all([reference.load(),loadLevel4Seamfix()]).then(([loaded])=>loaded);
+    return groundLoading;
+  }
   if(style2Ground)return Promise.resolve(true);
   if(typeof Image==='undefined')return Promise.resolve(false);
   groundLoading=new Promise(resolve=>{

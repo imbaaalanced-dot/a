@@ -17,7 +17,7 @@
     });
   }
   function requestSharedEnvironment(){
-    if(environmentRequested)return;
+    if(environmentRequested||globalThis.KirchendeArt?.ready?.('environment'))return;
     const load=globalThis.KirchendeArt?.loadEnvironment;
     if(typeof load!=='function')return;
     environmentRequested=true;
@@ -513,6 +513,11 @@
     }finally{ctx.restore();}
   }
   globalThis.DenkmalHohensyburgArt={drawGround,drawMonument,drawAirLane,
+    async preload(){
+      candidate248Image();
+      loadTerrainAtlas();
+      await Promise.allSettled([candidate248Sprite?.decode?.(),terrainAtlas?.decode?.()]);
+    },
     pendingMemorial(){
       return candidate248Preview&&!candidate248Image()&&!candidate248Failed;
     },

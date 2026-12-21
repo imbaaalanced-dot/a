@@ -61,7 +61,7 @@ art.drawScenery(output,center,[{get x(){throw Error('offscreen occlusion check')
 assert.equal(drawn-previous,1,'offscreen scenery skipped');
 assert.equal(canvases,cached,'camera movement reuses the same caches');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-assert.ok(html.includes('kirchende-art.js?v=sichtfeld-20261214'),'updated renderer must invalidate browser cache');
+assert.ok(html.includes('kirchende-art.js?v=map-preload-1'),'updated renderer must invalidate browser cache');
 const game=fs.readFileSync(path.join(root,'game.js'),'utf8');
 // Current game.js cache key is audited centrally in cache-busting.test.cjs.
 assert.ok(game.includes("location?.pathname?.includes('/v4-style2/')"),'style2 branch has a dedicated test-only route');

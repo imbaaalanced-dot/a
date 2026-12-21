@@ -30,7 +30,8 @@ function load(){
  if(task)return task;
  task=Promise.all([...names,...(pavementV4?['churchyard_pavement_v4']:[])].map(name=>new Promise(resolve=>{
   const img=new Image();img.decoding='async';
-  img.onload=()=>{
+  img.onload=async()=>{
+   try{if(img.decode)await img.decode();}catch{resolve(false);return;}
    if(img.naturalWidth===(name==='churchyard_pavement_v4'?512:256)&&img.naturalHeight===(name==='churchyard_pavement_v4'?512:256)){images.set(name,img);resolve(true);}
    else resolve(false);
   };

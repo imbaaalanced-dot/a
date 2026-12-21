@@ -55,5 +55,5 @@
     if(len<10)return false;
     return paint(ctx,4,(x0+x1)/2,(y0+y1)/2,len*1.23,Math.atan2(dy,dx)-SOURCE_HEADING,t*.78);
   }
-  globalThis.TD2RiftArt=Object.freeze({warm,projectile,muzzle,impact,arc,tip});
+  globalThis.TD2RiftArt=Object.freeze({preload(){warm();return img?.decode?.();},warm,projectile,muzzle,impact,arc,tip});
 })();

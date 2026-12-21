@@ -56,8 +56,11 @@ function setup(search=''){
   assert.equal(failed.box.TD2GroundV3.revision,succeeded?1:0);
  }
  const test=setup(),terrain=test.box.DenkmalTerrain;
- const first=terrain.load();test.requests[0].onload();
- const again=terrain.load();assert.equal(again,first,'all callers wait for V3 after the legacy base has decoded');
+ const first=terrain.load();
+ assert.equal(test.requests.length,9);
+ assert.ok(test.requests.every(image=>image.url.includes('/reference-ground-v3/')),'the active terrain replaces the old moss tile');
+ test.requests[0].onload();
+ const again=terrain.load();assert.equal(again,first,'all callers wait for V3 after the first material has decoded');
  for(const img of test.requests.slice(1))img.onload();
  assert.equal(await first,true);assert.equal(await again,true);
  console.log('All eight grounds refresh once after delayed decode; warm caches, immutable layouts and concurrent loading passed.');

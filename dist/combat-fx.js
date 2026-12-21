@@ -36,6 +36,7 @@
       staffState = 'loading';
       try {
         const image = new Image();
+        staffImage = image;
         image.onload = () => {
           if(image.naturalWidth === 240 && image.naturalHeight === 120){
             staffImage = image; staffState = 'ready';
@@ -363,5 +364,5 @@
     }
     return false;
   }
-  globalThis.DenkmalCombatFX = {MAX_PARTICLES,MAX_DAMAGE_TEXTS,unlock,mute,burst,bolt,damage,updateDamage,drawDamage,draw,drawParticle,drawStaffFrame,getContext,getMaster,setViewZoom,uiScale,setVolume,sfx,heroSfx,enemySfx};
+  globalThis.DenkmalCombatFX = {preloadStaff(){staffTexture();return staffImage?.decode?.();},MAX_PARTICLES,MAX_DAMAGE_TEXTS,unlock,mute,burst,bolt,damage,updateDamage,drawDamage,draw,drawParticle,drawStaffFrame,getContext,getMaster,setViewZoom,uiScale,setVolume,sfx,heroSfx,enemySfx};
 })();
