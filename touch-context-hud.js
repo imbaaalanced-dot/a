@@ -15,7 +15,15 @@ globalThis.DenkmalTouchContext=(()=>{
         button.type='button';button.textContent=entry.label;
         button.disabled=entry.enabled===false;
         if(entry.kind)button.dataset.tower=entry.kind;
-        button.onclick=()=>{
+        // Only a new press on this option may buy or modify a tower.
+        // A compatibility click from the tap that opened the panel has no
+        // corresponding pointerdown on this newly created button.
+        let pressed=false;
+        button.onpointerdown=()=>{pressed=true;};
+        button.onpointercancel=()=>{pressed=false;};
+        button.onclick=event=>{
+          if(event?.isTrusted&&event.detail>0&&!pressed)return;
+          pressed=false;
           if(!actions.isPlaying()){close();return;}
           if(entry.run()!==false)close();
         };
