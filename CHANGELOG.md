@@ -3,6 +3,8 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- GameMonetize SDK eingebaut: Nur auf gamemonetize.com aktiv (SDK_OPTIONS mit Game-ID, Pause/Mute bei Werbung, Resume danach, `showBanner()` in Pause, bei Levelende und Niederlage, höchstens einmal pro Minute). Außerhalb von GameMonetize (GitHub Pages, itch.io, CrazyGames) bleibt alles unverändert und werbefrei.
+- CrazyGames SDK (v3) eingebaut: Auf CrazyGames speichern Fortschritt, Freischaltungen und Sprache über das SDK Data Module (bestehende lokale Saves werden einmalig übernommen), Gameplay-Start/Stop und Loading werden gemeldet. Außerhalb von CrazyGames (GitHub Pages, itch.io) bleibt alles unverändert lokal. Keine Werbung eingebaut.
 - v1.01 korrigiert die Harkort-Wellen und Sichtgrenzen, überarbeitet Figuren, Gelände und Hochformat-HUD und ergänzt [Bildvergleiche und Inventar](docs/qa/v101/README.md).
 - Englische Sprachversion: Englisch ist jetzt Standardsprache (CrazyGames-Voraussetzung), Deutsch bleibt über den EN/DE-Umschalter wählbar und wird lokal gespeichert. Übersetzung nur zur Anzeige (DOM, Attribute, Canvas-Texte) in `dist/i18n.js`; Gameplay, Balancing, Saves und Assets unverändert.
 
