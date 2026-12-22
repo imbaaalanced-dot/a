@@ -924,7 +924,23 @@
   function launchWave(){if(inPortal()){if(state!=='playing'||portalRun.phase!=='build')return;if(!portalTransition({type:'START'},portalSnapshot()))return;}if(state==='playing'&&!tutorialActive&&game.intermission>0){game.intermission=0;game.spawnTimer=.4;fx.sfx?.('waveLaunch');updateUI();}}
   function collectWaveLoot(){game.essence+=game.loot.length*4;game.loot=[];}
   function nearest(from,range){let best=null,bd=range*range;for(const e of game.enemies){if(e.dead)continue;const dx=from.x-e.x,dy=from.y-e.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}}return best}
-  function spark(x,y,color,n=7){if(lowFX())n=Math.min(n,4);else if(medFX())n=Math.min(n,6);for(let i=0;i<n&&game.particles.length<fx.MAX_PARTICLES;i++)game.particles.push({x,y,vx:rand(-90,90),vy:rand(-90,90),life:rand(.2,.6),max:.6,r:rand(1,3),color})}
+  // Object pool for particles to reduce GC pressure
+  const particlePool=[];
+  function getPooledParticle(){
+    return particlePool.pop()||{};
+  }
+  function returnParticle(p){
+    if(particlePool.length<200)particlePool.push(p);
+  }
+  function spark(x,y,color,n=7){
+    if(lowFX())n=Math.min(n,4);else if(medFX())n=Math.min(n,6);
+    for(let i=0;i<n&&game.particles.length<fx.MAX_PARTICLES;i++){
+      const p=getPooledParticle();
+      p.x=x;p.y=y;p.vx=rand(-90,90);p.vy=rand(-90,90);
+      p.life=rand(.2,.6);p.max=.6;p.r=rand(1,3);p.color=color;
+      game.particles.push(p);
+    }
+  }
   function bossPhaseLabel(phase){return ['I','II','III'][clamp((phase||1)-1,0,2)];}
   function updateEnemyPressure(e){
     if(e.dead)return;
@@ -1330,7 +1346,15 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     }
     compactKeep(game.bullets,b=>b.life>0);
     for(const l of game.loot){l.life-=dt;const ldx=l.x-h.x,ldy=l.y-h.y,d2=ldx*ldx+ldy*ldy;if(d2<28900){l.x+=(h.x-l.x)*dt*7;l.y+=(h.y-l.y)*dt*7}if(l.life>0&&d2<400){game.essence+=4;l.life=0;fx.sfx?.(l.kind==='item'?'lootItem':'lootPickup')}}compactKeep(game.loot,l=>l.life>0);
-    for(const p of game.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}compactKeep(game.particles,p=>p.life>0);for(const d of game.deathFx)d.life-=dt;compactKeep(game.deathFx,d=>d.life>0);fx.updateDamage?.(game,dt);
+    for(const p of game.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}
+    // Return expired particles to pool
+    let particleWrite=0;
+    for(let i=0;i<game.particles.length;i++){
+      const p=game.particles[i];
+      if(p.life>0)game.particles[particleWrite++]=p;
+      else returnParticle(p);
+    }
+    game.particles.length=particleWrite;for(const d of game.deathFx)d.life-=dt;compactKeep(game.deathFx,d=>d.life>0);fx.updateDamage?.(game,dt);
     if(h.hp<=0||m.hp<=0)gameOver();else if(game.waveSpawned>=game.waveTotal&&game.enemies.length===0)endWave();hudClock+=dt;if(hudClock>=.12||state!=='playing'){updateUI();hudClock=0;}
   }
   function segmentProjection(e,b){const dx=b.x-b.prevX,dy=b.y-b.prevY;return ((e.x-b.prevX)*dx+(e.y-b.prevY)*dy)/(dx*dx+dy*dy||1);}
