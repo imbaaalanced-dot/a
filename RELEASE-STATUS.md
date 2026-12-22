@@ -1,5 +1,19 @@
 # Denkmal TD2 – Release-Status
 
+## v1.02 · Stabilitäts-Releasekandidat
+
+**Status:** In Vorbereitung; keine Beta- oder Finalfreigabe.
+**Datum:** 22.12.2026
+
+### Umfang
+- Eigene Versionskennung für den stabilisierten Stand nach #671.
+- Zuverlässiger Kaltstart und unveränderte Spielstände, Freischaltungen und Kampagnenwerte.
+- Keine neuen Spielsysteme und keine SDK-/Werbeintegration.
+
+### Offene Abnahme
+- Android-Praxistest laut Nutzer bestanden; RAM-Spitzen und Langzeitverhalten bleiben separat zu prüfen.
+
+
 ## v1.01 · Grafik- & Stabilitäts-Overhaul
 
 **Interner Prüfstand.** [Grafikvergleich und offene Abnahme](docs/qa/v101/README.md). Keine Beta- oder Finalfreigabe.
