@@ -81,7 +81,7 @@ const expectedVersions = new Map([
   ['tower-art-v5.js','alpha101b'],
   ['frame-report.js','android-20261215'],
   ['element-towers.js', 'element-standard-1'],
-  ['game.js', 'alpha101b'],
+  ['game.js', 'gamemonetize-alpha101b'],
   ['boss-fx-v5.js', 'alpha101b'],
   ['level-intro.js', 'ruhrreise-20261218'],
   ['level-intro.css', 'levelintro1'],
@@ -107,8 +107,10 @@ const expectedVersions = new Map([
   ['forest-crowns.js', 'style2-forest6b'],
   ['church-art.js','map-preload-1'],
   ['style2-level4-reference.js', 'ref4a2'],
-  ['i18n.js', 'alpha101b'],
+  ['i18n.js', 'gamemonetize-alpha101b'],
   ['language.css', 'flags-1'],
+  ['crazygames-sdk.js', 'crazygames-sdk-20261222'],
+  ['gamemonetize-sdk.js', 'gamemonetize-preroll-20261222'],
 ]);
 
 const resources = [
