@@ -314,8 +314,21 @@
     for(const t of trail)drawSprite(ctx,t.x,t.y,t.direction,t.life/.2*.28,86,h.character);
     if(hasSave)ctx.save();
     if(hasTranslate)ctx.translate(h.x,h.y);
-    // Ground shadow (simple ellipse for test compatibility)
-    ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,11,22,8,0,0,Math.PI*2);ctx.fill();
+    // Ground shadow (radial gradient if available, simple ellipse otherwise)
+    if(hasGradient){
+      try{
+        const shadowGrad=ctx.createRadialGradient(0,11,2,0,11,26);
+        shadowGrad.addColorStop(0,'rgba(0,0,0,0.45)');
+        shadowGrad.addColorStop(0.6,'rgba(0,0,0,0.25)');
+        shadowGrad.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=shadowGrad;
+        ctx.beginPath();ctx.ellipse(0,11,26,10,0,0,Math.PI*2);ctx.fill();
+      }catch{
+        ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,11,22,8,0,0,Math.PI*2);ctx.fill();
+      }
+    }else{
+      ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,11,22,8,0,0,Math.PI*2);ctx.fill();
+    }
     // Relic aura ring
     ctx.strokeStyle=relicColor;ctx.globalAlpha=.4;ctx.lineWidth=1.5;
     ctx.beginPath();ctx.ellipse(0,12,27,11,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;

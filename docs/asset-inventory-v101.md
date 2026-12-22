@@ -363,10 +363,34 @@ Zweck: Vollständige Bestandsaufnahme aller Grafiken zur Grafik- und Stabilität
 ### Ungenutzte Assets (zum Archivieren)
 
 Folgende Assets werden nicht referenziert und können archiviert werden:
-- `dist/assets/asset-atlas.webp` (2.0MB)
-- `dist/assets/guardian-atlas-v27.webp` (1.2MB)
-- `dist/assets/hero/marcel-lantern-sprite-v1.webp` (11KB)
+
+#### Hohe Priorität (>1MB)
+- `dist/assets/asset-atlas.webp` (2.0MB) – Nicht referenziert
+- `dist/assets/guardian-atlas-v27.webp` (1.2MB) – Nicht referenziert
+
+#### Mittlere Priorität (100KB-1MB)
+- `dist/assets/hero/marcel-lantern-sprite-v1.webp` (11KB) – Nicht mehr verwendet
+- `dist/assets/hero/marcel-walk-alpha9.webp` (314KB) – Veraltet
+- `dist/assets/hero/kim-walk-alpha8.webp` (335KB) – Veraltet
+- `dist/assets/hero/marcel-portrait-alpha9.webp` (235KB) – Veraltet
+- `dist/assets/hero/marcel-walk-reference-v1.webp` (182KB) – Referenz
+- `dist/assets/elemental/enemies-v1.webp` (613KB) – Veraltet
+- `dist/assets/elemental/enemies-walk-alpha8.webp` (485KB) – Veraltet
+- `dist/assets/church-ende-alpha8.webp` (488KB) – Veraltet
+- `dist/assets/lion-ende-alpha8.webp` (481KB) – Veraltet
+- `dist/assets/scenery-alpha8.webp` – Veraltet
+
+#### Niedrige Priorität (<100KB)
 - Alle `alpha8`/`alpha9` Versionen
-- Alle `v1` Versionen (außer Fallbacks)---
+- Alle `v1` Versionen (außer Fallbacks)
+- Doppelte Atlass
+
+#### Empfohlener Archivierungsprozess
+1. Assets in `archive/assets/` Ordner verschieben
+2. Referenzen in Code prüfen und entfernen
+3. Cache-Busting-Parameter aktualisieren
+4. Nach Bestätigung durch Projektinhaber
+
+------
 
 *Inventar erstellt am 2026-12-22 im Rahmen der v1.01 Grafik- und Stabilitätsüberarbeitung.*
