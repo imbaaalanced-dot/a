@@ -50,10 +50,10 @@ const expectedVersions = new Map([
   ['visuals.js', 'defer-scene-20261212'],
   ['equipment-catalog.js', 'witten-heven-20261127'],
   ['loot.js', 'setboni-20261126'],
-  ['loot-ui.js', 'chapter-transfer-v090-20261201'],
+  ['loot-ui.js', 'flags-1'],
   ['v2-expansion-data.js', 'expansion2'],
   ['v2-expansion.js', 'map-preload-1'],
-  ['hero-saga.js', 'map-preload-1'],
+  ['hero-saga.js', 'flags-1'],
   ['directional-hero-assets-v5.js','v5-alpha-repair-20261116'],
   ['combat-fx.js', 'map-preload-1'],
   ['style2-impact-atlas.js', 'fx-v3-refresh-20261122'],
@@ -107,7 +107,8 @@ const expectedVersions = new Map([
   ['forest-crowns.js', 'style2-forest6b'],
   ['church-art.js','map-preload-1'],
   ['style2-level4-reference.js', 'ref4a2'],
-  ['i18n.js', 'i18n-en-20261222'],
+  ['i18n.js', 'flags-1'],
+  ['language.css', 'flags-1'],
 ]);
 
 const resources = [

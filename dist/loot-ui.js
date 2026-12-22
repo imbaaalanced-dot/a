@@ -187,7 +187,7 @@
       bulkBtn.disabled=!can()||bulk.count===0;
       bulkBtn.textContent=`ZERLEGEN PRÜFEN · ${bulk.count} GEGENSTÄNDE · +${bulk.essence} ESSENZ`;
       const grid=$('inventoryGrid');grid.replaceChildren();
-      const visible=all.filter(i=>(!query||[i.name,L.slots[i.slot],L.rarities[i.rarity].label].some(text=>text.toLocaleLowerCase('de-DE').includes(query)))&&(slotFilter==='all'||slotFilter==='rings'&&i.slot.startsWith('ring')||i.slot===slotFilter)&&(filter==='all'||i.rarity===filter||filter==='favorites'&&i.favorite||filter==='upgrades'&&(i.slot.startsWith('ring')?['ring1','ring2'].some(slot=>isStrictUpgrade(i,slot)):isStrictUpgrade(i,i.slot)))).sort((a,b)=>sort==='level'?b.level-a.level:sort==='type'?a.slot.localeCompare(b.slot):L.rarities[b.rarity].rank-L.rarities[a.rarity].rank||b.level-a.level);
+      const visible=all.filter(i=>(!query||[i.name,L.slots[i.slot],L.rarities[i.rarity].label].some(text=>(window.TD2_TRANSLATE?.(text) ?? text).toLocaleLowerCase('de-DE').includes(query)))&&(slotFilter==='all'||slotFilter==='rings'&&i.slot.startsWith('ring')||i.slot===slotFilter)&&(filter==='all'||i.rarity===filter||filter==='favorites'&&i.favorite||filter==='upgrades'&&(i.slot.startsWith('ring')?['ring1','ring2'].some(slot=>isStrictUpgrade(i,slot)):isStrictUpgrade(i,i.slot)))).sort((a,b)=>sort==='level'?b.level-a.level:sort==='type'?a.slot.localeCompare(b.slot):L.rarities[b.rarity].rank-L.rarities[a.rarity].rank||b.level-a.level);
       $('lootResultCount').textContent=`${visible.length} von ${all.length} Gegenständen`;
       for(const i of visible.slice(0,visibleLimit))grid.append(card(i));
       if(visible.length>visibleLimit)grid.append(button('WEITERE GEGENSTÄNDE',()=>{visibleLimit+=60;render();}));
