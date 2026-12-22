@@ -242,3 +242,8 @@
   #startScreen.td2-portrait-menu #campaignMenu .city-map{height:clamp(240px,calc(85dvh - 350px),500px)}
   #startScreen #campaignMenu[data-atlas] .city-resume{min-height:95px}
 }
+
+/* Cities without levels are informational, not selectable campaign entries. */
+#campaignMenu .city-planned{padding:10px 12px;border:1px solid #ad8d5866;background:#101c1acc;border-radius:3px}
+#campaignMenu .city-planned-title{margin:0 0 5px;color:#ddbf88;font:700 14px/1.3 system-ui,sans-serif}
+#campaignMenu .city-planned-names{margin:0;color:#d4cbb9;font:12px/1.6 system-ui,sans-serif}
