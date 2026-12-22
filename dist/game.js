@@ -1412,7 +1412,25 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     ctx.drawImage(groundCache,x/2,y/2,w/2,h/2,x,y,w,h);
     ctx.save();ctx.translate(game.monument.x,game.monument.y);ctx.rotate(time*.015);ctx.strokeStyle='#bca16a28';ctx.lineWidth=2;for(let r of [105,132]){ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke()}for(let i=0;i<8;i++){const a=i*Math.PI/4;diamond(Math.cos(a)*118,Math.sin(a)*118,5,3,'#c4a96b30')}ctx.restore();
   }
-  function visible(o,margin=180){return o.x+margin>=camera.x&&o.x-margin<=camera.x+W/zoom&&o.y+margin>=camera.y&&o.y-margin<=camera.y+H/(zoom*viewDepth);}
+  // Cached view bounds for performance (recomputed only when zoom/viewDepth changes)
+  let viewBoundsCache={key:'',left:0,right:0,top:0,bottom:0};
+  function getViewBounds(margin=0){
+    const key=zoom+'|'+viewDepth+'|'+W+'|'+H+'|'+margin;
+    if(viewBoundsCache.key===key)return viewBoundsCache;
+    const halfW=W/zoom/2,halfH=H/(zoom*viewDepth)/2;
+    viewBoundsCache={
+      key,
+      left:camera.x-halfW-margin,
+      right:camera.x+halfW+margin,
+      top:camera.y-halfH-margin,
+      bottom:camera.y+halfH+margin
+    };
+    return viewBoundsCache;
+  }
+  function visible(o,margin=180){
+    const b=getViewBounds(margin);
+    return o.x>=b.left&&o.x<=b.right&&o.y>=b.top&&o.y<=b.bottom;
+  }
 
   function drawLevel(){
     const level=campaign.levels[game.level];
