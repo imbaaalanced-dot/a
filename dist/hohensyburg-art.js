@@ -278,6 +278,7 @@
         q.drawImage(atlas,sw*2,sh,sw,sh,p.x-55,p.y-112,110,110);
       }
     }
+  globalThis.DenkmalTerrain?.finishGround?.(q,5,level);
     return canvas;
   }
   function drawGround(ctx,level){loadTerrainAtlas();requestSharedEnvironment();

@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- v1.01 korrigiert die Harkort-Wellen und Sichtgrenzen, überarbeitet Figuren, Gelände und Hochformat-HUD und ergänzt [Bildvergleiche und Inventar](docs/qa/v101/README.md).
 - Englische Sprachversion: Englisch ist jetzt Standardsprache (CrazyGames-Voraussetzung), Deutsch bleibt über den EN/DE-Umschalter wählbar und wird lokal gespeichert. Übersetzung nur zur Anzeige (DOM, Attribute, Canvas-Texte) in `dist/i18n.js`; Gameplay, Balancing, Saves und Assets unverändert.
 
 ## v0.99 · 16.12.2026

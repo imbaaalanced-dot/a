@@ -151,15 +151,31 @@
     }
     ctx.stroke();
   }
+  const effects={bow:'bogen',cannon:'kanone',rift:'riftlanze',frost:'eis'};
+  function strip(ctx,kind,event,age,heading=0){
+    if(!effects[kind]||!globalThis.DenkmalAssets?.retain)return false;
+    const frames=event==='shot'?4:6;
+    const url='assets/tower-fx-v5/td2-tuerme-v5-'+event+'-'+effects[kind]+'-'+frames+'f.webp';
+    const assets=globalThis.DenkmalAssets;
+    if(assets.status(url)==='unrequested')assets.retain('tower-fx',[url]);
+    const image=assets.ready(url);
+    if(!image||image.naturalWidth!==frames*128||image.naturalHeight!==128)return false;
+    const frame=Math.min(frames-1,Math.floor(age*frames));
+    if(event==='shot')ctx.rotate(heading+Math.PI/4);
+    ctx.drawImage(image,128*frame,0,128,128,-28,-28,56,56);
+    return true;
+  }
   function drawShot(ctx,p){
     const kind=p.towerFlash;
-    if(!tips[kind]||p.max<=0)return false;
+    if((!tips[kind]&&!effects[kind])||p.max<=0)return false;
     const fade=Math.min(1,Math.max(0,p.life/p.max)),age=1-fade;
     const r=(8+p.level)*(1+.45*Math.sin(Math.PI*age));
     ctx.save();
     try{
       ctx.translate(p.x,p.y);
       ctx.scale(1,1/(globalThis.Style2Phase6?.depth||1));
+      if(strip(ctx,kind,'shot',age,p.heading))return true;
+      if(!tips[kind])return false;
       ctx.globalAlpha=fade;
       ctx.fillStyle=ctx.strokeStyle=colors[kind];
       if(kind==='mage'){
@@ -190,7 +206,13 @@
   };
   function drawUpgrade(ctx,t,progress,low){
     const color=colors[t.kind];
-    if(!color||progress<0||progress>=1)return;
+    if(progress<0||progress>=1)return;
+    if(!low&&effects[t.kind]){
+      ctx.save();
+      try{ctx.translate(t.x,t.y-75-progress*33);if(strip(ctx,t.kind,'upgrade',progress))return;}
+      finally{ctx.restore();}
+    }
+    if(!color)return;
     const rise=1-(1-progress)**3,fade=Math.min(1,progress*10,(1-progress)*4);
     ctx.save();
     try{
@@ -224,5 +246,5 @@
       }
     }finally{ctx.restore();}
   }
-  globalThis.TD2TowerArt=Object.freeze({urlFor,warm,preload,drawTower,drawContact,shotTip,trackShot,projectileView,drawShot,drawUpgrade});
+  globalThis.TD2TowerArt=Object.freeze({release(){globalThis.DenkmalAssets?.release?.("tower-fx");},urlFor,warm,preload,drawTower,drawContact,shotTip,trackShot,projectileView,drawShot,drawUpgrade});
 })();

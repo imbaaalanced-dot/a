@@ -17,7 +17,7 @@ export function campaignOpening(level){
  const collect=between(text,'function collectWaveLoot()','\n');
  const lootValue=Number(collect.match(/game\.loot\.length\*(\d+)/)[1]);
  const drop=Number(text.match(/isBoss\(e\)\?(\d+):1/)[1]);
- const bonus=Number(text.match(/(?:campaignWaveLabel\(game\.wave\)|game\.wave)===4\|\|(?:campaignWaveLabel\(game\.wave\)|game\.wave)===8\)\{game\.essence\+=(\d+)/)[1]);
+ const bonus=Number(text.match(/(?:campaignWaveLabel\(game\.wave\)|game\.wave)===4\|\|(?:campaignWaveLabel\(game\.wave\)|game\.wave)===8\)\)\{game\.essence\+=(\d+)/)[1]);
  const ctx=vm.createContext({inPortal:()=>false});
  for(const module of ['persisted-state','levels','flight-enemies','campaign-20-wave-plan']){
    vm.runInContext(source('dist/'+module+'.js'),ctx);

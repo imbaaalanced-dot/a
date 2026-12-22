@@ -148,6 +148,7 @@ function createGround(layout){
  // Trees: northern green corridor and the street side, off authored lanes/pads.
  for(let i=0;i<30;i++){const north=i<20,x=north?C.x-1000+rnd()*2000:C.x-1050+rnd()*730,y=north?C.y-980+rnd()*520:C.y+430+rnd()*180,r=70+rnd()*80;const p={x,y};if(layout.paths.some(l=>globalThis.DenkmalLevels.pathDistance(p,l)<r+75)||layout.slots.some(s=>Math.hypot(x-s.x,y-s.y)<r+60))continue;
   q.fillStyle='#12231c55';q.beginPath();q.ellipse(x+25,y+55,r,r*.5,0,0,7);q.fill();globalThis.DenkmalForest?.drawCrown?.(q,x,y,r,i);}
+  globalThis.DenkmalTerrain?.finishGround?.(q,7,layout);
  bakedLayout=layout;groundLamps=paintGroundLamps(q,layout);
  return canvas;
 }

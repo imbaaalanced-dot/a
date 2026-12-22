@@ -15,9 +15,12 @@ const server = http.createServer(async (req,res) => {
   catch{if(!res.headersSent)res.writeHead(404);res.end();}
 });
 const output = process.env.TD2_MENU_SCREENSHOTS;
-async function ready(page) {
+async function ready(page, returning=false) {
   const english = page.locator('#languageChoice button[lang=en]');
-  if (await page.evaluate(()=>navigator.maxTouchPoints)) await english.tap();
+  if (returning) {
+    assert.equal(await page.locator('#languageChoice').count(),0);
+    assert.equal(await page.evaluate(()=>TD2_LANGUAGE),'en');
+  } else if (await page.evaluate(()=>navigator.maxTouchPoints)) await english.tap();
   else await english.click();
   await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
 }
@@ -146,7 +149,7 @@ async function ready(page) {
       if(width===360){
         await page.locator('#nextLevelBtn').tap();
         await page.waitForFunction(()=>DenkmalTestHooks.getGame().level===3);
-        await page.reload({waitUntil:'domcontentloaded'});await ready(page);
+        await page.reload({waitUntil:'domcontentloaded'});await ready(page,true);
       }else await page.locator('#completeMenuBtn').tap();
       await map.waitFor({state:'visible'});
       assert.equal(await page.locator('.city-focus').textContent(),'Kirchende');

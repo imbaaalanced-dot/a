@@ -147,7 +147,9 @@
       const art=globalThis.DenkmalEnemyArtV5;
       const types=enemies.forLevel(level,mode);
       const urls=[
-        hero.file,...Object.values(hero.sheets),
+        hero.file,...(actor==='kim'
+          ? [TD2CanonicalHeroArt.kim.portrait,TD2CanonicalHeroArt.kim.arrow,TD2CanonicalHeroArt.kim.impact]
+          : Object.values(hero.sheets)),
         ...globalThis.V2Expansion.sceneUrls(level),
         ...enemies.actionUrls(types.local,level),
         ...art.poseUrls(types.poses),

@@ -2,6 +2,7 @@
 
 ## v1.01 · Grafik- & Stabilitäts-Overhaul
 
+**Interner Prüfstand.** [Grafikvergleich und offene Abnahme](docs/qa/v101/README.md). Keine Beta- oder Finalfreigabe.
 **Datum:** 22.12.2026
 
 ### Behobene Bugs
@@ -16,11 +17,11 @@
 - **Türme:** Ground-Contact-Shadow mit radialem Gradient (3-Layer)
 - **Elementartürme:** Frost mit pulsierendem Eisring, Gift mit Blasen-Effekt
 - **Game Shadow:** 3-Layer radialer Gradient für natürlichere Schatten
-- **Hero-Bodenschatten:** Radialer Gradient (Feature-Detection)
+- **Hero-Bodenschatten:** Kontaktellipse mit Reliktmarkierung
 
 ### Performance
 - **Objekt-Pooling für Partikel:** Reduziert GC-Druck durch wiederverwendbare Objekte
-- **Visible-Funktion:** Gecachte View-Bounds reduzieren wiederholte Berechnungen
+- **Visible-Funktion:** Die Prüfung nutzt den linken oberen Kameraursprung sowie Zoom und Tiefenfaktor pro Aufruf
 
 ### UI/Accessibility
 - **Focus-Styles:** `:focus-visible` Outline für Tastaturnavigation
