@@ -39,7 +39,7 @@ const ready = page => page.locator('#td2Loading').waitFor({state:'detached',time
       const icons=await page.locator('.v095-bottom-nav span').evaluateAll(elements=>elements.map(e=>getComputedStyle(e).backgroundImage));
       assert.equal(icons.length,5);
       assert.ok(icons.every(icon=>icon.includes('/portrait-v095/icon-')),JSON.stringify(icons));
-      assert.match(await page.locator('#menuVersionTop').innerText(),/ALPHA · LOKAL/);
+      assert.match(await page.locator('#menuVersionTop').innerText(),/ALPHA · LOCAL/);
       const regions=await page.evaluate(()=>{
         const rect=s=>document.querySelector(s).getBoundingClientRect();
         const nodes=[...document.querySelectorAll('.city-map .city-pin')].map(e=>{

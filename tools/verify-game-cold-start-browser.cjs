@@ -47,7 +47,7 @@ const server=http.createServer((req,res)=>{
    await page.evaluate(()=>DenkmalTestHooks.startGame(1,'campaign'));
    // The map must stay behind the loader even if the monument loads first.
    try{
-    await page.waitForFunction(()=>document.querySelector('#td2LoadStatus')?.textContent.includes('Karte'));
+    await page.waitForFunction(()=>document.querySelector('#td2LoadStatus')?.textContent.includes('Map'));
     await page.waitForTimeout(300);
     assert.ok(requested>0,'map selection schedules terrain immediately');
     assert.equal(await page.evaluate(()=>Style2Maps.stats().builds),0,'never bake placeholder terrain');
@@ -139,14 +139,14 @@ const server=http.createServer((req,res)=>{
     await page.evaluate(()=>document.getElementById('pauseBtn').click());
     await page.locator('#frameReport summary').tap();
     const readings=await page.locator('#frameReadings').innerText();
-    assert.match(readings,/Level 7 · Welle 1 \(121\)/);
+    assert.match(readings,/Level 7 · Wave 1 \(121\)/);
     assert.ok(['FPS','P95','DRAW','SIM','MAP','OBJ','REST'].every(k=>readings.includes(k)));
     assert.ok(await page.locator('#frameReadings').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await page.locator('#resumeBtn').tap();
     await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
     await page.evaluate(()=>{DenkmalTestHooks.getGame().monument.hp=0;});
     await page.locator('#gameover #frameReport summary').tap();
-    assert.match(await page.locator('#frameReadings').innerText(),/Level 7 · Welle 1 .*FPS/s);
+    assert.match(await page.locator('#frameReadings').innerText(),/Level 7 · Wave 1 .*FPS/s);
     await page.locator('#restartBtn').tap();
     await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
     assert.deepEqual(await page.evaluate(()=>DenkmalTestHooks.frameReadings()),[]);
