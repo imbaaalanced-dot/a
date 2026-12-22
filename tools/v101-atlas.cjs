@@ -18,12 +18,12 @@ const out=process.argv[2],port=Number(process.argv[3]||8777);
  await page.evaluate(()=>{DenkmalTestHooks.toggleDeveloperMode();DenkmalTestHooks.startGame(7);});
  await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
  await page.evaluate(async()=>{
-  const t=DenkmalTestHooks,g=t.getGame();t.pauseGame();
+  const t=DenkmalTestHooks,g=t.getGame();t.pauseGame();window.requestAnimationFrame=()=>0;
   window.types=['wraith','runner','brute','guardian','archer','sapper','rootrunner','stoneguard','mistcaller','shadowwing','gargoyle','stormwing','uprooted','boss','boss','boss'];
   for(const type of types)t.spawnEnemy(type);
   await Promise.all([TD2TowerArt.preload(true),HeroSaga.walkAtlas('kim').decode(),HeroSaga.walkAtlas('marcel').decode()]);
-  window.renderSheet=()=>{
-   const q=t.ctx,c=q.canvas;c.width=900;c.height=1950;q.fillStyle='#414b40';q.fillRect(0,0,c.width,c.height);
+  window.renderSheet=async ()=>{
+   const q=t.ctx,c=q.canvas;c.width=900;c.height=2180;q.fillStyle='#414b40';q.fillRect(0,0,c.width,c.height);
    const item=(x,y,name,paint)=>{
     q.save();q.translate(x,y);q.fillStyle='#ffeaca';q.textAlign='center';q.font='16px sans-serif';q.fillText(name,0,36);paint();q.restore();
    };
@@ -34,14 +34,14 @@ const out=process.argv[2],port=Number(process.argv[3]||8777);
    }
    g.level=level;
    for(const [i,kind] of ['bow','cannon','mage','rift','barracks','frost','lightning','poison'].entries()){
-    for(let j=1;j<=5;j++)item(90+(j-1)*180,966+i*132,kind+' '+j,()=>t.drawTower({kind,x:0,y:0,level:j,range:0}));
+    for(let j=1;j<=5;j++)item(90+(j-1)*180,966+i*142,kind+' '+j,()=>t.drawTower({kind,x:0,y:0,level:j,range:0}));
    }
-   for(const [i,character] of ['marcel','kim'].entries())for(const [j,direction] of ['down','left','right','up'].entries()){
-    item(60+110*(4*i+j),1890,character,()=>t.drawHero({...g.hero,x:0,y:0,direction,character}));
+   for(const [i,character] of ['marcel','kim'].entries()){await HeroSaga.walkAtlas(character).decode();for(const [j,direction] of ['down','left','right','up'].entries()){
+    item(60+110*(4*i+j),2120,character,()=>t.drawHero({...g.hero,x:0,y:0,direction,character}));
    }
-   return c.toDataURL('image/webp',.94).split(',')[1];
+   }return c.toDataURL('image/webp',.94).split(',')[1];
   };
-  renderSheet();
+  await renderSheet();
  });
  await page.waitForTimeout(3000);
  fs.writeFileSync(out+'/atlas.webp',Buffer.from(await page.evaluate(()=>renderSheet()),'base64'));

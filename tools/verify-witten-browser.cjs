@@ -34,7 +34,7 @@ const {chromium}=require('playwright');
    await page.evaluate(()=>DenkmalTestHooks.endWave());
    await page.locator('#completeMenuBtn').click();
    assert.equal(await page.evaluate(()=>DenkmalAssets.status(DenkmalAssets.levelAssets[8][0])),'unrequested');
-   if(!mobile)await page.locator('#menuCampaignBtn').click();
+   if(await page.locator('#menuCampaignBtn').isVisible())await page.locator('#menuCampaignBtn').click();
    await page.locator('.city-pin-witten').click();
    await page.locator('#level8Btn').click();
    await page.waitForFunction(()=>DenkmalTestHooks.getGame().level===8&&DenkmalTestHooks.getState()==='playing');

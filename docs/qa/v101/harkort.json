@@ -1,0 +1,204 @@
+{
+  "browser": "159.0.8154.6",
+  "physicalAndroid": false,
+  "sizes": [
+    {
+      "width": 390,
+      "height": 844,
+      "menu": {
+        "startBottom": 663.53125,
+        "overflow": false,
+        "pins": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "scenes": [
+        {
+          "level": 9,
+          "wave": "1"
+        }
+      ],
+      "hud": {
+        "text": "BOSSWELLE 4/4 · DIE LETZTE WACHT AM TURM",
+        "x": 19.5,
+        "y": 649.5,
+        "w": 351,
+        "h": 49.5,
+        "centerY": 332.744,
+        "fits": true,
+        "hp": 2826.72
+      },
+      "errors": [],
+      "localFailures": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "menu": {
+        "startBottom": 452.6875,
+        "overflow": false,
+        "pins": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "scenes": [
+        {
+          "level": 9,
+          "wave": "1"
+        }
+      ],
+      "hud": {
+        "text": "BOSSWELLE 4/4 · DIE LETZTE WACHT AM TURM",
+        "x": 16,
+        "y": 377.8125,
+        "w": 288,
+        "h": 45.1875,
+        "centerY": 214.064,
+        "fits": true,
+        "hp": 2826.72
+      },
+      "errors": [],
+      "localFailures": []
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "menu": {
+        "startBottom": 623.828125,
+        "overflow": false,
+        "pins": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "scenes": [
+        {
+          "level": 9,
+          "wave": "1"
+        }
+      ],
+      "hud": {
+        "text": "BOSSWELLE 4/4 · DIE LETZTE WACHT AM TURM",
+        "x": 18,
+        "y": 608.28125,
+        "w": 324,
+        "h": 46.71875,
+        "centerY": 313.82400000000007,
+        "fits": true,
+        "hp": 2826.72
+      },
+      "errors": [],
+      "localFailures": []
+    },
+    {
+      "width": 412,
+      "height": 915,
+      "menu": {
+        "startBottom": 725.734375,
+        "overflow": false,
+        "pins": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "scenes": [
+        {
+          "level": 9,
+          "wave": "1"
+        }
+      ],
+      "hud": {
+        "text": "BOSSWELLE 4/4 · DIE LETZTE WACHT AM TURM",
+        "x": 20.6015625,
+        "y": 718.53125,
+        "w": 370.796875,
+        "h": 51.46875,
+        "centerY": 363.274,
+        "fits": true,
+        "hp": 2826.72
+      },
+      "errors": [],
+      "localFailures": []
+    },
+    {
+      "width": 720,
+      "height": 1600,
+      "menu": {
+        "startBottom": 818.09375,
+        "overflow": false,
+        "pins": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "scenes": [
+        {
+          "level": 9,
+          "wave": "1"
+        }
+      ],
+      "hud": {
+        "text": "BOSSWELLE 4/4 · DIE LETZTE WACHT AM TURM",
+        "x": 120,
+        "y": 1420.203125,
+        "w": 480,
+        "h": 34.796875,
+        "centerY": 800.0000000000001,
+        "fits": true,
+        "hp": 2826.72
+      },
+      "errors": [],
+      "localFailures": []
+    },
+    {
+      "width": 1080,
+      "height": 2400,
+      "menu": {
+        "startBottom": 818.09375,
+        "overflow": false,
+        "pins": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "scenes": [
+        {
+          "level": 9,
+          "wave": "1"
+        }
+      ],
+      "hud": {
+        "text": "BOSSWELLE 4/4 · DIE LETZTE WACHT AM TURM",
+        "x": 300,
+        "y": 2220.203125,
+        "w": 480,
+        "h": 34.796875,
+        "centerY": 1200,
+        "fits": true,
+        "hp": 2826.72
+      },
+      "errors": [],
+      "localFailures": []
+    }
+  ]
+}
