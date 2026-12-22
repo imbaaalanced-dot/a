@@ -59,7 +59,7 @@ const sizes=[[390,844],[320,568],[360,800],[412,915],[720,1600],[1080,2400]];
    }
    await page.evaluate(()=>{
     const t=DenkmalTestHooks,g=t.getGame();
-    g.wave=36;g.waveSpawned=0;g.intermission=0;g.spawnTimer=2;t.spawnEnemy();
+    g.wave=36;g.waveTotal=DenkmalHarkortberg.campaignWave(36).count;g.enemies.length=0;g.waveSpawned=0;g.intermission=0;g.spawnTimer=2;t.spawnEnemy();
    });
    await page.waitForTimeout(220);
    const hud=await page.evaluate(()=>{

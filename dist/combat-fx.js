@@ -263,7 +263,7 @@
       const len = Math.hypot(bullet.vx || 0, bullet.vy || 0) || 1, dirX = (bullet.vx || 0) / len, dirY = (bullet.vy || 0) / len;
       // Tower sprites stand upright, particles use the foreshortened ground.
       // Shift only the artwork. The simulated projectile and hit tests stay put.
-      const tip=bullet.heroShot?globalThis.HeroSaga?.shotTip?.(bullet):globalThis.TD2TowerArt?.shotTip?.(bullet.kind,bullet.level);
+      const tip=bullet.heroShot?!reduced&&globalThis.HeroSaga?.shotTip?.(bullet):globalThis.TD2TowerArt?.shotTip?.(bullet.kind,bullet.level);
       const x=bullet.x+(tip?tip[0]:0),y=bullet.y+(tip?tip[1]/(globalThis.Style2Phase6?.depth||1):0);
       const n = reduced ? 2 : heavy ? 5 : 3;
       for (let i = 0; i < n && game.particles.length < MAX_PARTICLES; i++) {

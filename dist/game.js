@@ -863,7 +863,7 @@
     }
     game.enemies.push(enemy);game.waveSpawned++;
     if(!base.flying&&time-lastGateSurge>1.2&&!lowFX()){lastGateSurge=time;gateSurges.push({x,y,age:0});}
-    if(type==='boss'||type==='uprooted'){showToast(type==='uprooted'?'BOSSWELLE · DER ENTWURZELTE':'BOSSWELLE · DER BELAGERER');fx.sfx?.('bossSpawn',enemy)}
+    if(type==='boss'||type==='uprooted'){hideToast();fx.sfx?.('bossSpawn',enemy)}
   }
   // V4 alpha.4 combat: unified projectile speeds and iterative target prediction.
   // Towers no longer aim at where an enemy was; they solve for the intercept point.
@@ -940,17 +940,17 @@
   function collectWaveLoot(){game.essence+=game.loot.length*4;game.loot=[];}
   function nearest(from,range){let best=null,bd=range*range;for(const e of game.enemies){if(e.dead)continue;const dx=from.x-e.x,dy=from.y-e.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}}return best}
   // Object pool for particles to reduce GC pressure
-  const particlePool=[];
+  const particlePool=[],sparkParticles=new WeakSet();
   function getPooledParticle(){
     return particlePool.pop()||{};
   }
   function returnParticle(p){
-    if(p.sparkOnly&&particlePool.length<200)particlePool.push(p);
+    if(sparkParticles.has(p)&&particlePool.length<200)particlePool.push(p);
   }
   function spark(x,y,color,n=7){
     if(lowFX())n=Math.min(n,4);else if(medFX())n=Math.min(n,6);
     for(let i=0;i<n&&game.particles.length<fx.MAX_PARTICLES;i++){
-      const p=getPooledParticle();p.sparkOnly=true;
+      const p=getPooledParticle();sparkParticles.add(p);
       p.x=x;p.y=y;p.vx=rand(-90,90);p.vy=rand(-90,90);
       p.life=rand(.2,.6);p.max=.6;p.r=rand(1,3);p.color=color;
       game.particles.push(p);
@@ -967,7 +967,7 @@
       if(next>(e.phase||1)){
         if(game.level===7&&!reducedMotion)globalThis.DenkmalBossFX?.transition?.(e,time);
         while((e.phase||1)<next){e.phase=(e.phase||1)+1;if(e.phase===2){e.speed*=1.18;e.damage*=1.08;e.attackCooldown*=.88;e.armor=Math.max(e.armor,.06);}else if(e.phase===3){e.speed*=1.15;e.damage*=1.12;e.attackCooldown*=.82;e.armor=Math.max(e.armor,.12);}}
-        e.hitKick=1.4;shake=Math.max(shake,10);spark(e.x,e.y,'#ef7158',28);showWaveBanner(`BELAGERER · PHASE ${bossPhaseLabel(e.phase)}`);showToast('DER BELAGERER WIRD GEFÄHRLICHER');fx.enemySfx?.(e,'phase','bossSpawn');
+        e.hitKick=1.4;shake=Math.max(shake,10);spark(e.x,e.y,'#ef7158',28);showWaveBanner(`BELAGERER · PHASE ${bossPhaseLabel(e.phase)}`);fx.enemySfx?.(e,'phase','bossSpawn');
       }
     }
   }
