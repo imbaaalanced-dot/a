@@ -346,18 +346,27 @@ Zweck: Vollständige Bestandsaufnahme aller Grafiken zur Grafik- und Stabilität
 
 ### Große ungenutzte Assets (>1MB)
 
-| Datei | Größe | Status | Empfehlung |
-|-------|-------|--------|------------|
-| `dist/assets/asset-atlas.webp` | 2.0MB | ❌ Ungenutzt | Archivieren oder löschen (nach Bestätigung) |
-| `dist/assets/enemies/walk-v1.webp` | 1.8MB | ⚠️ Fallback only | Behalten als Fallback |
-| `dist/assets/enemies/walk-style2.webp` | 2.0MB | ✅ Aktiv | Optimieren (WebP-Qualität reduzieren) |
-| `dist/assets/elemental/enemies-walk-style2.webp` | 1.3MB | ✅ Aktiv | Optimieren (WebP-Qualität reduzieren) |
+| Datei | Größe | Verwendung | Status | Empfehlung |
+|-------|-------|------------|--------|------------|
+| `dist/assets/asset-atlas.webp` | 2.0MB | ❌ Nicht referenziert | Ungenutzt | Archivieren (nach Bestätigung) |
+| `dist/assets/guardian-atlas-v27.webp` | 1.2MB | ❌ Nicht referenziert | Ungenutzt | Archivieren (nach Bestätigung) |
+| `dist/assets/enemies/walk-v1.webp` | 1.8MB | Fallback in asset-manager.js | Fallback only | Behalten als Fallback |
+| `dist/assets/enemies/walk-style2.webp` | 2.0MB | enemy-animations.js, asset-manager.js | ✅ Aktiv | WebP-Optimierung empfohlen |
+| `dist/assets/elemental/enemies-walk-style2.webp` | 1.3MB | elemental-sprites.js | ✅ Aktiv | WebP-Optimierung empfohlen |
 
 ### WebP-Optimierungsempfehlungen
 - `walk-style2.webp`: Von 2.0MB auf ~800KB reduzieren (Qualität 80%)
 - `enemies-walk-style2.webp`: Von 1.3MB auf ~500KB reduzieren (Qualität 80%)
 - `asset-atlas.webp`: Nicht mehr verwendet – archivieren
+- `guardian-atlas-v27.webp`: Nicht mehr verwendet – archivieren
 
----
+### Ungenutzte Assets (zum Archivieren)
+
+Folgende Assets werden nicht referenziert und können archiviert werden:
+- `dist/assets/asset-atlas.webp` (2.0MB)
+- `dist/assets/guardian-atlas-v27.webp` (1.2MB)
+- `dist/assets/hero/marcel-lantern-sprite-v1.webp` (11KB)
+- Alle `alpha8`/`alpha9` Versionen
+- Alle `v1` Versionen (außer Fallbacks)---
 
 *Inventar erstellt am 2026-12-22 im Rahmen der v1.01 Grafik- und Stabilitätsüberarbeitung.*
