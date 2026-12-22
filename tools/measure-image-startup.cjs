@@ -60,6 +60,7 @@ const server = http.createServer((req, res) => {
           failures.push(failure);
         });
         await page.goto(`http://127.0.0.1:${server.address().port}/index.html`, {waitUntil:'domcontentloaded'});
+        await page.locator('#languageChoice button[lang=en]').tap();
         await page.waitForFunction(() => window.DenkmalTestHooks && !document.getElementById('td2Loading'), null, {timeout:45000});
         const menuReadyMs = await page.evaluate(() => performance.now());
         await waitForRequests();

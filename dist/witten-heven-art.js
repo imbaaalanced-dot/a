@@ -310,8 +310,10 @@
  }
  function drawBoss(ctx,e,time=0){
   const img=bossImage();if(!img)return false;
-  const h=300,w=h*img.naturalWidth/img.naturalHeight,bob=Math.sin(time*2)*3;
-  ctx.drawImage(img,e.x-w/2,e.y-h+bob,w,h);
+  // The cutout has a 27px transparent foot margin at source height 775.
+  // Anchor the lowest foot to the lane, also on the compact CDN variant.
+  const h=194,w=h*img.naturalWidth/img.naturalHeight;
+  ctx.drawImage(img,e.x-w/2,e.y-h*748/775,w,h);
   return true;
  }
  function drawMonument(ctx,m){

@@ -1,4 +1,4 @@
-/* Marcel: character, equipment, dialogue and animation. */
+/* Single-player hero equipment, dialogue and animation. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -44,17 +44,22 @@
   // A single on-demand movement atlas. The V5b 768x1024 sheets need only
   // 3 MiB each decoded, versus about 6.75 MiB for the earlier 1152x1536 art.
   const walkPaths={
-    marcel:globalThis.TD2CanonicalHeroArt?.marcel?.walk||'assets/hero/marcel-walk-v5b.webp?v=v5b-walk-20261208-r1',
+    marcel:globalThis.TD2CanonicalHeroArt?.marcel?.walk||'assets/hero/v101/marcel-walk-v5b.webp?v=v101-wand-04cf1e2',
     kim:globalThis.TD2CanonicalHeroArt?.kim?.walk||'assets/hero/kim-walk-v5b.webp?v=v5b-alpha-20261112'
   };
   const portraitFor=actor=>globalThis.TD2CanonicalHeroArt?.[actor]?.portrait||
     (actor==='kim'?'assets/menu/v5-avatars/kim-marksman-v6.webp?v=portrait-v6-clean-20261117':'assets/menu/v5-avatars/marcel-guardian-v7.webp?v=portrait-v7-wand-20261122');
+  const isKim=()=> (api.getGame?.()?.hero?.character||api.getCharacter?.())==='kim';
+  const lineFor=id=>isKim()&&id==='intro'?'Ich bin Kim, die Treffsichere. Wir halten die Wacht.':lines[id];
+  const storyFor=(entry,kim)=>kim&&entry.id==='intro'
+    ? 'Verteidige das Denkmal mit deinem Bogen und Türmen entlang der Wege. Kim schießt von selbst. Zwischen zwei Wellen hast du Zeit, neue Türme zu bauen.'
+    : entry.text;
   let activeWalkActor=null,activeWalkImage=null,walkRetryAt=0;
   function walkAtlas(actor){
     if(!walkPaths[actor])return null;
     if(activeWalkActor!==actor){
       activeWalkActor=actor;activeWalkImage=null;walkRetryAt=0;
-      globalThis.TD2DirectionalActions?.preloadHeroSide?.(actor);
+      if(!globalThis.TD2PrepareMap)globalThis.TD2DirectionalActions?.preloadHeroSide?.(actor);
     }
     // An interrupted download must not leave the hero stuck as an ellipse for
     // the rest of the run. Retry only after a cooldown, never once per frame.
@@ -114,9 +119,9 @@
     if(globalThis.TD2_AUDIO_VOLUME===0)stopVoice();
   }
   function speakTts(text) {
-    if(!globalThis.speechSynthesis||!globalThis.SpeechSynthesisUtterance)return;
+    if(!globalThis.speechSynthesis||!globalThis.SpeechSynthesisUtterance){currentVoice={id:null,priority:0};return;}
     const english=globalThis.TD2_LANGUAGE==='en';
-    const utterance=new SpeechSynthesisUtterance(english?globalThis.TD2_TRANSLATE(text):text);utterance.lang=english?'en-GB':'de-DE';utterance.volume=globalThis.TD2_AUDIO_VOLUME??1;utterance.rate=.92;utterance.pitch=.85;
+    const utterance=new SpeechSynthesisUtterance(english?globalThis.TD2_TRANSLATE(text):text);utterance.lang=english?'en-GB':'de-DE';utterance.volume=globalThis.TD2_AUDIO_VOLUME??1;utterance.rate=.92;utterance.pitch=isKim()?1.04:.85;
     const mixer=globalThis.DenkmalAudio;
     utterance.voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith(english?'en':'de')&&(!mixer||v.localService))||null;
     if(mixer&&!utterance.voice){currentVoice={id:null,priority:0};return;}
@@ -130,19 +135,21 @@
     if(!inStory&&CHRONIK_IDS[id]){if(Date.now()-lastChronikAt<CHRONIK_COOLDOWN_MS)return;lastChronikAt=Date.now();lastChronikId=id;}
     if(!inStory&&currentVoice.id&&currentVoice.priority>(VOICE_PRIORITY[id]||0))return;
     stopVoice();
-    if(!inStory){$('subtitleText').textContent=lines[id];$('subtitle').classList.remove('hidden');captionTimer=setTimeout(()=>$('subtitle').classList.add('hidden'),Math.max(4500,lines[id].length*62));}
+    const text=lineFor(id),speaker=$('subtitle').querySelector?.('b');
+    if(speaker)speaker.textContent=isKim()?'KIM':'MARCEL';
+    if(!inStory){$('subtitleText').textContent=text;$('subtitle').classList.remove('hidden');captionTimer=setTimeout(()=>$('subtitle').classList.add('hidden'),Math.max(4500,text.length*62));}
     if(!voiceEnabled||!api.soundOn()||globalThis.TD2_AUDIO_VOLUME===0)return;
     currentVoice={id,priority:VOICE_PRIORITY[id]||0};
     const generation=voiceGeneration;
-    const tts=()=>{if(generation===voiceGeneration){globalThis.DenkmalAudio?.setSpeech(false);speakTts(lines[id]);}};
-    if(globalThis.TD2_LANGUAGE==='en'||typeof Audio!=='function')return tts();
+    const tts=()=>{if(generation===voiceGeneration){globalThis.DenkmalAudio?.setSpeech(false);speakTts(text);}};
+    if(isKim()||globalThis.TD2_LANGUAGE==='en'||typeof Audio!=='function')return tts();
     try{
       const clipSrc=VOICE_CLIPS[id];
       if(!clipSrc){tts();return;}
       if(globalThis.DenkmalAudio?.speak(clipSrc,tts,()=>{if(generation===voiceGeneration)currentVoice={id:null,priority:0};}))return;
       const clip=new Audio('assets/audio/'+clipSrc);
       let handled=false;
-      clip.volume=globalThis.TD2_AUDIO_VOLUME??1;clip.onended=()=>{if(currentAudio===clip){currentAudio=null;globalThis.DenkmalAudio?.setSpeech(false);}};
+      clip.volume=globalThis.TD2_AUDIO_VOLUME??1;clip.onended=()=>{if(currentAudio===clip){currentAudio=null;currentVoice={id:null,priority:0};globalThis.DenkmalAudio?.setSpeech(false);}};
       globalThis.DenkmalAudio?.setSpeech(true);
       clip.onerror=()=>{if(!handled){handled=true;tts();}};
       const playing=clip.play();
@@ -160,7 +167,7 @@
     stopVoice();storySeen.add(entry.id);currentStory=entry;
     api.setState('story');api.clearInput();
     $('storyKicker').textContent=entry.kicker;$('storyTitle').textContent=entry.title;
-    $('storyBody').textContent=entry.text;$('storyQuote').textContent=`„${lines[entry.id]}“`;
+    $('storyBody').textContent=storyFor(entry,kim);$('storyQuote').textContent=`„${lineFor(entry.id)}“`;
     $('storyObjective').textContent=entry.objective;$('storyReward').textContent=entry.reward;
     $('storyContinue').textContent=entry.id==='ending'?'ENDLOSE WACHT BEGINNEN':'WEITER ZUR WACHT';
     $('storyScreen').classList.remove('hidden');api.focusModal($('storyScreen'));say(entry.id,true);return true;
@@ -177,9 +184,9 @@
     $('characterTitle').textContent=kim?'KIM':'MARCEL';
     const portrait=$('characterPortrait');
     portrait.src=portraitFor(kim?'kim':'marcel');
-    portrait.alt=kim?'Kim die Bewahrerin':'Marcel der Beschützer';
+    portrait.alt=kim?'Kim die Treffsichere':'Marcel der Beschützer';
     $('characterStats').textContent=`${Math.round(s.damage)} Schaden · ${(1/s.rate).toFixed(1)} Angriffe/s · ${Math.round(s.speed)} Tempo`;
-    $('characterLevel').textContent=`WELLE ${g.wave} · ${storySeen.has('ending')?(kim?'HÜTERIN DER ERINNERUNG':'HÜTER DER ERINNERUNG'):(kim?'DIE BEWAHRERIN':'DER BESCHÜTZER')}`;
+    $('characterLevel').textContent=`WELLE ${api.waveLabel?.(g.wave)??g.wave} · ${storySeen.has('ending')?(kim?'HÜTERIN DER ERINNERUNG':'HÜTER DER ERINNERUNG'):(kim?'DIE TREFFSICHERE':'DER BESCHÜTZER')}`;
     $('equippedNames').textContent=Object.keys(equipment).map(slot=>item(h,slot).name).join(' · ');
     const display=$('characterPreview');display.dataset.armor=h.equipment.armor;display.dataset.weapon=h.equipment.weapon;
     display.dataset.relic=h.equipment.relic;
@@ -190,7 +197,7 @@
     profile.textContent=`Lebenspunkte: ${Math.ceil(h.hp)} / ${h.maxHp} · Schaden: ${Math.round(s.damage)} · Tempo: ${Math.round(s.speed)} · Angriffe/s: ${(1/s.rate).toFixed(1)}. Deine Beute und angelegte Ausrüstung verwaltest du ausschließlich im BEUTE-Menü des Hauptmenüs.`;
     grid.appendChild(profile);
     const journal=$('journalEntries');journal.innerHTML='';
-    for(const entry of story){const block=document.createElement('article');const known=storySeen.has(entry.id);block.className='journal-entry';block.innerHTML=`<small>${known?entry.kicker:`ERINNERUNG · AB WELLE ${entry.wave}`}</small><h3>${known?entry.title:'Noch unter Asche verborgen'}</h3><p>${known?entry.text:'Setze deine Wacht fort, um diese Erinnerung zu finden.'}</p>`;journal.appendChild(block);}
+    for(const entry of story){const block=document.createElement('article');const known=storySeen.has(entry.id);block.className='journal-entry';block.innerHTML=`<small>${known?entry.kicker:`ERINNERUNG · AB WELLE ${entry.wave}`}</small><h3>${known?entry.title:'Noch unter Asche verborgen'}</h3><p>${known?storyFor(entry,kim):'Setze deine Wacht fort, um diese Erinnerung zu finden.'}</p>`;journal.appendChild(block);}
   }
   function equip(){return false;} // Legacy wardrobe is read-only; management lives in the main-menu inventory.
   function openCharacter() {
@@ -212,6 +219,47 @@
     const h=api?.getGame?.()?.hero;if(!h)return;
     h.attackDirection=directionFromFace({x:target?.x-h.x,y:target?.y-h.y},h.direction||'down');
   }
+  // Wind up only when there is a target. Never postpone the simulation's shot.
+  function prepareShot(target){
+    const h=getHero();
+    if(!target||h.fireCd>.14){
+      if(attackTime>.24){attackTime=0;h.attackDirection=null;}
+      return;
+    }
+    if(reduced||attackTime>0&&attackTime<=.24)return;
+    h.attackDirection=directionFromFace({x:target.x-h.x,y:target.y-h.y},h.direction);
+    attackTime=.24+h.fireCd;
+  }
+  // These offsets are measured in upright sprite pixels at the release pose.
+  const tips={
+    marcel:{left:[-40,-52],right:[30,-60],up:[19,-73],down:[-4,-28]},
+    kim:{left:[-22,-53],right:[30,-53],up:[-13,-51],down:[16,-34]}
+  };
+  // Artwork only. Keep the segment tested by the simulation and its save data intact.
+  const shots=new WeakMap();
+  function trackShot(b,h,target,duration){
+    const dir=directionFromFace({x:target.x-h.x,y:target.y-h.y},h.direction);
+    const tip=tips[h.character]?.[dir];
+    if(!tip)return;
+    const depth=globalThis.Style2Phase6?.depth||1;
+    shots.set(b,{tip,duration,life:b.life,dx:tip[0],dy:tip[1]/depth,view:{...b}});
+  }
+  function shotTip(b){return shots.get(b)?.tip;}
+  function projectileView(b){
+    const shot=shots.get(b);
+    if(!shot||!(shot.duration>0))return b;
+    const left=1-(shot.life-b.life)/shot.duration;
+    if(left<=0)return b;
+    const v=shot.view;
+    v.x=b.x+shot.dx*left;v.y=b.y+shot.dy*left;
+    v.vx=b.vx-shot.dx/shot.duration;v.vy=b.vy-shot.dy/shot.duration;
+    v.life=b.life;
+    return v;
+  }
+  function advanceFall(dt){
+    // The combat clock stops at defeat, only the last pose may finish.
+    animationTime+=Math.max(0,dt);
+  }
   function damage(amount) {
     const h=getHero();h.hp-=amount*stats(h).armor;h.hitFlash=.16;
     if(h.hp>0&&h.hp/h.maxHp<.3&&!lowHpSpoken){lowHpSpoken=true;say('lowhp');}
@@ -226,12 +274,14 @@
       // Lock the target at cast time; damage and impact appear when the bolt arrives.
       const target=api.nearest(h,520),fx=h.faceX??0,fy=h.faceY??1;
       const length=Math.hypot(fx,fy)||1;
-      cast={sx:h.x+fx/length*18,sy:h.y+fy/length*18-24,
+      onAttack(target);
+      const tip=tips.marcel[h.attackDirection];
+      cast={sx:h.x+tip[0],sy:h.y+tip[1],
         tx:target?.x??h.x+fx/length*340,ty:target?.y??h.y+fy/length*340,
         life:.28,max:.28,radius:150,damage:(70+h.damage*2)*power};
     }else{
       // Kim retains her existing close-range Seelenruf until her own skill review.
-      pulse={x:h.x,y:h.y,life:.8,max:.8,radius:270};
+      pulse={x:h.x,y:h.y,life:.8,max:.8,radius:270,color:'#ffdb87'};
       for(const enemy of api.getGame().enemies){if(!enemy.dead&&distance(h,enemy)<270){api.hurtEnemy(enemy,(70+h.damage*2)*power);abilitySound='burst';}}
     }
     const count=h.equipment.weapon==='echo'?5:3;
@@ -245,12 +295,15 @@
     return x<0?'left':'right';
   }
   function update(dt,moving,face,displaced=moving) {
-    const h=getHero();animationTime+=dt;h.moving=moving;
+    const h=getHero();animationTime+=dt;h.moving=moving&&displaced;
     if(Math.abs(face.x)>.12||Math.abs(face.y)>.12){
       const len=Math.hypot(face.x,face.y)||1;
-      h.faceX=face.x/len;h.faceY=face.y/len;h.direction=directionFromFace(face,h.direction||'down');
+      h.faceX=face.x/len;h.faceY=face.y/len;
+      // A small dead band keeps stick noise near a diagonal from flipping sheets.
+      const along=h.direction==='left'?-h.faceX:h.direction==='right'?h.faceX:h.direction==='up'?-h.faceY:h.faceY;
+      if(along<.65)h.direction=directionFromFace(face,h.direction||'down');
     }
-    if (moving) {
+    if (h.moving) {
       const step = Math.floor(walkTime * 3);
       walkTime += dt;
       if (displaced && h.dodge <= 0 && Math.floor(walkTime * 3) !== step)
@@ -258,8 +311,11 @@
     } else walkTime = 0;
     attackTime=Math.max(0,attackTime-dt);if(attackTime<=0)h.attackDirection=null;h.hitFlash=Math.max(0,h.hitFlash-dt);
     if(h.hp/h.maxHp>.6)lowHpSpoken=false;
-    if(h.dodge>0&&!reduced){trail.push({x:h.x,y:h.y,life:.2,direction:h.direction||'down'});if(trail.length>8)trail.shift();}
-    for(const t of trail)t.life-=dt;trail=trail.filter(t=>t.life>0);
+    if(h.dodge>0&&!reduced&&displaced&&(!trail.length||trail[trail.length-1].life<.115)){
+      trail.push({x:h.x,y:h.y,life:.16,direction:h.direction||'down',step:walkTime});
+    }
+    for(const t of trail)t.life-=dt;
+    while(trail.length&&trail[0].life<=0)trail.shift();
     if(pulse){pulse.life-=dt;if(pulse.life<=0)pulse=null;}
     if(cast){
       cast.life-=dt;
@@ -279,7 +335,7 @@
       const from={x:h.x+Math.cos(echo.angle)*70,y:h.y+Math.sin(echo.angle)*42};
       const enemy=api.nearest(from,300);
       if(enemy&&echo.fire<=0){api.shoot(from,enemy,14,520,'#94ffe1');echo.fire=.65;}
-    }echoes=echoes.filter(e=>e.life>0);
+    }if(echoes.length&&echoes[0].life<=0)echoes.length=0;
   }
   function drawSprite(ctx,x,y,direction='down',opacity=1,size=86,actor='marcel') {
     const walk=walkAtlas(actor);
@@ -358,5 +414,5 @@
     $('journalTab').onclick=()=>{selectedTab='journal';renderCharacter();};
     $('voiceBtn').onclick=()=>{voiceEnabled=!voiceEnabled;stopVoice();voiceLabel();try{localStorage.setItem('denkmal-voice',voiceEnabled?'on':'off');}catch{}if(voiceEnabled&&currentStory)say(currentStory.id,true);};
   }
-  globalThis.HeroSaga={walkAtlas,init,reset,stats,chapter,continueStory,openCharacter,closeCharacter,equip,update,draw,updateUI,onKill,onAttack,damage,syncVoiceVolume,unleash,stopVoice,say,speak:say,lines};
+  globalThis.HeroSaga={walkAtlas,init,reset,stats,chapter,continueStory,openCharacter,closeCharacter,equip,update,draw,updateUI,onKill,onAttack,prepareShot,trackShot,shotTip,projectileView,advanceFall,damage,syncVoiceVolume,unleash,stopVoice,say,speak:say,lines};
 })();

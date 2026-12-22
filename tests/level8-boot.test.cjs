@@ -16,8 +16,15 @@ element('heroVoice').play=function(){this.paused=false;return Promise.resolve();
 element('heroVoice').pause=function(){this.paused=true;};
 let serial=0;
 const document={readyState:'complete',getElementById:element,querySelectorAll:()=>[],querySelector:()=>null,createElement:()=>element('new'+serial++),addEventListener(name,fn){listeners[name]=fn;}};
+// Use the real first-visit language controller before exercising German UI text.
+document.documentElement={};
+const choice=element('languageChoice'),languages=['en','de'].map(lang=>Object.assign(element('choice-'+lang),{lang}));
+choice.querySelectorAll=selector=>selector==='button'?languages:[];
+choice.showModal=()=>{choice.open=true;};
+choice.close=()=>{choice.open=false;};
 const requests=[];
 const sandbox={document,URLSearchParams,Image:class{complete=true;naturalWidth=1280;naturalHeight=1280;set src(v){if(v)requests.push(v);this._src=v;if((v?.includes('/kirchende/')||v?.includes('/reference-ground-v3/'))&&this.onload)queueMicrotask(()=>this.onload?.());}get src(){return this._src;}decode(){return Promise.resolve();}},Audio:class{play(){return Promise.resolve();};pause(){}},innerWidth:1280,innerHeight:800,devicePixelRatio:1,performance:{now:()=>0},requestAnimationFrame(){},matchMedia:q=>({matches:false,addEventListener(){},removeEventListener(){}}),setTimeout:()=>1,clearTimeout(){},addEventListener(name,fn){listeners[name]=fn;},localStorage:{data:new Map(),getItem(k){return this.data.get(k)||null},setItem(k,v){this.data.set(k,v)}},Math,console,navigator:{userAgent:'node',maxTouchPoints:0},history:{pushState(){},back(){},state:null},crypto:{randomUUID:()=>'test-uuid'}};
+sandbox.removeEventListener=(name,fn)=>{if(listeners[name]===fn)delete listeners[name];};
 sandbox.window=sandbox;sandbox.location={pathname:process.env.TEST_PREVIEW?'/v4-style2/':'/a/',search:'',href:'http://localhost/v4-style2/'};
 sandbox.localStorage.setItem('td2-developer-mode-v2','disabled');
 vm.createContext(sandbox);
@@ -25,6 +32,12 @@ vm.createContext(sandbox);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
 for(const s of scripts)vm.runInContext(fs.readFileSync(path.join(root,s),'utf8'),sandbox,{filename:s});
+assert.equal(choice.open,true);
+assert.equal(languages[0].autofocus,true);
+languages[1].click();
+assert.equal(choice.open,false);
+assert.equal(sandbox.TD2_LANGUAGE,'de');
+assert.equal(sandbox.localStorage.getItem('td2-language'),'de');
 assert.ok(sandbox.DenkmalCampaign20,'20-wave planner is loaded on the live page');
 const chapter=sandbox.DenkmalCampaign20.chapter(8);assert.equal(chapter.firstWave,141);assert.equal(chapter.lastWave,160);
 assert.ok(sandbox.DenkmalWittenHeven&&sandbox.DenkmalWittenHevenArt,'level 8 modules loaded');
@@ -117,8 +130,21 @@ for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
  assert.equal(t.game.waveTotal,total);
  t.launchWave();
  for(let i=0;i<total;i++){
-  t.spawnEnemy();
+  if(i===0){
+   t.game.spawnTimer=0;
+   t.update(1/60);
+   assert.equal(t.game.spawnTimer,[.56,.46,.40,.36][wave-33]);
+   assert.equal(element('wave').textContent,String(wave-32));
+   assert.equal(element('compactWave').textContent,String(wave-32));
+   const prefix=(wave===36?'BOSSWELLE ':'WELLE ')+(wave-32)+'/4 · ';
+   assert.ok(element('waveBanner').textContent.startsWith(prefix),element('waveBanner').textContent);
+  }else t.spawnEnemy();
   const enemy=t.game.enemies.pop();
+  if(i===0){
+   const hp={wraith:54,runner:38,guardian:165,archer:64,brute:125,boss:1040}[enemy.type];
+   assert.ok(Math.abs(enemy.maxHp-hp*1.8*(1+.17*(wave-33)))<1e-6,'local HP and chapter IX pressure');
+   if(wave===36)assert.ok(Math.abs(enemy.damage-52*1.8*1.21*1.08)<1e-6,'boss damage modifier applies once');
+  }
   assert.ok(enemy&&Number.isFinite(enemy.x)&&Number.isFinite(enemy.y)&&enemy.hp>0);
   assert.equal(enemy.type,sandbox.DenkmalHarkortberg.enemyType(wave,i));
   assert.equal(enemy.type==='boss',wave===36&&i===0);
@@ -133,6 +159,7 @@ for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
 assert.equal(t.state,'levelcomplete');
 assert.equal(sandbox.DenkmalLevels.level9Completed,true);
 element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.game.wave,37);
+assert.equal(element('wave').textContent,'37','endless retains global IDs');
 element('pauseMenuBtn').onclick();
 for(const url of assets.levelAssets[9])assert.equal(assets.status(url),'unrequested');
 assets.release('boot-test');

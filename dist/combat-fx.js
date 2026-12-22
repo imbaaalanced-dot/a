@@ -31,6 +31,23 @@
   const STAFF_FX_FILE = 'assets/hero/marcel-staff-fx-v2-40.png?v=stafffx2';
   let staffImage = null, staffState = 'cold';
   const staffImpacts = new WeakSet(); // visual-only; never changes serializable simulation state
+  const arrowImpacts = new WeakSet();
+  function drawKimFrame(ctx,kind,x,y,progress,angle){
+    const url=globalThis.TD2CanonicalHeroArt?.kim?.[kind];
+    const sheet=url&&globalThis.DenkmalAssets?.ready?.(url);
+    if(!sheet||sheet.naturalWidth!==768||sheet.naturalHeight!==128)return false;
+    const frame=Math.min(5,Math.max(0,Math.floor(progress*6)));
+    const arrow=kind==='arrow',size=arrow?62:54;
+    // The arrow advances by 10.5 px per cell on this strip. Remove that
+    // baked-in translation before following the true flight segment.
+    const pivot=arrow?39+frame*10.5:64;
+    ctx.save();
+    try{
+      ctx.translate(x,y);ctx.rotate(angle);
+      ctx.drawImage(sheet,frame*128,0,128,128,-pivot*size/128,-size/2,size,size);
+      return true;
+    }catch{return false;}finally{ctx.restore();}
+  }
   function staffTexture() {
     if(staffState === 'cold'){
       staffState = 'loading';
@@ -215,6 +232,7 @@
       const ringLife = reduced ? .22 : .34;
       const ring={x:bullet.x,y:bullet.y,vx:0,vy:0,life:ringLife,max:ringLife,r:heavy?12:9,color:bullet.color,ring:true};
       if(bullet.heroShot&&bullet.heroCharacter==='marcel'&&bullet.kind==='wand')staffImpacts.add(ring);
+      if(bullet.heroShot&&character==='kim')arrowImpacts.add(ring);
       push(game,ring);
       // Debris kicks back against the projectile direction, so hits read as directional.
       const dirX = Math.sign(bullet.vx || 0), dirY = Math.sign(bullet.vy || 0);
@@ -245,16 +263,16 @@
       const len = Math.hypot(bullet.vx || 0, bullet.vy || 0) || 1, dirX = (bullet.vx || 0) / len, dirY = (bullet.vy || 0) / len;
       // Tower sprites stand upright, particles use the foreshortened ground.
       // Shift only the artwork. The simulated projectile and hit tests stay put.
-      const tip=!bullet.heroShot&&globalThis.TD2TowerArt?.shotTip?.(bullet.kind,bullet.level);
+      const tip=bullet.heroShot?globalThis.HeroSaga?.shotTip?.(bullet):globalThis.TD2TowerArt?.shotTip?.(bullet.kind,bullet.level);
       const x=bullet.x+(tip?tip[0]:0),y=bullet.y+(tip?tip[1]/(globalThis.Style2Phase6?.depth||1):0);
       const n = reduced ? 2 : heavy ? 5 : 3;
       for (let i = 0; i < n && game.particles.length < MAX_PARTICLES; i++) {
         const spread = (Math.random() - .5) * .9, speed = 90 + Math.random() * 140, life = .08 + Math.random() * .1;
         game.particles.push({x,y,vx:(dirX*Math.cos(spread)-dirY*Math.sin(spread))*speed,vy:(dirX*Math.sin(spread)+dirY*Math.cos(spread))*speed,life,max:life,r:1.5+Math.random()*1.5,color:bullet.color,muzzle:true});
       }
-      const flashLife = reduced ? .05 : tip ? .15 : .1;
+      const flashLife = reduced ? .05 : tip&&!bullet.heroShot ? .15 : .1;
       const flash={x,y,vx:0,vy:0,life:flashLife,max:flashLife,r:heavy?12:8,color:'#fff6df',flash:true,riftMuzzle:bullet.kind==='rift'&&!bullet.heroShot?(bullet.level||1):0,riftReduced:!!reduced};
-      if(tip){
+      if(tip&&!bullet.heroShot){
         flash.anchored=true;
         if(!reduced&&!flash.riftMuzzle){
           flash.towerFlash=bullet.kind;flash.level=Math.min(5,Math.max(1,bullet.level||1));
@@ -304,8 +322,11 @@
   function uiScale(){ return Math.min(1.6,Math.max(1,.56/viewZoom)); }
 
   function draw(ctx,b,reduced,heroCharacter=null) {
-    const kind=b.kind||'magic', level=b.level||1, arrow=kind==='bow'||kind==='ballista',heavy=kind==='cannon'||kind==='mortar';
+    if(b.heroShot)b=globalThis.HeroSaga?.projectileView?.(b)||b;
+    const kim=b.heroShot&&heroCharacter==='kim';
+    const kind=b.kind||'magic', level=b.level||1, arrow=kim||kind==='bow'||kind==='ballista',heavy=kind==='cannon'||kind==='mortar';
     const ui=uiScale();
+    if(kim&&drawKimFrame(ctx,'arrow',b.x,b.y,reduced?.5:(1.1-b.life)/.27,Math.atan2(b.vy,b.vx)))return;
     if(b.heroShot&&heroCharacter==='marcel'&&kind==='wand'&&
        drawStaffFrame(ctx,b.x,b.y,0,(Math.max(0,1.1-b.life)*4)%1,Math.atan2(b.vy,b.vx),30))return;
     ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));
@@ -331,6 +352,7 @@
     if(p.towerFlash&&globalThis.TD2TowerArt?.drawShot?.(ctx,p))return true;
     if(p.riftArc&&globalThis.TD2RiftArt?.arc(ctx,p))return true;
     if(staffImpacts.has(p)&&drawStaffFrame(ctx,p.x,p.y,2,1-Math.max(0,p.life/p.max),0,36))return true;
+    if(arrowImpacts.has(p)&&drawKimFrame(ctx,'impact',p.x,p.y,1-p.life/p.max,0))return true;
     if(p.userStyle2Impact&&globalThis.UserStyle2Towers?.drawImpact?.(ctx,p))return true;
     const t=Math.max(0,Math.min(1,p.life/p.max));
     if(p.ring){

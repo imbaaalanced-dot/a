@@ -13,6 +13,7 @@ ASSETS = ROOT / 'dist/assets/hero'
 SPEC = {
     'kim-walk-v5b.webp': (3, 4, (768, 1024), None),
     'marcel-walk-v5b.webp': (3, 4, (768, 1024), None),
+    'v101/marcel-walk-v5b.webp': (3, 4, (768, 1024), None),
     'kim-side-actions-v5b.webp': (6, 6, (768, 768), None),
     'marcel-side-actions-v5b.webp': (6, 6, (768, 768), (2, 4, 5)),
     'marcel-down-actions-v5b.webp': (6, 6, (768, 768), (2, 4, 5)),

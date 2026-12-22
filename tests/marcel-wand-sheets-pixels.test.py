@@ -63,18 +63,19 @@ for name, (cell, rows) in SHEETS.items():
                 if row in (2, 4):
                     assert has_glow(visible), f"{name} {row}/{column}: wand crystal glow missing"
 
-with Image.open(ROOT / "marcel-walk-v5b.webp") as walk:
-    walk.load()
-    assert walk.mode == "RGBA" and walk.size == (256 * 3, 256 * 4), (walk.mode, walk.size)
-    for row in range(4):
-        for column in range(3):
-            frame = walk.crop((column * 256, row * 256, (column + 1) * 256, (row + 1) * 256))
-            alpha = frame.getchannel("A")
-            bbox = alpha.point(lambda a: 255 if a >= 32 else 0).getbbox()
-            assert bbox, f"walk {row}/{column}: empty frame"
-            assert min(bbox[0], bbox[1], 256 - bbox[2], 256 - bbox[3]) >= 2, f"walk {row}/{column}: bleed"
-            visible = frame.crop(bbox)
-            assert not magenta_pixels(visible), \
-                f"walk {row}/{column}: chroma-key magenta keyed into the frame"
+for path in ("marcel-walk-v5b.webp", "v101/marcel-walk-v5b.webp"):
+    with Image.open(ROOT / path) as walk:
+        walk.load()
+        assert walk.mode == "RGBA" and walk.size == (256 * 3, 256 * 4), (walk.mode, walk.size)
+        for row in range(4):
+            for column in range(3):
+                frame = walk.crop((column * 256, row * 256, (column + 1) * 256, (row + 1) * 256))
+                alpha = frame.getchannel("A")
+                bbox = alpha.point(lambda a: 255 if a >= 32 else 0).getbbox()
+                assert bbox, f"walk {row}/{column}: empty frame"
+                assert min(bbox[0], bbox[1], 256 - bbox[2], 256 - bbox[3]) >= 2, f"walk {row}/{column}: bleed"
+                visible = frame.crop(bbox)
+                assert not magenta_pixels(visible), \
+                    f"walk {row}/{column}: chroma-key magenta keyed into the frame"
 
-print("Marcel wand sheets: 78 live action frames + 12 walk frames, magenta-free, attack/hit crystal glow present")
+print("Marcel wand sheets: 78 live action frames + 24 walk frames, magenta-free, attack/hit crystal glow present")

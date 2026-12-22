@@ -51,7 +51,7 @@ function draw(ctx,actor,kind,facing,progress,x,y,height,options={}){
  const row=spec?.rows?.[facing]?.[kind],c=spec?.cell;
  if(!directions.includes(facing)||!actions.includes(kind)||!Number.isFinite(progress)||spec?.frames!==4||!Number.isInteger(row)||row<0||row>=12||!Number.isFinite(c)||c<=0||!Array.isArray(spec.anchor)||!spec.anchor.every(Number.isFinite)||!(spec.height>0))return false;
  const art=image(spec,actor);if(!art||art.naturalWidth!==c*4||art.naturalHeight!==c*12)return false;
- const frame=options.reduced||options.low?(kind==='death'?3:2):Math.min(3,Math.floor(clamp(progress)*4));
+ const frame=options.reduced?(kind==='death'?3:2):Math.min(3,Math.floor(clamp(progress)*4));
  const scale=height/spec.height;
  ctx.save();try{
   ctx.translate(x,y);
@@ -73,12 +73,14 @@ function drawHeroSide(ctx,actor,kind,facing,progress,x,y,height,options={}){
     !Array.isArray(spec.anchor)||!spec.anchor.every(Number.isFinite)||!(spec.height>0))return false;
  const art=image(spec,actor),cell=spec.cell;
  if(!art||art.naturalWidth!==cell*6||art.naturalHeight!==cell*6)return false;
- const frame=options.reduced||options.low?(kind==='death'?5:kind==='hit'?2:3):Math.min(5,Math.floor(clamp(progress)*6));
+ const frame=options.frame??(options.reduced||options.low?(kind==='death'?5:kind==='hit'?2:3):Math.min(5,Math.floor(clamp(progress)*6)));
+ const row=options.row??spec.rows[kind];
+ if(!Number.isInteger(row)||row<0||row>5||!Number.isInteger(frame)||frame<0||frame>5)return false;
  const scale=height/spec.height;
  ctx.save();try{
   ctx.translate(x,y);
   if(kind==='death'&&!options.alphaApplied)ctx.globalAlpha=(ctx.globalAlpha??1)*(1-clamp(progress));
-  ctx.drawImage(art,frame*cell,spec.rows[kind]*cell,cell,cell,-spec.anchor[0]*scale,-spec.anchor[1]*scale,cell*scale,cell*scale);
+  ctx.drawImage(art,frame*cell,row*cell,cell,cell,-spec.anchor[0]*scale,-spec.anchor[1]*scale,cell*scale,cell*scale);
   return true;
  }catch{return false;}finally{ctx.restore();}
 }
@@ -113,18 +115,56 @@ function enemy(ctx,e,options={}){
  // Preserve the approved 54 px dog reference across all four directions.
  const height=skin===0?54:walkHeight*walkScale*spec.height/hitHeight;
  const foot=(walkBottom-148)*walkScale-(actionBottom-spec.anchor[1])*height/spec.height;
- const airborne=e.flying?12+(e.r||13)*.35:0;
+ const airborne=options.airborne??(e.flying?12+(e.r||13)*.35:0);
  return draw(ctx,actor,kind,enemyDirection(e,options.target,kind),progress,e.x,e.y+foot-airborne,height,options);
 }
+// A raw sheet has six columns, but several are not animation frames:
+// e.g. Marcel's double staff, the reverse portrait and a miniature corpse.
+// Keep the signed, per-facing assets intact. Curate the playback order here.
+const releases={
+ right:[0,1,1,3,3,4,4,1,5],left:[0,1,2,3,3,4,4,5,0],
+ up:[0,1,2,3,3,2,1,1,0],down:[0,1,2,3,3,2,2,4,0],
+ bow:[0,1,2,3,3,4,4,5,0]
+};
+const reactions={
+ right:[0,1,2,3,1,0],left:[0,1,2,3,1,0],
+ down:[0,1,1,1,1,0],up:[0,3,3,3,0,0]
+};
+const falls={left:[0,0,3,3,4,4],up:[0,1,2,2,3,3],down:[0,1,2,3,4,4]};
+const actionHeights={left:67,right:79,down:70,up:68};
 function hero(ctx,h,attackTime,reduced=false,time=0){
  let kind,progress;
  if(h.hp<=0){kind='death';if(!deaths.has(h))deaths.set(h,{time,direction:h.direction});progress=(time-deaths.get(h).time)/.65;}
  else {deaths.delete(h);if(h.hitFlash>0){kind='hit';progress=1-h.hitFlash/.16;}else if(attackTime>0){kind='attack';progress=1-attackTime/.24;}else return false;}
  const facing=kind==='attack'?(direction(0,0,h.attackDirection)||h.direction):kind==='death'?deaths.get(h).direction:h.direction;
  const actor=h.character==='kim'?'kim':'marcel';
- // Only the V5b side sheet is authorized. Unsupported angles remain the
- // V5b walk sheet (painted by HeroSaga), never the older 4x12 hero atlas.
- return drawHeroSide(ctx,actor,kind,facing,progress,0,0,70,{reduced});
+ const kim=actor==='kim';
+ // Kim's three extra strips contain matte rectangles, foreign legs and
+ // cropped poses. Only the six-column left sequence has full clean frames.
+ // HeroSaga articulates the matching walk/portrait in the other directions.
+ if(kim&&facing!=='left'&&kind!=='death')return false;
+ const dir=kim?'left':facing;
+ const index=Math.min(5,Math.floor(clamp(progress)*6));
+ let frame, row;
+ if(kind==='attack'){
+  const phase=reduced?3:progress<0?Math.floor(clamp(1-(attackTime-.24)/.14)*3):3+index;
+  frame=releases[kim?'bow':dir]?.[phase];
+  if(kim&&phase===3&&!reduced)row=3; // authored arrow release
+ }else if(kind==='hit'){
+  frame=kim?(reduced?2:index):reactions[dir]?.[reduced?2:index];
+ }else{
+  const fallIndex=reduced?5:index;
+  frame=kim?fallIndex:(falls[dir]?.[fallIndex]??fallIndex);
+ }
+ const height=kim?79:actionHeights[dir];
+ return drawHeroSide(ctx,actor,kind,dir,progress,0,0,height,{frame,row,alphaApplied:true});
 }
-globalThis.TD2DirectionalActions={draw,drawHeroSide,preloadHeroSide,enemy,hero,direction,enemyDirection,setLevel};
+function kimStride(ctx,step,height){
+ // The nominal left row of kim-walk actually faces right in all three cells.
+ // The side atlas has a genuine leftward stride and idle. No flips.
+ return drawHeroSide(ctx,'kim','attack','left',0,0,0,height,{
+  row:step>0?1:0,frame:step>0?Math.floor(step*11)%6:1
+ });
+}
+globalThis.TD2DirectionalActions={draw,drawHeroSide,preloadHeroSide,enemy,hero,kimStride,direction,enemyDirection,setLevel};
 })();

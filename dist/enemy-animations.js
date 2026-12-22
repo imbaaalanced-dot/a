@@ -16,6 +16,10 @@ const heights={wraith:62,runner:54,brute:80,archer:62,guardian:80,sapper:64,
 const VISUAL_SCALE=1.2;
 let entry=null;
 const bakeCache=new Map(),BAKE_CAP=24;
+// Style 2 has a light gradient across the whole sheet. A four-frame loop
+// used to lose ~40 luma points then snap to full brightness. Compensate
+// the measured column offsets once per encountered row, never on walk-v1.
+const exposure=['','brightness(1.11) contrast(.9)','brightness(1.26) contrast(.79)','brightness(1.46) contrast(.685)'];
 function bake(img,row,filter){
  if(typeof document==='undefined'||!document.createElement)return null;
  const key=img.src+'|'+row+'|'+filter;
@@ -23,8 +27,12 @@ function bake(img,row,filter){
  try{
   const c=document.createElement('canvas');c.width=cell*4;c.height=cell;
   const g=c.getContext('2d');
-  g.filter=filter;
-  g.drawImage(img,0,row*cell,cell*4,cell,0,0,cell*4,cell);
+  if(!g||g.canvas!==c||typeof g.filter!=='string')return null;
+  for(let col=0;col<4;col++){
+   const offset=img.src?.includes('walk-style2.webp')?exposure[col]:'';
+   g.filter=[offset,filter].filter(Boolean).join(' ')||'none';
+   g.drawImage(img,col*cell,row*cell,cell,cell,col*cell,0,cell,cell);
+  }
   g.filter='none';
   if(bakeCache.size>=BAKE_CAP){const oldest=bakeCache.keys().next().value;bakeCache.delete(oldest);}
   bakeCache.set(key,c);return c;
@@ -72,7 +80,9 @@ function forLevel(level,mode){
  const remote=[],local=[],poses=[];
  for(const type of types){
   if(preferLocal.has(type)||type==='shadowwing'||type==='gargoyle')local.push(type);
-  else if(type==='wraith'||type==='boss')remote.push(type);
+  // The local sets have matching four-way attack, hit and death poses.
+  // Keep the old Cloudinary strips available in the opt-in CDN pilot only.
+  else if(type==='wraith'||type==='boss')(globalThis.TD2CdnMap?.enabled?remote:local).push(type);
   else poses.push(type);
  }
  return {remote,local,poses};
@@ -91,23 +101,33 @@ function actionUrls(types,level){
 let offlineTypes=new Set();
 function useLocal(types){offlineTypes=new Set(types);}
 function walkScale(type){return (heights[type]||62)*VISUAL_SCALE/136;}
+const cadence={runner:9,rootrunner:8,brute:5,guardian:5,boss:4};
+function flightHeight(e,time,reduced,death){
+ if(!e.flying)return 0;
+ const rise=reduced?0:Math.sin(time*(e.type==='gargoyle'?4:6)+variant(e))*3;
+ const drop=death==null||reduced?0:clamp(death*2,0,1);
+ return (12+(e.r||13)*.35+rise)*(1-drop);
+}
 function draw(ctx,e,face=1,time=0,options={}){
- const local=preferLocal.has(e?.type)||offlineTypes.has(e?.type);
+ const local=preferLocal.has(e?.type)||offlineTypes.has(e?.type)||
+   (!globalThis.TD2CdnMap?.enabled&&(e?.type==='boss'||e?.type==='wraith'));
  if(!local&&globalThis.DenkmalEnemyArtV5?.draw(ctx,e,face,time,options))return true;
+ const clock=Number.isFinite(time)?Math.max(0,time):0;
+ const reduced=!!options.reduced;
+ const airborne=flightHeight(e,clock,reduced,options.deathProgress);
+ if(e?.flying)options={...options,airborne};
  if(globalThis.TD2DirectionalActions?.enemy(ctx,e,options))return true;
  // The old action sheet is only useful when a directional action cannot draw.
  if((options.deathProgress!=null||e.hit>0||e.attackAnim>0)&&globalThis.V2Expansion?.enemy(ctx,e,face,options))return true;
  const row=select(e,options.level);if(row<0)return false;
  const img=image();if(!img)return false;
  const moving=Math.hypot(e.velX||0,e.velY||0)>.5;
- const reduced=options.reduced||options.low;
- const clock=Number.isFinite(time)?Math.max(0,time):0;
- const frame=reduced||(!e.flying&&!moving)?0:(Math.floor(clock*6)+variant(e))%4;
+ // Low quality limits lighting and particles, not the pose sequence.
+ const rate=cadence[e.type]||6;
+ const frame=reduced||(!e.flying&&!moving)?0:(Math.floor(clock*rate)+variant(e))%4;
  const size=walkScale(e.type)*cell;
- const airborne=e.flying?12+(e.r||13)*.35:0;
  ctx.save();try{
   ctx.translate(e.x,e.y-airborne);
-  const reduced=options.reduced||options.low;
   const attack=clamp(options.attack||0,0,1),hit=clamp(options.hitKick||0,0,1);
   if(!reduced&&attack>0)ctx.translate((face<0?-1:1)*6*attack,0);
   if(!reduced&&hit>0)ctx.translate((face<0?1:-1)*Math.min(5,hit*5),0);
@@ -119,7 +139,7 @@ function draw(ctx,e,face=1,time=0,options={}){
   ctx.scale(face<0?-1:1,1);
   const liveFilter=ctx.filter&&ctx.filter!=='none'?ctx.filter:null;
   let source=img,sx=frame*cell,sy=row*cell;
-  if(liveFilter){
+  if(liveFilter||img.src?.includes('walk-style2.webp')){
    const strip=bake(img,row,liveFilter);
    if(strip){source=strip;sx=frame*cell;sy=0;ctx.filter='none';}
   }
@@ -128,5 +148,7 @@ function draw(ctx,e,face=1,time=0,options={}){
  return true;
 }
 function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
-globalThis.DenkmalEnemyAnimations={forLevel,actionUrls,useLocal,draw,select,walkScale,bakeStats:()=>({entries:bakeCache.size})};
+globalThis.DenkmalEnemyAnimations={forLevel,actionUrls,useLocal,draw,select,walkScale,flightHeight,
+ release(){bakeCache.clear();offlineTypes.clear();},
+ bakeStats:()=>({entries:bakeCache.size})};
 })();

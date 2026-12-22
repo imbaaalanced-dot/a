@@ -112,6 +112,10 @@ get('lootFilter').onchange({target:{value:'upgrades'}});assert.ok(find(get('inve
 // New inventory tools are presentation state only: combining search and filters cannot mutate loot v4.
 const saveBeforeSearch=filterModel.exportJSON();
 get('lootFilter').onchange({target:{value:'all'}});
+box.TD2_TRANSLATE=text=>text==='Ring'?'Signet':text;
+get('lootSearch').oninput({target:{value:'sIgNeT'}});
+assert.ok(find(get('inventoryGrid'),e=>e.dataset.itemId==='ring-upgrade'),'translated item names are searchable');
+delete box.TD2_TRANSLATE;
 get('lootSearch').oninput({target:{value:'rInG'}});
 assert.ok(find(get('inventoryGrid'),e=>e.dataset.itemId==='ring-upgrade'),'case-insensitive search finds ring');
 get('lootSlotFilter').onchange({target:{value:'rings'}});

@@ -9,7 +9,7 @@
   try { stored = localStorage.getItem(KEY); } catch (e) {}
   var lang = stored === 'de' ? 'de' : 'en';
   var choice = document.getElementById('languageChoice');
-  if (choice) {
+  if (choice && stored !== 'en' && stored !== 'de') {
     choice.addEventListener('cancel', function (event) { event.preventDefault(); });
     function blockShortcuts(event) { event.stopPropagation(); }
     window.addEventListener('keydown', blockShortcuts, true);
@@ -25,6 +25,7 @@
     });
     choice.showModal();
   } else {
+    if (choice) choice.remove();
     activate(lang);
   }
 
@@ -151,7 +152,7 @@
     "GEIST": "WRAITH",
     "BRECHER": "BRUTE",
     "SAPPEUR": "SAPPER",
-    "WELLN": "WAVES",
+    "WELLEN": "WAVES",
     "DAS TOR DER ASCHE": "THE ASH GATE",
     "DIE SCHLUCHT DER RISSEN": "THE RIFT GORGE",
     "DIE VERGLASTE KRONE": "THE GLASS CROWN",
@@ -745,6 +746,10 @@
     'Der Aschenkönig hat deine Spur aufgenommen.': 'The Ash King has picked up your trail.',
     'Ich bin Marcel, der Denkmalschützer. Wir halten die Wacht.':
       'I am Marcel, guardian of the monuments. We keep the watch.',
+    'Ich bin Kim, die Treffsichere. Wir halten die Wacht.':
+      'I am Kim, the sharpshooter. We keep the watch.',
+    'Verteidige das Denkmal mit deinem Bogen und Türmen entlang der Wege. Kim schießt von selbst. Zwischen zwei Wellen hast du Zeit, neue Türme zu bauen.':
+      'Defend the monument with your bow and towers along the paths. Kim shoots automatically. Between waves you have time to build new towers.',
     'Die Gegner werden stärker. Unsere Türme auch.': 'The enemies grow stronger. So do our towers.',
     'Sie drängen durch das Labyrinth. Wir halten sie am Weg auf.':
       'They push through the labyrinth. We stop them on the path.',
@@ -825,8 +830,8 @@
     'FUND AUSSTEHEND · EXPORT ODER INVENTORY PRÜFEN': 'FIND PENDING · CHECK EXPORT OR INVENTORY',
     'NUR AUF MARKIERTEN BAUPLÄTZEN': 'ONLY ON MARKED BUILDING PLOTS',
     'ESSENZ NÖTIG': 'ESSENCE NEEDED',
-    'Alle acht Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Testwerkzeuge im Pausenmenü · Optionale Itemdrops nur als flüchtige Testbeute · Keine regulären Fortschritte oder Endlosrekorde.':
-      'All eight levels and endless maps unlocked for testing · Speed 1× / 2× / 3× · Test tools in the pause menu · Optional item drops only as temporary test loot · No regular progress or endless records.',
+    'Alle neun Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Testwerkzeuge im Pausenmenü · Optionale Itemdrops nur als flüchtige Testbeute · Keine regulären Fortschritte oder Endlosrekorde.':
+      'All nine levels and endless maps unlocked for testing · Speed 1× / 2× / 3× · Test tools in the pause menu · Optional item drops only as temporary test loot · No regular progress or endless records.',
     'Aus · Normale Freischaltungen und reguläres 1× / 2×-Tempo.':
       'Off · Normal unlocks and regular 1× / 2× speed.',
     '3 Schauplätze · je 4 Wellen': '3 locations · 4 waves each',
