@@ -68,6 +68,7 @@ assert.equal(de.TD2_TRANSLATE, undefined);
 assert.equal(load('en').TD2_LANGUAGE, 'en');
 
 
+assert.equal(en.TD2_TRANSLATE('BOSSWELLE 4/4 · DIE LETZTE WACHT AM TURM'), 'BOSS WAVE 4/4 · THE LAST WATCH AT THE TOWER');
 assert.equal(en.TD2_TRANSLATE('Nach Hohensyburg'), 'After Hohensyburg');
 assert.equal(en.TD2_TRANSLATE('NÄCHSTE WELLE · 5× GEIST · 2× LÄUFER'), 'NEXT WAVE · 5× WRAITH · 2× RUNNER');
 assert.equal(en.TD2_TRANSLATE('NICHT GENUG ESSENZ'), 'NOT ENOUGH ESSENCE');

@@ -45,14 +45,22 @@ const server=http.createServer((req,res)=>{
    assert.equal(requested,0,'no terrain downloads before selecting a level');
    // The legacy terrain fixture is no longer a selectable campaign destination.
    // verify-portrait-menu-browser covers the actual Westhofen start button.
-   await page.evaluate(()=>DenkmalTestHooks.startGame(1,'campaign'));
-   // The map must stay behind the loader even if the monument loads first.
+   // Observe the cover inside the page. A delayed Playwright round trip between
+   // assertions must not straddle the production loader's 10 s fallback.
    try{
-    await page.waitForFunction(()=>document.querySelector('#td2LoadStatus')?.textContent.includes('Preparing map'));
-    await page.waitForTimeout(300);
+    const pending=await page.evaluate(async()=>{
+      DenkmalTestHooks.startGame(1,'campaign');
+      const status=()=>document.querySelector('#td2LoadStatus')?.textContent;
+      const start=performance.now();
+      while(!status()?.includes('Preparing map')&&performance.now()-start<9000)
+        await new Promise(resolve=>setTimeout(resolve,25));
+      await new Promise(resolve=>setTimeout(resolve,300));
+      return {caption:status(),builds:Style2Maps.stats().builds,state:DenkmalTestHooks.getState()};
+    });
+    assert.match(pending.caption,/Preparing map/);
     assert.ok(requested>0,'map selection schedules terrain immediately');
-    assert.equal(await page.evaluate(()=>Style2Maps.stats().builds),0,'never bake placeholder terrain');
-    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getState()),'start');
+    assert.equal(pending.builds,0,'never bake placeholder terrain');
+    assert.equal(pending.state,'start');
    }finally{release();}
    await page.locator('#storyContinue:visible, #tutorialSkip:visible').first().waitFor({state:'visible',timeout:20000});
    if(await page.locator('#storyContinue').isVisible())await page.locator('#storyContinue').click();

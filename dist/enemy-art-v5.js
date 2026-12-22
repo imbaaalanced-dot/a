@@ -72,16 +72,16 @@ function drawPose(ctx,e,pose,size,clock,reduced,options){
  const img=assets.ready(pose.url);
  if(pose.single){
   if(img?.naturalWidth!==512||img.naturalHeight!==512)return false;
-  const bob=reduced||options.deathProgress!=null?0:Math.sin(clock*4+variant(e))*3;
   const side=size*136/CELL;
-  ctx.drawImage(img,-side/2,-side*.92+bob,side,side);
+  ctx.drawImage(img,-side/2,-side*.92,side,side);
   return true;
  }
  if(!img||img.naturalWidth!==pose.width||img.naturalHeight!==4*CELL)return false;
  const moving=Math.hypot(e.velX||0,e.velY||0)>.5;
  const row=options.deathProgress!=null?3:e.hit>0?0:e.attackAnim>0?2:moving?1:0;
  // Hit flash, recoil, attack and death transforms come from the shared draw path.
- const lift=row===1&&!reduced?Math.abs(Math.sin(clock*6+variant(e)))*3:0;
+ const step=clock*(e.type==='uprooted'?4:6)+variant(e);
+ const lift=row===1&&!reduced?Math.abs(Math.sin(step))*(e.type==='mistcaller'?5:2):0;
  const scale=size/CELL;
  ctx.drawImage(img,0,row*CELL,pose.width,CELL,-pose.x[row]*scale,-(148+lift)*scale,pose.width*scale,size);
  return true;
@@ -125,7 +125,7 @@ function pump(){
   entry.img.src=CDN+'/'+url;
  }
 }
-function ready(url){const entry=warm(url);return !entry.failed&&entry.img.complete&&entry.img.naturalWidth>0?entry.img:null;}
+function ready(url){const entry=warm(url);return entry&&!entry.failed&&entry.img.complete&&entry.img.naturalWidth>0?entry.img:null;}
 /* Strip baking for color variants and live canvas filters (frost tint etc.),
  * same LRU discipline as the legacy module. */
 const bakeCache=new Map(),BAKE_CAP=24;
@@ -164,11 +164,11 @@ function draw(ctx,e,face=1,time=0,options={}){
  if(!e)return false;
  const type=e.type;
  if(!STRIPS[type]&&!POSES[type])return false;
- const reduced=!!(options.reduced||options.low);
+ const reduced=!!options.reduced;
  const clock=Number.isFinite(time)?Math.max(0,time):0;
  const attack=clamp(options.attack||0,0,1),hit=clamp(options.hitKick||0,0,1);
  const size=(heights[type]||62)*VISUAL_SCALE*CELL/136;
- const airborne=e.flying?12+(e.r||13)*.35:0;
+ const airborne=globalThis.DenkmalEnemyAnimations?.flightHeight?.(e,clock,reduced,options.deathProgress)??(e.flying?12+(e.r||13)*.35:0);
  const pose=POSES[type];
  // Feature detection for canvas methods (test compatibility)
  const hasSave=typeof ctx.save==='function';
@@ -182,8 +182,10 @@ function draw(ctx,e,face=1,time=0,options={}){
   if(options.deathProgress!=null){
    const death=clamp(options.deathProgress,0,1);
    if(!options.alphaApplied)ctx.globalAlpha=(ctx.globalAlpha==null?1:ctx.globalAlpha)*(1-death);
-   if(!reduced&&death>0&&hasScale)ctx.scale(1,1-death*.78);
-  }else if(attack>0&&hasScale)ctx.scale(1+attack*.07,1-attack*.025);
+   // The pose and strip artists already drew the fall. Only the single
+   // Stormwing sprite needs a separate collapse.
+   if(!reduced&&death>0&&pose?.single&&hasScale)ctx.scale(1,1-death*.72);
+  }else if(!reduced&&attack>0&&hasScale)ctx.scale(1+attack*.07,1-attack*.025);
   if(hasScale)ctx.scale(face<0?-1:1,1);
   if(pose)return drawPose(ctx,e,pose,size,clock,reduced,options);
   const spec=stripFor(e,options);

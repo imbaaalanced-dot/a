@@ -28,7 +28,7 @@ const ops=[];
 const ctx={fillStyle:'#f3dfb1',save(){ops.push('save');},restore(){ops.push('restore');},beginPath(){ops.push('path');},ellipse(){ops.push('ellipse');},fill(){ops.push('fill');}};
 const shadowContext={ctx,Math,lowFX:()=>true};
 vm.createContext(shadowContext);
-vm.runInContext(takeLine('shadow'),shadowContext);
+vm.runInContext(source.slice(source.indexOf('  function shadow('),source.indexOf('  const gateSurges=')),shadowContext);
 shadowContext.shadow(100,200,20);
 assert.equal(ops.filter(op=>op==='fill').length,1,'LOW paints one grounding shadow per enemy');
 assert.deepEqual(ops.filter(op=>op==='save'||op==='restore'),[],'hot-path shadow avoids save/restore state-stack churn');

@@ -282,6 +282,7 @@ function make(level,layout){
   forecourt(g,layout,level);
   guardRings(g,layout.center);
   for(const path of layout.paths)road(g,path,level);
+  globalThis.DenkmalTerrain?.finishGround?.(g,level,layout);
   architecture(g,level,layout);
   hedges(g,level,layout.paths,layout.slots,layout.gates);
   decorate(g,level,layout);
