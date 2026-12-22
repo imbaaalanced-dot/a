@@ -344,6 +344,20 @@ Zweck: Vollständige Bestandsaufnahme aller Grafiken zur Grafik- und Stabilität
 3. PNG-Master in separatem Archivordner verschieben
 4. Ungenutzte Sprites (marcel-lantern-sprite-v1) entfernen oder dokumentieren
 
+### Große ungenutzte Assets (>1MB)
+
+| Datei | Größe | Status | Empfehlung |
+|-------|-------|--------|------------|
+| `dist/assets/asset-atlas.webp` | 2.0MB | ❌ Ungenutzt | Archivieren oder löschen (nach Bestätigung) |
+| `dist/assets/enemies/walk-v1.webp` | 1.8MB | ⚠️ Fallback only | Behalten als Fallback |
+| `dist/assets/enemies/walk-style2.webp` | 2.0MB | ✅ Aktiv | Optimieren (WebP-Qualität reduzieren) |
+| `dist/assets/elemental/enemies-walk-style2.webp` | 1.3MB | ✅ Aktiv | Optimieren (WebP-Qualität reduzieren) |
+
+### WebP-Optimierungsempfehlungen
+- `walk-style2.webp`: Von 2.0MB auf ~800KB reduzieren (Qualität 80%)
+- `enemies-walk-style2.webp`: Von 1.3MB auf ~500KB reduzieren (Qualität 80%)
+- `asset-atlas.webp`: Nicht mehr verwendet – archivieren
+
 ---
 
 *Inventar erstellt am 2026-12-22 im Rahmen der v1.01 Grafik- und Stabilitätsüberarbeitung.*

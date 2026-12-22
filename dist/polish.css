@@ -2,6 +2,9 @@
 :root{--gold:#c5a56c;--gold2:#ead3a3;--blood:#b97863;--stone:#1c2527;--soul:#91c8bf}
 html,body,#app{background:#11191c;color:#e1dfd3}
 button{border-radius:4px}button:disabled{opacity:.4}
+/* Accessibility: visible focus styles */
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:focus:not(:focus-visible){outline:none}
 .topbar{height:66px;padding:12px 18px;align-items:center;background:linear-gradient(#0b1215f5,#0b121500)}
 .brand{gap:10px}.brand strong{font-size:16px;letter-spacing:.08em}.brand small{font-size:12px;letter-spacing:.02em}.crest{width:30px;height:30px;font-size:18px}
 .wave-seal{top:7px;width:56px;height:56px;padding-top:6px}.wave-seal small{font-size:12px;letter-spacing:0}.wave-seal strong{font-size:23px;line-height:1.15}
