@@ -1,0 +1,738 @@
+/* Denkmal TD2 i18n: English is the default language (CrazyGames requirement).
+   German remains selectable via the EN/DE toggle; the choice is stored locally.
+   Translation happens at display time only (DOM text, attributes, canvas text).
+   Gameplay, balancing, saves and assets are untouched. */
+(function () {
+  'use strict';
+  var KEY = 'td2-language';
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  var lang = stored === 'de' ? 'de' : 'en';
+  window.TD2_LANGUAGE = lang;
+  document.documentElement.lang = lang;
+
+  function addToggle() {
+    if (!document.body || document.getElementById('td2LangToggle')) return;
+    var b = document.createElement('button');
+    b.id = 'td2LangToggle';
+    b.type = 'button';
+    b.textContent = lang === 'en' ? 'EN | DE' : 'DE | EN';
+    b.title = lang === 'en' ? 'Sprache: Deutsch' : 'Language: English';
+    b.setAttribute('aria-label', b.title);
+    b.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99999;padding:4px 8px;' +
+      'background:rgba(8,14,20,.72);color:#f0ce8f;border:1px solid #8a6a3b;border-radius:6px;' +
+      'font:600 12px system-ui,sans-serif;cursor:pointer';
+    b.addEventListener('click', function () {
+      try { localStorage.setItem(KEY, lang === 'en' ? 'de' : 'en'); } catch (e) {}
+      location.reload();
+    });
+    document.body.appendChild(b);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addToggle);
+  } else { addToggle(); }
+
+  if (lang !== 'en') return;
+
+  var EXACT = {
+    'Bewahre die Erinnerung': 'Preserve the Memory',
+    'Denkmal TD2 · Bewahre die Erinnerung': 'Denkmal TD2 · Preserve the Memory',
+    'Spielgrafiken werden geladen …': 'Loading game graphics …',
+    'Spielgrafiken werden geladen': 'Loading game graphics',
+    'Ladefortschritt der Startgrafiken': 'Loading progress of start graphics',
+    'MARCEL & KIM · DIE DENKMALWÄCHTER': 'MARCEL & KIM · THE MONUMENT GUARDIANS',
+    'BAUE. VERTEIDIGE. BEWAHRE.': 'BUILD. DEFEND. PRESERVE.',
+    'DIE ERINNERUNG BRAUCHT EINEN HÜTER': 'MEMORY NEEDS A GUARDIAN',
+    'Deine Wacht.': 'Your watch.',
+    'Dein Vermächtnis.': 'Your legacy.',
+    'Denk mal drüber nach.': 'Think about it.',
+    'denk mal': 'think',
+    'nach.': 'about it.',
+    'Entdecke die Region. Deine Aufgabe: Bewahre die Erinnerung.': 'Discover the region. Your task: preserve the memory.',
+    'Kampagne': 'Campaign', 'KAMPAGNE': 'CAMPAIGN',
+    'Endlosmodus': 'Endless Mode', 'ENDLOSMODUS': 'ENDLESS MODE',
+    'Optionen': 'Options', 'OPTIONEN': 'OPTIONS',
+    'Inventar': 'Inventory', 'INVENTAR': 'INVENTORY',
+    'Karte': 'Map', 'KARTE': 'MAP',
+    'Helden': 'Heroes', 'HELDEN': 'HEROES',
+    'Chronik': 'Chronicle', 'CHRONIK': 'CHRONICLE',
+    'Helden & Ausrüstung': 'Heroes & Equipment',
+    'HELD & CHRONIK': 'HERO & CHRONICLE',
+    'Ausrüstung': 'Equipment', 'AUS RÜSTUNG': 'EQUIPMENT',
+    'BEUTE & AUSRÜSTUNG': 'LOOT & EQUIPMENT',
+    'Beute & Ausrüstung': 'Loot & Equipment',
+    'DIE RÜSTKAMMER': 'THE ARMOURY',
+    'Rüstkammer': 'Armoury',
+    'Schmiede': 'Forge', 'DEINE SCHMIEDE': 'YOUR FORGE',
+    'Rucksack': 'Backpack', 'RUCKSACK': 'BACKPACK',
+    'GARDEROBE · AUSRÜSTUNGSSETS': 'WARDROBE · EQUIPMENT SETS',
+    'AKTUELLES SET SPEICHERN': 'SAVE CURRENT SET',
+    'BESTE AUSRÜSTUNG ANLEGEN': 'EQUIP BEST GEAR',
+    'ZERLEGEN PRÜFEN': 'CHECK SALVAGE',
+    'Alle Gegenstände': 'All items', 'Alle Plätze': 'All slots',
+    'Amulette': 'Amulets', 'Handschuhe': 'Gloves', 'Kopf': 'Head',
+    'Ringe': 'Rings', 'Rüstungen': 'Armour', 'Stiefel': 'Boots',
+    'Waffen': 'Weapons', 'Gewöhnlich': 'Common', 'Selten': 'Rare',
+    'Episch': 'Epic', 'Legendär': 'Legendary', 'Magisch': 'Magic',
+    '★ Favoriten': '★ Favourites',
+    'Nach Seltenheit': 'By rarity', 'Nach Stufe': 'By level',
+    'Nach Ausrüstungsplatz': 'By equipment slot',
+    'Rucksack aufräumen': 'Tidy backpack',
+    'Gegenstände ansehen, vergleichen und anlegen': 'View, compare and equip items',
+    'Marcel oder Kim wählen und Beute verwalten': 'Choose Marcel or Kim and manage loot',
+    'Kampfwerte und Geschichte ansehen': 'View combat stats and story',
+    'Hier siehst du deine Kampfwerte. Um Ausrüstung zu wechseln, öffne im Hauptmenü die Rüstkammer.':
+      'Here you can see your combat stats. To change equipment, open the armoury in the main menu.',
+    'Wähle einen Gegenstand im Rucksack, um seine Werte und mögliche Verbesserungen zu vergleichen.':
+      'Select an item in your backpack to compare its stats and possible upgrades.',
+    'Der Wegweiser listet garantierte Verbesserungen: kein Wert wird schlechter, keine Kraft geht verloren.':
+      'The guide lists guaranteed improvements: no stat gets worse, no power is lost.',
+    'Verbessere deine Ausrüstung bis Schmiedestufe III. Die Kosten siehst du vor jeder Aufwertung.':
+      'Upgrade your equipment up to forge level III. You see the cost before every upgrade.',
+    'Du kannst ungenutzte Gegenstände zerlegen, wenn sie weder angelegt noch als Favorit markiert sind. Die erhaltene Essenz wird vor deiner Bestätigung angezeigt.':
+      'You can salvage unused items if they are neither equipped nor marked as favourite. The essence you receive is shown before you confirm.',
+    'SO SPIELST DU': 'HOW TO PLAY',
+    'HAUPTMENÜ': 'MAIN MENU', 'MENÜ': 'MENU', 'PAUSE': 'PAUSE',
+    'WEITER': 'CONTINUE', 'Weiter': 'Continue',
+    'ZURÜCK': 'BACK', '‹ Zurück zum Hauptmenü': '‹ Back to main menu',
+    '✕ SCHLIESSEN': '✕ CLOSE', 'SCHLIESSEN': 'CLOSE',
+    'ÜBERSPRINGEN': 'SKIP',
+    'WELLE STARTEN': 'START WAVE',
+    'ERNEUT VERTEIDIGEN': 'DEFEND AGAIN',
+    'WEITER VERTEIDIGEN': 'KEEP DEFENDING',
+    'WEITER ZUR WACHT': 'ON TO THE WATCH',
+    'LEVEL 2 STARTEN': 'START LEVEL 2',
+    'Level starten': 'Start level',
+    'DIESE KARTE ENDLOS SPIELEN': 'PLAY THIS MAP ENDLESSLY',
+    'Freigeschaltete Karten endlos spielen': 'Play unlocked maps endlessly',
+    'VERTEIDIGE BEREITS FREIGESCHALTETE KARTEN': 'DEFEND ALREADY UNLOCKED MAPS',
+    'Überstehe so viele Wellen wie möglich': 'Survive as many waves as possible',
+    'EINLEITUNG': 'INTRODUCTION', 'DAS LABYRINTH': 'THE LABYRINTH',
+    'DAS LABYRINTH IST OFFEN': 'THE LABYRINTH IS OPEN',
+    'VIER TORE': 'FOUR GATES',
+    'Die Grundlagen · Vier Tore · 20 Wellen': 'The basics · Four gates · 20 waves',
+    '20 Wellen · Verteidige die Wegkreuzung': '20 waves · Defend the crossroads',
+    'Kampagnenpilot · 8 Wellen': 'Campaign pilot · 8 waves',
+    'DEIN WEG DURCH DIE KAMPAGNE': 'YOUR PATH THROUGH THE CAMPAIGN',
+    'KAPITEL ABGESCHLOSSEN': 'CHAPTER COMPLETED',
+    'Kampagne abgeschlossen': 'Campaign completed',
+    'Das nächste Kapitel ist freigeschaltet. Baue deine Verteidigung auf den markierten Plätzen entlang des Weges aus.':
+      'The next chapter is unlocked. Build your defence on the marked plots along the path.',
+    'FREIGESCHALTET': 'UNLOCKED', 'GESPERRT': 'LOCKED',
+    'Wird nach Goethestraße freigeschaltet': 'Unlocked after Goethestrasse',
+    'Wird nach Heven freigeschaltet': 'Unlocked after Heven',
+    'Wird nach Hohensyburg freigeschaltet': 'Unlocked after Hohensyburg',
+    'Nach dem Sieg': 'After victory',
+    'Nach dem Sieg · Bergterrasse und fliegende Gegner': 'After victory · Mountain terrace and flying enemies',
+    'Nach dem Sieg · Boden- und Luftgegner': 'After victory · Ground and air enemies',
+    'Nach dem Sieg · Wetter (Ruhr)': 'After victory · Wetter (Ruhr)',
+    'Ehrenmal · Drei Wege und Luftangriffe · 20 Wellen': 'Memorial · Three paths and air attacks · 20 waves',
+    'Geflügelter Helm · Zwei Straßen und Luftangriffe · 20 Wellen': 'Winged helmet · Two roads and air attacks · 20 waves',
+    'Kaiser-Wilhelm-Denkmal · Terrasse und Luftangriffe · 20 Wellen': 'Kaiser Wilhelm Monument · Terrace and air attacks · 20 waves',
+    'Schlafender Löwe · Kirchhof · 20 Wellen': 'Sleeping lion · Churchyard · 20 waves',
+    'Aussichtsturm · Zwei Waldwege, Wiesenweg Süd und Luftangriffe · 4 Wellen':
+      'Lookout tower · Two forest paths, south meadow path and air attacks · 4 waves',
+    'Vier Pfeiler · Waldwege und Treppenzugang · 20 Wellen · Luft aus dem Norden':
+      'Four pillars · Forest paths and stair access · 20 waves · Air from the north',
+    'Ruhrgebiet · Städte und Denkmäler': 'Ruhr area · Towns and monuments',
+    'Alle Schauplätze': 'All locations', 'Alle Level': 'All levels',
+    'Hier ist noch kein Denkmal spielbar.': 'No monument is playable here yet.',
+    'Städte im Ruhrgebiet, schematische Karte': 'Towns in the Ruhr area, schematic map',
+    'Regionale Kampagnenübersicht': 'Regional campaign overview',
+    'Ruhrtal und Ardey · Norden ↑ · schematisch, nicht maßstabsgetreu':
+      'Ruhr valley and Ardey · North ↑ · schematic, not to scale',
+    'Nächste Levelseite': 'Next level page',
+    'Vorschau nicht verfügbar · Das Level bleibt spielbar.': 'Preview unavailable · The level remains playable.',
+    'Intro nicht verfügbar · die Wacht beginnt': 'Intro unavailable · the watch begins',
+    'ESSENZ': 'ESSENCE', 'Essenz': 'Essence',
+    'LEBEN': 'LIVES', 'Leben': 'Lives',
+    'TÜRME': 'TOWERS', 'Türme': 'Towers',
+    'WELLE': 'WAVE', 'Welle': 'Wave',
+    'FEINDE': 'ENEMIES', 'FEINDE VERBLEIBEN': 'ENEMIES REMAINING',
+    'BEREIT': 'READY', 'AKTIVIERT': 'ACTIVATED',
+    'BOGEN': 'BOW', 'KANONE': 'CANNON', 'MAGIE': 'MAGIC',
+    'RISS': 'RIFT', 'KASERNE': 'BARRACKS',
+    'BOGENTURM · 25': 'BOW TOWER · 25',
+    'TURM BAUEN': 'BUILD TOWER',
+    'AUFWERTEN': 'UPGRADE', 'VERKAUFEN': 'SELL',
+    'SPEZIALISIEREN': 'SPECIALISE',
+    'AUSWEICHEN': 'DODGE', 'BEWEGEN': 'MOVE',
+    'SEELENRUF': 'SOUL CALL', 'Seelenruf': 'Soul Call',
+    'HEILEN': 'HEAL', 'BOSS ERZEUGEN': 'SPAWN BOSS',
+    'ZIEL · ERSTER': 'TARGET · FIRST',
+    'HELDENAUFSTIEG': 'HERO LEVEL UP',
+    'WÄHLE EIN VERMÄCHTNIS': 'CHOOSE A LEGACY',
+    'Wähle eine Karte · Tastatur 1–3': 'Choose a card · Keys 1–3',
+    'DAS MONUMENT IST GEFALLEN': 'THE MONUMENT HAS FALLEN',
+    'DIE WACHT ENDET': 'THE WATCH ENDS',
+    'DIE WACHT RUHT': 'THE WATCH RESTS',
+    'EIN MOMENT DER RUHE': 'A MOMENT OF CALM',
+    'DIE NAMEN SIND FREI · ENDLOSE WACHT': 'THE NAMES ARE FREE · ENDLESS WATCH',
+    'DAS TOR ZUR ASCHE ÖFFNET SICH': 'THE GATE TO THE ASHES OPENS',
+    'DER BELAGERER': 'THE BESIEGER',
+    'DER BESCHÜTZER': 'THE GUARDIAN', 'Der Beschützer': 'The Guardian',
+    'Marcel der Beschützer': 'Marcel the Guardian',
+    'Marcel · Der Beschützer': 'Marcel · The Guardian',
+    'MARCEL · DER BESCHÜTZER': 'MARCEL · THE GUARDIAN',
+    'KIM · DIE TREFFSICHERE': 'KIM · THE MARKSMAN',
+    'Kim die Treffsichere': 'Kim the Marksman',
+    'Kim die Bewahrerin': 'Kim the Keeper',
+    'MARCEL · DEINE AUSRÜSTUNG': 'MARCEL · YOUR EQUIPMENT',
+    'DEINE WACHT': 'YOUR WATCH',
+    'KAMPFPROFIL': 'COMBAT PROFILE',
+    'Denkmal-Chronik': 'Monument Chronicle',
+    'Abendrot · Erinnerungslicht': 'Afterglow · Light of Memory',
+    'LEER': 'EMPTY',
+    'Ton, Grafik und Spielstand': 'Sound, graphics and save game',
+    'Steuerung & Spielstand': 'Controls & save game',
+    'Spielstand & Sicherung': 'Save game & backup',
+    'Deine Bewegung': 'Your movement',
+    'WASD / Pfeiltasten': 'WASD / Arrow keys',
+    'Leertaste': 'Spacebar',
+    'Esc oder P zum Fortsetzen': 'Esc or P to continue',
+    'oder R drücken': 'or press R',
+    'Atmosphäre': 'Atmosphere', 'Effekte': 'Effects',
+    'Musik': 'Music', 'Stimmen': 'Voices', 'ANHÖREN': 'LISTEN',
+    'Untertitel sind immer sichtbar. Die Sprachausgabe ist optional.':
+      'Subtitles are always visible. Voice output is optional.',
+    'Dein Fortschritt wird lokal auf diesem Gerät gespeichert. In der Rüstkammer kannst du deinen Spielstand exportieren oder importieren.':
+      'Your progress is saved locally on this device. In the armoury you can export or import your save game.',
+    'Deine Beute bleibt gespeichert. Der laufende Kampf bleibt erhalten, solange diese Seite geöffnet ist.':
+      'Your loot stays saved. The current battle is kept as long as this page stays open.',
+    'SPIELSTAND EXPORTIEREN': 'EXPORT SAVE GAME',
+    'SPIELSTAND IMPORTIEREN': 'IMPORT SAVE GAME',
+    'ROHSICHERUNG EXPORTIEREN': 'EXPORT RAW BACKUP',
+    'VORHERIGE VERSION EXPORTIEREN': 'EXPORT PREVIOUS VERSION',
+    'KAPITEL EXPORTIEREN': 'EXPORT CHAPTER',
+    'KAPITEL IMPORTIEREN': 'IMPORT CHAPTER',
+    'ZURÜCKSETZEN': 'RESET',
+    'HAUPTMENÜ · LAUF BEENDEN': 'MAIN MENU · END RUN',
+    'DEVELOPER-MODUS: AUS': 'DEVELOPER MODE: OFF',
+    'ITEMDROPS: AUS': 'ITEM DROPS: OFF',
+    'FPS: AUS': 'FPS: OFF',
+    'STIMME: AUS': 'VOICE: OFF',
+    'TON: AN': 'SOUND: ON',
+    'VOLLBILD: AUS': 'FULLSCREEN: OFF',
+    'GRAFIK: AUTO': 'GRAPHICS: AUTO',
+    'KAMERA: WEIT': 'CAMERA: WIDE',
+    'TEMPO: 1×': 'SPEED: 1×', 'Tempo': 'Speed',
+    '3× TEMPO · ALLE LEVELS': '3× SPEED · ALL LEVELS',
+    'ALPHA · LOKAL': 'ALPHA · LOCAL',
+    'ARCHIV · ENDLOS': 'ARCHIVE · ENDLESS',
+    'DEV · TESTWERKZEUGE': 'DEV · TEST TOOLS',
+    'VOM SPIEL ZUM GEDANKEN · YOUTUBE': 'FROM GAME TO THOUGHT · YOUTUBE',
+    'Portalreise · Fortsetzen': 'Portal journey · Continue',
+    'Portalreise · Neuer Durchlauf': 'Portal journey · New run',
+    'Normaler Kampagnenmodus · Freischaltungen aktiv · maximal 2× Tempo.':
+      'Normal campaign mode · Unlocks active · max. 2× speed.',
+    'Itemdrops verwenden die reguläre Dropchance. Testbeute ist nur in diesem Menü sichtbar und wird nicht gespeichert.':
+      'Item drops use the regular drop chance. Test loot is only visible in this menu and is not saved.',
+    'Wellensprung entfernt aktuelle Gegner und Projektile. Nur Testlauf; keine regulären Rekorde.':
+      'Wave skip removes current enemies and projectiles. Test run only; no regular records.',
+    'FPS-Verlauf der letzten Wellen': 'FPS history of recent waves',
+    'Endlosmodus öffnen': 'Open endless mode',
+    'nächstes Ziel': 'next destination',
+    'Held': 'Hero',
+    'Bestätigen': 'Confirm',
+    'LÖSCHEN': 'DELETE',
+    'vollständig': 'complete',
+    'Rüstung': 'Armour',
+    'Präzision': 'Precision', 'PRÄZISION': 'PRECISION',
+    'Reichweite': 'Range', 'Schaden': 'Damage',
+    'Maximale Leben': 'Maximum lives',
+    'Wächterkapuze': 'Guardian hood',
+    'Leichte Wächterrüstung': 'Light guardian armour',
+    'Hainhände': 'Grove hands',
+    'Höchste Schmiedestufe': 'Highest forge level',
+    'Aschenläufer': 'Ash runner', 'Speerträger': 'Spearman',
+    'DER GRABWÄCHTER': 'THE GRAVE GUARDIAN',
+    'DER PFEILERWÄCHTER': 'THE PILLAR GUARDIAN',
+    'DENKMAL-BOSS · DER PFEILERWÄCHTER': 'MONUMENT BOSS · THE PILLAR GUARDIAN',
+    'MINI-BOSS · RISSJÄGER': 'MINI-BOSS · RIFT HUNTER',
+    'SCHATTENFLÜGLER': 'SHADOW WING', 'WURZELLÄUFER': 'ROOT RUNNER',
+    'LÄUFER': 'RUNNER', 'SCHÜTZE': 'SHOOTER', 'WÄCHTER': 'GUARDIAN',
+    'FLÄCHE': 'AREA', 'LAVAMÖRSER': 'LAVA MORTAR',
+    'WÄCHTERSCHREIN': 'GUARDIAN SHRINE',
+    'STÄRKSTER': 'STRONGEST', 'NÄCHSTER': 'NEXT',
+    'SÜDTOR': 'SOUTH GATE',
+    'DIE SÜDFLANKE': 'THE SOUTH FLANK',
+    'NEBEL ÜBER KIRCHENDE': 'FOG OVER KIRCHENDE',
+    'NEBEL ÜBER HEVEN': 'FOG OVER HEVEN',
+    'NEBEL ÜBER DEM HARKORTSEE': 'FOG OVER LAKE HARKORT',
+    'STURM ÜBER DEM EHRENMAL': 'STORM OVER THE MEMORIAL',
+    'SCHWINGEN ÜBER DER GOETHESTRASSE': 'WINGS OVER GOETHESTRASSE',
+    'WACHT ÜBER DER GOETHESTRASSE': 'WATCH OVER GOETHESTRASSE',
+    'LUFTANGRIFF ÜBER DEM HANG': 'AIR ATTACK OVER THE SLOPE',
+    'GRÜNZUG NORD': 'GREEN CORRIDOR NORTH',
+    'ZUGANG SÜD': 'SOUTH ACCESS',
+    'WIESENWEG SÜD': 'SOUTH MEADOW PATH',
+    'DORFKIRCHE UND SCHLAFENDER LÖWE': 'VILLAGE CHURCH AND SLEEPING LION',
+    'DORFKIRCHE & LÖWE': 'VILLAGE CHURCH & LION',
+    'ENDER DORFKIRCHE': 'ENDE VILLAGE CHURCH',
+    'KRIEGERDENKMAL KIRCHENDE': 'KIRCHENDE WAR MEMORIAL',
+    'KRIEGERDENKMAL WESTHOFEN': 'WESTHOFEN WAR MEMORIAL',
+    'KRIEGERDENKMAL WITTEN-HEVEN': 'WITTEN-HEVEN WAR MEMORIAL',
+    'Wurzeln, Steinwacht und der Hainkern': 'Roots, stone watch and the grove core',
+    'Die alte Mauer hält zusammen.': 'The old wall holds together.',
+    'Was wächst, hält zusammen.': 'What grows, holds together.',
+    'Jedes Licht kennt das andere.': 'Every light knows the other.',
+    'Wo Glut hingeht, bleibt Asche nicht zurück.': 'Where embers go, no ash remains.',
+    'Baumeister und Bollwerk, ein Fundament.': 'Master builder and bulwark, one foundation.',
+    'Die Asche trägt noch die Namen der Gefallenen.': 'The ash still carries the names of the fallen.',
+    'Unter dem Basalt schlägt ein fremdes Licht.': 'Beneath the basalt beats a foreign light.',
+    'Der Aschenkönig hat deine Spur aufgenommen.': 'The Ash King has picked up your trail.',
+    'Ich bin Marcel, der Denkmalschützer. Wir halten die Wacht.':
+      'I am Marcel, guardian of the monuments. We keep the watch.',
+    'Die Gegner werden stärker. Unsere Türme auch.': 'The enemies grow stronger. So do our towers.',
+    'Sie drängen durch das Labyrinth. Wir halten sie am Weg auf.':
+      'They push through the labyrinth. We stop them on the path.',
+    'Das Denkmal steht. Die Erinnerung bleibt.': 'The monument stands. The memory remains.',
+    'Halte die Stellung.': 'Hold your ground.',
+    'Das nächste Siegel.': 'The next seal.',
+    'Ein neuer Rekord für das Denkmal.': 'A new record for the monument.',
+    'Ein Abschnitt mehr, der Erinnerung bewahrt.': 'One more section that preserves memory.',
+    'Der Wächter des Portals greift an!': 'The guardian of the portal attacks!',
+    'Erster Abschnitt der Portalreise. Wir gehen hindurch, wo die Steine sprechen.':
+      'First section of the portal journey. We pass through where the stones speak.',
+    'Die Kirchende. Hier endet die Reise – oder beginnt sie von vorn.':
+      'Kirchende. Here the journey ends – or begins again.',
+    'Verteidige das Denkmal mit deinem Runenstab und Türmen entlang der Wege. Dein Held greift von selbst an. Zwischen zwei Wellen hast du Zeit, neue Türme zu bauen.':
+      'Defend the monument with your rune staff and towers along the paths. Your hero attacks on his own. Between waves you have time to build new towers.',
+    'Nach Welle 20 wird das Labyrinth freigeschaltet. Auf dem Handy steuerst du deinen Helden mit dem Joystick und baust Türme über die Aktionsleiste.':
+      'After wave 20 the labyrinth is unlocked. On your phone you steer your hero with the joystick and build towers via the action bar.',
+    'Sammle Beute für deinen nächsten Durchlauf. Bogentürme sind stark gegen einzelne Gegner, Kanonen gegen Gruppen. Verstärke deine Türme, bevor der Belagerer kommt.':
+      'Collect loot for your next run. Bow towers are strong against single enemies, cannons against groups. Strengthen your towers before the besieger comes.',
+    'Bereite dich auf den ersten Kapitelboss in Welle 10 vor.': 'Prepare for the first chapter boss in wave 10.',
+    'Die Gegner folgen festen Wegen zum Denkmal. Deine Türme greifen zuerst Gegner an, die dem Denkmal schon nahe sind.':
+      'Enemies follow fixed paths to the monument. Your towers first attack enemies already close to the monument.',
+    'Nutze die markierten Bauplätze und kombiniere Bogentürme mit Kanonen.':
+      'Use the marked building plots and combine bow towers with cannons.',
+    'Der Boss greift zum letzten Mal an. Setze alle Türme ein, um dein Denkmal zu schützen.':
+      'The boss attacks one last time. Use all towers to protect your monument.',
+    'Besiege den Kapitelboss und überstehe die 20. Welle.': 'Defeat the chapter boss and survive wave 20.',
+    'Beute bleibt erhalten · Ausrüstung im Hauptmenü wechseln · Rucksack mit I öffnen':
+      'Loot is kept · Change equipment in the main menu · Open backpack with I',
+    'Deine Beute und Ausrüstung werden auf diesem Gerät gespeichert.':
+      'Your loot and equipment are saved on this device.',
+    'Bewege deinen Helden am PC mit WASD oder den Pfeiltasten. Auf dem Handy nutzt du den linken Steuerstick. Dein Held greift Gegner automatisch an.':
+      'Move your hero on PC with WASD or the arrow keys. On your phone use the left stick. Your hero attacks enemies automatically.',
+    'Türme bauen & verbessern': 'Build & upgrade towers',
+    'Tippe auf einen freien Bauplatz, wähle einen Turm und bestätige den Bau. Tippe auf einen fertigen Turm, um ihn aufzuwerten, sein Ziel zu ändern oder ihn zu verkaufen.':
+      'Tap a free building plot, choose a tower and confirm. Tap a finished tower to upgrade it, change its target or sell it.',
+    'Wähle einen Turm in der Leiste und errichte ihn mit E auf einem markierten Bauplatz. Dafür benötigst du Essenz. Bereits gebaute Türme kannst du aufwerten oder verkaufen.':
+      'Choose a tower in the bar and build it with E on a marked plot. That costs essence. Built towers can be upgraded or sold.',
+    'In der Baupause kannst du Türme errichten und die nächste Welle früh starten. Mit der Tempotaste wechselst du zwischen 1× und 2×, sobald sie aktiv ist.':
+      'During the build pause you can build towers and start the next wave early. The speed button switches between 1× and 2× once active.',
+    'Nutze die Baupause, um deine Verteidigung vorzubereiten. Starte die nächste Welle mit WELLE STARTEN. Mit der Tempotaste wechselst du zwischen 1× und 2×, sobald sie aktiv ist.':
+      'Use the build pause to prepare your defence. Start the next wave with START WAVE. The speed button switches between 1× and 2× once active.',
+    'Preiswerter Turm für einzelne Ziele': 'Cheap tower for single targets',
+    'Flächenschaden gegen Gruppen': 'Area damage against groups',
+    'Verlangsamt getroffene Gegner': 'Slows enemies it hits',
+    'Kettenblitz trifft mehrere Gegner': 'Chain lightning hits several enemies',
+    'Rekrutiert Miliz, die den Weg verteidigt': 'Recruits militia that defends the path',
+    'Spiel pausieren': 'Pause game',
+    'Rucksack öffnen (I)': 'Open backpack (I)',
+    'Heldenprofil und Chronik öffnen (H)': 'Open hero profile and chronicle (H)',
+    'Grafikqualität wechseln': 'Change graphics quality',
+    'Marcel, der Beschützer, mit Zauberstab; Kim, die Treffsichere, mit Bogen':
+      'Marcel, the Guardian, with magic staff; Kim, the Marksman, with bow',
+    'Menü wird vorbereitet …': 'Preparing menu …',
+    'Startgrafiken werden geladen · Ersatzdarstellung verfügbar': 'Loading start graphics · Fallback display available',
+    'Menü öffnen · weitere Grafiken laden': 'Open menu · more graphics loading',
+    'Menü öffnen · Ersatzgrafiken aktiv': 'Open menu · fallback graphics active',
+    'Grafikvorbereitung unvollständig': 'Graphics preparation incomplete',
+    'Denkmalgrafik nicht verfügbar · starte das Level erneut': 'Monument graphics unavailable · restart the level',
+    'Zusatzgrafik nicht verfügbar · Ersatzdarstellung aktiv': 'Extra graphics unavailable · fallback display active',
+    'Karte konnte nicht geladen werden': 'Map could not be loaded',
+    'Laden dauert zu lange · starte das Level erneut': 'Loading takes too long · restart the level',
+    'Harkortturm konnte nicht geladen werden · bitte Seite neu laden':
+      'Harkort Tower could not be loaded · please reload the page',
+    'Vollbild nicht verfügbar · Browser-Menü: Zum Startbildschirm hinzufügen':
+      'Fullscreen unavailable · Browser menu: Add to home screen',
+    'Ungültige Kapitelsicherung': 'Invalid chapter backup',
+    'Ungültiger Spielstand': 'Invalid save game',
+    'Änderung abgebrochen.': 'Change cancelled.',
+    'Spielstand in einem anderen Tab geändert. Bitte exportieren und neu laden.':
+      'Save game changed in another tab. Please export and reload.',
+    'Portalstand konnte nicht gespeichert werden · erneut versuchen':
+      'Portal state could not be saved · try again',
+    'Bossbeute nicht gespeichert · Speicherung erneut versuchen':
+      'Boss loot not saved · try saving again',
+    'DER BELAGERER WIRD GEFÄHRLICHER': 'THE BESIEGER GROWS MORE DANGEROUS',
+    'BOSSFUND AUSSTEHEND · EXPORT ODER INVENTAR PRÜFEN': 'BOSS FIND PENDING · CHECK EXPORT OR INVENTORY',
+    'FUND AUSSTEHEND · EXPORT ODER INVENTORY PRÜFEN': 'FIND PENDING · CHECK EXPORT OR INVENTORY',
+    'NUR AUF MARKIERTEN BAUPLÄTZEN': 'ONLY ON MARKED BUILDING PLOTS',
+    'ESSENZ NÖTIG': 'ESSENCE NEEDED',
+    'Alle acht Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Testwerkzeuge im Pausenmenü · Optionale Itemdrops nur als flüchtige Testbeute · Keine regulären Fortschritte oder Endlosrekorde.':
+      'All eight levels and endless maps unlocked for testing · Speed 1× / 2× / 3× · Test tools in the pause menu · Optional item drops only as temporary test loot · No regular progress or endless records.',
+    'Aus · Normale Freischaltungen und reguläres 1× / 2×-Tempo.':
+      'Off · Normal unlocks and regular 1× / 2× speed.',
+    '3 Schauplätze · je 4 Wellen': '3 locations · 4 waves each',
+    'Ton und Grafik': 'Sound and graphics',
+    'Überstehe je vier Wellen in der Einleitung, an der Ender Dorfkirche und am Harkortturm.':
+      'Survive four waves each in the introduction, at Ende village church and at Harkort Tower.',
+    'Demo · Dein Kampagnenspielstand bleibt unverändert.': 'Demo · Your campaign save remains unchanged.',
+    'Alle 12 Demo-Wellen geschafft · Entdecke die vollständige Kampagne in Denkmal TD2.':
+      'All 12 demo waves done · Discover the full campaign in Denkmal TD2.',
+    'Nächster Schauplatz der PixelPunk-Demo ist bereit.': 'Next location of the PixelPunk demo is ready.',
+    'NÄCHSTES DEMO-LEVEL': 'NEXT DEMO LEVEL',
+    'DER SCHLAFENDE LÖWE IST SICHER': 'THE SLEEPING LION IS SAFE',
+    'DEVELOPER-TESTLAUF · Kein Kampagnenfortschritt und keine Beute gespeichert.':
+      'DEVELOPER TEST RUN · No campaign progress or loot saved.',
+    'Testvorschau abgeschlossen · Kampagnenfortschritt wurde nicht verändert.':
+      'Test preview finished · Campaign progress was not changed.',
+    'Speichern nicht möglich · Fortschritt gilt nur für diese Sitzung.':
+      'Saving not possible · Progress only counts for this session.',
+    'Fortschritt und Beute wurden gespeichert.': 'Progress and loot have been saved.',
+    'Harkortturm verteidigt · Ende der Route.': 'Harkort Tower defended · End of the route.',
+    'Vorschau beendet · Weiter im Endlosmodus.': 'Preview ended · Continue in endless mode.',
+    '↑ ZUM NÄCHSTEN ABSCHNITT': '↑ TO THE NEXT SECTION',
+    'Portal oben geöffnet · ↑': 'Portal opened above · ↑',
+    'Automatisch auf diesem Gerät gespeichert': 'Saved automatically on this device',
+    'Aschenläufer hat Vorrang vor Steinwacht.': 'Ash runner takes priority over stone watch.',
+    'WEITERE GEGENSTÄNDE': 'MORE ITEMS',
+    'Besiege Gegner, um neue Ausrüstung zu finden. Bosse hinterlassen epische oder legendäre Beute.':
+      'Defeat enemies to find new equipment. Bosses drop epic or legendary loot.',
+    'Deine Funde bleiben erhalten. Freie Rucksackplätze werden automatisch aufgefüllt.':
+      'Your finds are kept. Free backpack slots are filled automatically.',
+    'Auch Gegenstände im Überlauf erscheinen in der Liste und können gefiltert werden.':
+      'Items in the overflow also appear in the list and can be filtered.',
+    'Wähle einen Fund': 'Choose a find',
+    'Vergleiche seine Werte mit deiner Ausrüstung. Neue Beute wirkt erst, wenn du sie im Hauptmenü anlegst.':
+      'Compare its stats with your equipment. New loot only takes effect once you equip it in the main menu.',
+    'Vorhandene Ausrüstung': 'Current equipment',
+    'Änderung': 'Change',
+    'Aktion nicht möglich. Prüfe den Speicherstatus und die Ausrüstung.':
+      'Action not possible. Check save status and equipment.',
+    'Garantierte Verbesserung gegenüber angelegter Ausrüstung': 'Guaranteed improvement over equipped gear',
+    'Bessere Werte ohne Nachteile gegenüber der angelegten Ausrüstung':
+      'Better stats with no downsides compared to equipped gear',
+    'RÜSTKAMMER · BEREITE DEINE NÄCHSTE WACHT VOR': 'ARMOURY · PREPARE YOUR NEXT WATCH',
+    'BEUTE ANSEHEN · AUSRÜSTUNG IM HAUPTMENÜ WECHSELN': 'VIEW LOOT · CHANGE EQUIPMENT IN MAIN MENU',
+    'Während der Wacht bleibt deine Ausrüstung fest. Wechsle im Hauptmenü.':
+      'During the watch your equipment stays fixed. Change it in the main menu.',
+    'Favoriten sind vor Recycling und Verbessern geschützt.': 'Favourites are protected from recycling and upgrading.',
+    'Schmiedessenz bleibt dauerhaft und ist getrennt von der Kampfessenz.':
+      'Forge essence is permanent and separate from battle essence.',
+    'empfohlene Änderung anlegen': 'equip recommended change',
+    'empfohlene Änderungen anlegen': 'equip recommended changes',
+    'Set nicht gespeichert: Namen mit 1-24 Zeichen angeben oder Garderobe ist voll.':
+      'Set not saved: enter a name of 1-24 characters or the wardrobe is full.',
+    'Datei zu groß': 'File too large',
+    'Sammlung voll: Fund ausstehend. Im Menü Platz schaffen oder exportieren.':
+      'Collection full: find pending. Make room in the menu or export.',
+    'Sammlung voll: Bossfund ausstehend. Im Menü Platz schaffen oder exportieren.':
+      'Collection full: boss find pending. Make room in the menu or export.',
+    'Neuere Speicherversion erkannt. Export sichern und passende Spielversion öffnen.':
+      'Newer save version detected. Secure an export and open the matching game version.',
+    'Spielstand beschädigt. Rohsicherung exportieren oder gültige Sicherung importieren.':
+      'Save game corrupted. Export a raw backup or import a valid backup.',
+    'Speichern blockiert: Fortschritt gilt nur für diese Sitzung. Bitte exportieren.':
+      'Saving blocked: progress only counts for this session. Please export.',
+    'Vorherige Versionssicherung ungültig. Bitte beide Rohsicherungen exportieren. Fortschritt gilt nur für diese Sitzung.':
+      'Previous version backup invalid. Please export both raw backups. Progress only counts for this session.',
+    'Speichern nicht möglich: Fortschritt gilt nur für diese Sitzung. Bitte exportieren.':
+      'Saving not possible: progress only counts for this session. Please export.',
+    'Kapitelimport abgelehnt: Datei, Speicherzugriff oder Tab-Stand ist nicht mehr aktuell.':
+      'Chapter import rejected: file, storage access or tab state is no longer current.',
+    'Kapitel übernommen. Vorhandene Freischaltungen und Beute bleiben erhalten.':
+      'Chapter imported. Existing unlocks and loot are kept.',
+    'Zusätzliche Heilung nach Abschnitt': 'Extra healing after section',
+    'Verlangsamung für 1 Sekunde': 'Slow for 1 second',
+    'Nächster Turmtreffer auf Heldenziel': 'Next tower hit on hero target',
+    'Gegenstoß': 'Counterstrike', 'Wächterkreis': 'Guardian circle',
+    '25 % weniger erlittener Schaden.': '25% less damage taken.',
+    '8 % weniger erlittener Schaden.': '8% less damage taken.',
+    'Stab ignoriert 10 Prozentpunkte Rüstung.': 'Staff ignores 10 percentage points of armour.',
+    'Jeder fünfte Stabtreffer erzeugt einen kleinen Flächenimpuls.':
+      'Every fifth staff hit creates a small area pulse.',
+    '30 % kürzere Angriffspausen und zwei zusätzliche Seelenechos.':
+      '30% shorter attack pauses and two extra soul echoes.',
+    '+20 % Tempo und 30 % kürzere Ausweich-Abklingzeit.': '+20% speed and 30% shorter dodge cooldown.',
+    '+40 % Seelenruf-Schaden und +1 Seele pro besiegtem Feind.':
+      '+40% Soul Call damage and +1 soul per defeated enemy.',
+    'Stabgeschosse springen auf ein weiteres Ziel über.': 'Staff projectiles jump to another target.',
+    'Der Denkmalstab bündelt das Licht der bewahrten Erinnerungen.':
+      'The monument staff bundles the light of preserved memories.',
+    '30 % kürzere Angriffspausen. Zwei zusätzliche Seelenechos beim Ruf.':
+      '30% shorter attack pauses. Two extra soul echoes on the call.',
+    'Jeder Schuss antwortet einer Stimme, die du zurückgeholt hast.':
+      'Every shot answers a voice you brought back.',
+    'Eine Rune schützt Marcel, ohne seine Bewegungsfreiheit einzuschränken.':
+      'A rune protects Marcel without limiting his movement.',
+    '+20 % Lauftempo. Ausweichen lädt 30 % schneller nach.': '+20% movement speed. Dodge recharges 30% faster.',
+    'Die Bewegungsrune macht Marcel schneller und beweglicher.':
+      'The movement rune makes Marcel faster and more agile.',
+    'Eine Flamme, die selbst unter der Asche noch deinen Namen kennt.':
+      'A flame that knows your name even beneath the ash.',
+    '+40 % Seelenruf-Schaden. Jeder besiegte Feind lädt 1 Punkt zusätzlich.':
+      '+40% Soul Call damage. Every defeated enemy charges 1 extra point.',
+    'Sie läutet erst, wenn der letzte vergessene Name gesprochen wurde.':
+      'It only rings when the last forgotten name has been spoken.',
+    '+25 maximale Lebenspunkte und 25 Heilung für deinen Helden.':
+      '+25 maximum health and 25 healing for your hero.',
+    'Dein Held greift 30 % schneller an.': 'Your hero attacks 30% faster.',
+    '+6 Schaden pro Geschoss.': '+6 damage per projectile.',
+    'Ein zusätzlicher Turmplatz und 20 Essenz.': 'One extra tower plot and 20 essence.',
+    'Dein Held kann Gegner 60 Einheiten weiter entfernt angreifen.':
+      'Your hero can attack enemies 60 units further away.',
+    'Ausweichen ist 20 % früher wieder bereit.': 'Dodge is ready 20% sooner.',
+    'Jeder besiegte Gegner heilt deinen Helden um 2 Lebenspunkte.':
+      'Every defeated enemy heals your hero by 2 health.',
+    'Jeder besiegte Gegner lädt den Seelenruf um 3 zusätzliche Punkte auf.':
+      'Every defeated enemy charges Soul Call by 3 extra points.',
+    'Ab der nächsten abgeschlossenen Welle erhältst du jedes Mal 12 zusätzliche Essenz.':
+      'From the next completed wave on, you gain 12 extra essence each time.',
+    'Erhöht die maximalen Lebenspunkte des Denkmals um 80 und stellt 80 Punkte wieder her.':
+      'Increases the monument maximum health by 80 and restores 80 points.',
+    'Für einen Messwert mindestens zwei Sekunden in einer laufenden Welle spielen.':
+      'Play at least two seconds in a running wave for a measurement.',
+    'Verteidige historische Denkmäler mit Marcel oder Kim. Baue Türme, überstehe Gegnerwellen und entdecke sieben Denkmäler im Ruhrgebiet.':
+      'Defend historic monuments with Marcel or Kim. Build towers, survive enemy waves and discover seven monuments in the Ruhr area.'
+  };
+
+  /* Phrase replacements for composed/dynamic strings, longest first. */
+  var PHRASES = [
+    ['KAMPAGNE FORTSETZEN', 'CONTINUE CAMPAIGN'],
+    ['Sieben Schauplätze · 20 Wellen je Kapitel', 'Seven locations · 20 waves per chapter'],
+    ['Endloser Überlebenskampf ohne Helden', 'Endless survival without heroes'],
+    ['Marcel oder Kim wählen und Beute verwalten', 'Choose Marcel or Kim and manage loot'],
+    ['Forschung wird mit dem Forschungssystem ergänzt', 'Research will be added with the research system'],
+    ['NÄCHSTE WELLE', 'NEXT WAVE'], ['Nächste Welle', 'Next wave'],
+    ['WELLEN ÜBERSTANDEN', 'WAVES SURVIVED'],
+    ['Wellen überstanden', 'waves survived'],
+    ['Feinde besiegt', 'enemies defeated'],
+    ['Spielzeit', 'Play time'], ['Min.', 'min'],
+    ['Kapitelwelle', 'Chapter wave'],
+    ['Denkmälern verteidigt', 'monuments defended'],
+    ['weitere Gegenstände', 'more items'],
+    ['Elementtürme aktiv', 'Element towers active'],
+    ['ELEMENTTÜRME', 'ELEMENT TOWERS'], ['Elementtürme', 'Element towers'],
+    ['Kampagnentest ohne Fortschritt und Beute', 'Campaign test without progress or loot'],
+    ['Ohne Fortschritt und Beute', 'Without progress or loot'],
+    ['Plätzen belegt', 'slots used'],
+    ['Ausrüstung im Hauptmenü wechseln', 'change equipment in the main menu'],
+    ['Fortschritt gilt nur für diese Sitzung', 'Progress only counts for this session'],
+    ['Nächstes Ziel', 'Next destination'],
+    ['Denkmal-Restaurierung: Stufe', 'Monument restoration: level'],
+    ['Denkmal-Gesundheit auf dieser Karte', 'monument health on this map'],
+    ['ZIELPRIORITÄT', 'TARGET PRIORITY'],
+    ['REICHWEITE · NUR ZIELFLÄCHE', 'RANGE · TARGET AREA ONLY'],
+    ['SCHADEN', 'DAMAGE'], ['REICHWEITE', 'RANGE'],
+    ['STUFE', 'LEVEL'], ['Stufe', 'Level'],
+    ['8 Wellen · Keine Kampagnenfreischaltungen verändert', '8 waves · No campaign unlocks changed'],
+    ['WITTEN-HEVEN · WALDRAND WEST/OST · ZUGANG SÜD · LUFT AUS DEM NORDEN',
+     'WITTEN-HEVEN · FOREST EDGE WEST/EAST · SOUTH ACCESS · AIR FROM THE NORTH'],
+    ['WESTHOFEN · ZWEI STRASSEN · GRÜNZUG · LUFTANGRIFFE',
+     'WESTHOFEN · TWO ROADS · GREEN CORRIDOR · AIR ATTACKS'],
+    ['ENDER DORFKIRCHE · SCHLAFENDER LÖWE', 'ENDE VILLAGE CHURCH · SLEEPING LION'],
+    ['KIRCHENDE · VIER ZULÄUFE', 'KIRCHENDE · FOUR APPROACHES'],
+    ['LABYRINTH · MARKIERTE BAUPLÄTZE', 'LABYRINTH · MARKED BUILDING PLOTS'],
+    ['VIER TORE · MARKIERTE BAUPLÄTZE', 'FOUR GATES · MARKED BUILDING PLOTS'],
+    ['aktive Gegner', 'active enemies'],
+    ['LAUTSTÄRKE', 'VOLUME'], ['Lautstärke wechseln', 'Change volume'],
+    ['HÜTERIN DER ERINNERUNG', 'KEEPER OF MEMORY'],
+    ['HÜTER DER ERINNERUNG', 'KEEPER OF MEMORY'],
+    ['DIE BEWAHRERIN', 'THE KEEPER'],
+    ['Angriffe/s', 'attacks/s'],
+    ['Kaiser-Wilhelm-Denkmal von', 'Kaiser Wilhelm Monument of'],
+    ['VERFÜGBARE SCHMIEDESSENZ', 'AVAILABLE FORGE ESSENCE'],
+    ['Schmiedessenz', 'Forge essence'], ['Kampfessenz', 'battle essence'],
+    ['Gegnerfund', 'Enemy find'], ['Bossbeute', 'Boss loot'],
+    ['Karte', 'Map'], ['Welle', 'Wave'], ['WELLE', 'WAVE'],
+    ['Entfällt durch Vorrang:', 'Removed by priority:'],
+    ['Entfällt:', 'Removed:'],
+    ['unwiderruflich für', 'irrevocably for'],
+    ['recyceln?', 'recycle?'],
+    ['auf Schmiedestufe', 'to forge level'],
+    ['für', 'for'], ['verbessern?', 'upgrade?'],
+    ['Nächste Schmiedestufe:', 'Next forge level:'],
+    ['nicht favorisierte Gegenstände aus Rucksack und Überlauf unwiderruflich für insgesamt',
+     'non-favourite items from backpack and overflow irrevocably for a total of'],
+    ['Angelegte Gegenstände und Favoriten bleiben erhalten.', 'Equipped items and favourites are kept.'],
+    ['Gegenständen', 'items'], ['Gegenstände', 'items'],
+    ['Kapiteln abgeschlossen', 'chapters completed'],
+    ['von', 'of'],
+    ['Sicherung mit', 'Backup with'],
+    ['Gegenständen übernehmen? Sie ersetzt deine aktuelle Sammlung. Exportiere diese bei Bedarf zuerst.',
+     'items import? It replaces your current collection. Export it first if needed.'],
+    ['Kapitelsicherung mit', 'Chapter backup with'],
+    ['aktiven Kapitel-Flags übernehmen? Vorhandene Freischaltungen bleiben erhalten. Beute und DEV-Einstellungen werden nicht verändert.',
+     'active chapter flags import? Existing unlocks are kept. Loot and DEV settings are not changed.'],
+    ['Ausrüstungsset', 'Equipment set'],
+    ['anlegen?', 'equip?'],
+    ['verlorene Funde bleiben frei.', 'lost finds stay free.'],
+    ['Dein aktuelles Set wird ersetzt.', 'Your current set will be replaced.'],
+    ['unwiderruflich löschen?', 'delete irrevocably?'],
+    ['Noch keine Sets. Lege deine Ausrüstung an und speichere sie mit Namen, zum Beispiel',
+     'No sets yet. Equip your gear and save it with a name, for example'],
+    ['oder', 'or'],
+    ['Familienverbünde: Trage zwei oder drei zusammengehörige Stücke, zum Beispiel die',
+     'Family sets: wear two or three matching pieces, for example the'],
+    ['um Set-Boni zu wecken.', 'to awaken set bonuses.'],
+    ['BESTE AUSRÜSTUNG ANLEGEN', 'EQUIP BEST GEAR'],
+    ['ÄNDERUNGEN', 'CHANGES'], ['ÄNDERUNG', 'CHANGE'],
+    ['Plätze', 'slots'],
+    ['ÜBERLAUF', 'OVERFLOW'],
+    ['DEINE AUSRÜSTUNG', 'YOUR EQUIPMENT'],
+    ['WACHT', 'WATCH'], ['Wacht', 'Watch'],
+    ['Testbeute:', 'Test loot:'],
+    ['Noch keine Gegenstände', 'No items yet'],
+    ['Gegenstand antippen zum Vergleichen', 'Tap an item to compare'],
+    ['Ausrüstung beider Helden', 'equipment of both heroes'],
+    ['Turm wählen', 'choose tower'],
+    ['aufwerten', 'upgrade'], ['ausweichen', 'dodge'],
+    ['bauen', 'build'], ['verkaufen', 'sell'],
+    ['bewegen · Dein Held greift automatisch an.', 'move · Your hero attacks automatically.'],
+    ['zwischen 1× und 2× wechseln.', 'switch between 1× and 2×.'],
+    ['Ab Level 2:', 'From level 2:'],
+    ['Elementtürme (Kampagne) ·', 'Element towers (campaign) ·'],
+    ['Elementtürme (Kampagne)', 'Element towers (campaign)'],
+    ['(Kampagne)', '(campaign)'],
+    ['Heldenprofil.', 'Hero profile.'],
+    ['Rucksack ·', 'Backpack ·'],
+    ['Seelenruf ·', 'Soul Call ·'],
+    ['↑ Verbesserungen', '↑ Improvements'],
+    ['KAPITEL', 'CHAPTER'], ['Kapitel', 'Chapter'],
+    ['EINLEITUNG ·', 'INTRODUCTION ·'],
+    ['ENDLOS ·', 'ENDLESS ·'],
+    ['Wellen', 'waves'], ['WELLEN', 'WAVES'],
+    ['TÜRME', 'TOWERS'], ['FEINDE', 'ENEMIES'],
+    ['ESSENZ', 'ESSENCE'], ['Essenz', 'essence'],
+    ['HELD', 'HERO'], ['BEUTE', 'LOOT'],
+    ['LÄDT', 'LOADING'],
+    ['ZULÄUFE', 'APPROACHES'],
+    ['Raster', 'Grid'],
+    ['Level', 'Level'],
+    ['der gefallenen Krieger von Ende', 'of the fallen warriors of Ende'],
+    ['in den Feldzügen', 'in the campaigns'],
+    ['Gewidmet von der dankbaren', 'Dedicated by the grateful'],
+    ['Westhofen Denkmal', 'Westhofen Monument'],
+    ['SCHATTEN DES GEFLÜGELTEN HELMS', 'SHADOW OF THE WINGED HELMET'],
+    ['BODENANGRIFF: ZWEI STRASSENZULÄUFE · LUFTANGRIFF AB WELLE',
+     'GROUND ATTACK: TWO ROAD APPROACHES · AIR ATTACK FROM WAVE'],
+    ['WELLE 4 · NACHHALL FÜR DEN NÄCHSTEN DURCHLAUF', 'WAVE 4 · ECHO FOR THE NEXT RUN'],
+    ['NACH WELLE 8 · DIE LETZTE GLOCKE FÜR DEN NÄCHSTEN DURCHLAUF',
+     'AFTER WAVE 8 · THE LAST BELL FOR THE NEXT RUN'],
+    ['Spielbereich Denkmal TD2. Bewegen mit WASD oder Pfeiltasten, ausweichen mit Leertaste, Turm bauen mit E, pausieren mit Escape.',
+     'Denkmal TD2 game area. Move with WASD or arrow keys, dodge with spacebar, build tower with E, pause with Escape.']
+  ];
+
+  var PATTERNS = [
+    [/^(\d+) \/ (\d+) TÜRME$/, '$1 / $2 TOWERS'],
+    [/^(\d+) FEINDE VERBLEIBEN$/, '$1 ENEMIES REMAINING'],
+    [/^(\d+) FEINDE$/, '$1 ENEMIES'],
+    [/^WELLE (\d+)$/, 'WAVE $1'],
+    [/^LAUTSTÄRKE: (\d+) %$/, 'VOLUME: $1 %'],
+    [/^TEMPO: (.+)$/, 'SPEED: $1'],
+    [/^DEVELOPER-MODUS: (AN|AUS)$/, function (m, p) { return 'DEVELOPER MODE: ' + (p === 'AN' ? 'ON' : 'OFF'); }],
+    [/^(TON|STIMME|VOLLBILD|FPS|ITEMDROPS): (AN|AUS)$/, function (m, a, p) {
+      var names = { TON: 'SOUND', STIMME: 'VOICE', VOLLBILD: 'FULLSCREEN', FPS: 'FPS', ITEMDROPS: 'ITEM DROPS' };
+      return names[a] + ': ' + (p === 'AN' ? 'ON' : 'OFF');
+    }],
+    [/^GRAFIK: (.+)$/, 'GRAPHICS: $1'],
+    [/^KAMERA: (.+)$/, 'CAMERA: $1']
+  ];
+
+  function translate(text) {
+    if (!text || typeof text !== 'string') return text;
+    var trimmed = text.trim();
+    if (!trimmed) return text;
+    if (Object.prototype.hasOwnProperty.call(EXACT, trimmed)) {
+      return text.replace(trimmed, EXACT[trimmed]);
+    }
+    var out = text;
+    for (var i = 0; i < PATTERNS.length; i++) {
+      if (PATTERNS[i][0].test(trimmed)) {
+        out = trimmed.replace(PATTERNS[i][0], PATTERNS[i][1]);
+        return text.replace(trimmed, out);
+      }
+    }
+    for (var j = 0; j < PHRASES.length; j++) {
+      if (out.indexOf(PHRASES[j][0]) !== -1) {
+        out = out.split(PHRASES[j][0]).join(PHRASES[j][1]);
+      }
+    }
+    return out;
+  }
+  window.TD2_TRANSLATE = translate;
+
+  document.title = translate(document.title);
+  var meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute('content', translate(meta.getAttribute('content') || ''));
+
+  var ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
+  function translateNode(node) {
+    if (node.nodeType === 3) {
+      var t = translate(node.nodeValue);
+      if (t !== node.nodeValue) node.nodeValue = t;
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    if (node.id === 'td2LangToggle') return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      var v = node.getAttribute && node.getAttribute(ATTRS[i]);
+      if (v) {
+        var tv = translate(v);
+        if (tv !== v) node.setAttribute(ATTRS[i], tv);
+      }
+    }
+    var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    var texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    texts.forEach(translateNode);
+    if (node.querySelectorAll) {
+      node.querySelectorAll('*').forEach(function (el) {
+        if (el.id === 'td2LangToggle') return;
+        for (var k = 0; k < ATTRS.length; k++) {
+          var av = el.getAttribute(ATTRS[k]);
+          if (av) {
+            var tav = translate(av);
+            if (tav !== av) el.setAttribute(ATTRS[k], tav);
+          }
+        }
+      });
+    }
+  }
+
+  function start() {
+    if (!document.body) return;
+    translateNode(document.body);
+    var observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (m) {
+        if (m.type === 'characterData') translateNode(m.target);
+        m.addedNodes && m.addedNodes.forEach(translateNode);
+        if (m.type === 'attributes' && m.target.nodeType === 1) {
+          var v = m.target.getAttribute(m.attributeName);
+          if (v) {
+            var tv = translate(v);
+            if (tv !== v) m.target.setAttribute(m.attributeName, tv);
+          }
+        }
+      });
+    });
+    observer.observe(document.body, {
+      childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ATTRS
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else { start(); }
+
+  /* Canvas text (HUD labels, gate names, boss bars) */
+  if (window.CanvasRenderingContext2D) {
+    ['fillText', 'strokeText'].forEach(function (method) {
+      var original = CanvasRenderingContext2D.prototype[method];
+      CanvasRenderingContext2D.prototype[method] = function (text) {
+        var args = Array.prototype.slice.call(arguments);
+        if (typeof args[0] === 'string') args[0] = translate(args[0]);
+        return original.apply(this, args);
+      };
+    });
+    var measure = CanvasRenderingContext2D.prototype.measureText;
+    CanvasRenderingContext2D.prototype.measureText = function (text) {
+      return measure.call(this, typeof text === 'string' ? translate(text) : text);
+    };
+  }
+})();
