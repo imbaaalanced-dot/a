@@ -1,20 +1,46 @@
+'use strict';
+// Synthetic renderer sample. Run against a local dist server with a disposable profile.
 const {chromium,devices}=require('playwright');
+const duration=Number(process.env.TD2_DURATION_MS||12000);
+if(!Number.isFinite(duration)||duration<=0)throw new Error('Invalid TD2_DURATION_MS');
+
 (async()=>{
-const browser=await chromium.launch({executablePath:process.env.TD2_CHROMIUM_EXECUTABLE});
-try{
-const p=await browser.newPage({...devices['Pixel 5'],viewport:{width:390,height:844},deviceScaleFactor:1});
-p.setDefaultTimeout(120000);
-await p.goto(process.env.TD2_TEST_URL||'http://127.0.0.1:8777/');
-await p.locator('#languageChoice button[lang=de]').tap();
-await p.locator('#td2Loading').waitFor({state:'detached'});
-await p.evaluate(()=>{DenkmalTestHooks.toggleDeveloperMode();DenkmalTestHooks.startGame(9)});
-await p.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
-console.log(await p.evaluate(async()=>{
-const t=DenkmalTestHooks,g=t.getGame();g.hero.hp=g.monument.hp=100000;
-for(let i=0;i<48;i++){t.spawnEnemy('runner');let e=g.enemies.at(-1);e.x=g.hero.x+(i%6-3)*34;e.y=g.hero.y+(Math.floor(i/6)-4)*36}
-const start=performance.now(),dt=[];let prev=start;
-while(prev-start<Number(process.env.TD2_DURATION_MS||12000)){await new Promise(requestAnimationFrame);const n=performance.now();dt.push(n-prev);prev=n}
-return {enemies:g.enemies.length,frames:dt.length,ms:prev-start,p95:dt.sort((a,b)=>a-b)[Math.floor(dt.length*.95)],state:t.getState()}
-}));
-}finally{await browser.close()}
-})();
+  const browser=await chromium.launch({executablePath:process.env.TD2_CHROMIUM_EXECUTABLE||undefined});
+  try{
+    const page=await browser.newPage({...devices['Pixel 5'],viewport:{width:390,height:844},deviceScaleFactor:1});
+    page.setDefaultTimeout(120000);
+    const errors=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    await page.goto(process.env.TD2_TEST_URL||'http://127.0.0.1:8777/');
+    await page.locator('#languageChoice button[lang=de]').tap();
+    await page.locator('#td2Loading').waitFor({state:'detached'});
+    await page.evaluate(()=>{
+      DenkmalTestHooks.toggleDeveloperMode();
+      DenkmalTestHooks.startGame(9);
+    });
+    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
+    const sample=await page.evaluate(async ms=>{
+      const t=DenkmalTestHooks,g=t.getGame();
+      g.hero.hp=g.hero.maxHp=g.monument.hp=g.monument.maxHp=1e9;
+      for(let i=0;g.enemies.length<40&&i<40;i++){
+        t.spawnEnemy('runner');
+        const e=g.enemies.at(-1);
+        e.x=g.hero.x+(i%6-3)*34;
+        e.y=g.hero.y+(Math.floor(i/6)-4)*36;
+      }
+      const initial=g.enemies.length,dt=[],start=performance.now();
+      let prev=start;
+      while(prev-start<ms){
+        await new Promise(requestAnimationFrame);
+        const now=performance.now();
+        dt.push(now-prev);
+        prev=now;
+      }
+      dt.sort((a,b)=>a-b);
+      return {initial,remaining:g.enemies.length,frames:dt.length,ms:prev-start,
+        fps:1000*dt.length/(prev-start),p95:dt[Math.floor(dt.length*.95)],state:t.getState()};
+    },duration);
+    console.log(JSON.stringify({sample,errors}));
+    if(errors.length||sample.state!=='playing'||sample.initial!==40)process.exitCode=1;
+  }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});
