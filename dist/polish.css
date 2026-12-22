@@ -280,7 +280,7 @@ button{border-radius:4px}button:disabled{opacity:.4}
   opacity:0;pointer-events:none;padding:9px 18px;border-block:1px solid #d0b47766;
   background:linear-gradient(90deg,transparent,#10191ddf 18%,#10191df2 50%,#10191ddf 82%,transparent);
   color:#f1dfb4;font:800 clamp(16px,3vw,24px)/1.1 sans-serif;letter-spacing:.12em;text-align:center;
-  text-shadow:0 2px 12px #000;white-space:nowrap
+  text-shadow:0 2px 12px #000;white-space:normal;max-width:90vw;word-wrap:break-word
 }
 .wave-banner.show{animation:wave-banner-pulse 1.25s ease both}
 @keyframes wave-banner-pulse{

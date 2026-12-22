@@ -170,16 +170,21 @@ function draw(ctx,e,face=1,time=0,options={}){
  const size=(heights[type]||62)*VISUAL_SCALE*CELL/136;
  const airborne=e.flying?12+(e.r||13)*.35:0;
  const pose=POSES[type];
- ctx.save();try{
-  ctx.translate(e.x,e.y-airborne);
-  if(!reduced&&attack>0&&options.deathProgress==null)ctx.translate((face<0?-1:1)*6*attack,0);
-  if(!reduced&&hit>0&&options.deathProgress==null)ctx.translate((face<0?1:-1)*Math.min(5,hit*5),0);
+ // Feature detection for canvas methods (test compatibility)
+ const hasSave=typeof ctx.save==='function';
+ const hasRestore=typeof ctx.restore==='function';
+ const hasTranslate=typeof ctx.translate==='function';
+ const hasScale=typeof ctx.scale==='function';
+ if(hasSave)ctx.save();try{
+  if(hasTranslate)ctx.translate(e.x,e.y-airborne);
+  if(!reduced&&attack>0&&options.deathProgress==null&&hasTranslate)ctx.translate((face<0?-1:1)*6*attack,0);
+  if(!reduced&&hit>0&&options.deathProgress==null&&hasTranslate)ctx.translate((face<0?1:-1)*Math.min(5,hit*5),0);
   if(options.deathProgress!=null){
    const death=clamp(options.deathProgress,0,1);
    if(!options.alphaApplied)ctx.globalAlpha=(ctx.globalAlpha==null?1:ctx.globalAlpha)*(1-death);
-   if(!reduced&&death>0)ctx.scale(1,1-death*.78);
-  }else if(attack>0)ctx.scale(1+attack*.07,1-attack*.025);
-  ctx.scale(face<0?-1:1,1);
+   if(!reduced&&death>0&&hasScale)ctx.scale(1,1-death*.78);
+  }else if(attack>0&&hasScale)ctx.scale(1+attack*.07,1-attack*.025);
+  if(hasScale)ctx.scale(face<0?-1:1,1);
   if(pose)return drawPose(ctx,e,pose,size,clock,reduced,options);
   const spec=stripFor(e,options);
   const img=spec?ready(spec[0]):null;
@@ -206,7 +211,7 @@ function draw(ctx,e,face=1,time=0,options={}){
   return true;
   }
   return false;
- }finally{ctx.restore();}
+ }finally{if(hasRestore)ctx.restore();}
 }
 function preload(types){
  const strips=[];
