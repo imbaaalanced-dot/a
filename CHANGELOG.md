@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- CrazyGames SDK (v3) eingebaut: Auf CrazyGames speichern Fortschritt, Freischaltungen und Sprache über das SDK Data Module (bestehende lokale Saves werden einmalig übernommen), Gameplay-Start/Stop und Loading werden gemeldet. Außerhalb von CrazyGames (GitHub Pages, itch.io) bleibt alles unverändert lokal. Keine Werbung eingebaut.
 - Englische Sprachversion: Englisch ist jetzt Standardsprache (CrazyGames-Voraussetzung), Deutsch bleibt über den EN/DE-Umschalter wählbar und wird lokal gespeichert. Übersetzung nur zur Anzeige (DOM, Attribute, Canvas-Texte) in `dist/i18n.js`; Gameplay, Balancing, Saves und Assets unverändert.
 
 ## v0.99 · 16.12.2026

@@ -81,7 +81,7 @@ const expectedVersions = new Map([
   ['tower-art-v5.js','map-preload-1'],
   ['frame-report.js','android-20261215'],
   ['element-towers.js', 'element-standard-1'],
-  ['game.js', 'touch-guard-1'],
+  ['game.js', 'crazygames-sdk-20261222'],
   ['boss-fx-v5.js', 'map-preload-1'],
   ['level-intro.js', 'ruhrreise-20261218'],
   ['level-intro.css', 'levelintro1'],
@@ -108,6 +108,7 @@ const expectedVersions = new Map([
   ['church-art.js','map-preload-1'],
   ['style2-level4-reference.js', 'ref4a2'],
   ['i18n.js', 'i18n-en-20261222'],
+  ['crazygames-sdk.js', 'crazygames-sdk-20261222'],
 ]);
 
 const resources = [

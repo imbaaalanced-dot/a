@@ -268,8 +268,8 @@
       ?lines.join('\n\n')+'\n\nJe Welle das langsamste Messfenster ab 2 s. E und FX sind Spitzenwerte in diesem Fenster.'
       :'Für einen Messwert mindestens zwei Sekunden in einer laufenden Welle spielen.';
   }
-  function pauseGame(){if(state!=='playing'||tutorialActive)return;state='paused';frameReport?.interrupt();showFrameReport();touchContextUI?.close?.();clearInput();saga.stopVoice();$('pauseScreen').classList.remove('hidden');focusModal($('pauseScreen'));globalThis.DenkmalAudio?.pause(true);syncDeveloperPanel();updateUI();}
-  function resumeGame(){if(state!=='paused')return;state='playing';globalThis.DenkmalAudio?.pause(false);$('pauseScreen').classList.add('hidden');last=performance.now();focusGame();updateUI();}
+  function pauseGame(){if(state!=='playing'||tutorialActive)return;state='paused';globalThis.TD2CrazyGames?.gameplayStop();frameReport?.interrupt();showFrameReport();touchContextUI?.close?.();clearInput();saga.stopVoice();$('pauseScreen').classList.remove('hidden');focusModal($('pauseScreen'));globalThis.DenkmalAudio?.pause(true);syncDeveloperPanel();updateUI();}
+  function resumeGame(){if(state!=='paused')return;state='playing';globalThis.TD2CrazyGames?.gameplayStart();globalThis.DenkmalAudio?.pause(false);$('pauseScreen').classList.add('hidden');last=performance.now();focusGame();updateUI();}
   function dodge(){if(state!=='playing'||tutorialActive||game.hero.dodgeCd>0)return;const h=game.hero;h.dodge=.18;h.dodgeCd=1.2*saga.stats(h).dodge*(game.heroProgress.perks.has('Federtritt')?.8:1);h.invuln=.35;h.dodgeX=facing.x;h.dodgeY=facing.y;spark(h.x,h.y,'#dbc07e',9);fx.sfx?.('dodge',h.character);}
   const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
@@ -703,7 +703,7 @@
       if(assetLevel)releaseLevelArt(assetLevel);
       assetLevel=level;
     }
-    closeScreens();reset(level,mode);state='playing';focusGame();fx.sfx?.('gameStart');last=performance.now();
+    closeScreens();reset(level,mode);state='playing';globalThis.TD2CrazyGames?.gameplayStart();focusGame();fx.sfx?.('gameStart');last=performance.now();
     if(level===1){
       const storyShown=saga.chapter(1);
       if(!storyShown)queueIntroTutorial();
@@ -777,7 +777,7 @@
   }
   function completeLevel(){
     if(pixelpunkDemo&&game.mode==='pixelpunk-demo'){
-      saga.stopVoice();state='levelcomplete';clearInput();game.enemies=[];game.bullets=[];game.loot=[];
+      saga.stopVoice();state='levelcomplete';globalThis.TD2CrazyGames?.gameplayStop();clearInput();game.enemies=[];game.bullets=[];game.loot=[];
       const final=demoStage===demoLevels.length-1;
       $('levelCompleteTitle').textContent=final?'PIXELPUNK-DEMO GESCHAFFT':'VIER WELLEN GESCHAFFT';
       $('levelSaveNote').textContent='Demo · Dein Kampagnenspielstand bleibt unverändert.';
@@ -799,7 +799,7 @@
       else if(game.level===8)campaign.completeLevel8();
       else if(game.level===9)campaign.completeLevel9();
     }
-    saga.stopVoice();state='levelcomplete';clearInput();game.enemies=[];game.bullets=[];game.loot=[];
+    saga.stopVoice();state='levelcomplete';globalThis.TD2CrazyGames?.gameplayStop();clearInput();game.enemies=[];game.bullets=[];game.loot=[];
     $('levelCompleteTitle').textContent=game.level===9?'HARKORTTURM IST SICHER':game.level===8?'HEVEN IST SICHER':game.level===7?'WESTHOFEN IST SICHER':game.level===6?'DIE GOETHESTRASSE IST SICHER':game.level===5?'HOHENSYBURG IST SICHER':game.level===1?'DAS LABYRINTH IST OFFEN':game.level===2?'KIRCHENDE IST OFFEN':game.level===3?'DIE DORFKIRCHE IST OFFEN':'DER SCHLAFENDE LÖWE IST SICHER';
     $('levelSaveNote').textContent=game.developerRun?'DEVELOPER-TESTLAUF · Kein Kampagnenfortschritt und keine Beute gespeichert.':(style2Preview&&game.level===6||level5Preview&&game.level===5||style2Preview&&game.level===7)?'Testvorschau abgeschlossen · Kampagnenfortschritt wurde nicht verändert.':lootModel.status||(!campaign.storageAvailable?'Speichern nicht möglich · Fortschritt gilt nur für diese Sitzung.':'Fortschritt und Beute wurden gespeichert.');
     const next=nextChapter();
@@ -1177,7 +1177,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     if(!pixelpunkDemo)saga.chapter(game.wave);
     updateUI();
   }
-  function gameOver(){if(state==='gameover')return;if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';ui.gameoverStats.textContent=`${campaignWaveLabel(game.wave)-1} Wellen überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}
+  function gameOver(){if(state==='gameover')return;globalThis.TD2CrazyGames?.gameplayStop();if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';ui.gameoverStats.textContent=`${campaignWaveLabel(game.wave)-1} Wellen überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}
     // Defeat closes the pause menu. Keep completed samples accessible until restart.
     const readings=telemetryOn&&frameReport?.lines();
     if(readings?.length){
