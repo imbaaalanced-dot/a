@@ -66,12 +66,29 @@
   function status(ctx,e){
     if(!(e.frozen>0||e.poisonTicks>0))return;
     ctx.save();
+    const time=(typeof performance!=='undefined'&&performance.now)?performance.now()*.001:Date.now()*.001;
+    const hasShadow=typeof ctx.createRadialGradient==='function';
     ctx.lineWidth=2;
     for(const kind of ['frost','poison']){
       if(!(kind==='frost'?e.frozen>0:e.poisonTicks>0))continue;
       const r=e.r+(kind==='frost'?7:2);
-      ctx.strokeStyle=specs[kind].color;
-      ctx.beginPath();ctx.ellipse(e.x,e.y,r,r*.48,0,0,Math.PI*2);ctx.stroke();
+      const color=specs[kind].color;
+      if(kind==='frost'){
+        // Frost: pulsing ice ring
+        const pulse=Math.sin(time*4)*.5+.5;
+        ctx.strokeStyle=color;ctx.lineWidth=2.5;
+        if(hasShadow){ctx.shadowBlur=8;ctx.shadowColor=color;}
+        ctx.globalAlpha=.6+pulse*.3;
+        ctx.beginPath();ctx.ellipse(e.x,e.y,r+pulse*2,r*.48+pulse,0,0,Math.PI*2);ctx.stroke();
+        if(hasShadow)ctx.shadowBlur=0;
+      }else{
+        // Poison: bubbling green ring
+        const pulse=Math.sin(time*3)*.5+.5;
+        ctx.strokeStyle=color;ctx.lineWidth=2;
+        ctx.globalAlpha=.5+pulse*.3;
+        ctx.beginPath();ctx.ellipse(e.x,e.y,r,r*.48,0,0,Math.PI*2);ctx.stroke();
+      }
+      ctx.globalAlpha=1;if(hasShadow)ctx.shadowBlur=0;
     }
     ctx.restore();
   }

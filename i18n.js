@@ -9,7 +9,8 @@
   try { stored = localStorage.getItem(KEY); } catch (e) {}
   var lang = stored === 'de' ? 'de' : 'en';
   var choice = document.getElementById('languageChoice');
-  if (choice) {
+  var skipChoice = stored || (function(){ try { return new URLSearchParams(location.search).has('skipLanguageChoice'); } catch(e){ return false; } })();
+  if (choice && !skipChoice) {
     choice.addEventListener('cancel', function (event) { event.preventDefault(); });
     function blockShortcuts(event) { event.stopPropagation(); }
     window.addEventListener('keydown', blockShortcuts, true);
@@ -25,6 +26,7 @@
     });
     choice.showModal();
   } else {
+    if (choice) choice.remove();
     activate(lang);
   }
 

@@ -301,41 +301,103 @@
     // The caller paints a neutral loading marker; no other hero art is loaded.
     return false;
   }
+  // Canvas feature detection helper for test compatibility
+  function hasMethod(ctx,method){return typeof ctx[method]==='function';}
   function draw(ctx,h) {
     const moving=h.moving&&!reduced,direction=h.direction||'down';
-    for(const t of trail)drawSprite(ctx,t.x,t.y,t.direction,t.life/.2*.28,86,h.character);
-    ctx.save();ctx.translate(h.x,h.y);
-    ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,11,22,8,0,0,Math.PI*2);ctx.fill();
+    const hasSave=hasMethod(ctx,'save'),hasRestore=hasMethod(ctx,'restore');
+    const hasTranslate=hasMethod(ctx,'translate'),hasRotate=hasMethod(ctx,'rotate');
+    const hasGradient=hasMethod(ctx,'createRadialGradient');
+    const isKim=h.character==='kim';
     const relicColor=h.equipment.relic==='bell'?'#f5c572':'#79dfff';
-    ctx.strokeStyle=relicColor;ctx.globalAlpha=.4;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,12,27,11,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
-    if(h.equipment.armor==='oath'){ctx.strokeStyle='#dfc79155';ctx.beginPath();ctx.arc(0,-20,34,-.8,.8);ctx.stroke();}
+    // Dodge trail with fading afterimages
+    for(const t of trail)drawSprite(ctx,t.x,t.y,t.direction,t.life/.2*.28,86,h.character);
+    if(hasSave)ctx.save();
+    if(hasTranslate)ctx.translate(h.x,h.y);
+    // Ground shadow (radial gradient if available, simple ellipse otherwise)
+    if(hasGradient){
+      try{
+        const shadowGrad=ctx.createRadialGradient(0,11,2,0,11,26);
+        shadowGrad.addColorStop(0,'rgba(0,0,0,0.45)');
+        shadowGrad.addColorStop(0.6,'rgba(0,0,0,0.25)');
+        shadowGrad.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=shadowGrad;
+        ctx.beginPath();ctx.ellipse(0,11,26,10,0,0,Math.PI*2);ctx.fill();
+      }catch{
+        ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,11,22,8,0,0,Math.PI*2);ctx.fill();
+      }
+    }else{
+      ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,11,22,8,0,0,Math.PI*2);ctx.fill();
+    }
+    // Relic aura ring
+    ctx.strokeStyle=relicColor;ctx.globalAlpha=.4;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.ellipse(0,12,27,11,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+    // Oath armor shield effect
+    if(h.equipment.armor==='oath'){
+      ctx.strokeStyle='#dfc79155';
+      ctx.beginPath();ctx.arc(0,-20,34,-.8,.8);ctx.stroke();
+    }
+    // Idle breathing animation
     const bob=reduced?0:moving?0:Math.sin(animationTime*2.4)*.35;
-    ctx.translate(0,bob);if(!reduced&&h.dodge>0)ctx.rotate((h.faceX||0)*.14);
+    if(hasTranslate)ctx.translate(0,bob);
+    if(!reduced&&h.dodge>0&&hasRotate)ctx.rotate((h.faceX||0)*.14);
     ctx.shadowColor=relicColor;ctx.shadowBlur=globalThis.DenkmalMobileRender?0:(h.dodge>0?20:6);
     if(h.hitFlash>0)ctx.filter='brightness(1.8)';
+    // Directional action sprites
     const action=(h.hp<=0||h.hitFlash>0||attackTime>0)&&globalThis.TD2DirectionalActions?.hero(ctx,h,attackTime,reduced,animationTime);
     if(!action&&!drawSprite(ctx,0,0,direction,1,90,h.character)){
-      ctx.save();ctx.globalAlpha=.65;ctx.fillStyle=h.character==='kim'?'#91c4d5':'#d5b881';
-      ctx.beginPath();ctx.ellipse(0,-29,9,17,0,0,Math.PI*2);ctx.fill();ctx.restore();
+      if(hasSave)ctx.save();
+      ctx.globalAlpha=.65;ctx.fillStyle=isKim?'#91c4d5':'#d5b881';
+      ctx.beginPath();ctx.ellipse(0,-29,9,17,0,0,Math.PI*2);ctx.fill();
+      if(hasRestore)ctx.restore();
     }
     ctx.filter='none';ctx.shadowBlur=0;
+    // Weapon attack visual effects
     if(attackTime>0){
       const fx=h.faceX||0,fy=h.faceY||0,ax=fx*30,ay=-24+fy*18;
-      ctx.save();ctx.globalAlpha=attackTime/.24;ctx.fillStyle=item(h,'weapon').color;ctx.shadowBlur=globalThis.DenkmalMobileRender?0:18;ctx.shadowColor=item(h,'weapon').color;
-      ctx.beginPath();ctx.arc(ax,ay,5+attackTime*9,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='#fff1c4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx*10,-16+fy*6);ctx.lineTo(ax,ay);ctx.stroke();ctx.restore();
+      if(hasSave)ctx.save();
+      ctx.globalAlpha=attackTime/.24;
+      ctx.fillStyle=item(h,'weapon').color;
+      ctx.shadowBlur=globalThis.DenkmalMobileRender?0:18;ctx.shadowColor=item(h,'weapon').color;
+      if(isKim){
+        // Kim: arrow trail
+        ctx.strokeStyle='#e8d5a3';ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(fx*10,-16+fy*6);ctx.lineTo(ax,ay);ctx.stroke();
+        ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ax,ay,3,0,Math.PI*2);ctx.fill();
+      }else{
+        // Marcel: magic bolt
+        ctx.beginPath();ctx.arc(ax,ay,5+attackTime*9,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#fff1c4';ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(fx*10,-16+fy*6);ctx.lineTo(ax,ay);ctx.stroke();
+      }
+      if(hasRestore)ctx.restore();
     }
-    if(h.equipment.weapon==='echo'){ctx.fillStyle='#a4ffed';ctx.beginPath();ctx.arc((h.faceX||0)*25,-24+(h.faceY||0)*14,3,0,Math.PI*2);ctx.fill();}
-    ctx.restore();
+    // Echo weapon orbiting orb
+    if(h.equipment.weapon==='echo'){
+      ctx.fillStyle='#a4ffed';
+      ctx.beginPath();ctx.arc((h.faceX||0)*25,-24+(h.faceY||0)*14,3,0,Math.PI*2);ctx.fill();
+    }
+    if(hasRestore)ctx.restore();
+    // Soul echoes
     for(const echo of echoes)drawSprite(ctx,h.x+Math.cos(echo.angle)*70,h.y+Math.sin(echo.angle)*42,direction,Math.min(.42,echo.life*.42),78,h.character);
+    // Marcel's cast projectile
     if(cast){
       const progress=clamp(1-cast.life/cast.max,0,1),x=cast.sx+(cast.tx-cast.sx)*progress,y=cast.sy+(cast.ty-cast.sy)*progress;
       const previous=Math.max(0,progress-.08),px=cast.sx+(cast.tx-cast.sx)*previous,py=cast.sy+(cast.ty-cast.sy)*previous;
-      ctx.save();ctx.strokeStyle='#4dcfff';ctx.lineWidth=3;ctx.globalAlpha=.86;
+      if(hasSave)ctx.save();
+      ctx.strokeStyle='#4dcfff';ctx.lineWidth=3;ctx.globalAlpha=.86;
       ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke();
-      ctx.fillStyle='#b8f7ff';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.restore();
+      ctx.fillStyle='#b8f7ff';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();
+      if(hasRestore)ctx.restore();
     }
-    if(pulse){ctx.save();ctx.globalAlpha=pulse.life/pulse.max;ctx.strokeStyle=pulse.color||'#9affdf';ctx.lineWidth=4;ctx.beginPath();ctx.arc(pulse.x,pulse.y,reduced?pulse.radius:pulse.radius*(1-pulse.life/pulse.max),0,Math.PI*2);ctx.stroke();ctx.restore();}
+    // Pulse effect (soul call)
+    if(pulse){
+      if(hasSave)ctx.save();
+      ctx.globalAlpha=pulse.life/pulse.max;
+      ctx.strokeStyle=pulse.color||'#9affdf';ctx.lineWidth=4;
+      ctx.beginPath();ctx.arc(pulse.x,pulse.y,reduced?pulse.radius:pulse.radius*(1-pulse.life/pulse.max),0,Math.PI*2);ctx.stroke();
+      if(hasRestore)ctx.restore();
+    }
   }
   function updateUI() {
     const h=getHero(),playing=api.getState()==='playing';
