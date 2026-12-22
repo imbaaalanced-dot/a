@@ -39,6 +39,7 @@ const server=http.createServer((req,res)=>{
    await page.route('https://fonts.googleapis.com/**',route=>route.fulfill({status:200,contentType:'text/css',body:'/* QA: use existing fallback fonts. */'}));
    await page.route('**/assets/reference-ground-v3/*.webp*',async route=>{requested++;await held;if(fail)await route.abort('failed');else await route.continue();});
    await page.goto(`http://127.0.0.1:${server.address().port}/index.html`,{waitUntil:'domcontentloaded'});
+   await page.locator('#languageChoice button[lang=en]').click();
    await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
    assert.equal(await page.evaluate(()=>Style2Maps.stats().builds),0,'no map built behind menu');
    assert.equal(requested,0,'no terrain downloads before selecting a level');
@@ -47,7 +48,7 @@ const server=http.createServer((req,res)=>{
    await page.evaluate(()=>DenkmalTestHooks.startGame(1,'campaign'));
    // The map must stay behind the loader even if the monument loads first.
    try{
-    await page.waitForFunction(()=>document.querySelector('#td2LoadStatus')?.textContent.includes('Map'));
+    await page.waitForFunction(()=>document.querySelector('#td2LoadStatus')?.textContent.includes('Preparing map'));
     await page.waitForTimeout(300);
     assert.ok(requested>0,'map selection schedules terrain immediately');
     assert.equal(await page.evaluate(()=>Style2Maps.stats().builds),0,'never bake placeholder terrain');
@@ -98,6 +99,7 @@ const server=http.createServer((req,res)=>{
    page.on('request',req=>requested.push(new URL(req.url()).pathname.slice(1)));
    await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,contentType:'text/css',body:''}));
    await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'domcontentloaded'});
+   await page.locator('#languageChoice button[lang=en]').click();
    await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
    assert.ok(!requested.some(u=>u.startsWith('assets/harkortberg/')),'the menu must not load gameplay art');
    // A stale optional module or missing audio catalog must not block a level.

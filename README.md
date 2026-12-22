@@ -24,7 +24,7 @@
 - JavaScript, HTML und CSS – ohne Installation im Browser spielbar
 - Android-/Touch-Optimierung in Arbeit (4-GB-Gerät als wichtiges Prüfziel)
 
-**Aktueller Testerbuild · v1.00 Alpha**. In der Kampagne stehen acht Türme zur Wahl. Die [Patchnotizen](RELEASE-STATUS.md#alpha-v100) beschreiben die neuen Türme und den Stand der Android-Prüfung. Die öffentliche Beta ist laut [Roadmap](ROADMAP.md) noch offen.
+**Aktueller Stand · v1.01**. In der Kampagne stehen acht Türme zur Wahl. Die [Patchnotizen](RELEASE-STATUS.md#v101) beschreiben die Grafik- und Stabilitätsüberarbeitung. Die öffentliche Beta ist laut [Roadmap](ROADMAP.md) noch offen.
 
 ## Schnellstart
 

@@ -7,7 +7,7 @@ const dist = path.resolve(__dirname, '../dist');
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 
 assert.ok(!html.includes('class="release-badge"'), 'main menu must not show a patch badge');
-assert.ok(html.includes('<meta name="application-version" content="v1.00"'), 'v1.00 version remains available as metadata');
+assert.ok(html.includes('<meta name="application-version" content="v1.01"'), 'v1.01 version remains available as metadata');
 assert.match(html, /id="td2-version-label"/, 'menu version labels use the canonical metadata');
 
 // Asset versions are intentionally per-file, not one global version.
@@ -50,10 +50,10 @@ const expectedVersions = new Map([
   ['visuals.js', 'defer-scene-20261212'],
   ['equipment-catalog.js', 'witten-heven-20261127'],
   ['loot.js', 'setboni-20261126'],
-  ['loot-ui.js', 'chapter-transfer-v090-20261201'],
+  ['loot-ui.js', 'flags-1'],
   ['v2-expansion-data.js', 'expansion2'],
   ['v2-expansion.js', 'map-preload-1'],
-  ['hero-saga.js', 'map-preload-1'],
+  ['hero-saga.js', 'flags-1'],
   ['directional-hero-assets-v5.js','v5-alpha-repair-20261116'],
   ['combat-fx.js', 'map-preload-1'],
   ['style2-impact-atlas.js', 'fx-v3-refresh-20261122'],
@@ -107,7 +107,8 @@ const expectedVersions = new Map([
   ['forest-crowns.js', 'style2-forest6b'],
   ['church-art.js','map-preload-1'],
   ['style2-level4-reference.js', 'ref4a2'],
-  ['i18n.js', 'i18n-en-20261222b'],
+  ['i18n.js', 'flags-2'],
+  ['language.css', 'flags-1'],
   ['crazygames-sdk.js', 'crazygames-sdk-20261222'],
   ['gamemonetize-sdk.js', 'gamemonetize-sdk-20261222'],
 ]);

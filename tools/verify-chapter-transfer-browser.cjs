@@ -27,6 +27,7 @@ const server=http.createServer((req,res)=>{
       page.on('pageerror',error=>errors.push(error.message));page.on('requestfailed',request=>failed.push({url:request.url(),error:request.failure()?.errorText}));
       await page.route('https://fonts.googleapis.com/**',route=>route.fulfill({status:200,contentType:'text/css',body:'/* QA: existing fallback fonts. */'}));
       await page.goto(`http://127.0.0.1:${server.address().port}/index.html`,{waitUntil:'domcontentloaded'});
+      await page.locator('#languageChoice button[lang=de]').click();
       await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
       await page.locator('#menuCharacterBtn').click();await page.locator('#collectionBtn').click();
       await page.locator('#inventoryScreen').waitFor({state:'visible'});

@@ -49,7 +49,7 @@ assert.equal(en.TD2_TRANSLATE('WELLE STARTEN'), 'START WAVE');
 assert.equal(en.TD2_TRANSLATE('SO SPIELST DU'), 'HOW TO PLAY');
 assert.equal(en.TD2_TRANSLATE('Optionen'), 'Options');
 assert.equal(en.TD2_TRANSLATE('0 / 4 TÜRME'), '0 / 4 TOWERS');
-assert.equal(en.TD2_TRANSLATE('NÄCHSTE WELLE · 5 Geist'), 'NEXT WAVE · 5 Geist');
+assert.equal(en.TD2_TRANSLATE('NÄCHSTE WELLE · 5 Geist'), 'NEXT WAVE · 5 Wraith');
 assert.equal(en.TD2_TRANSLATE('Denkmal TD2'), 'Denkmal TD2');
 // Loader status texts (preloader.js) must not stay German in English mode;
 // the cold-start browser check waits for "Map" in #td2LoadStatus.
@@ -67,4 +67,15 @@ assert.equal(de.TD2_TRANSLATE, undefined);
 // Stored English choice stays English.
 assert.equal(load('en').TD2_LANGUAGE, 'en');
 
+
+assert.equal(en.TD2_TRANSLATE('Nach Hohensyburg'), 'After Hohensyburg');
+assert.equal(en.TD2_TRANSLATE('NÄCHSTE WELLE · 5× GEIST · 2× LÄUFER'), 'NEXT WAVE · 5× WRAITH · 2× RUNNER');
+assert.equal(en.TD2_TRANSLATE('NICHT GENUG ESSENZ'), 'NOT ENOUGH ESSENCE');
+assert.equal(en.TD2_TRANSLATE('Runenhandschuhe'), 'Rune Gloves');
+assert.equal(en.TD2_TRANSLATE('Wellen & Spieltempo'), 'Waves & game speed');
+assert.equal(en.TD2_TRANSLATE('Nachhall'), 'Echo');
+assert.match(html, /<dialog id="languageChoice"/);
+for (const lang of ['en', 'de']) {
+  assert.ok(html.includes('<button type="button" lang="' + lang + '">'));
+}
 console.log('i18n-english-default: ok');

@@ -8,8 +8,37 @@
   var stored = null;
   try { stored = localStorage.getItem(KEY); } catch (e) {}
   var lang = stored === 'de' ? 'de' : 'en';
-  window.TD2_LANGUAGE = lang;
-  document.documentElement.lang = lang;
+  var choice = document.getElementById('languageChoice');
+  var skipChoice = stored || (function(){ try { return new URLSearchParams(location.search).has('skipLanguageChoice'); } catch(e){ return false; } })();
+  if (choice && !skipChoice) {
+    choice.addEventListener('cancel', function (event) { event.preventDefault(); });
+    function blockShortcuts(event) { event.stopPropagation(); }
+    window.addEventListener('keydown', blockShortcuts, true);
+    choice.querySelectorAll('button').forEach(function (button) {
+      button.autofocus = button.lang === lang;
+      button.addEventListener('click', function () {
+        try { localStorage.setItem(KEY, button.lang); } catch (e) {}
+        window.removeEventListener('keydown', blockShortcuts, true);
+        choice.close();
+        choice.remove();
+        activate(button.lang);
+      });
+    });
+    choice.showModal();
+  } else {
+    if (choice) choice.remove();
+    activate(lang);
+  }
+
+  function activate(selected) {
+    lang = selected;
+    window.TD2_LANGUAGE = lang;
+    document.documentElement.lang = lang;
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', addToggle);
+    } else { addToggle(); }
+    if (lang === 'en') enableEnglish();
+  }
 
   function addToggle() {
     if (!document.body || document.getElementById('td2LangToggle')) return;
@@ -19,22 +48,457 @@
     b.textContent = lang === 'en' ? 'EN | DE' : 'DE | EN';
     b.title = lang === 'en' ? 'Sprache: Deutsch' : 'Language: English';
     b.setAttribute('aria-label', b.title);
-    b.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99999;padding:4px 8px;' +
-      'background:rgba(8,14,20,.72);color:#f0ce8f;border:1px solid #8a6a3b;border-radius:6px;' +
-      'font:600 12px system-ui,sans-serif;cursor:pointer';
+    b.className = 'icon-btn';
     b.addEventListener('click', function () {
       try { localStorage.setItem(KEY, lang === 'en' ? 'de' : 'en'); } catch (e) {}
       location.reload();
     });
-    document.body.appendChild(b);
+    document.getElementById('optionsMenu').appendChild(b);
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', addToggle);
-  } else { addToggle(); }
-
-  if (lang !== 'en') return;
+  function enableEnglish() {
 
   var EXACT = {
+    "Je Welle das langsamste Messfenster ab 2 s. E und FX sind Spitzenwerte in diesem Fenster.": "The slowest measurement window of at least 2 seconds per wave. E and FX show peak values in that window.",
+    "Marcels Seelenruf schießt einen blauen Fernzauber auf einen Gegner und trifft dessen Umgebung. Kim behält ihren Schutzruf in der Nähe. Aktiviere ihn mit F oder per Touch. Mit der Leertaste oder der Ausweich-Taste entgehst du Angriffen.": "Marcel’s Soul Call fires a blue spell that hits an enemy and the area around it. Kim’s protective call affects nearby targets. Press F or tap to activate. Press Space or tap Dodge to avoid attacks.",
+    "Für besiegte Gegner erhält dein Held Erfahrung. Beim Stufenaufstieg wählst du nach der Welle ein Vermächtnis für diesen Lauf. Beute bleibt auch nach Niederlagen erhalten. Öffne deinen Rucksack mit I oder über MENÜ → BEUTE. Ausrüstung wechselst du im Hauptmenü.": "Your hero gains experience by defeating enemies. When you level up, choose a legacy after the wave for this run. You keep loot even in defeat. Open your backpack with I or via MENU → LOOT. Change gear in the main menu.",
+    "NICHT GENUG ESSENZ": "NOT ENOUGH ESSENCE",
+    "TURM AUF STUFE": "TOWER AT LEVEL",
+    "DEIN HELD IST GEFALLEN": "YOUR HERO HAS FALLEN",
+    "Aufstieg nach der Welle": "Level up after the wave",
+    "DIE LETZTE WACHT": "THE LAST WATCH",
+    "DIE LETZTE WACHT AM TURM": "THE LAST WATCH AT THE TOWER",
+    "WACHT AM HARKORTTURM": "WATCH AT HARKORTTURM",
+    "Vier Tore. Eine Wacht.": "Four gates. One watch.",
+    "WELLE 4 · DIE TORE ERWACHEN": "WAVE 4 · THE GATES AWAKEN",
+    "WELLE 8 · DER WEG ZUM LABYRINTH": "WAVE 8 · THE ROAD TO THE LABYRINTH",
+    "WELLE 20 · DIE LETZTE WACHT": "WAVE 20 · THE LAST WATCH",
+    ". Deine Beute und angelegte Ausrüstung verwaltest du ausschließlich im BEUTE-Menü des Hauptmenüs.": ". Manage loot and equipped gear in the main menu under LOOT.",
+    "Setze deine Wacht fort, um diese Erinnerung zu finden.": "Continue your watch to find this memory.",
+    "WACHT UEBER DEM SYBERG": "WATCH OVER SYBERG",
+    "Vier Kapitel pro Seite · Mit Pfeilen oder seitlich wischen": "Four chapters per page · Use the arrows or swipe sideways",
+    "Zum Verbessern oder Recyceln bei beiden Helden ablegen.": "Unequip from both heroes to upgrade or recycle.",
+    "Export überschreitet die Importgrenze von 15 MB. Vor erneutem Import Sammlung verkleinern.": "Export exceeds the 15 MB import limit. Reduce your collection before importing again.",
+    "Jede Änderung ist eine garantierte Verbesserung: kein Wert wird schlechter, keine Kraft geht verloren.": "Every change is a guaranteed upgrade. No stat decreases and no power is lost.",
+    "Import abgelehnt: beschädigte Datei oder falsches Spielstandformat.": "Import rejected. Damaged file or invalid save format.",
+    "Kapitelimport abgelehnt: beschädigte Datei oder falsches Kapitelformat.": "Chapter import rejected. Damaged file or invalid chapter format.",
+    "Favorisiert oder bei einem Helden angelegt": "Marked as a favourite or equipped by a hero",
+    "Nicht genug Schmiedessenz": "Not enough forge essence",
+    "Karte wird vorbereitet …": "Preparing map …",
+    "WACHT AN DER REICHSHOFSTRASSE": "WATCH ON REICHSHOFSTRASSE",
+    "LUFTANGRIFF AUS DEM NORDEN": "AIR ATTACK FROM THE NORTH",
+    "WACHT AM DENKMAL VON HEVEN": "WATCH AT THE HEVEN MEMORIAL",
+    "BODENANGRIFF: WEST- UND OSTWEG · LUFT AB WELLE 30": "GROUND ATTACK: WEST AND EAST PATHS · AIR FROM WAVE 30",
+    "DENKMAL-BOSS": "MONUMENT BOSS",
+    "KIRCHENDER WACHT": "KIRCHENDE WATCH",
+    "BOSSWELLE": "BOSS WAVE",
+    "EINER WELLE": "ONE WAVE",
+    "Wellen & Spieltempo": "Waves & game speed",
+    "VIER WELLEN GESCHAFFT": "FOUR WAVES COMPLETE",
+    "BOSSBEUTE GESICHERT": "BOSS LOOT SECURED",
+    "BEUTE GESICHERT": "LOOT SECURED",
+    "MAXIMALE AUSBAUSTUFE": "MAXIMUM UPGRADE LEVEL",
+    "ENDLOS-REKORD": "ENDLESS RECORD",
+    "WACHT PAUSIERT": "WATCH PAUSED",
+    "DREI KAMPFPHASEN": "THREE COMBAT PHASES",
+    "REKORD": "RECORD",
+    "TESTBEUTE": "TEST LOOT",
+
+    "DENKMAL TD2 · KAMPAGNE": "DENKMAL TD2 · CAMPAIGN",
+    "Deine Reise": "Your journey",
+    "∞ Endlos": "∞ Endless",
+    "DAS RUHRGEBIET": "THE RUHR REGION",
+    "Geplant": "Planned",
+    "Auftakt": "Prologue",
+    "Erneut spielen": "Replay",
+    "Starten ›": "Start ›",
+    "Spielen ›": "Play ›",
+    "Nach": "After",
+    "Testlauf": "Trial run",
+    "✓ Erneut spielen": "✓ Replay",
+    "Starten": "Start",
+    "Gesperrt.": "Locked.",
+    "EINFRIEREN": "FREEZE",
+    "KETTENBLITZ": "CHAIN LIGHTNING",
+    "GIFTWOLKE": "POISON CLOUD",
+    "KONTROLLE": "CONTROL",
+    "KETTE": "CHAIN",
+    "RÜCKFLUG": "RETURN",
+    "VERTEIDIGUNG": "DEFENCE",
+    "BUMERANGTURM": "BOOMERANG TOWER",
+    "BOGENTURM": "ARCHER TOWER",
+    "KANONENTURM": "CANNON TOWER",
+    "BALLISTATURM": "BALLISTA TOWER",
+    "MAGIETURM": "MAGIC TOWER",
+    "RIFTLANZE": "RIFT LANCE",
+    "ERSTE GLUT": "FIRST EMBERS",
+    "HETZJAGD": "THE HUNT",
+    "BRECHERSTURM": "BRUTE RUSH",
+    "PFEILREGEN": "RAIN OF ARROWS",
+    "SCHILDWALL": "SHIELD WALL",
+    "RISSSTURM": "RIFT STORM",
+    "MINI-BOSS · PANZERWACHE": "MINI-BOSS · ARMOURED GUARD",
+    "MINI-BOSS · BLUTSTURM": "MINI-BOSS · BLOODSTORM",
+    "PORTALREISE · ABSCHNITT": "PORTAL JOURNEY · SECTION",
+    "· ANGRIFF": "· ATTACK",
+    "ZWEI FRONTEN": "TWO FRONTS",
+    "SCHATTEN DES KIRCHHOFS": "CHURCHYARD SHADOWS",
+    "NEBEL AM KIRCHWEG": "MIST ON THE CHURCH PATH",
+    "DIE LETZTE GLOCKE": "THE LAST BELL",
+    "DIE WURZELN ERWACHEN": "THE ROOTS AWAKEN",
+    "DER ENTWURZELTE": "THE UPROOTED",
+    "ERSTER": "FIRST",
+    "STURMGEIST": "STORM SPIRIT",
+    "STEINPANZER": "STONE GUARD",
+    "NEBELRUFER": "MIST CALLER",
+    "GEIST": "WRAITH",
+    "BRECHER": "BRUTE",
+    "SAPPEUR": "SAPPER",
+    "WELLN": "WAVES",
+    "DAS TOR DER ASCHE": "THE ASH GATE",
+    "DIE SCHLUCHT DER RISSEN": "THE RIFT GORGE",
+    "DIE VERGLASTE KRONE": "THE GLASS CROWN",
+    "Federtritt": "Feather Step",
+    "DEV · FREI": "DEV · UNLOCKED",
+    "ABGESCHLOSSEN": "COMPLETED",
+    "TESTVORSCHAU": "TEST PREVIEW",
+    "Ruhrgebiet ·": "Ruhr region ·",
+    "· Rucksack:": "· Backpack:",
+    "· Gift": "· Poison",
+    "Bewegen & angreifen": "Move & attack",
+    "Seelenruf & Ausweichen": "Soul Call & dodge",
+    "LOS GEHT’S": "LET’S GO",
+    "Kein fortsetzbarer Portalstand": "No portal run to resume",
+    "Portalstand unlesbar · bestehende Daten bleiben erhalten": "Cannot read portal save · Existing data preserved",
+    "Portal oben ist offen · gehe hindurch": "The portal at the top is open · Step through",
+    "ABSCHNITT GESICHERT": "SECTION SECURED",
+    "SPEICHERN ERNEUT VERSUCHEN": "RETRY SAVE",
+    "PORTALREISE GESCHAFFT": "PORTAL JOURNEY COMPLETE",
+    "3 Abschnitte · Boss besiegt · Beute gesichert": "3 sections · Boss defeated · Loot secured",
+    "· PORTAL-REKORD: ABSCHNITT": "· PORTAL RECORD: SECTION",
+    "PORTAL · NOCH VERSIEGELT": "PORTAL · STILL SEALED",
+    "Laden fehlgeschlagen · bitte erneut versuchen": "Loading failed · Please try again",
+    "Denkmalgrafik wird geladen …": "Loading monument …",
+    "Die Demo speichert keinen Fortschritt. Dein Kampagnenspielstand bleibt erhalten.": "The demo does not save progress. Your campaign save is safe.",
+    "Nachschub": "Supplies",
+    "PIXELPUNK-DEMO GESCHAFFT": "PIXELPUNK DEMO COMPLETE",
+    "DEMO NEU STARTEN": "RESTART DEMO",
+    "HARKORTTURM IST SICHER": "HARKORTTURM IS SAFE",
+    "HEVEN IST SICHER": "HEVEN IS SAFE",
+    "WESTHOFEN IST SICHER": "WESTHOFEN IS SAFE",
+    "DIE GOETHESTRASSE IST SICHER": "GOETHESTRASSE IS SAFE",
+    "HOHENSYBURG IST SICHER": "HOHENSYBURG IS SAFE",
+    "KIRCHENDE IST OFFEN": "KIRCHENDE UNLOCKED",
+    "DIE DORFKIRCHE IST OFFEN": "VILLAGE CHURCH UNLOCKED",
+    "STARTEN": "START",
+    "HARKORTTURM ENDLOS": "HARKORTTURM ENDLESS",
+    "WESTHOFEN ENDLOS": "WESTHOFEN ENDLESS",
+    "GOETHESTRASSE ENDLOS": "GOETHESTRASSE ENDLESS",
+    "HOHENSYBURG ENDLOS": "HOHENSYBURG ENDLESS",
+    "BELAGERER · PHASE": "BESIEGER · PHASE",
+    "Seelenernte": "Soul Harvest",
+    "Lebensfunke": "Spark of Life",
+    "NUR IN DIESER SITZUNG": "THIS SESSION ONLY",
+    "FUND AUSSTEHEND · EXPORT ODER INVENTAR PRÜFEN": "LOOT PENDING · CHECK EXPORT OR INVENTORY",
+    "TURM": "TOWER",
+    "TOR FREIHALTEN": "KEEP THE GATE CLEAR",
+    "ZU NAH AM WELTRAND": "TOO CLOSE TO THE MAP EDGE",
+    "NEBEN DEM WEG BAUEN": "BUILD BESIDE THE PATH",
+    "ZU NAH AM MONUMENT": "TOO CLOSE TO THE MONUMENT",
+    "BAUPLATZ BELEGT": "SITE OCCUPIED",
+    "NOCH": "REMAINING",
+    "TURMLIMIT ERREICHT": "TOWER LIMIT REACHED",
+    "ERRICHTET": "BUILT",
+    "TURM NICHT MEHR VORHANDEN": "TOWER NO LONGER EXISTS",
+    "PFAD AUSGEREIZT": "PATH MAXED OUT",
+    "TEMPO": "SPEED",
+    "TURM VERKAUFT · +": "TOWER SOLD · +",
+    "BAUEN ·": "BUILD ·",
+    "AUFBAU ·": "SETUP ·",
+    "TEMPO ·": "SPEED ·",
+    "ZIEL ·": "TARGET ·",
+    "VERKAUFEN · +": "SELL · +",
+    "KAMPAGNENPILOT GESCHAFFT": "CAMPAIGN PILOT COMPLETE",
+    "Eiserner Eid": "Iron Oath",
+    "Runenmeister": "Rune Master",
+    "Kraft des Stabes": "Staff Power",
+    "Steinmetzsegen": "Mason’s Blessing",
+    "Stellt 140 Lebenspunkte des Denkmals wieder her.": "Restores 140 monument health.",
+    "Festungsplan": "Fortress Plan",
+    "Marschtritt": "Marching Step",
+    "+15 % Bewegungstempo.": "+15% movement speed.",
+    "Weitblick": "Foresight",
+    "Mauerkrone": "Battlements",
+    "DAS DENKMAL IST GEFALLEN": "THE MONUMENT HAS FALLEN",
+    "(NEU)": "(NEW)",
+    "DER ENTWURZELTE · PHASE": "THE UPROOTED · PHASE",
+    "LADEANGRIFF UNTERBROCHEN": "CHARGE INTERRUPTED",
+    "FEIND": "ENEMY",
+    "↑ PORTAL OBEN · GEHE HINDURCH": "↑ STEP THROUGH THE PORTAL AT THE TOP",
+    "TEMPO:": "SPEED:",
+    "VORSCHAU ·": "PREVIEW ·",
+    "BAUPAUSE ·": "BUILD BREAK ·",
+    "GOETHESTRASSE · DREI WEGE · LUFTANGRIFFE": "GOETHESTRASSE · THREE PATHS · AIR ATTACKS",
+    "BEREIT IN": "READY IN",
+    "TURMLIMIT": "TOWER LIMIT",
+    "AUFWERTEN ·": "UPGRADE ·",
+    "ZIEL": "TARGET",
+    "KAMPAGNENPILOT": "CAMPAIGN PILOT",
+    "PORTALREISE": "PORTAL JOURNEY",
+    "· REKORD": "· RECORD",
+    "VERTEIDIGE DEN SCHUTZPUNKT": "DEFEND THE STRONGHOLD",
+    "BAUPHASE · BEREIT?": "BUILD PHASE · READY?",
+    "FUSSWEG": "FOOTPATH",
+    "DORFWEG LINKS": "LEFT VILLAGE PATH",
+    "DORFWEG RECHTS": "RIGHT VILLAGE PATH",
+    "KIRCHWEG": "CHURCH PATH",
+    "TOR": "GATE",
+    "EINGANG": "ENTRANCE",
+    "NORDTOR": "NORTH GATE",
+    "OSTTOR": "EAST GATE",
+    "WESTTOR": "WEST GATE",
+    "MAZE-EINGANG": "MAZE ENTRANCE",
+    "LUFTZULAUF": "AIR ROUTE",
+    "Spieltempo auf": "Switch game speed to",
+    "Vollbild beenden": "Exit full screen",
+    "Vollbild aktivieren": "Enter full screen",
+    "SPARMODUS": "POWER SAVING",
+    "HOCH": "HIGH",
+    "WEIT": "WIDE",
+    "AUS": "OFF",
+    "Kim · Die Treffsichere": "Kim · The Sharpshooter",
+    "Die Treffsichere": "The Sharpshooter",
+    "PixelPunk-Demo starten": "Start PixelPunk demo",
+    "Abendrot": "Afterglow",
+    "Nachhall": "Echo",
+    "Splitterstab": "Shard Staff",
+    "Seherkapuze": "Seer’s Hood",
+    "Baumeisterkapuze": "Builder’s Hood",
+    "Steinwacht": "Stone Watch",
+    "Rindenmantel": "Bark Cloak",
+    "Runenhandschuhe": "Rune Gloves",
+    "Rissfunke": "Rift Spark",
+    "Wurzelstiefel": "Root Boots",
+    "Erinnerungslicht": "Light of Memory",
+    "Letzte Glocke": "Last Bell",
+    "Laternenamulett": "Lantern Amulet",
+    "Lebenslicht": "Light of Life",
+    "Bollwerk": "Bulwark",
+    "Siegel des Scharfblicks": "Seal of Keen Sight",
+    "Hainwald": "Grove",
+    "Lichterwache": "Light Watch",
+    "Seelenecho": "Soul Echo",
+    "Seelen rufen einander nach.": "Souls call out to one another.",
+    "Glutpfad": "Ember Trail",
+    "Steinwerk": "Stonework",
+    "Splitterkreis": "Shard Circle",
+    "Scharf bleibt scharf.": "Once sharp, always sharp.",
+    "Keine weitere Werteverbesserung": "No further stat increases",
+    "Runenstab": "Rune Staff",
+    "Verdichtete Seelengeschosse. +25 % Angriffsschaden.": "Condensed soul bolts. +25% attack damage.",
+    "Schutzrune": "Protection Rune",
+    "Bewegungsrune": "Movement Rune",
+    "Seelenlicht": "Soul Light",
+    "Der Seelenruf heilt dich um 25 LP.": "Soul Call heals you for 25 HP.",
+    "Die letzte Glocke": "The Last Bell",
+    "Namenreliquie": "Reliquary of Names",
+    "Kein Name geht verloren!": "No name will be lost!",
+    "Ich halte noch durch.": "I can hold on.",
+    "Das Labyrinth. Jeder unserer Schritte bleibt hier erhalten.": "The labyrinth. Every step we take is remembered here.",
+    "Er kommt. Stell dich ihm.": "He’s coming. Face him.",
+    "Jetzt entscheidet sich alles.": "It all comes down to this.",
+    "DIE NAMEN SIND FREI": "THE NAMES ARE FREE",
+    "Unbelegt": "Empty",
+    "STIMME:": "VOICE:",
+    "Schaden ·": "Damage ·",
+    "Lebenspunkte:": "Health:",
+    "· Schaden:": "· Damage:",
+    "· Tempo:": "· Speed:",
+    "Noch unter Asche verborgen": "Still hidden beneath the ashes",
+    "SEELENRUF ·": "SOUL CALL ·",
+    "Einleitung": "Introduction",
+    "Ender Dorfkirche": "Ende Village Church",
+    "Kampagnenansicht": "Campaign view",
+    "Kampagnenkarte": "Campaign map",
+    "Levelgalerie": "Level gallery",
+    "Endlos": "Endless",
+    "Levelseiten": "Level pages",
+    "Vorherige Levelseite": "Previous level page",
+    "Levelvorschau": "Level preview",
+    "Von": "Of",
+    "Spielen": "Play",
+    "Zur Levelgalerie": "Back to level gallery",
+    "Abgeschlossen · Jederzeit erneut spielbar": "Completed · Replay anytime",
+    "Levelvorschau wird geladen …": "Loading level preview …",
+    ", gesperrt": ", locked",
+    "WALDRAND": "FOREST EDGE",
+    "STRASSE WEST": "WEST ROAD",
+    "STRASSE OST": "EAST ROAD",
+    "KIRCHENSEITE": "CHURCH SIDE",
+    "HOHENSYBURG · KAISER-WILHELM-DENKMAL": "HOHENSYBURG · KAISER WILHELM MONUMENT",
+    "WALDWEG WEST": "WEST FOREST PATH",
+    "PARKZUGANG OST": "EAST PARK ENTRANCE",
+    "TERRASSENWEG": "TERRACE PATH",
+    "PARKWEG WEST": "WEST PARK PATH",
+    "GOETHESTRASSE NORD": "GOETHESTRASSE NORTH",
+    "GOETHESTRASSE OST": "GOETHESTRASSE EAST",
+    "REICHSHOFSTRASSE OST": "REICHSHOFSTRASSE EAST",
+    "KRIEGERDENKMAL HEVEN · WITTEN": "HEVEN WAR MEMORIAL · WITTEN",
+    "WALDRAND WEST": "WEST FOREST EDGE",
+    "WALDRAND OST": "EAST FOREST EDGE",
+    "WALDWEG OST": "EAST FOREST PATH",
+    "DORFWEG OST": "EAST VILLAGE PATH",
+    "DORFWEG WEST": "WEST VILLAGE PATH",
+    "KIRCHHOF WEST": "WEST CHURCHYARD",
+    "Gespeichert.": "Saved.",
+    ", Favorit": ", favourite",
+    ", angelegt": ", equipped",
+    "ST.": "LV.",
+    "Angelegt bei": "Equipped by",
+    "DIE TREFFSICHERE": "THE SHARPSHOOTER",
+    "SAMMLUNG:": "COLLECTION:",
+    "· RUCKSACK:": "· BACKPACK:",
+    "Nachhall hat Vorrang vor Abendrot.": "Echo takes priority over Afterglow.",
+    "Letzte Glocke hat Vorrang vor Erinnerungslicht.": "Last Bell takes priority over Light of Memory.",
+    "Teile": "pieces",
+    "GARDEROBE VOLL ·": "WARDROBE FULL ·",
+    "Funde fehlen in der Sammlung": "items missing from collection",
+    "ANLEGEN": "EQUIP",
+    "ZERLEGEN PRÜFEN ·": "REVIEW DISMANTLING ·",
+    "GEGENSTÄNDE · +": "ITEMS · +",
+    "GEGENSTÄNDE": "ITEMS",
+    "GEGENSTANDSDETAILS": "ITEM DETAILS",
+    "BESTÄTIGEN": "CONFIRM",
+    "Auswahl geändert. Bitte erneut prüfen.": "Selection changed. Please check again.",
+    "ABBRECHEN": "CANCEL",
+    "GEGENSTAND VERGLEICHEN": "COMPARE ITEM",
+    "Angelegt": "Equipped",
+    "Auswahl": "Selection",
+    "Freier Platz": "Free slot",
+    "Schmiedestufe": "Forge level",
+    "ANGELEGT": "EQUIPPED",
+    "Werte im Vergleich": "Stat comparison",
+    "Wert": "Stat",
+    "ABLEGEN": "UNEQUIP",
+    "★ FAVORIT ENTFERNEN": "★ REMOVE FAVOURITE",
+    "☆ FAVORISIEREN": "☆ MARK AS FAVOURITE",
+    "RECYCELN · +": "RECYCLE · +",
+    "VERBESSERN ·": "UPGRADE ·",
+    "Gezielt verbessern": "Choose upgrade",
+    "Keine garantierte Verbesserung im Rucksack gefunden.": "No guaranteed upgrade found in your backpack.",
+    "Leer": "Empty",
+    "Datei ist zu groß.": "File too large.",
+    "Waffe": "Weapon",
+    "Amulett": "Amulet",
+    "Stabschaden": "Staff damage",
+    "Lebenspunkte": "Health",
+    "Angriffstempo": "Attack speed",
+    "Lauftempo": "Movement speed",
+    "Schadensreduktion": "Damage reduction",
+    "Kritische Treffer": "Critical hits",
+    "Lebensraub": "Life steal",
+    "Turmschaden": "Tower damage",
+    "+8 % Lauftempo.": "+8% movement speed.",
+    "+25 % Stabschaden gegen Schilde.": "+25% staff damage against shields.",
+    "Hainkern": "Grove Core",
+    "+25 % Stabschaden.": "+25% staff damage.",
+    "Seelenruf heilt 25 LP.": "Soul Call heals 25 HP.",
+    "+3 % Lebensraub durch Stabgeschosse.": "+3% life steal from staff bolts.",
+    "+15 % Turmschaden.": "+15% tower damage.",
+    "Steinmantel": "Stone Cloak",
+    "Aschenstiefel": "Ash Boots",
+    "Seelenamulett": "Soul Amulet",
+    "Siegelring": "Signet Ring",
+    "Spielstand aus Sicherung wiederhergestellt.": "Save restored from backup.",
+    "anderen Tab": "another tab",
+    "Gegenstand fehlt": "Item missing",
+    "Kraft": "Strength",
+    "Grundangriffsschaden": "Basic attack damage",
+    "Ausdauer": "Stamina",
+    "Schneller Schritt": "Quick Step",
+    "Bewegungstempo": "Movement speed",
+    "Erholung": "Recovery",
+    "Turmreichweite": "Tower range",
+    "Taktung": "Timing",
+    "Engpass": "Choke Point",
+    "Zielmarkierung": "Mark Target",
+    "Gemeinsam": "Together",
+    "Deckung": "Cover",
+    "Weniger Heldenschaden in Turmreichweite": "Less damage taken within tower range",
+    "Geladener Heldenangriff, alle 2 Sekunden": "Charged hero attack every 2 seconds",
+    "Turmtempo nahe dem Helden": "Tower speed near the hero",
+    "Startgrafiken werden geladen …": "Loading artwork …",
+    "Startgrafiken geladen": "Artwork loaded",
+    "Weitere Grafiken laden im Hintergrund": "Loading additional artwork in the background",
+    "DIE STEINERNEN ERWACHEN": "THE STONE FIGURES AWAKEN",
+    "LUFTANGRIFF VON DER STRASSE · BOGEN, EIS ODER RIFTLANZE BEREITHALTEN": "AIR ATTACK FROM THE ROAD · READY YOUR BOW, ICE OR RIFT LANCE",
+    "NEBEL UEBER DEM SYBERG": "MIST OVER SYBERG",
+    "SCHATTEN AN DER BRUESTUNG": "SHADOWS ON THE PARAPET",
+    "FLUEGEL UEBER DEM HENGSTEYSEE": "WINGS OVER LAKE HENGSTEY",
+    "LUFTANGRIFF VOM STEILHANG: BOGEN, EIS ODER RIFTLANZE": "AIR ATTACK FROM THE CLIFF: BOW, ICE OR RIFT LANCE",
+    "DIE VIER PFEILER": "THE FOUR PILLARS",
+    "STURM AUS DEM WALD": "STORM FROM THE FOREST",
+    "LUFTANGRIFF AUS DEM NORDEN · BOGEN, MAGIE ODER RIFTLANZE BEREITHALTEN": "AIR ATTACK FROM THE NORTH · READY YOUR BOW, MAGIC OR RIFT LANCE",
+    "Schwertmiliz": "Sword Militia",
+    "Schildwache": "Shield Guard",
+    "Denkmalgarde": "Monument Guard",
+    "FROSTTURM": "FROST TOWER",
+    "BLITZTURM": "LIGHTNING TOWER",
+    "GIFTTURM": "POISON TOWER",
+    "DIE VIER WEGE": "THE FOUR PATHS",
+    "STURM VOM BERG": "STORM FROM THE MOUNTAIN",
+    "INTRO STARTEN": "START INTRO",
+    "Abgeschlossen": "Completed",
+    "Spielbar": "Playable",
+    "Noch gesperrt": "Still locked",
+    "NICHT BAUBAR": "CANNOT BUILD HERE",
+    "TURM VERWALTEN": "MANAGE TOWER",
+    "NEBEL AN DER REICHSHOFSTRASSE": "MIST ON REICHSHOFSTRASSE",
+    "STURM AUF DAS EHRENMAL": "ASSAULT ON THE MEMORIAL",
+    "Geist": "Wraith",
+    "Der Belagerer": "The Besieger",
+    "Schauplätze": "Locations",
+    "← Zur Karte": "← Back to map",
+    "spielbar": "playable",
+    "gesperrt": "locked",
+    "verteidigt": "defended",
+    "umschalten": "",
+    "Ton umschalten": "Toggle sound",
+    "Lautstaerke wechseln": "Change volume",
+    "Kamera-Zoom wechseln": "Change camera zoom",
+    "FPS-Anzeige umschalten": "Toggle FPS display",
+    "Kompakter Kampfstatus": "Compact combat status",
+    "DENKMAL": "MONUMENT",
+    "Aktive Turmklassen": "Active tower classes",
+    "Spielaktionen": "Game actions",
+    "Ausweichen": "Dodge",
+    "Turmauswahl schließen": "Close tower selection",
+    "Touch-Steuerung: zum Bewegen ziehen": "Touch controls: drag to move",
+    "Die beiden Denkmalwächter Marcel und Kim": "Marcel and Kim, the monument guardians",
+    "Hauptmenü": "Main menu",
+    "Spielmodi": "Game modes",
+    "Spielfigur wählen": "Choose character",
+    "Held und Spielstand": "Hero and save data",
+    "denk mal nach auf YouTube öffnen (neuer Tab)": "Open denk mal nach on YouTube (new tab)",
+    "Beute bleibt auch nach Niederlagen erhalten. Ausrüstung kannst du nur im Hauptmenü wechseln. Sichere deinen Spielstand regelmäßig über die Exportfunktion in der Rüstkammer. Beim Löschen der Browserdaten kann der lokale Fortschritt verloren gehen.": "You keep your loot even in defeat. You can only change gear in the main menu. Back up your save regularly using the export option in the armoury. Clearing browser data may erase local progress.",
+    "Menü-Schnellnavigation": "Quick navigation",
+    "Ansturm: eigenständiges Projekt": "Ansturm: standalone project",
+    "Rüstkammer schließen": "Close armoury",
+    "Rüstkammeransicht": "Armoury view",
+    "Gegenstandsvergleich schließen": "Close item comparison",
+    "Wächter auswählen": "Choose guardian",
+    "Aktive Familienverbünde": "Active family sets",
+    "Set-Name, z. B. Bosswacht": "Set name, e.g. Boss Watch",
+    "Ausrüstung suchen …": "Search gear …",
+    "Gegenstand nach Namen suchen": "Find item by name",
+    "Beute filtern": "Filter loot",
+    "Ausrüstungsplatz filtern": "Filter by equipment slot",
+    "Beute sortieren": "Sort loot",
+    "Rucksack und Überlauf, scrollbar": "Backpack and overflow, scrollable",
+    "Gegenstandsvergleich": "Item comparison",
+    "Änderung am Spielstand bestätigen": "Confirm save change",
+    "Intro überspringen": "Skip intro",
+    "Heldendetails": "Hero details",
+
     'Bewahre die Erinnerung': 'Preserve the Memory',
     'Denkmal TD2 · Bewahre die Erinnerung': 'Denkmal TD2 · Preserve the Memory',
     'Spielgrafiken werden geladen …': 'Loading game graphics …',
@@ -637,26 +1101,25 @@
     [/^KAMERA: (.+)$/, 'CAMERA: $1']
   ];
 
+  // Match whole labels inside generated summaries, longest first, in one pass.
+  var labels = Object.assign(Object.create(null), Object.fromEntries(PHRASES), EXACT);
+  var alternatives = Object.keys(labels)
+    .filter(function (key) { return key.length > 2 && key !== 'DENKMAL'; })
+    .sort(function (a, b) { return b.length - a.length; })
+    .map(function (key) { return key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+  var fragments = new RegExp('(^|[^a-zA-ZäöüÄÖÜß])(' + alternatives.join('|') + ')(?![a-zA-ZäöüÄÖÜß])', 'g');
   function translate(text) {
     if (!text || typeof text !== 'string') return text;
     var trimmed = text.trim();
-    if (!trimmed) return text;
-    if (Object.prototype.hasOwnProperty.call(EXACT, trimmed)) {
-      return text.replace(trimmed, EXACT[trimmed]);
-    }
-    var out = text;
+    if (!trimmed || !/[a-zA-ZäöüÄÖÜß]/.test(trimmed)) return text;
+    if (trimmed in labels) return text.replace(trimmed, labels[trimmed]);
     for (var i = 0; i < PATTERNS.length; i++) {
       if (PATTERNS[i][0].test(trimmed)) {
-        out = trimmed.replace(PATTERNS[i][0], PATTERNS[i][1]);
-        return text.replace(trimmed, out);
+        text = text.replace(trimmed, trimmed.replace(PATTERNS[i][0], PATTERNS[i][1]));
+        break;
       }
     }
-    for (var j = 0; j < PHRASES.length; j++) {
-      if (out.indexOf(PHRASES[j][0]) !== -1) {
-        out = out.split(PHRASES[j][0]).join(PHRASES[j][1]);
-      }
-    }
-    return out;
+    return text.replace(fragments, function (_, prefix, key) { return prefix + labels[key]; });
   }
   window.TD2_TRANSLATE = translate;
 
@@ -666,7 +1129,9 @@
 
   var ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
   function translateNode(node) {
+    if (node.parentElement?.closest('script,style,#td2LangToggle')) return;
     if (node.nodeType === 3) {
+      if (node.parentElement?.closest('.menu-wordmark')) return;
       var t = translate(node.nodeValue);
       if (t !== node.nodeValue) node.nodeValue = t;
       return;
@@ -737,5 +1202,6 @@
     CanvasRenderingContext2D.prototype.measureText = function (text) {
       return measure.call(this, typeof text === 'string' ? translate(text) : text);
     };
+  }
   }
 })();
