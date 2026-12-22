@@ -51,6 +51,11 @@ assert.equal(en.TD2_TRANSLATE('Optionen'), 'Options');
 assert.equal(en.TD2_TRANSLATE('0 / 4 TÜRME'), '0 / 4 TOWERS');
 assert.equal(en.TD2_TRANSLATE('NÄCHSTE WELLE · 5 Geist'), 'NEXT WAVE · 5 Wraith');
 assert.equal(en.TD2_TRANSLATE('Denkmal TD2'), 'Denkmal TD2');
+// Loader status texts (preloader.js) must not stay German in English mode;
+// the cold-start browser check waits for "Map" in #td2LoadStatus.
+assert.equal(en.TD2_TRANSLATE('Karte wird vorbereitet …'), 'Preparing map …');
+assert.equal(en.TD2_TRANSLATE('Startgrafiken werden geladen …'), 'Loading artwork …');
+assert.equal(en.TD2_TRANSLATE('Startgrafiken geladen'), 'Artwork loaded');
 assert.equal(en.document.title, 'Denkmal TD2 · Preserve the Memory');
 
 // Stored German choice: German stays, no translation layer active.

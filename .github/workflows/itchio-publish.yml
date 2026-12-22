@@ -1,0 +1,72 @@
+name: itch.io manual publish
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Destination channel"
+        required: true
+        type: choice
+        options:
+          - html5-demo
+          - html5-release
+      confirm_release:
+        description: "Type PUBLISH to authorize release channel"
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: itchio-${{ inputs.channel }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate release authorization
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          CONFIRM: ${{ inputs.confirm_release }}
+        run: |
+          if [ "$CHANNEL" = "html5-release" ] && [ "$CONFIRM" != "PUBLISH" ]; then
+            echo "Release requires explicit PUBLISH confirmation"; exit 1
+          fi
+      - name: Check HTML5 entry point
+        run: test -s dist/index.html
+      - name: Game regression tests
+        run: |
+          node tests/game.test.cjs
+          TEST_MOBILE=1 node tests/game.test.cjs
+          python3 tests/assets.test.py
+      - name: Upload verified game artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: itchio-html5
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.channel == 'html5-release' && 'itchio-production' || 'itchio-demo' }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: itchio-html5
+          path: dist
+      - name: Install official butler
+        run: |
+          curl -fsSL https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default -o /tmp/butler.zip
+          unzip -q /tmp/butler.zip -d /tmp/butler
+          chmod +x /tmp/butler/butler
+          /tmp/butler/butler version
+      - name: Publish to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          test -n "$BUTLER_API_KEY" || { echo "Missing BUTLER_API_KEY secret"; exit 1; }
+          if ! [[ "$ITCH_TARGET" =~ ^[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+$ ]]; then
+            echo "Set ITCH_TARGET variable to username/game-slug"; exit 1
+          fi
+          /tmp/butler/butler push dist "$ITCH_TARGET:$CHANNEL"

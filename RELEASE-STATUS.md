@@ -11,7 +11,8 @@
 - Keine neuen Spielsysteme und keine SDK-/Werbeintegration.
 
 ### Offene Abnahme
-- Physisches Android mit 4 GB RAM, RAM-Spitzen und Langzeitverhalten bleiben separat zu prüfen.
+- Android-Praxistest laut Nutzer bestanden; RAM-Spitzen und Langzeitverhalten bleiben separat zu prüfen.
+
 
 ## v1.01 · Grafik- & Stabilitäts-Overhaul
 

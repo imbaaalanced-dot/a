@@ -24,6 +24,7 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 **Releasekandidat in Vorbereitung.** Baut auf v1.01 und #671 auf. Umfang: eigene Versionskennung, zuverlässiger Kaltstart und Erhalt von Spielständen, Freischaltungen und Kampagnenwerten. Keine neuen Spielsysteme, SDKs oder Werbung. Pflicht-CI sowie Desktop-/Touch-Prüfung sind Voraussetzung; physisches Android mit 4 GB RAM, RAM-Spitzen und Langzeitverhalten bleiben separate Abnahmegrenzen. Keine Beta- oder Finalfreigabe.
 
+
 ### v1.00 · Elementtürme in der Kampagne
 
 **[Kampagne mit acht Türmen spielen](https://imbaaalanced-dot.github.io/a/)**. Frost, Blitz und Gift sind standardmäßig verfügbar. Die Tasten 6, 7 und 8 wählen sie am Desktop aus. Auf dem Touchscreen öffnet ein Tipp auf den Bauplatz die Auswahl. Der bisherige [Kampagnenlink](https://imbaaalanced-dot.github.io/a/?elemente=kampagne) bleibt gültig. Beide verwenden denselben Spielstand. Der [Rückfalllink mit fünf Türmen](https://imbaaalanced-dot.github.io/a/?elemente=0) behält den regulären Fortschritt. Endlosmodus und Ansturm bleiben unverändert.
