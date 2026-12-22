@@ -10,7 +10,8 @@
 
   function shouldLoadSdk(hostname, search) {
     if (/(^|\.)crazygames\.com$/i.test(hostname || '')) return true;
-    if (hostname === 'localhost' || hostname === '127.0.0.1') return true;
+    // Not on localhost: local/CI runs must stay offline and deterministic.
+    // Use ?crazygames=1 to test the SDK locally.
     try { return new URLSearchParams(search || '').get('crazygames') === '1'; }
     catch (e) { return false; }
   }

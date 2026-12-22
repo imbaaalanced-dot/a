@@ -20,7 +20,8 @@ function memoryStore(initial = {}) {
 // SDK only loads on CrazyGames / localhost / explicit opt-in.
 assert.equal(shouldLoadSdk('www.crazygames.com', ''), true);
 assert.equal(shouldLoadSdk('games.crazygames.com', ''), true);
-assert.equal(shouldLoadSdk('localhost', ''), true);
+assert.equal(shouldLoadSdk('localhost', ''), false);
+assert.equal(shouldLoadSdk('localhost', '?crazygames=1'), true);
 assert.equal(shouldLoadSdk('imbaaalanced-dot.github.io', ''), false);
 assert.equal(shouldLoadSdk('imbaaalanced-dot.itch.io', ''), false);
 assert.equal(shouldLoadSdk('example.com', '?crazygames=1'), true);
