@@ -51,17 +51,47 @@
     if(url)load(url);
   }
   // Flat contact, in world space, beneath the existing sprite foot. No extra texture.
+  // Enhanced: radial gradient for softer shadows when available.
   function drawContact(ctx,kind,x,y,tier){
     if(!kinds.has(kind)&&!isElement(kind))return false;
     const level=Math.max(1,Math.min(5,Math.floor(Number(tier)||1)));
     const half=(kind==='rift'?18:22)+(level-1)*3;
     const fill=ctx.fillStyle;
-    ctx.fillStyle='#11191599';
-    ctx.beginPath();ctx.ellipse(x+2,y+11,half+8,9,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#a593653b';
-    ctx.beginPath();ctx.ellipse(x,y+12,half+3,5.5,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#111814c9';
-    ctx.beginPath();ctx.ellipse(x,y+8,half,6,0,0,Math.PI*2);ctx.fill();
+    const hasGradient=typeof ctx.createRadialGradient==='function';
+    if(hasGradient){
+      try{
+        // Outer soft shadow
+        const outerGrad=ctx.createRadialGradient(x+2,y+11,2,x+2,y+11,half+12);
+        outerGrad.addColorStop(0,'rgba(17,25,21,0.5)');
+        outerGrad.addColorStop(1,'rgba(17,25,21,0)');
+        ctx.fillStyle=outerGrad;
+        ctx.beginPath();ctx.ellipse(x+2,y+11,half+12,12,0,0,Math.PI*2);ctx.fill();
+        // Middle shadow
+        ctx.fillStyle='#a593653b';
+        ctx.beginPath();ctx.ellipse(x,y+12,half+5,7,0,0,Math.PI*2);ctx.fill();
+        // Inner contact shadow
+        const innerGrad=ctx.createRadialGradient(x,y+8,1,x,y+8,half+4);
+        innerGrad.addColorStop(0,'rgba(17,24,20,0.8)');
+        innerGrad.addColorStop(1,'rgba(17,24,20,0)');
+        ctx.fillStyle=innerGrad;
+        ctx.beginPath();ctx.ellipse(x,y+8,half+4,8,0,0,Math.PI*2);ctx.fill();
+      }catch{
+        // Fallback to original implementation
+        ctx.fillStyle='#11191599';
+        ctx.beginPath();ctx.ellipse(x+2,y+11,half+8,9,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#a593653b';
+        ctx.beginPath();ctx.ellipse(x,y+12,half+3,5.5,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#111814c9';
+        ctx.beginPath();ctx.ellipse(x,y+8,half,6,0,0,Math.PI*2);ctx.fill();
+      }
+    }else{
+      ctx.fillStyle='#11191599';
+      ctx.beginPath();ctx.ellipse(x+2,y+11,half+8,9,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#a593653b';
+      ctx.beginPath();ctx.ellipse(x,y+12,half+3,5.5,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#111814c9';
+      ctx.beginPath();ctx.ellipse(x,y+8,half,6,0,0,Math.PI*2);ctx.fill();
+    }
     ctx.fillStyle=fill;
     return true;
   }

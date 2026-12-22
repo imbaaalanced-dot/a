@@ -1421,7 +1421,37 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   // Hot path (once per actor per frame): no save()/restore() state-stack churn —
   // fillStyle is the only state touched, so restore it directly.
   // Soft directed ground shadow (45 degrees, ~30 % alpha) lifts every actor off the floor.
-  function shadow(x,y,r){const prevFill=ctx.fillStyle;ctx.fillStyle='#101b1c4d';ctx.beginPath();ctx.ellipse(x+4,y+4,r*1.4,r*.45,0,0,Math.PI*2);ctx.fill();if(!lowFX()){ctx.fillStyle='#0a151b59';ctx.beginPath();ctx.ellipse(x+2,y+3,r,r*.27,0,0,Math.PI*2);ctx.fill();}ctx.fillStyle=prevFill}
+  function shadow(x,y,r){
+    const prevFill=ctx.fillStyle;
+    const hasGradient=typeof ctx.createRadialGradient==='function';
+    if(!lowFX()&&hasGradient){
+      try{
+        const grad=ctx.createRadialGradient(x+4,y+4,1,x+4,y+4,r*1.6);
+        grad.addColorStop(0,'rgba(16,27,28,0.35)');
+        grad.addColorStop(.6,'rgba(16,27,28,0.2)');
+        grad.addColorStop(1,'rgba(16,27,28,0)');
+        ctx.fillStyle=grad;
+        ctx.beginPath();ctx.ellipse(x+4,y+4,r*1.6,r*.55,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#0a151b59';
+        ctx.beginPath();ctx.ellipse(x+2,y+3,r,r*.27,0,0,Math.PI*2);ctx.fill();
+      }catch{
+        ctx.fillStyle='#101b1c4d';
+        ctx.beginPath();ctx.ellipse(x+4,y+4,r*1.4,r*.45,0,0,Math.PI*2);ctx.fill();
+        if(!lowFX()){
+          ctx.fillStyle='#0a151b59';
+          ctx.beginPath();ctx.ellipse(x+2,y+3,r,r*.27,0,0,Math.PI*2);ctx.fill();
+        }
+      }
+    }else{
+      ctx.fillStyle='#101b1c4d';
+      ctx.beginPath();ctx.ellipse(x+4,y+4,r*1.4,r*.45,0,0,Math.PI*2);ctx.fill();
+      if(!lowFX()){
+        ctx.fillStyle='#0a151b59';
+        ctx.beginPath();ctx.ellipse(x+2,y+3,r,r*.27,0,0,Math.PI*2);ctx.fill();
+      }
+    }
+    ctx.fillStyle=prevFill;
+  }
   const gateSurges=[];let lastGateSurge=-9;
   const runeAnchorCache={};
   function runeAnchor(x,y,r,seed=0){if(lowFX())return;const p=.75+.25*Math.sin(time*3.4+seed);ctx.save();let g=runeAnchorCache[r];if(!g){g=runeAnchorCache[r]=ctx.createRadialGradient(0,0,2,0,0,r);g.addColorStop(0,'rgba(63,143,140,1)');g.addColorStop(.65,'rgba(63,143,140,.43)');g.addColorStop(1,'rgba(63,143,140,0)');}ctx.translate(x,y);ctx.globalAlpha=.42*p;ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,r,r*.45,0,0,Math.PI*2);ctx.fill();if(!medFX()){ctx.strokeStyle=`rgba(142,202,196,${.28*p})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,r*.82,r*.37,0,0,Math.PI*2);ctx.stroke();}ctx.restore()}
