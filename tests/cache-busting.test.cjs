@@ -107,6 +107,7 @@ const expectedVersions = new Map([
   ['forest-crowns.js', 'style2-forest6b'],
   ['church-art.js','map-preload-1'],
   ['style2-level4-reference.js', 'ref4a2'],
+  ['i18n.js', 'i18n-en-20261222'],
 ]);
 
 const resources = [

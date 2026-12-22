@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Englische Sprachversion: Englisch ist jetzt Standardsprache (CrazyGames-Voraussetzung), Deutsch bleibt über den EN/DE-Umschalter wählbar und wird lokal gespeichert. Übersetzung nur zur Anzeige (DOM, Attribute, Canvas-Texte) in `dist/i18n.js`; Gameplay, Balancing, Saves und Assets unverändert.
 
 ## v0.99 · 16.12.2026
 - Neun Kapitel einschließlich Harkortturm gemeinsam geprüft. Der FPS-Verlauf ist in der Pause und nach einer Niederlage abrufbar. Die Android-Nachprüfung für Kirchende und Westhofen ist bestanden.
