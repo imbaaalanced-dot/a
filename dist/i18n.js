@@ -801,6 +801,9 @@
     'Marcel, der Beschützer, mit Zauberstab; Kim, die Treffsichere, mit Bogen':
       'Marcel, the Guardian, with magic staff; Kim, the Marksman, with bow',
     'Menü wird vorbereitet …': 'Preparing menu …',
+    'Karte wird vorbereitet …': 'Map is being prepared …',
+    'Startgrafiken werden geladen …': 'Loading start graphics …',
+    'Startgrafiken geladen': 'Start graphics loaded',
     'Startgrafiken werden geladen · Ersatzdarstellung verfügbar': 'Loading start graphics · Fallback display available',
     'Menü öffnen · weitere Grafiken laden': 'Open menu · more graphics loading',
     'Menü öffnen · Ersatzgrafiken aktiv': 'Open menu · fallback graphics active',
