@@ -281,9 +281,10 @@
       ?lines.join('\n\n')+'\n\nJe Welle das langsamste Messfenster ab 2 s. E und FX sind Spitzenwerte in diesem Fenster.'
       :'Für einen Messwert mindestens zwei Sekunden in einer laufenden Welle spielen.';
   }
-  function pauseGame(){if(state!=='playing'||tutorialActive)return;state='paused';globalThis.TD2CrazyGames?.gameplayStop();frameReport?.interrupt();showFrameReport();touchContextUI?.close?.();clearInput();saga.stopVoice();$('pauseScreen').classList.remove('hidden');focusModal($('pauseScreen'));globalThis.DenkmalAudio?.pause(true);syncDeveloperPanel();updateUI();if(document.hasFocus?.())globalThis.TD2GameMonetize?.showBanner();}
+  function pauseGame(){if(state!=='playing'||tutorialActive)return;state='paused';globalThis.TD2CrazyGames?.gameplayStop();frameReport?.interrupt();showFrameReport();touchContextUI?.close?.();clearInput();saga.stopVoice();$('pauseScreen').classList.remove('hidden');focusModal($('pauseScreen'));globalThis.DenkmalAudio?.pause(true);syncDeveloperPanel();updateUI();if(document.hasFocus?.())globalThis.TD2GameMonetize?.showBanner();globalThis.TD2Playgama?.showInterstitial('pause');}
   function resumeGame(){if(state!=='paused')return;state='playing';globalThis.TD2CrazyGames?.gameplayStart();globalThis.DenkmalAudio?.pause(false);$('pauseScreen').classList.add('hidden');last=performance.now();focusGame();updateUI();}
   globalThis.TD2GameMonetize?.bind({pause:()=>{if(state==='playing'){adPaused=true;pauseGame();}},resume:()=>{if(adPaused){adPaused=false;resumeGame();}}});
+  globalThis.TD2Playgama?.bind({pause:()=>{if(state==='playing'){adPaused=true;pauseGame();}},resume:()=>{if(adPaused){adPaused=false;resumeGame();}}});
   function dodge(){if(state!=='playing'||tutorialActive||game.hero.dodgeCd>0)return;const h=game.hero;h.dodge=.18;h.dodgeCd=1.2*saga.stats(h).dodge*(game.heroProgress.perks.has('Federtritt')?.8:1);h.invuln=.35;h.dodgeX=facing.x;h.dodgeY=facing.y;spark(h.x,h.y,'#dbc07e',9);fx.sfx?.('dodge',h.character);}
   const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
@@ -830,7 +831,7 @@
       $('levelSaveNote').textContent+=` · Denkmal-Restaurierung: Stufe ${r}/3 · +${r*10}% Denkmal-Gesundheit auf dieser Karte`;
     }
     $('continueEndlessBtn').classList.toggle('hidden',game.level===1);
-    $('levelComplete').classList.remove('hidden');focusModal($('levelComplete'));fx.sfx?.('victory');updateUI();globalThis.TD2GameMonetize?.showBanner();
+    $('levelComplete').classList.remove('hidden');focusModal($('levelComplete'));fx.sfx?.('victory');updateUI();globalThis.TD2GameMonetize?.showBanner();globalThis.TD2Playgama?.sendMessage('level_completed');globalThis.TD2Playgama?.showInterstitial('level_completed');
   }
   function continueEndless(){if(pixelpunkDemo)return;if(state!=='levelcomplete')return;if(game.level===8&&campaign20Plan(game.wave))game.wave=campaign.levels[8].lastWave;game.mode='endless';state='playing';$('levelComplete').classList.add('hidden');endWave();}
   function hideToast(){clearTimeout(toastTimer);ui.toast.hidden=true;ui.toast.classList.remove('show');}
@@ -1224,7 +1225,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
       showFrameReport(readings);
       $('restartBtn').after($('frameReport'));
     }
-    ui.gameover.classList.remove('hidden');focusModal(ui.gameover);fx.sfx?.('defeat',game.hero.hp<=0?game.hero.character:undefined);globalThis.TD2GameMonetize?.showBanner();}
+    ui.gameover.classList.remove('hidden');focusModal(ui.gameover);fx.sfx?.('defeat',game.hero.hp<=0?game.hero.character:undefined);globalThis.TD2GameMonetize?.showBanner();globalThis.TD2Playgama?.sendMessage('level_failed');globalThis.TD2Playgama?.showInterstitial('game_over');}
 
 
   // The church blocks the player, even during a dodge. Movement resolves each

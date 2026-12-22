@@ -111,6 +111,7 @@ const expectedVersions = new Map([
   ['language.css', 'flags-1'],
   ['crazygames-sdk.js', 'crazygames-sdk-20261222'],
   ['gamemonetize-sdk.js', 'gamemonetize-preroll-20261222'],
+  ['playgama-sdk.js', 'playgama-bridge-20261223'],
 ]);
 
 const resources = [

@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## Unveröffentlicht
+- Playgama Bridge SDK (v2) eingebaut: Auf Playgama/Partner-Hosts speichern Fortschritt und Sprache über bridge.storage, game_ready/Level-Events werden gemeldet, Interstitials nur in Pause, bei Levelende und Niederlage (Pause/Mute bei Werbung). Auf GitHub Pages, itch.io, CrazyGames, GameMonetize und localhost bleibt alles unverändert und werbefrei.
 - v1.02 Releasekandidat: eigene Versionskennung für den stabilisierten Stand nach #671. Der Schwerpunkt liegt auf einem zuverlässigen Kaltstart; Gameplay, Balancing, Spielstände und Kampagnenumfang bleiben unverändert. Android-Praxistest vom Nutzer bestanden; Langzeitverhalten bleibt gesondert zu prüfen.
 - GameMonetize SDK eingebaut: Nur auf gamemonetize.com aktiv (SDK_OPTIONS mit Game-ID, Pause/Mute bei Werbung, Resume danach, `showBanner()` in Pause, bei Levelende und Niederlage, höchstens einmal pro Minute). Außerhalb von GameMonetize (GitHub Pages, itch.io, CrazyGames) bleibt alles unverändert und werbefrei.
 - CrazyGames SDK (v3) eingebaut: Auf CrazyGames speichern Fortschritt, Freischaltungen und Sprache über das SDK Data Module (bestehende lokale Saves werden einmalig übernommen), Gameplay-Start/Stop und Loading werden gemeldet. Außerhalb von CrazyGames (GitHub Pages, itch.io) bleibt alles unverändert lokal. Keine Werbung eingebaut.
