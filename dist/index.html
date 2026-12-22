@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="menu-portrait.css?v=v095-genart-20261209" />
 <link rel="stylesheet" href="menu-v095-art.css?v=menu-startup-20261211" />
 <link rel="stylesheet" href="city-campaign.css?v=reise-20261219" />
+  <link rel="stylesheet" href="language.css?v=flags-1" />
 </head>
 <body>
   <div id="td2Loading" role="status" aria-live="polite" aria-label="Spielgrafiken werden geladen"><img id="td2LoadArt" class="td2-load-image" data-td2-asset="assets/loading/kim-marcel-loading-v8.webp" alt="" /><div class="td2-load-panel"><h2 class="td2-load-fallback-title">DENKMAL TD</h2><div id="td2LoadTrack" class="td2-load-track" role="progressbar" aria-label="Ladefortschritt der Startgrafiken" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="td2LoadBar"></div></div><div class="td2-load-caption"><span id="td2LoadStatus">Spielgrafiken werden geladen …</span><strong id="td2LoadPercent">0%</strong></div><small id="td2LoadVersion" class="td2-load-version"></small></div></div>
@@ -46,7 +47,29 @@
       }});
     }
   </script>
-  <script src="i18n.js?v=i18n-en-20261222"></script>
+  <dialog id="languageChoice" aria-labelledby="languageHeading">
+    <strong>DENKMAL TD2</strong>
+    <h1 id="languageHeading"><span lang="en">Choose your language</span><br><span lang="de">Sprache wählen</span></h1>
+    <div>
+      <button type="button" lang="en">
+        <svg aria-hidden="true" viewBox="0 0 60 30">
+          <path fill="#012169" d="M0 0h60v30H0z"/>
+          <path stroke="white" stroke-width="6" d="M0 0l60 30M0 30L60 0"/>
+          <path stroke="#c8102e" stroke-width="2" d="M-1 0l30 15M31 15L61 30M1 30l30-15M29 15L59 0"/>
+          <path stroke="white" stroke-width="10" d="M30 0v30M0 15h60"/>
+          <path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/>
+        </svg>English
+      </button>
+      <button type="button" lang="de">
+        <svg aria-hidden="true" viewBox="0 0 60 36">
+          <path fill="black" d="M0 0h60v12H0z"/>
+          <path fill="#d00" d="M0 12h60v12H0z"/>
+          <path fill="#ffce00" d="M0 24h60v12H0z"/>
+        </svg>Deutsch
+      </button>
+    </div>
+  </dialog>
+  <script src="i18n.js?v=flags-1"></script>
   <script src="canonical-hero-art-v5.js?v=visual-polish-20261202"></script>
   <script src="cdn-asset-map.js?v=heven-cdn-20261129"></script>
   <script src="asset-manager.js?v=map-preload-1"></script>
@@ -400,11 +423,11 @@
   <script src="directional-hero-assets-v5.js?v=v5-alpha-repair-20261116"></script>
   <script src="directional-actions-v410.js?v=map-preload-1"></script>
   <script src="v2-expansion.js?v=map-preload-1"></script>
-  <script src="loot-ui.js?v=chapter-transfer-v090-20261201"></script>
+  <script src="loot-ui.js?v=flags-1"></script>
   <script src="audio-manager.js?v=audio-app-return-20261211"></script>
   <script src="audio-media-compat.js?v=media-voice-level-20261206"></script>
   <script src="audio-catalog.js?v=audio-099"></script>
-  <script src="hero-saga.js?v=map-preload-1"></script>
+  <script src="hero-saga.js?v=flags-1"></script>
   <script src="combat-fx.js?v=map-preload-1"></script>
   <script src="style2-impact-atlas.js?v=fx-v3-refresh-20261122"></script>
   <script src="style2-impact-atlas-v4.js?v=map-preload-1"></script>

@@ -15,7 +15,12 @@ const server = http.createServer(async (req,res) => {
   catch{if(!res.headersSent)res.writeHead(404);res.end();}
 });
 const output = process.env.TD2_MENU_SCREENSHOTS;
-const ready = page => page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
+async function ready(page) {
+  const english = page.locator('#languageChoice button[lang=en]');
+  if (await page.evaluate(()=>navigator.maxTouchPoints)) await english.tap();
+  else await english.click();
+  await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
+}
 
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
