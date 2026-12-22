@@ -46,14 +46,12 @@
     b.textContent = lang === 'en' ? 'EN | DE' : 'DE | EN';
     b.title = lang === 'en' ? 'Sprache: Deutsch' : 'Language: English';
     b.setAttribute('aria-label', b.title);
-    b.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99999;padding:4px 8px;' +
-      'background:rgba(8,14,20,.72);color:#f0ce8f;border:1px solid #8a6a3b;border-radius:6px;' +
-      'font:600 12px system-ui,sans-serif;cursor:pointer';
+    b.className = 'icon-btn';
     b.addEventListener('click', function () {
       try { localStorage.setItem(KEY, lang === 'en' ? 'de' : 'en'); } catch (e) {}
       location.reload();
     });
-    document.body.appendChild(b);
+    document.getElementById('optionsMenu').appendChild(b);
   }
   function enableEnglish() {
 
