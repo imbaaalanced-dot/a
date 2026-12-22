@@ -115,9 +115,10 @@
   }
   function speakTts(text) {
     if(!globalThis.speechSynthesis||!globalThis.SpeechSynthesisUtterance)return;
-    const utterance=new SpeechSynthesisUtterance(text);utterance.lang='de-DE';utterance.volume=globalThis.TD2_AUDIO_VOLUME??1;utterance.rate=.92;utterance.pitch=.85;
+    const english=globalThis.TD2_LANGUAGE==='en';
+    const utterance=new SpeechSynthesisUtterance(english?globalThis.TD2_TRANSLATE(text):text);utterance.lang=english?'en-GB':'de-DE';utterance.volume=globalThis.TD2_AUDIO_VOLUME??1;utterance.rate=.92;utterance.pitch=.85;
     const mixer=globalThis.DenkmalAudio;
-    utterance.voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de')&&(!mixer||v.localService))||null;
+    utterance.voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith(english?'en':'de')&&(!mixer||v.localService))||null;
     if(mixer&&!utterance.voice){currentVoice={id:null,priority:0};return;}
     mixer?.setSpeech(true);
     const generation=voiceGeneration;
@@ -134,7 +135,7 @@
     currentVoice={id,priority:VOICE_PRIORITY[id]||0};
     const generation=voiceGeneration;
     const tts=()=>{if(generation===voiceGeneration){globalThis.DenkmalAudio?.setSpeech(false);speakTts(lines[id]);}};
-    if(typeof Audio!=='function')return tts();
+    if(globalThis.TD2_LANGUAGE==='en'||typeof Audio!=='function')return tts();
     try{
       const clipSrc=VOICE_CLIPS[id];
       if(!clipSrc){tts();return;}
