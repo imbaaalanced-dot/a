@@ -2,6 +2,11 @@
 :root{--gold:#c5a56c;--gold2:#ead3a3;--blood:#b97863;--stone:#1c2527;--soul:#91c8bf}
 html,body,#app{background:#11191c;color:#e1dfd3}
 button{border-radius:4px}button:disabled{opacity:.4}
+/* Accessibility: visible focus styles */
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:focus:not(:focus-visible){outline:none}
+/* Touch: remove hover effects on touch devices */
+@media(pointer:coarse){button:hover{background:inherit}}
 .topbar{height:66px;padding:12px 18px;align-items:center;background:linear-gradient(#0b1215f5,#0b121500)}
 .brand{gap:10px}.brand strong{font-size:16px;letter-spacing:.08em}.brand small{font-size:12px;letter-spacing:.02em}.crest{width:30px;height:30px;font-size:18px}
 .wave-seal{top:7px;width:56px;height:56px;padding-top:6px}.wave-seal small{font-size:12px;letter-spacing:0}.wave-seal strong{font-size:23px;line-height:1.15}
@@ -280,7 +285,7 @@ button{border-radius:4px}button:disabled{opacity:.4}
   opacity:0;pointer-events:none;padding:9px 18px;border-block:1px solid #d0b47766;
   background:linear-gradient(90deg,transparent,#10191ddf 18%,#10191df2 50%,#10191ddf 82%,transparent);
   color:#f1dfb4;font:800 clamp(16px,3vw,24px)/1.1 sans-serif;letter-spacing:.12em;text-align:center;
-  text-shadow:0 2px 12px #000;white-space:nowrap
+  text-shadow:0 2px 12px #000;white-space:normal;max-width:90vw;word-wrap:break-word
 }
 .wave-banner.show{animation:wave-banner-pulse 1.25s ease both}
 @keyframes wave-banner-pulse{

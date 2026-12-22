@@ -939,7 +939,23 @@
   function launchWave(){if(inPortal()){if(state!=='playing'||portalRun.phase!=='build')return;if(!portalTransition({type:'START'},portalSnapshot()))return;}if(state==='playing'&&!tutorialActive&&game.intermission>0){game.intermission=0;game.spawnTimer=.4;fx.sfx?.('waveLaunch');updateUI();}}
   function collectWaveLoot(){game.essence+=game.loot.length*4;game.loot=[];}
   function nearest(from,range){let best=null,bd=range*range;for(const e of game.enemies){if(e.dead)continue;const dx=from.x-e.x,dy=from.y-e.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}}return best}
-  function spark(x,y,color,n=7){if(lowFX())n=Math.min(n,4);else if(medFX())n=Math.min(n,6);for(let i=0;i<n&&game.particles.length<fx.MAX_PARTICLES;i++)game.particles.push({x,y,vx:rand(-90,90),vy:rand(-90,90),life:rand(.2,.6),max:.6,r:rand(1,3),color})}
+  // Object pool for particles to reduce GC pressure
+  const particlePool=[];
+  function getPooledParticle(){
+    return particlePool.pop()||{};
+  }
+  function returnParticle(p){
+    if(p.sparkOnly&&particlePool.length<200)particlePool.push(p);
+  }
+  function spark(x,y,color,n=7){
+    if(lowFX())n=Math.min(n,4);else if(medFX())n=Math.min(n,6);
+    for(let i=0;i<n&&game.particles.length<fx.MAX_PARTICLES;i++){
+      const p=getPooledParticle();p.sparkOnly=true;
+      p.x=x;p.y=y;p.vx=rand(-90,90);p.vy=rand(-90,90);
+      p.life=rand(.2,.6);p.max=.6;p.r=rand(1,3);p.color=color;
+      game.particles.push(p);
+    }
+  }
   function bossPhaseLabel(phase){return ['I','II','III'][clamp((phase||1)-1,0,2)];}
   function updateEnemyPressure(e){
     if(e.dead)return;
@@ -1349,7 +1365,15 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     }
     compactKeep(game.bullets,b=>b.life>0);
     for(const l of game.loot){l.life-=dt;const ldx=l.x-h.x,ldy=l.y-h.y,d2=ldx*ldx+ldy*ldy;if(d2<28900){l.x+=(h.x-l.x)*dt*7;l.y+=(h.y-l.y)*dt*7}if(l.life>0&&d2<400){game.essence+=4;l.life=0;fx.sfx?.(l.kind==='item'?'lootItem':'lootPickup')}}compactKeep(game.loot,l=>l.life>0);
-    for(const p of game.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}compactKeep(game.particles,p=>p.life>0);for(const d of game.deathFx)d.life-=dt;compactKeep(game.deathFx,d=>d.life>0);fx.updateDamage?.(game,dt);
+    for(const p of game.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}
+    // Return expired particles to pool
+    let particleWrite=0;
+    for(let i=0;i<game.particles.length;i++){
+      const p=game.particles[i];
+      if(p.life>0)game.particles[particleWrite++]=p;
+      else returnParticle(p);
+    }
+    game.particles.length=particleWrite;for(const d of game.deathFx)d.life-=dt;compactKeep(game.deathFx,d=>d.life>0);fx.updateDamage?.(game,dt);
     if(h.hp<=0||m.hp<=0)gameOver();else if(game.waveSpawned>=game.waveTotal&&game.enemies.length===0)endWave();hudClock+=dt;if(hudClock>=.12||state!=='playing'){updateUI();hudClock=0;}
   }
   function segmentProjection(e,b){const dx=b.x-b.prevX,dy=b.y-b.prevY;return ((e.x-b.prevX)*dx+(e.y-b.prevY)*dy)/(dx*dx+dy*dy||1);}
@@ -1440,7 +1464,37 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   // Hot path (once per actor per frame): no save()/restore() state-stack churn —
   // fillStyle is the only state touched, so restore it directly.
   // Soft directed ground shadow (45 degrees, ~30 % alpha) lifts every actor off the floor.
-  function shadow(x,y,r){const prevFill=ctx.fillStyle;ctx.fillStyle='#101b1c4d';ctx.beginPath();ctx.ellipse(x+4,y+4,r*1.4,r*.45,0,0,Math.PI*2);ctx.fill();if(!lowFX()){ctx.fillStyle='#0a151b59';ctx.beginPath();ctx.ellipse(x+2,y+3,r,r*.27,0,0,Math.PI*2);ctx.fill();}ctx.fillStyle=prevFill}
+  function shadow(x,y,r){
+    const prevFill=ctx.fillStyle;
+    const hasGradient=typeof ctx.createRadialGradient==='function';
+    if(!lowFX()&&hasGradient){
+      try{
+        const grad=ctx.createRadialGradient(x+4,y+4,1,x+4,y+4,r*1.6);
+        grad.addColorStop(0,'rgba(16,27,28,0.35)');
+        grad.addColorStop(.6,'rgba(16,27,28,0.2)');
+        grad.addColorStop(1,'rgba(16,27,28,0)');
+        ctx.fillStyle=grad;
+        ctx.beginPath();ctx.ellipse(x+4,y+4,r*1.6,r*.55,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#0a151b59';
+        ctx.beginPath();ctx.ellipse(x+2,y+3,r,r*.27,0,0,Math.PI*2);ctx.fill();
+      }catch{
+        ctx.fillStyle='#101b1c4d';
+        ctx.beginPath();ctx.ellipse(x+4,y+4,r*1.4,r*.45,0,0,Math.PI*2);ctx.fill();
+        if(!lowFX()){
+          ctx.fillStyle='#0a151b59';
+          ctx.beginPath();ctx.ellipse(x+2,y+3,r,r*.27,0,0,Math.PI*2);ctx.fill();
+        }
+      }
+    }else{
+      ctx.fillStyle='#101b1c4d';
+      ctx.beginPath();ctx.ellipse(x+4,y+4,r*1.4,r*.45,0,0,Math.PI*2);ctx.fill();
+      if(!lowFX()){
+        ctx.fillStyle='#0a151b59';
+        ctx.beginPath();ctx.ellipse(x+2,y+3,r,r*.27,0,0,Math.PI*2);ctx.fill();
+      }
+    }
+    ctx.fillStyle=prevFill;
+  }
   const gateSurges=[];let lastGateSurge=-9;
   const runeAnchorCache={};
   function runeAnchor(x,y,r,seed=0){if(lowFX())return;const p=.75+.25*Math.sin(time*3.4+seed);ctx.save();let g=runeAnchorCache[r];if(!g){g=runeAnchorCache[r]=ctx.createRadialGradient(0,0,2,0,0,r);g.addColorStop(0,'rgba(63,143,140,1)');g.addColorStop(.65,'rgba(63,143,140,.43)');g.addColorStop(1,'rgba(63,143,140,0)');}ctx.translate(x,y);ctx.globalAlpha=.42*p;ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,r,r*.45,0,0,Math.PI*2);ctx.fill();if(!medFX()){ctx.strokeStyle=`rgba(142,202,196,${.28*p})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,r*.82,r*.37,0,0,Math.PI*2);ctx.stroke();}ctx.restore()}
