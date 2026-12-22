@@ -62,7 +62,7 @@ saga.openCharacter();
 assert.equal(element('characterTitle').textContent,'KIM');
 assert.match(element('characterPortrait').src,/kim-marksman-v6/);
 assert.match(element('characterPortrait').alt,/Kim/);
-assert.match(element('characterLevel').textContent,/DIE BEWAHRERIN/);
+assert.match(element('characterLevel').textContent,/^WELLE 1 · DIE TREFFSICHERE$/);
 saga.closeCharacter();
 assert.match(element('heroHudPortrait').style.backgroundImage,/kim-marksman-v6/);
 element('collectionBtn').onclick();

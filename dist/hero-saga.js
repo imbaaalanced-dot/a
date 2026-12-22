@@ -345,6 +345,7 @@
       ctx.save();
       try{
         ctx.translate(x,y);ctx.globalAlpha=opacity;
+        if(actor==='kim'&&direction==='left'&&globalThis.TD2DirectionalActions?.kimStride?.(ctx,reduced?0:walkTime,size*.88))return true;
         ctx.drawImage(walk,frame*width,(walkRows[direction]??0)*height,width,height,-size/2,12-size,size,size);
         return true;
       }catch{
@@ -375,11 +376,27 @@
       ctx.beginPath();ctx.ellipse(0,-29,9,17,0,0,Math.PI*2);ctx.fill();ctx.restore();
     }
     ctx.filter='none';ctx.shadowBlur=0;
-    if(attackTime>0){
-      const fx=h.faceX||0,fy=h.faceY||0,ax=fx*30,ay=-24+fy*18;
-      ctx.save();ctx.globalAlpha=attackTime/.24;ctx.fillStyle=item(h,'weapon').color;ctx.shadowBlur=globalThis.DenkmalMobileRender?0:18;ctx.shadowColor=item(h,'weapon').color;
-      ctx.beginPath();ctx.arc(ax,ay,5+attackTime*9,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='#fff1c4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx*10,-16+fy*6);ctx.lineTo(ax,ay);ctx.stroke();ctx.restore();
+    if(attackTime>0&&h.hp>0){
+      const dir=h.attackDirection||direction;
+      const [x,y]=tips[h.character]?.[dir]||[0,-40];
+      const draw=Math.max(0,Math.min(1,1-(attackTime-.24)/.14));
+      ctx.save();
+      ctx.globalAlpha=Math.min(1,attackTime/.18);
+      ctx.translate(x,y);
+      if(h.character==='kim'){
+        // Draw the nock back during wind-up and let the string snap forward.
+        const side=dir==='left'?-1:1;
+        const pull=attackTime>.24?draw:Math.max(0,1-(.24-attackTime)*32);
+        const span=dir==='up'||dir==='down'?10:20;
+        ctx.strokeStyle='#ffedbd';ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.moveTo(-side*5,-span);ctx.lineTo(-side*(5+pull*14),0);
+        ctx.lineTo(-side*5,span);ctx.stroke();
+      }else{
+        ctx.fillStyle='#78dbff';ctx.shadowColor='#258ef9';ctx.shadowBlur=globalThis.DenkmalMobileRender?0:10;
+        ctx.beginPath();ctx.arc(0,0,2+draw*3,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#f0feff';ctx.beginPath();ctx.arc(0,0,2,0,Math.PI*2);ctx.fill();
+      }
+      ctx.restore();
     }
     if(h.equipment.weapon==='echo'){ctx.fillStyle='#a4ffed';ctx.beginPath();ctx.arc((h.faceX||0)*25,-24+(h.faceY||0)*14,3,0,Math.PI*2);ctx.fill();}
     ctx.restore();

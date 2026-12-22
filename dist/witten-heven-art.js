@@ -212,6 +212,7 @@
       }
     }
   }
+  globalThis.DenkmalTerrain?.finishGround?.(q,8,level);
   if(courtyard)return canvas;
   // The actual lane crosses the center of the upper half of the stair zone.
   // The lower half is the grassy approach visible below the shallow stone steps.

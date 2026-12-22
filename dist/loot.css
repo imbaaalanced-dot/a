@@ -305,3 +305,8 @@
 .loot-set-chip small:last-child{color:#b9ad8f;}
 .loot-set-chip.loot-set-ready{border-color:#6e5a33;background:#241f16;}
 .loot-set-chip.loot-set-ready small:last-child{color:#d8c48a;}
+
+#inventoryScreen .loot-cell-empty{display:none}
+#inventoryScreen .loot-item{border-top:2px solid var(--rarity,#b89758);background:linear-gradient(#263537,#101820)}
+#inventoryScreen .loot-item:focus-visible{outline:2px solid #ffe6aa;outline-offset:1px}
+#inventoryScreen #lootSearch{font-size:16px}

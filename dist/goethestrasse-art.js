@@ -79,6 +79,7 @@ function createGround(layout){
    q.drawImage(atlas,sw*2,sh,sw,sh,x-64,y-132,128,128);
   }
  }
+  globalThis.DenkmalTerrain?.finishGround?.(q,6,layout);
  return canvas;
 }
 function drawGround(ctx,layout){requestSharedEnvironment();
