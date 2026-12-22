@@ -1,5 +1,42 @@
 # Denkmal TD2 – Release-Status
 
+## v1.01 · Grafik- & Stabilitäts-Overhaul
+
+**Datum:** 22.12.2026
+
+### Behobene Bugs
+- **Harkortturm (Level 9):** Zeigt jetzt lokale Wellenzahl (1-4) statt globaler Wellenzahl (33-36)
+- **Bossanzeige:** Zeigt korrekte `X/Y` statt fester `36/20` – jetzt z.B. `4/4` für Level 9
+- **Wellenbanner:** Wird nicht mehr abgeschnitten (`white-space: normal` statt `nowrap`)
+- **Sprachdialog:** Blockiert keine Browsertests mehr – überspringbar via `?skipLanguageChoice`
+
+### Grafik-Verbesserungen (mit Feature-Detection)
+- **Helden (Marcel & Kim):** Robuste Canvas-Feature-Detection für Test-Kompatibilität
+- **Gegner:** Feature-Detection für save/restore/translate/scale
+- **Türme:** Ground-Contact-Shadow mit radialem Gradient (3-Layer)
+- **Elementartürme:** Frost mit pulsierendem Eisring, Gift mit Blasen-Effekt
+- **Game Shadow:** 3-Layer radialer Gradient für natürlichere Schatten
+- **Hero-Bodenschatten:** Radialer Gradient (Feature-Detection)
+
+### Performance
+- **Objekt-Pooling für Partikel:** Reduziert GC-Druck durch wiederverwendbare Objekte
+- **Visible-Funktion:** Gecachte View-Bounds reduzieren wiederholte Berechnungen
+
+### UI/Accessibility
+- **Focus-Styles:** `:focus-visible` Outline für Tastaturnavigation
+- **Touch-Hover:** Deaktiviert für Touch-Geräte
+
+### Asset-Inventar
+- **250+ Dateien** kategorisiert (aktiv / veraltet / Referenz / ungenutzt)
+- **Große ungenutzte Assets dokumentiert:** `asset-atlas.webp` (2.0MB), `guardian-atlas-v27.webp` (1.2MB)
+- **Archivierungsplan:** Konkret mit Prioritäten
+
+### Pull Requests
+- #664: Bugfixes + Asset-Inventar + Feature-Detection
+- #665: Grafik + Performance + UI + Assets
+- #666: UI-Verbesserung + Asset-Inventar Updates
+- #667: Grafik + Performance + Asset-Bereinigung
+
 ## Alpha v1.00
 
 Der Projektinhaber bestätigt die physische Android-Abnahme der Ruhrgebietskarte, der Stadtauswahl, des Tutorials und der ersten Wellen in Westhofen. [Prüfbericht](docs/qa/ruhrreise/README.md).
