@@ -4,7 +4,7 @@
 (()=>{'use strict';
   const art={
     marcel:{
-      walk:'assets/hero/marcel-walk-v5b.webp?v=v5b-walk-20261208-r1',
+      walk:'assets/hero/v101/marcel-walk-v5b.webp?v=v101-wand-04cf1e2',
       actions:'assets/hero/marcel-side-actions-v5b.webp?v=v5b-wand-20261119',
       /* 2026-11-22: armory/story projection switches to the wand portrait (v7), cut
          from the locked 2026-11-15 full-body reference; the menu keeps its own illustration. */
@@ -14,6 +14,8 @@
     kim:{
       walk:'assets/hero/kim-walk-v5b.webp?v=v5b-alpha-20261112',
       actions:'assets/hero/kim-side-actions-v5b.webp?v=v5b-alpha-20261112',
+      arrow:'assets/style2-pilot-v1/effects/kim_arrow_atlas.webp?v=pilot1',
+      impact:'assets/style2-pilot-v1/effects/kim_impact_atlas.webp?v=pilot1',
       portrait:'assets/menu/v5-avatars/kim-marksman-v6.webp?v=portrait-v6-clean-20261117',
       walkGrid:[3,4],actionGrid:[6,6],walkCell:256,actionCell:128
     }

@@ -7,7 +7,8 @@
    stays fully intact. No mirroring: the painted 3/4 isometry stays as-is,
    matching the hero-sheet direction contract. */
 (()=>{'use strict';
- const CELL=160,PIVOT=[80,152],EFFECT_PIVOT=[80,80],FPS=8,HEIGHT=176,SCALE=HEIGHT/CELL;
+ const CELL=160,PIVOT=[80,152],FPS=8,HEIGHT=176,SCALE=HEIGHT/CELL;
+ const phaseStart=new WeakMap();
  const STRIPS={
   idle:'hauptmann_idle_6f.webp',move:'hauptmann_move_6f.webp',
   attack_a:'hauptmann_attack_a_6f.webp',attack_b:'hauptmann_attack_b_6f.webp',
@@ -21,7 +22,6 @@
  function actionFor(e,deathProgress){
   if(deathProgress!=null)return 'death';
   if((e.hit??e.hitKick)>0)return 'hit';
-  if(e.specialTelegraph>0)return 'telegraph';
   if(e.phaseTransition>0)return 'phase_transition';
   if(e.attackAnim>0)return e.phase>=3?'special':e.attackB>0||e.phase===2?'attack_b':'attack_a';
   if(e.specialCast>0)return 'special';
@@ -47,21 +47,57 @@
   return img?.complete&&img.naturalWidth?img:null;
  }
  function draw(ctx,e,time=0,deathProgress=e.deathProgress){
-  const action=actionFor(e,deathProgress),img=stripImage(action);
-  if(!img)return false;
+  const age=time-phaseStart.get(e);
+  const transition=deathProgress==null&&age>=0&&age<.54&&!(e.attackAnim>0);
+  const action=transition?'phase_transition':actionFor(e,deathProgress),img=stripImage(action);
+  if(img?.naturalWidth!==CELL*6||img.naturalHeight!==CELL)return false;
   const frames=Math.max(1,Math.floor(img.naturalWidth/CELL));
   // One-shot strips follow the simulation timers, independent of spawn time.
-  const progress=action==='death'?deathProgress:
+  const progress=transition?age/.54:action==='death'?deathProgress:
    action==='hit'&&e.hit>0?1-e.hit/.1:
    e.attackAnim>0&&(action==='attack_a'||action==='attack_b'||action==='special')?1-e.attackAnim/.22:null;
   const frame=progress==null?Math.floor(time*FPS)%frames:
    Math.min(frames-1,Math.floor(Math.max(0,progress)*frames));
   const sx=frame*CELL;
-  const pivot=action==='telegraph'||action==='bodenwarnung'?EFFECT_PIVOT:PIVOT;
-  ctx.drawImage(img,sx,0,CELL,CELL,e.x-pivot[0]*SCALE,e.y-pivot[1]*SCALE,CELL*SCALE,CELL*SCALE);
+  const foot=action==='hit'?145:action==='special'?158:PIVOT[1];
+  ctx.drawImage(img,sx,0,CELL,CELL,e.x-PIVOT[0]*SCALE,e.y-foot*SCALE,CELL*SCALE,CELL*SCALE);
   return true;
  }
- globalThis.DenkmalBossFX={draw,
+ // The warning is a ground layer. Never replace the boss with a VFX cell.
+ function ground(ctx,e,level,time,warning,reduced){
+  const phase=e.phase||1,charging=e.charge>0;
+  const tint=phase===3?'#ff785f':phase===2?'#ffb451':'#e5c27e';
+  const pulse=reduced?0:Math.sin(time*5);
+  const radius=e.r+10+phase*4+pulse*2;
+  ctx.save();
+  ctx.translate(e.x,e.y+1);
+  if(level===7&&warning){
+   const img=stripImage('bodenwarnung');
+   if(img?.naturalWidth===CELL*6&&img.naturalHeight===CELL){
+    const frame=reduced?2:Math.min(5,Math.floor(Math.max(0,1-e.attackCd/.24)*6));
+    ctx.globalAlpha=.72;
+    ctx.drawImage(img,frame*CELL,0,CELL,CELL,-94,-41,188,82);
+   }
+  }
+  ctx.globalAlpha=warning||charging?.95:.65;
+  ctx.scale(1,.44);
+  ctx.strokeStyle=tint;
+  ctx.lineWidth=warning||charging?6:3;
+  ctx.beginPath();
+  ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();
+  if(phase>1){
+   ctx.lineWidth=3;
+   ctx.beginPath();
+   for(let i=0;i<phase;i++){
+    const a=2*Math.PI*i/phase+(reduced?0:time*.55);
+    ctx.moveTo(Math.cos(a)*(radius+7),Math.sin(a)*(radius+7));
+    ctx.arc(0,0,radius+7,a,a+Math.PI/phase);
+   }
+   ctx.stroke();
+  }
+  ctx.restore();
+ }
+ globalThis.DenkmalBossFX={draw,ground,transition(e,time){phaseStart.set(e,time);},
   urls:()=>Object.values(STRIPS).map(file=>'assets/bosse/'+file+'?v='+KEY),
   actions:()=>Object.keys(STRIPS).slice(),
   release(){globalThis.DenkmalAssets?.release?.('boss-fx-v5');owned.clear();cache.clear();requested.clear();}

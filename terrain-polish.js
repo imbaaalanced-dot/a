@@ -215,6 +215,7 @@ function groundPainting(groundLevel=3){
   const vignette=q.createRadialGradient(768,768,210,768,768,1100);
   vignette.addColorStop(0,'#c5b78506');vignette.addColorStop(.65,'#11272100');vignette.addColorStop(1,'#0b1c2966');
   q.fillStyle=vignette;q.fillRect(0,0,1536,1536);
+  q.save();q.scale(.5,.5);finishGround(q,groundLevel);q.restore();
   if(groundLevel===4)illustratedMeadow=c;else illustratedGround=c;
   return c;
 }
@@ -255,5 +256,27 @@ for(let i=0;i<n;i++){const sx=x+(i-(n-1)/2)*(n>3?19:29),sy=y+47;ctx.beginPath();
 for(let j=0;j<10;j++){let a=j*Math.PI/5-Math.PI/2,d=(j%2?5.5:12.4)*(n>3?.72:1),px=sx+Math.cos(a)*d,py=sy+Math.sin(a)*d;if(j)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
 ctx.closePath();ctx.shadowBlur=low?0:7;ctx.shadowColor='#f1ae42';ctx.fillStyle='#ffcf51';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#543c21';ctx.stroke();}
 ctx.restore();}
-globalThis.DenkmalTerrain={drawGround,releaseGround,drawRoad,drawStars,get groundImage(){return style2Ground;},load,level4SeamfixEnabled:level4Seamfix,get level4SeamfixLoaded(){return Number(!!level4Images.cobble)+Number(!!level4Images.flagstone);}};
+// Bake mottled skylight and a worn centre into the existing map canvas once.
+function finishGround(q,id,layout){
+  const rand=rng(7281+id);
+  q.save();
+  const light=q.createLinearGradient(650,520,2240,2510);
+  light.addColorStop(0,'#ffcc7421');light.addColorStop(.50,'#c7ab6406');light.addColorStop(1,'#0a1f3470');
+  q.fillStyle=light;q.fillRect(0,0,3072,3072);
+  for(let n=0;n<65;n++){
+    const x=520+rand()*2020,y=520+rand()*2020,r=70+rand()*175;
+    const shade=q.createRadialGradient(x,y,0,x,y,r);
+    shade.addColorStop(0,n%3?'#071e2642':'#ffe19b33');shade.addColorStop(1,'#22342700');
+    q.fillStyle=shade;q.fillRect(x-r,y-r,2*r,2*r);
+  }
+  for(const path of layout?.paths||[]){
+    q.beginPath();path.forEach((p,i)=>i?q.lineTo(p.x,p.y):q.moveTo(p.x,p.y));
+    q.lineJoin=q.lineCap='round';
+    for(const w of [48,30,16]){
+      q.lineWidth=w;q.strokeStyle=id===9?'#ffebc00d':'#f6cf8e13';q.stroke();
+    }
+  }
+  q.restore();
+}
+globalThis.DenkmalTerrain={finishGround,drawGround,releaseGround,drawRoad,drawStars,get groundImage(){return style2Ground;},load,level4SeamfixEnabled:level4Seamfix,get level4SeamfixLoaded(){return Number(!!level4Images.cobble)+Number(!!level4Images.flagstone);}};
 })();

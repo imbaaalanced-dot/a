@@ -43,6 +43,7 @@
   }
   path([{x:0,y:1710},{x:C,y:1723},{x:SIZE,y:1740}],29,true);
   for(const [index,lane] of level.paths.entries())path(lane,53,index!==2);
+  globalThis.DenkmalTerrain?.finishGround?.(q,9,level);
   // Four shallow terrace rows continue along the two sides.
   q.save();q.translate(C,C);
   const reach=1200;

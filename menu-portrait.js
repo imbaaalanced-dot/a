@@ -9,7 +9,7 @@
   if (!screen || !campaign || !options || !shortcut) return;
   const mode = new URLSearchParams(location.search).get('menu-art');
   const android = navigator.userAgentData?.platform === 'Android' || /\bAndroid\b/i.test(navigator.userAgent);
-  if (mode === 'legacy' || (mode !== '095' && (!android || !matchMedia('(max-width: 650px) and (orientation: portrait)').matches))) return;
+  if (mode === 'legacy' || (mode !== '095' && (!android || !matchMedia('(orientation: portrait)').matches))) return;
 
   screen.classList.add('td2-portrait-menu');
   shortcut.hidden = false;
