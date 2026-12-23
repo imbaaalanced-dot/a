@@ -43,7 +43,7 @@ function verifyBadge(html, expected) {
 }
 
 assert.equal(readMeta(source, 'application-build'), 'local');
-verifyBadge(source, 'v1.02 · ALPHA · LOKAL');
+verifyBadge(source, 'v1.03 · ALPHA · LOKAL');
 
 const output = fs.mkdtempSync(path.join(os.tmpdir(), 'td2-version-test-'));
 try {
@@ -53,7 +53,7 @@ try {
     { env: { ...process.env, GITHUB_SHA: sha } });
   const published = fs.readFileSync(staged, 'utf8');
   assert.equal(readMeta(published, 'application-build'), sha);
-  verifyBadge(published, 'v1.02 · ALPHA · BUILD 9e0187e');
+  verifyBadge(published, 'v1.03 · ALPHA · BUILD 9e0187e');
 
   const previewDir = path.join(output, 'preview');
   execFileSync(process.execPath, [path.join(root, 'tools/prepare-v095-preview.cjs'), previewDir],

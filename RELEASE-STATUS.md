@@ -1,5 +1,20 @@
 # Denkmal TD2 – Release-Status
 
+## v1.03 · SDK-Speicher und Host-Trennung
+
+**Status:** Patch implementiert; keine Beta- oder Finalfreigabe.
+**Datum:** 23.12.2026
+
+### Umfang
+- CrazyGames ersetzt `localStorage` und lädt das SDK nur noch auf CrazyGames oder mit ausdrücklichem `?crazygames=1`-Testaufruf. Auf anderen Hosts bleibt die bestehende Speicher- und Ladeumgebung unverändert.
+- Vorhandene Werte des CrazyGames Data Module haben Vorrang vor lokalen Werten, auch wenn der Schlüssel vor der SDK-Initialisierung nicht gelesen wurde. Bei verfügbarer `key`/`length`-API werden auch ausschließlich remote vorhandene Schlüssel wiederhergestellt.
+- Playgama übernimmt vorhandene Remote-Werte ebenfalls für bisher ungelesene lokale Schlüssel und spiegelt sie zurück in den lokalen Speicher.
+- Die Regressionen für CrazyGames, GameMonetize und Playgama sind in `.github/workflows/test.yml` aufgenommen. Versionskennung und Cache-Schlüssel der beiden geänderten SDK-Dateien stehen auf v1.03 beziehungsweise `20261223`.
+
+### Abnahme-Grenzen
+- Die Ergebnisse der Pflicht-CI und die Verifikation des veröffentlichten HTTPS-Builds werden am PR beziehungsweise nach dem Merge gesondert ausgewiesen.
+- Physisches Android mit 4 GB RAM, RAM-Spitzen und Langzeitverhalten sind nicht Bestandteil dieses Patches.
+
 ## v1.02 · Stabilitäts-Releasekandidat
 
 **Status:** In Vorbereitung; keine Beta- oder Finalfreigabe.

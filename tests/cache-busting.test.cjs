@@ -7,7 +7,7 @@ const dist = path.resolve(__dirname, '../dist');
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 
 assert.ok(!html.includes('class="release-badge"'), 'main menu must not show a patch badge');
-assert.ok(html.includes('<meta name="application-version" content="v1.02"'), 'v1.02 version remains available as metadata');
+assert.ok(html.includes('<meta name="application-version" content="v1.03"'), 'v1.03 version remains available as metadata');
 assert.match(html, /id="td2-version-label"/, 'menu version labels use the canonical metadata');
 
 // Asset versions are intentionally per-file, not one global version.
@@ -109,9 +109,9 @@ const expectedVersions = new Map([
   ['style2-level4-reference.js', 'ref4a2'],
   ['i18n.js', 'gamemonetize-alpha101b'],
   ['language.css', 'flags-1'],
-  ['crazygames-sdk.js', 'crazygames-sdk-20261222'],
+  ['crazygames-sdk.js', 'crazygames-storage-20261223'],
   ['gamemonetize-sdk.js', 'gamemonetize-preroll-20261222'],
-  ['playgama-sdk.js', 'playgama-bridge-20261223'],
+  ['playgama-sdk.js', 'playgama-storage-20261223'],
 ]);
 
 const resources = [

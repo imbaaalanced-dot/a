@@ -29,18 +29,20 @@ assert.match(game, /TD2Playgama\?\.showInterstitial\('game_over'\)/);
 
 // Storage mirror: local write before attach flushes, remote wins on attach.
 (async () => {
-  const realMap = new Map([['a', 'local-a']]);
+  const realMap = new Map([['a', 'local-a'], ['unread', 'local-old']]);
   const real = { getItem: k => realMap.get(k) ?? null, setItem: (k, v) => realMap.set(k, v),
     removeItem: k => realMap.delete(k), clear: () => realMap.clear(),
     key: i => [...realMap.keys()][i] ?? null, get length() { return realMap.size; } };
   const w = createStorage(real);
   assert.equal(w.storage.getItem('a'), 'local-a');
   w.storage.setItem('b', 'new-b');
-  const remote = new Map([['a', 'remote-a']]);
+  const remote = new Map([['a', 'remote-a'], ['unread', 'remote-new']]);
   await w.attach({ get: async keys => keys.map(k => remote.get(k) ?? null),
     set: async (keys, vals) => keys.forEach((k, i) => remote.set(k, vals[i])),
     delete: async keys => keys.forEach(k => remote.delete(k)) });
   assert.equal(w.storage.getItem('a'), 'remote-a', 'remote save wins');
+  assert.equal(w.storage.getItem('unread'), 'remote-new', 'remote wins without an earlier local read');
+  assert.equal(realMap.get('unread'), 'remote-new', 'remote value is mirrored back to local storage');
   assert.equal(remote.get('b'), 'new-b', 'pre-attach write flushed');
   w.storage.setItem('c', '3');
   assert.equal(remote.get('c'), '3');

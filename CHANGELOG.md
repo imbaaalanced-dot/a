@@ -2,6 +2,11 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
+## v1.03 · 23.12.2026
+- CrazyGames bleibt auf Nicht-CrazyGames-Hosts vollständig inert: kein ersetztes `localStorage`, kein injiziertes SDK-Skript und keine veränderten bestehenden Spielstände.
+- CrazyGames Data Module und Playgama Bridge übernehmen vorhandene Remote-Werte jetzt auch für bisher ungelesene lokale Schlüssel. CrazyGames stellt bei verfügbarer `key`/`length`-API zusätzlich ausschließlich remote vorhandene Schlüssel wieder her.
+- Die Tests für CrazyGames, GameMonetize und Playgama laufen in der Pflicht-CI. Versionskennung und Cache-Schlüssel der geänderten SDK-Dateien wurden angehoben.
+
 ## Unveröffentlicht
 - Playgama Bridge SDK (v2) eingebaut: Auf Playgama/Partner-Hosts speichern Fortschritt und Sprache über bridge.storage, game_ready/Level-Events werden gemeldet, Interstitials nur in Pause, bei Levelende und Niederlage (Pause/Mute bei Werbung). Auf GitHub Pages, itch.io, CrazyGames, GameMonetize und localhost bleibt alles unverändert und werbefrei.
 - v1.02 Releasekandidat: eigene Versionskennung für den stabilisierten Stand nach #671. Der Schwerpunkt liegt auf einem zuverlässigen Kaltstart; Gameplay, Balancing, Spielstände und Kampagnenumfang bleiben unverändert. Android-Praxistest vom Nutzer bestanden; Langzeitverhalten bleibt gesondert zu prüfen.

@@ -35,6 +35,11 @@ jobs:
           node tests/cache-busting.test.cjs
           node tests/version-menu.test.cjs
           node tests/campaign-20-integration.test.cjs
+      - name: Portal SDK storage and host-gate regressions
+        run: |
+          node tests/crazygames-sdk.test.cjs
+          node tests/gamemonetize-sdk.test.cjs
+          node tests/playgama-sdk.test.cjs
       - name: Language, inventory, chapter IX and render budget regressions
         run: |
           node tests/i18n-english-default.test.cjs
