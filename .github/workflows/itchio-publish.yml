@@ -33,6 +33,8 @@ jobs:
           fi
       - name: Check HTML5 entry point
         run: test -s dist/index.html
+      - name: Install Python image-test dependency
+        run: python3 -m pip install --user Pillow
       - name: Game regression tests
         run: |
           node tests/game.test.cjs
