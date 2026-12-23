@@ -56,7 +56,7 @@
           if (remote === null || remote === undefined) {
             var local = readReal(k);
             if (local !== null && local !== undefined) { try { bs.set([k], [local]); } catch (e) {} }
-          } else if (cache.has(k)) {
+          } else {
             cache.set(k, String(remote));
             try { if (real) real.setItem(k, String(remote)); } catch (e) {}
           }

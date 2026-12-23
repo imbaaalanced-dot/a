@@ -1,8 +1,9 @@
 /* CrazyGames SDK wrapper (SDK v3, docs.crazygames.com/sdk/data/).
    Outside CrazyGames this is inert: saves stay in localStorage exactly as
    before. On CrazyGames the existing save keys are mirrored into the SDK
-   Data Module (progress save), migrating local values once when the Data
-   Module is still empty for a key. */
+   Data Module (progress save). Local values migrate into empty remote keys,
+   existing remote values win, and remote-only keys are restored when the
+   Data Module exposes key/length enumeration. */
 (function (root) {
   'use strict';
 
@@ -60,9 +61,8 @@
     };
 
     // Called once the SDK is initialized. Migrates existing local values
-    // into the Data Module where it is empty, lets stored Data Module
-    // values win for keys the game already read, then flushes writes that
-    // happened before the SDK was ready.
+    // into empty Data Module keys, lets stored Data Module values win for
+    // every other key, then flushes writes made before the SDK was ready.
     function attachSdkData(data) {
       sdkData = data;
       var keys = [];
@@ -73,6 +73,14 @@
         }
       } catch (e) {}
       cache.forEach(function (_, k) { if (keys.indexOf(k) === -1) keys.push(k); });
+      // When the Data Module exposes localStorage-style key/length
+      // enumeration, include remote-only keys from other devices as well.
+      try {
+        for (var j = 0; j < (data ? data.length : 0); j++) {
+          var remoteKey = data.key(j);
+          if (remoteKey && keys.indexOf(remoteKey) === -1) keys.push(remoteKey);
+        }
+      } catch (e) {}
       keys.forEach(function (k) {
         var remote = null;
         try { remote = data.getItem(k); } catch (e) {}
@@ -82,9 +90,10 @@
           if (local !== null && local !== undefined) {
             try { data.setItem(k, local); } catch (e) {}
           }
-        } else if (cache.has(k)) {
-          cache.set(k, remote);
-          try { if (real) real.setItem(k, remote); } catch (e) {}
+        } else {
+          var remoteValue = String(remote);
+          cache.set(k, remoteValue);
+          try { if (real) real.setItem(k, remoteValue); } catch (e) {}
         }
       });
       dirty.forEach(function (k) {
@@ -100,17 +109,31 @@
     return { storage: storage, attachSdkData: attachSdkData };
   }
 
+  function inertApi() {
+    return {
+      ready: Promise.resolve(false),
+      isActive: function () { return false; },
+      gameplayStart: function () {},
+      gameplayStop: function () {}
+    };
+  }
+
   var api = { shouldLoadSdk: shouldLoadSdk, createStorage: createStorage, SDK_URL: SDK_URL };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (!root || !root.document) return;
   if (root.TD2PixelPunkDemo) return; // demo keeps its isolated memory storage
+
+  // Outside CrazyGames the wrapper must be completely inert: do not replace
+  // localStorage, inject a script, or change the behavior of existing saves.
+  var enabled = shouldLoadSdk(root.location && root.location.hostname, root.location && root.location.search);
+  if (!enabled) { root.TD2CrazyGames = inertApi(); return; }
 
   var real = null;
   try { real = root.localStorage; } catch (e) {}
   var wrapped = createStorage(real);
   try {
     Object.defineProperty(root, 'localStorage', { configurable: true, value: wrapped.storage });
-  } catch (e) { return; }
+  } catch (e) { root.TD2CrazyGames = inertApi(); return; }
 
   var sdk = null;
   var playing = false;
@@ -126,7 +149,7 @@
   }
 
   var ready = Promise.resolve(false);
-  if (shouldLoadSdk(root.location && root.location.hostname, root.location && root.location.search)) {
+  if (enabled) {
     ready = new Promise(function (resolve) {
       var script = root.document.createElement('script');
       script.src = SDK_URL;
