@@ -47,6 +47,8 @@ jobs:
           node tests/level8-boot.test.cjs
           TEST_PREVIEW=1 node tests/level8-boot.test.cjs
           node tests/mobile-fps-render-budget.test.cjs
+          node tests/kirchende-render-cache.test.cjs
+          node tests/kirchende-memorial-orientation.test.cjs
           node tests/developer-panel.test.cjs
       - name: Heven balance baseline
         run: node tests/heven-active-balance.test.cjs

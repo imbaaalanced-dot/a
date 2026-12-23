@@ -18,7 +18,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
      return new Proxy({createRadialGradient(){return gradient;},createLinearGradient(){return gradient;},fillRect(){}},{get(t,k){return k in t?t[k]:()=>{};}});
    }}}}};
   vm.createContext(context);vm.runInContext(source,context);
-  return {art:context.KirchendeArt,loaded,ctx,scales,drawRects};
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/enemy-art-v5.js'),'utf8'),context);
+  return {art:context.KirchendeArt,enemies:context.DenkmalEnemyArtV5,loaded,ctx,scales,drawRects};
  }
  let env=load('');
  assert.equal(env.art.monumentFace,1,'default orientation stays face=1');
@@ -32,10 +33,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(env.art.draw(env.ctx,'monument',100,200,235),true);
  assert.deepEqual(env.scales,[-1],'variant mirrors only the monument');
  assert.deepEqual(env.drawRects[0],rectDefault,'mirror keeps the identical draw rectangle');
- env.art.draw(env.ctx,'rootrunner',100,200,65);
+ // Kirchende now supplies only scenery and the monument. The real rootrunner
+ // strip must render in the same mirrored-monument session, in both directions.
+ const runner={type:'rootrunner',x:100,y:200};
+ const pending=env.enemies.preload(['rootrunner']);
+ for(const img of env.loaded)if(!img.complete)img.ok();
+ await pending;
+ assert.ok(env.loaded.some(img=>img.src.includes('rootrunner-idle')));
+ assert.equal(env.enemies.draw(env.ctx,runner),true);
  assert.deepEqual(env.scales,[-1,1],'other sprites keep face=1 without explicit option');
- env.art.draw(env.ctx,'rootrunner',100,200,65,{face:-1});
+ assert.equal(env.enemies.draw(env.ctx,runner,-1),true);
  assert.deepEqual(env.scales,[-1,1,-1],'explicit face option still wins');
+ assert.equal(env.art.draw(env.ctx,'environment',100,200,65),true);
+ assert.equal(env.art.draw(env.ctx,'environment',100,200,65,{face:-1}),true);
+ assert.deepEqual(env.scales,[-1,1,-1,1,-1],'scenery face remains independent of monument and enemies');
  env=load('?td2KirchendeMemorialLegacy=1&td2KirchendeMemorialFace=-1');
  p=env.art.load();env.loaded.forEach(i=>i.ok());await p;
  assert.ok(env.loaded.some(i=>i.src.includes('monument-photo-v2.webp')),'legacy photo still selected');

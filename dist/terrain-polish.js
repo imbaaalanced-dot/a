@@ -162,7 +162,12 @@ function pattern(ctx,kind,groundLevel=3){
 let illustratedGround=null,illustratedMeadow=null,materialRevision=-1;
 // These two 1536² paintings belong to different chapters. Drop the
 // outgoing backing store without invalidating shared material images.
+let composite=null;
 function releaseGround(level){
+  if(composite?.level===level){
+    composite.canvas.width=0;
+    composite=null;
+  }
   const painting=level===3?illustratedGround:level===4?illustratedMeadow:null;
   if(!painting)return;
   painting.width=0;
@@ -218,6 +223,37 @@ function groundPainting(groundLevel=3){
   q.save();q.scale(.5,.5);finishGround(q,groundLevel);q.restore();
   if(groundLevel===4)illustratedMeadow=c;else illustratedGround=c;
   return c;
+}
+// Levels 3 and 4 share the terrain renderer. Move its 1536² painting into
+// a single active composite so each frame copies just the visible region.
+function drawComposite(ctx,level,layout,view,low,art,atlas){
+  const polish=globalThis.DenkmalMapPolish;
+  const materials=globalThis.TD2GroundV3;
+  // The legacy previews can stream their individual road textures separately.
+  if(!materials?.enabled||!polish?.bakeInto||!art?.paintScenery||(level===4&&level4Seamfix))return false;
+  const revision=materials.revision;
+  const size=3072,scale=.5;
+  if(!composite||composite.layout!==layout||composite.level!==level||composite.low!==low||
+     composite.revision!==revision||composite.atlas!==atlas){
+    if(composite)releaseGround(composite.level);
+    const canvas=groundPainting(level);
+    const paint=canvas.getContext('2d');
+    paint.save();
+    try{
+      paint.scale(scale,scale);
+      art.paintBase?.(paint);
+      if(!polish.bakeInto(paint,level,layout,low,art.paintScenery))return false;
+    }finally{paint.restore();}
+    if(level===3)illustratedGround=null;
+    else illustratedMeadow=null;
+    composite={canvas,layout,level,low,revision,atlas};
+  }
+  const x=Math.max(0,view.left),y=Math.max(0,view.top);
+  const width=Math.min(size,view.right)-x,height=Math.min(size,view.bottom)-y;
+  if(width>0&&height>0){
+    ctx.drawImage(composite.canvas,x*scale,y*scale,width*scale,height*scale,x,y,width,height);
+  }
+  return true;
 }
 function drawGround(ctx,x,y,w,h,groundLevel=3){
   const painting=groundPainting(groundLevel),left=Math.max(0,x),top=Math.max(0,y);
@@ -277,6 +313,11 @@ function finishGround(q,id,layout){
     }
   }
   q.restore();
+  // These maps have already drawn their roads into the same opaque painting.
+  if(id>=5&&id<=7&&layout){
+    const center=layout.center||globalThis.DenkmalLevels?.center;
+    globalThis.DenkmalMapPolish?.bakeInto?.(q,id,{...layout,center});
+  }
 }
-globalThis.DenkmalTerrain={finishGround,drawGround,releaseGround,drawRoad,drawStars,get groundImage(){return style2Ground;},load,level4SeamfixEnabled:level4Seamfix,get level4SeamfixLoaded(){return Number(!!level4Images.cobble)+Number(!!level4Images.flagstone);}};
+globalThis.DenkmalTerrain={drawComposite,finishGround,drawGround,releaseGround,drawRoad,drawStars,get groundImage(){return style2Ground;},load,level4SeamfixEnabled:level4Seamfix,get level4SeamfixLoaded(){return Number(!!level4Images.cobble)+Number(!!level4Images.flagstone);}};
 })();

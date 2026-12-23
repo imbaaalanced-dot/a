@@ -209,12 +209,18 @@
       ctx.strokeStyle='#373f35';ctx.lineWidth=2;ctx.strokeRect(x,top-39,53,26);
     }
   }
-  function drawSite(ctx,center){
-    if(!site)site=createSite();
+  function drawApproach(ctx,center){
     // Paint after the lane textures, so earth does not overwrite the asphalt.
     ctx.save();ctx.translate(center.x,center.y);drawStreet(ctx);ctx.restore();
+  }
+  function drawPlaza(ctx,center){
+    if(!site)site=createSite();
     ctx.drawImage(site,center.x-192,center.y-144);
     // The centered plaque is already baked into the site canvas. No second layer.
+  }
+  function drawSite(ctx,center){
+    drawApproach(ctx,center);
+    drawPlaza(ctx,center);
   }
   // Three small, deterministic root-and-leaf decals; each is cached once and reused.
   // Decoration is visual only: no changes to navigation, cover or enemy collisions.
@@ -380,6 +386,13 @@
     }
     ctx.restore();
   }
+  function paintScenery(ctx,layout){
+    drawScenery(ctx,layout.center,null);
+    for(const [index,path] of layout.paths.entries()){
+      globalThis.DenkmalTerrain.drawRoad(ctx,path,{surface:index===3?'slabs':'earth'});
+    }
+    drawApproach(ctx,layout.center);
+  }
   function drawCracks(ctx,m){if(m.hp/m.maxHp>.66)return;ctx.save();ctx.translate(m.x,m.y);ctx.strokeStyle=m.hp/m.maxHp<=.33?'#db8b5555':'#34261b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-130);ctx.lineTo(8,-105);ctx.lineTo(-3,-82);ctx.lineTo(16,-55);if(m.hp/m.maxHp<=.33){ctx.moveTo(28,-110);ctx.lineTo(10,-75);ctx.lineTo(22,-40);}ctx.stroke();ctx.restore();}
-  globalThis.KirchendeArt={load,loadEnvironment,ready,monumentFace,image(key){return ready(key)?images[key]:null;},draw,drawScenery,drawSite,drawCracks,crownOpacity,buildingFootprints,groundDecorationClear};
+  globalThis.KirchendeArt={load,loadEnvironment,ready,monumentFace,image(key){return ready(key)?images[key]:null;},draw,drawScenery,drawSite,drawPlaza,paintScenery,drawCracks,crownOpacity,buildingFootprints,groundDecorationClear};
 })();
