@@ -241,7 +241,7 @@
       "frames": 6,
       "scale": 0.3130434782608696,
       "file": "skelett-lauf.png",
-      "sha256": "32cbc0bb0ce12693c0df8f8b31c8c96d952d4426732988a7ea7e598df9c9491e",
+      "sha256": "2f6245ca554ee0cb32b29597b50488ee068cf801355ab7f8473c7ff249d07b42",
       "extractions": [
         {
           "source_frame": 0,
@@ -330,7 +330,8 @@
         5,
         5
       ],
-      "anchor_note": "Vorläufige Unterkante, ersetzt keine manuelle Prüfung von Fuß, Schatten und Richtung."
+      "anchor_note": "Vorläufige Unterkante, ersetzt keine manuelle Prüfung von Fuß, Schatten und Richtung.",
+      "manual_correction": "Hellebardenschäfte in Lauf 3, 4 und 6 mit Daten aus der Quelltafel ergänzt."
     },
     {
       "type": "skelett",
@@ -1577,9 +1578,9 @@
       "action": "lauf",
       "sheet": "loewe-walk-death",
       "frames": 6,
-      "scale": 0.25396825396825395,
+      "scale": 0.33015873015873015,
       "file": "loewe-lauf.png",
-      "sha256": "e7d87146d09bbd84cad4b9b5d1f01a155ff580ae141ef62773303f5c03861bc9",
+      "sha256": "5646627dfdd0a8554485669da3f5aabf7381fd3e6627a81ddd6279ac9a478a20",
       "extractions": [
         {
           "source_frame": 0,
@@ -1661,12 +1662,12 @@
         }
       ],
       "vertical_adjustment": [
-        6,
         8,
-        7,
-        7,
+        10,
         9,
-        6
+        9,
+        11,
+        8
       ],
       "anchor_note": "Vorläufige Unterkante, ersetzt keine manuelle Prüfung von Fuß, Schatten und Richtung."
     },
@@ -1675,9 +1676,9 @@
       "action": "tod",
       "sheet": "loewe-walk-death",
       "frames": 4,
-      "scale": 0.25396825396825395,
+      "scale": 0.33015873015873015,
       "file": "loewe-tod.png",
-      "sha256": "348770f301614a465552281882d060b263fa757175b04cefdaa6865ffd4aa8ea",
+      "sha256": "246b6449ed8ff6b9155b9a50b6d386eea735189a2cf57ebaa7d260165db6e715",
       "extractions": [
         {
           "source_frame": 6,
@@ -1731,7 +1732,14 @@
             148
           ]
         }
-      ]
+      ],
+      "vertical_adjustment": [
+        7,
+        7,
+        9,
+        9
+      ],
+      "anchor_note": "Vorläufige Unterkante, ersetzt keine manuelle Prüfung von Fuß, Schatten und Richtung."
     },
     {
       "type": "loewe",

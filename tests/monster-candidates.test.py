@@ -33,7 +33,10 @@ for row in data['sequences']:
  assert row['sheet'] in sources
  assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256']
  assert len(row['extractions'])==row['frames']
- if row['action']=='lauf':assert len(row['vertical_adjustment'])==row['frames']
+ if row['action']=='lauf' or (row['type']=='loewe' and row['action']=='tod'):
+  assert len(row['vertical_adjustment'])==row['frames']
+ if row['type']=='skelett' and row['action']=='lauf':
+  assert row.get('manual_correction'), 'document the shaft correction'
  with Image.open(p) as image:
   image.load()
   assert image.format=='PNG' and image.mode=='RGBA'

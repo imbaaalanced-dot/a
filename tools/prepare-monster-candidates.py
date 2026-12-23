@@ -43,11 +43,12 @@ def main():
  result={'status':'entwurf_nicht_abgenommen','cell':[160,160],'anchor':[80,148],'model_sha256':MODEL_SHA,'sequences':[]}
  sheets={key:Image.open(args.source_dir/(key+'.webp')).convert('RGB') for key in cfg}
  for typ,seqs in SEQUENCES.items():
-  # Whole character uses one scale across actions and death poses. Leave 4px
-  # transparent edge to avoid clipping in the intended 160×160 layout.
+  # Keep a consistent scale within each source sheet. The lion walk/death
+  # sheet is drawn smaller than its separate boss-action sheet.
   rects=[cfg[s]['rectangles'][i] for s,_,a,b in seqs for i in range(a,b)]
   scale=min(144/max(r[3] for r in rects),152/max(r[2] for r in rects))
   for sheet,action,start,stop in seqs:
+   seq_scale=scale*1.3 if typ=='loewe' and sheet=='loewe-walk-death' else scale
    strip=Image.new('RGBA',(160*(stop-start),160)); details=[]
    for frame,i in enumerate(range(start,stop)):
     x,y,w,h=cfg[sheet]['rectangles'][i]
@@ -67,12 +68,12 @@ def main():
      clip=Image.new('L',(w,h));ImageDraw.Draw(clip).polygon([(px-x,py-y) for px,py in poly],fill=255)
      cut=Image.fromarray(np.minimum(np.asarray(cut),np.asarray(clip)))
     rgb.putalpha(cut.filter(ImageFilter.GaussianBlur(.65)))
-    rgb=rgb.resize((max(1,round(w*scale)),max(1,round(h*scale))),Image.Resampling.LANCZOS)
+    rgb=rgb.resize((max(1,round(w*seq_scale)),max(1,round(h*seq_scale))),Image.Resampling.LANCZOS)
     # Rectangles share an authored baseline per row, avoiding per-frame bounce.
     dx=frame*160+80-rgb.width//2;dy=148-rgb.height
     strip.alpha_composite(rgb,(dx,dy));details.append({'source_frame':i,'source_rectangle':[x,y,w,h],'provisional_anchor':[80,148]})
    filename=f'{typ}-{action}.png';path=args.output_dir/filename;strip.save(path,optimize=True)
-   result['sequences'].append({'type':typ,'action':action,'sheet':sheet,'frames':stop-start,'scale':scale,'file':filename,'sha256':sha(path),'extractions':details})
+   result['sequences'].append({'type':typ,'action':action,'sheet':sheet,'frames':stop-start,'scale':seq_scale,'file':filename,'sha256':sha(path),'extractions':details})
    print(filename,flush=True)
  (args.output_dir/'manifest.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
 if __name__=='__main__':main()

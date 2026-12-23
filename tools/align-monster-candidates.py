@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Align visible lower bounds of candidate walks to a provisional line.
+"""Align visible lower bounds of walks and the lion death poses to a provisional line.
 
 This mechanical pass does not establish a foot anchor or approve a frame.
 Flights and other actions are left untouched for human alignment.
@@ -14,7 +14,7 @@ data=json.loads(manifest.read_text())
 for seq in data['sequences']:
  path=root/seq['file']
  original=Image.open(path).convert('RGBA')
- if seq['action']!='lauf':continue
+ if seq['action']!='lauf' and not (seq['type']=='loewe' and seq['action']=='tod'):continue
  revised=Image.new('RGBA',original.size)
  offsets=[]
  for i in range(seq['frames']):

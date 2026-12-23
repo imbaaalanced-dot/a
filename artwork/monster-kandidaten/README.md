@@ -7,13 +7,13 @@ Die 25 Bildstreifen enthalten 116 Posen aus den vom Auftraggeber bereitgestellte
 ## Was vorbereitet ist
 
 - Horizontale RGBA-PNG-Streifen mit 160 × 160 Pixel pro Zelle. Der vorhandene Renderer nutzt dieselbe Zellgröße und orientiert sich an y≈148. Die Lauf-Unterkanten wurden vorsichtig auf y=147 ausgerichtet. Helle Bildeffekte, Schatten und Gegenstände können den eigentlichen Fußpunkt verschieben.
-- Ein konstanter Maßstab pro Figur über alle Serien. Die Ausrichtung pro Bild ist ein rechnerischer Vorschlag. Insbesondere Sterbe- und Flugposen brauchen eine gesonderte manuelle Ausrichtung.
+- Ein konstanter Maßstab pro Figur über alle Serien, mit Ausnahme des Löwen. Seine kleiner gezeichnete Lauf- und Todestafel wird um Faktor 1,3 vergrößert, um die Größe an die Bossaktionen anzunähern. Die Ausrichtung pro Bild ist ein rechnerischer Vorschlag. Insbesondere Sterbe- und Flugposen brauchen eine gesonderte manuelle Ausrichtung.
 - Fehlende Idle- und Trefferbilder sind nicht erfunden. Es werden nur die vorhandenen Aktionen exportiert. Es gibt keine Laufzeitintegration oder neuen Kampfwerte.
 - Die automatische Freistellung benötigt in sämtlichen Serien Nachbearbeitung. Für den Läufer wird eine separate Maske verwendet, weil die andere Methode dort Körperteile fast vollständig entfernt. Die Abnahme erfordert jede Pose auf hellem und dunklem Grund sowie bewegte Übergänge. Die horizontale Richtung muss je Serie geprüft werden.
 
 ## Bekannte visuelle Grenzen
 
-Die erste unabhängige Sichtprüfung fand Hintergrundreste am Tafeldieb und unter dem Skelett, ein zeitweise beschnittenes Hellebardenende, großflächige dunkle Reste bei zusammengeklappten Gargoyleflügeln und rechteckige Effektränder am Kultisten. Der Geist wechselt zwischen Lauf und Angriff seine Gestalt und Ausrüstung. Beim Löwen wechseln die Blickrichtungen, eine Schwanzspitze ist im Ausschnitt unvollständig. Der Läufer nutzt zusätzlich eine auf seine dunklen Originale abgestimmte Farbabweichungsmaske. Sie erhält Körper und Angriffsbögen, lässt aber schwarze Schatten sowie Löcher zurück. Beim Brecher sind weitere Masken- und Übergangsprüfungen notwendig. Diese Liste ist kein Ersatz für die Sichtkontrolle aller 116 Posen.
+Die erste unabhängige Sichtprüfung fand Hintergrundreste am Tafeldieb und unter dem Skelett, im Lauf aus der Quelle ergänzte Hellebardenschäfte, großflächige dunkle Reste bei zusammengeklappten Gargoyleflügeln und rechteckige Effektränder am Kultisten. Der Geist wechselt zwischen Lauf und Angriff seine Gestalt und Ausrüstung. Beim Löwen wechseln die Blickrichtungen, eine Schwanzspitze ist im Ausschnitt unvollständig. Der Läufer nutzt zusätzlich eine auf seine dunklen Originale abgestimmte Farbabweichungsmaske. Sie erhält Körper und Angriffsbögen, lässt aber schwarze Schatten sowie Löcher zurück. Beim Brecher sind weitere Masken- und Übergangsprüfungen notwendig. Diese Liste ist kein Ersatz für die Sichtkontrolle aller 116 Posen.
 
 ## Reproduzieren
 
@@ -24,6 +24,7 @@ Die verwendete lokale Umgebung hatte Python 3, Pillow 13.0.0, NumPy 2.5.5, OpenC
 ```sh
 python3 tools/prepare-monster-candidates.py --source-dir /pfad/zum/export/sprites --model /pfad/zu/u2netp.onnx
 python3 tools/align-monster-candidates.py
+python3 tools/repair-skeleton-shaft.py --root artwork/monster-kandidaten --source /pfad/zum/export/sprites/skelett-komplett.webp --output artwork/monster-kandidaten/export/skelett-lauf.png
 python3 tests/monster-candidates.test.py
 ```
 
