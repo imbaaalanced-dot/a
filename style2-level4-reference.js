@@ -9,7 +9,6 @@
   const REGION=2048,RESOLUTION=1024,origin={x:center.x-REGION/2,y:center.y-REGION/2};
   let ground=null,lantern=null,builds=0,groundRequested=false,environmentRequested=false;
   function rnd(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);}
-  const random=rnd(18791879);
   function clear(x,y,road=112,pad=91){
     const f=layout.churchFootprint;
     if(Math.hypot(x-center.x,y-center.y)<188)return false;
@@ -56,6 +55,7 @@
     g.restore();
   }
   function buildGround(){
+    const random=rnd(18791879);
     ground=document.createElement('canvas');
     ground.width=ground.height=RESOLUTION;builds++;
     const g=ground.getContext('2d');g.save();
@@ -108,13 +108,16 @@
     c.fillStyle='#d3b16d';c.fillRect(32,18,5,5);
   }
   const oldGround=church.drawGround,oldSite=church.drawSite;
-  church.drawGround=function(ctx,camera,width,height){
+  function ensureGround(){
     if(!groundRequested){
       groundRequested=true;
       Promise.resolve(globalThis.DenkmalTerrain?.load?.()).then(ok=>{if(!ok)groundRequested=false;}).catch(()=>{groundRequested=false;});
     }
-    const value=oldGround.apply(this,arguments);
     if(!ground)buildGround();
+  }
+  church.drawGround=function(ctx,camera,width,height){
+    ensureGround();
+    const value=oldGround.apply(this,arguments);
     const x=Math.max(origin.x,camera.x),y=Math.max(origin.y,camera.y);
     const right=Math.min(origin.x+REGION,camera.x+width),bottom=Math.min(origin.y+REGION,camera.y+height);
     if(right>x&&bottom>y){
@@ -137,5 +140,17 @@
     }
     return result;
   };
-  globalThis.Style2Level4Reference={clear,lamps,origin,region:REGION,get builds(){return builds;}};
+  function paintBase(ctx){
+    ensureGround();
+    ctx.drawImage(ground,origin.x,origin.y,REGION,REGION);
+  }
+  function paintScenery(ctx,level){
+    level.paths.forEach((path,index)=>church.drawRoad(ctx,path,index));
+  }
+  function release(){
+    if(ground)ground.width=0;
+    if(lantern)lantern.width=0;
+    ground=lantern=null;
+  }
+  globalThis.Style2Level4Reference={paintBase,paintScenery,release,clear,lamps,origin,region:REGION,get builds(){return builds;}};
 })();
