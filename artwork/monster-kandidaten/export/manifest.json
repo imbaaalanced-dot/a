@@ -466,7 +466,7 @@
       "frames": 6,
       "scale": 0.3130434782608696,
       "file": "gargoyle-flug.png",
-      "sha256": "b46aebccfe578be0beb54cc12f58da3d0e9868e94fd90af4d454c8d331b9a351",
+      "sha256": "46b8a187e00aac4f9eaaa9c770aa1819216ff6e6797273cce4e80187b1054e46",
       "extractions": [
         {
           "source_frame": 0,
@@ -546,7 +546,8 @@
             148
           ]
         }
-      ]
+      ],
+      "manual_correction": "Hintergrund zwischen zusammengelegten Flügeln in Flug 2 bis 4 reduziert."
     },
     {
       "type": "gargoyle",
@@ -779,7 +780,7 @@
       "frames": 4,
       "scale": 0.3,
       "file": "kultist-angriff.png",
-      "sha256": "c95b9e11890961ce859ec2ff193b6e80e4aff17e07cf9c44d871fcee2c51ed85",
+      "sha256": "423681ec1939d87ed23927537005507b36a5e636ecd52af0d507e1ac621a2aac",
       "extractions": [
         {
           "source_frame": 6,
@@ -833,7 +834,8 @@
             148
           ]
         }
-      ]
+      ],
+      "manual_correction": "Dunkle Rechtecke um Geistereffekte in Angriff 3 und 4 reduziert."
     },
     {
       "type": "kultist",

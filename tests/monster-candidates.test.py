@@ -35,8 +35,8 @@ for row in data['sequences']:
  assert len(row['extractions'])==row['frames']
  if row['action']=='lauf' or (row['type']=='loewe' and row['action']=='tod'):
   assert len(row['vertical_adjustment'])==row['frames']
- if row['type']=='skelett' and row['action']=='lauf':
-  assert row.get('manual_correction'), 'document the shaft correction'
+ if (row['type'],row['action']) in {('skelett','lauf'),('gargoyle','flug'),('kultist','angriff')}:
+  assert row.get('manual_correction'), 'document the image correction'
  with Image.open(p) as image:
   image.load()
   assert image.format=='PNG' and image.mode=='RGBA'
