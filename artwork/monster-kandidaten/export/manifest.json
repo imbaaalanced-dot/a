@@ -1,0 +1,1863 @@
+{
+  "status": "entwurf_nicht_abgenommen",
+  "cell": [
+    160,
+    160
+  ],
+  "anchor": [
+    80,
+    148
+  ],
+  "model_sha256": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8",
+  "sequences": [
+    {
+      "type": "tafeldieb",
+      "action": "lauf",
+      "sheet": "tafeldieb-komplett",
+      "frames": 6,
+      "scale": 0.3275862068965517,
+      "file": "tafeldieb-lauf.png",
+      "sha256": "c2df80fad8a7eaeb24581a2731fa91c90398d01d6856be71de25d71152e152dd",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            55,
+            10,
+            300,
+            366
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            426,
+            10,
+            300,
+            366
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            792,
+            10,
+            300,
+            366
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            1166,
+            10,
+            300,
+            366
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            1537,
+            10,
+            300,
+            366
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            1913,
+            10,
+            300,
+            366
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ],
+      "vertical_adjustment": [
+        6,
+        6,
+        6,
+        6,
+        3,
+        5
+      ],
+      "anchor_note": "Vorläufige Unterkante, ersetzt keine manuelle Prüfung von Fuß, Schatten und Richtung."
+    },
+    {
+      "type": "tafeldieb",
+      "action": "angriff",
+      "sheet": "tafeldieb-komplett",
+      "frames": 4,
+      "scale": 0.3275862068965517,
+      "file": "tafeldieb-angriff.png",
+      "sha256": "94e463212166c23ce6a05c86b5bda1539731bd35665afab89b7db1ce809e47a2",
+      "extractions": [
+        {
+          "source_frame": 6,
+          "source_rectangle": [
+            61,
+            376,
+            288,
+            370
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 7,
+          "source_rectangle": [
+            455,
+            376,
+            416,
+            370
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 8,
+          "source_rectangle": [
+            887,
+            376,
+            464,
+            370
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 9,
+          "source_rectangle": [
+            1375,
+            376,
+            384,
+            370
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tafeldieb",
+      "action": "tod",
+      "sheet": "tafeldieb-komplett",
+      "frames": 4,
+      "scale": 0.3275862068965517,
+      "file": "tafeldieb-tod.png",
+      "sha256": "46a94cff3cdd01731f7dfa5034ab5d14222cedc8168309875a0d17c6ba3d023c",
+      "extractions": [
+        {
+          "source_frame": 10,
+          "source_rectangle": [
+            24,
+            768,
+            420,
+            294
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 11,
+          "source_rectangle": [
+            458,
+            768,
+            424,
+            294
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 12,
+          "source_rectangle": [
+            900,
+            768,
+            446,
+            294
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 13,
+          "source_rectangle": [
+            1350,
+            768,
+            464,
+            294
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "skelett",
+      "action": "lauf",
+      "sheet": "skelett-komplett",
+      "frames": 6,
+      "scale": 0.3130434782608696,
+      "file": "skelett-lauf.png",
+      "sha256": "32cbc0bb0ce12693c0df8f8b31c8c96d952d4426732988a7ea7e598df9c9491e",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            40,
+            10,
+            281,
+            460
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            321,
+            10,
+            282,
+            460
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            603,
+            10,
+            284,
+            460
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            887,
+            10,
+            283,
+            460
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            1170,
+            10,
+            277,
+            460
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            1447,
+            10,
+            288,
+            460
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ],
+      "vertical_adjustment": [
+        5,
+        6,
+        6,
+        6,
+        5,
+        5
+      ],
+      "anchor_note": "Vorläufige Unterkante, ersetzt keine manuelle Prüfung von Fuß, Schatten und Richtung."
+    },
+    {
+      "type": "skelett",
+      "action": "angriff",
+      "sheet": "skelett-komplett",
+      "frames": 4,
+      "scale": 0.3130434782608696,
+      "file": "skelett-angriff.png",
+      "sha256": "e2fce22fb3de0b3de6856de9b8d7759c0bf50a256a01f6ca254a8bd1c1469017",
+      "extractions": [
+        {
+          "source_frame": 6,
+          "source_rectangle": [
+            52,
+            485,
+            357,
+            449
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 7,
+          "source_rectangle": [
+            481,
+            485,
+            356,
+            449
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 8,
+          "source_rectangle": [
+            877,
+            485,
+            466,
+            449
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 9,
+          "source_rectangle": [
+            1343,
+            485,
+            391,
+            449
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "skelett",
+      "action": "tod",
+      "sheet": "skelett-komplett",
+      "frames": 4,
+      "scale": 0.3130434782608696,
+      "file": "skelett-tod.png",
+      "sha256": "8115dce6bc74a5e1fe9b47ebb787460f3a4be4b507a82fc3a56bb35c224998d5",
+      "extractions": [
+        {
+          "source_frame": 10,
+          "source_rectangle": [
+            55,
+            960,
+            384,
+            360
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 11,
+          "source_rectangle": [
+            454,
+            960,
+            432,
+            360
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 12,
+          "source_rectangle": [
+            891,
+            960,
+            427,
+            360
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 13,
+          "source_rectangle": [
+            1318,
+            960,
+            441,
+            360
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "gargoyle",
+      "action": "flug",
+      "sheet": "gargoyle-komplett",
+      "frames": 6,
+      "scale": 0.3130434782608696,
+      "file": "gargoyle-flug.png",
+      "sha256": "b46aebccfe578be0beb54cc12f58da3d0e9868e94fd90af4d454c8d331b9a351",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            0,
+            30,
+            302,
+            460
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            305,
+            185,
+            309,
+            305
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            614,
+            185,
+            275,
+            305
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            889,
+            185,
+            323,
+            305
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            1110,
+            30,
+            343,
+            460
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            1453,
+            30,
+            306,
+            460
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "gargoyle",
+      "action": "angriff",
+      "sheet": "gargoyle-komplett",
+      "frames": 4,
+      "scale": 0.3130434782608696,
+      "file": "gargoyle-angriff.png",
+      "sha256": "7e27a3a35184a3e47c0f01faf1b44b98de9f7e7408ac902eb7fd9fbc691e75cb",
+      "extractions": [
+        {
+          "source_frame": 6,
+          "source_rectangle": [
+            30,
+            510,
+            406,
+            383
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 7,
+          "source_rectangle": [
+            443,
+            510,
+            425,
+            383
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 8,
+          "source_rectangle": [
+            868,
+            510,
+            438,
+            383
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 9,
+          "source_rectangle": [
+            1306,
+            510,
+            456,
+            383
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "gargoyle",
+      "action": "tod",
+      "sheet": "gargoyle-komplett",
+      "frames": 4,
+      "scale": 0.3130434782608696,
+      "file": "gargoyle-tod.png",
+      "sha256": "8d8d832d407ecfa0d5c190c2785831fabf4e5a355f15d5da7cb5a208aeb4e21b",
+      "extractions": [
+        {
+          "source_frame": 10,
+          "source_rectangle": [
+            22,
+            907,
+            387,
+            371
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 11,
+          "source_rectangle": [
+            441,
+            907,
+            412,
+            371
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 12,
+          "source_rectangle": [
+            862,
+            907,
+            432,
+            371
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 13,
+          "source_rectangle": [
+            1294,
+            907,
+            470,
+            371
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "kultist",
+      "action": "lauf",
+      "sheet": "kultist-komplett",
+      "frames": 6,
+      "scale": 0.3,
+      "file": "kultist-lauf.png",
+      "sha256": "69f2faa6d29a232b2cd79b55ec7c2148cdb39fb86f9f528a37be2b7a47aa225d",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            0,
+            45,
+            330,
+            420
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            290,
+            45,
+            327,
+            420
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            574,
+            45,
+            331,
+            420
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            858,
+            45,
+            332,
+            420
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            1152,
+            45,
+            330,
+            420
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            1444,
+            45,
+            336,
+            420
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ],
+      "vertical_adjustment": [
+        4,
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "anchor_note": "Vorläufige Unterkante, ersetzt keine manuelle Prüfung von Fuß, Schatten und Richtung."
+    },
+    {
+      "type": "kultist",
+      "action": "angriff",
+      "sheet": "kultist-komplett",
+      "frames": 4,
+      "scale": 0.3,
+      "file": "kultist-angriff.png",
+      "sha256": "c95b9e11890961ce859ec2ff193b6e80e4aff17e07cf9c44d871fcee2c51ed85",
+      "extractions": [
+        {
+          "source_frame": 6,
+          "source_rectangle": [
+            45,
+            470,
+            369,
+            480
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 7,
+          "source_rectangle": [
+            436,
+            470,
+            397,
+            480
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 8,
+          "source_rectangle": [
+            838,
+            470,
+            415,
+            480
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 9,
+          "source_rectangle": [
+            1253,
+            470,
+            442,
+            480
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "kultist",
+      "action": "tod",
+      "sheet": "kultist-komplett",
+      "frames": 4,
+      "scale": 0.3,
+      "file": "kultist-tod.png",
+      "sha256": "e3b9f4686aa51b60a09c6ce7dd895a80281255d723938c9d57e13970d677d8a7",
+      "extractions": [
+        {
+          "source_frame": 10,
+          "source_rectangle": [
+            29,
+            965,
+            371,
+            355
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 11,
+          "source_rectangle": [
+            400,
+            965,
+            401,
+            355
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 12,
+          "source_rectangle": [
+            803,
+            965,
+            455,
+            355
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 13,
+          "source_rectangle": [
+            1258,
+            965,
+            478,
+            355
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "geist",
+      "action": "lauf",
+      "sheet": "geist-walk-6f",
+      "frames": 6,
+      "scale": 0.24573378839590443,
+      "file": "geist-lauf.png",
+      "sha256": "5a1726199121a27721a0d52683714f2b5856c247ec486295a160d6eae1bd0f07",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            20,
+            274,
+            366,
+            572
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            386,
+            274,
+            363,
+            572
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            737,
+            274,
+            391,
+            572
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            1128,
+            274,
+            357,
+            572
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            1485,
+            274,
+            374,
+            572
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            1859,
+            274,
+            389,
+            572
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ],
+      "vertical_adjustment": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "anchor_note": "Vorläufige Unterkante, ersetzt keine manuelle Prüfung von Fuß, Schatten und Richtung."
+    },
+    {
+      "type": "geist",
+      "action": "angriff",
+      "sheet": "geist-attack-death-4f",
+      "frames": 4,
+      "scale": 0.24573378839590443,
+      "file": "geist-angriff.png",
+      "sha256": "5b336f1f8a39ea7b7a5b81b3a7be9e9550276f829dcba1177fe99ca5edaab206",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            0,
+            186,
+            380,
+            508
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            380,
+            186,
+            354,
+            508
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            734,
+            186,
+            454,
+            508
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            1123,
+            186,
+            477,
+            508
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "geist",
+      "action": "tod",
+      "sheet": "geist-attack-death-4f",
+      "frames": 4,
+      "scale": 0.24573378839590443,
+      "file": "geist-tod.png",
+      "sha256": "5e7a1a138654b937976d05086cb7512e7052b3a1bcce9583047ae70c8b569b10",
+      "extractions": [
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            0,
+            833,
+            382,
+            586
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            382,
+            833,
+            399,
+            586
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 6,
+          "source_rectangle": [
+            781,
+            833,
+            417,
+            586
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 7,
+          "source_rectangle": [
+            1120,
+            833,
+            480,
+            586
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "brecher",
+      "action": "lauf",
+      "sheet": "brecher-walk-6f",
+      "frames": 6,
+      "scale": 0.22820919175911253,
+      "file": "brecher-lauf.png",
+      "sha256": "1d9a070622608c0db7ac0a3089cda8526451f1619ac63cdc2f321b52d3b6f706",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            8,
+            244,
+            378,
+            556
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            386,
+            244,
+            380,
+            556
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            766,
+            244,
+            387,
+            556
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            1153,
+            244,
+            389,
+            556
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            1542,
+            244,
+            386,
+            556
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            1928,
+            244,
+            390,
+            556
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ],
+      "vertical_adjustment": [
+        6,
+        6,
+        6,
+        8,
+        6,
+        6
+      ],
+      "anchor_note": "Vorläufige Unterkante, ersetzt keine manuelle Prüfung von Fuß, Schatten und Richtung."
+    },
+    {
+      "type": "brecher",
+      "action": "angriff",
+      "sheet": "brecher-attack-death-4f",
+      "frames": 4,
+      "scale": 0.22820919175911253,
+      "file": "brecher-angriff.png",
+      "sha256": "d853d9090c748d81719aff301cc2658f4e9b18d8b39134178d76a266cd63f0a0",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            19,
+            65,
+            407,
+            631
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            426,
+            65,
+            391,
+            631
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            817,
+            65,
+            503,
+            631
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            1320,
+            65,
+            453,
+            631
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "brecher",
+      "action": "tod",
+      "sheet": "brecher-attack-death-4f",
+      "frames": 4,
+      "scale": 0.22820919175911253,
+      "file": "brecher-tod.png",
+      "sha256": "a1ad1f4b487796c671b7b0c7e356f5cd94ca5f21ba73eb1f2e9a0d58c6e536e7",
+      "extractions": [
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            4,
+            813,
+            449,
+            431
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            437,
+            813,
+            431,
+            431
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 6,
+          "source_rectangle": [
+            868,
+            813,
+            441,
+            431
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 7,
+          "source_rectangle": [
+            1309,
+            813,
+            481,
+            431
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "laeufer",
+      "action": "lauf",
+      "sheet": "laeufer-walk-6f",
+      "frames": 6,
+      "scale": 0.30158730158730157,
+      "file": "laeufer-lauf.png",
+      "sha256": "74463fecf5c47393e240a358892836e9fdbbdf6da33515f32941f063c2336f64",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            0,
+            293,
+            419,
+            437
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            396,
+            293,
+            401,
+            437
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            766,
+            293,
+            419,
+            437
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            1144,
+            293,
+            411,
+            437
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            1514,
+            293,
+            415,
+            437
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            1898,
+            293,
+            448,
+            437
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ],
+      "vertical_adjustment": [
+        7,
+        6,
+        6,
+        7,
+        7,
+        6
+      ],
+      "anchor_note": "Vorläufige Unterkante, ersetzt keine manuelle Prüfung von Fuß, Schatten und Richtung.",
+      "mask_method": "Farbabstand und Morphologie, vorläufig"
+    },
+    {
+      "type": "laeufer",
+      "action": "angriff",
+      "sheet": "laeufer-attack-death-4f",
+      "frames": 4,
+      "scale": 0.30158730158730157,
+      "file": "laeufer-angriff.png",
+      "sha256": "94a48cfa28a8042ca0531c5015e5dc44e900373556412fe7aaa21d369c09eedb",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            0,
+            151,
+            394,
+            445
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            394,
+            151,
+            479,
+            445
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            873,
+            151,
+            502,
+            445
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            1375,
+            151,
+            417,
+            445
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ],
+      "mask_method": "Farbabstand und Morphologie, vorläufig"
+    },
+    {
+      "type": "laeufer",
+      "action": "tod",
+      "sheet": "laeufer-attack-death-4f",
+      "frames": 4,
+      "scale": 0.30158730158730157,
+      "file": "laeufer-tod.png",
+      "sha256": "371e02ad91ce44496cf4061ed8afd71213b0b871057967f88d841a800a357a24",
+      "extractions": [
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            0,
+            749,
+            382,
+            428
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            382,
+            749,
+            464,
+            428
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 6,
+          "source_rectangle": [
+            846,
+            749,
+            470,
+            428
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 7,
+          "source_rectangle": [
+            1288,
+            749,
+            504,
+            428
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ],
+      "mask_method": "Farbabstand und Morphologie, vorläufig"
+    },
+    {
+      "type": "loewe",
+      "action": "lauf",
+      "sheet": "loewe-walk-death",
+      "frames": 6,
+      "scale": 0.25396825396825395,
+      "file": "loewe-lauf.png",
+      "sha256": "e7d87146d09bbd84cad4b9b5d1f01a155ff580ae141ef62773303f5c03861bc9",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            0,
+            225,
+            285,
+            364
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            285,
+            225,
+            339,
+            364
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            586,
+            225,
+            331,
+            364
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            887,
+            225,
+            310,
+            364
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            1178,
+            225,
+            293,
+            364
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            1471,
+            225,
+            321,
+            364
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ],
+      "vertical_adjustment": [
+        6,
+        8,
+        7,
+        7,
+        9,
+        6
+      ],
+      "anchor_note": "Vorläufige Unterkante, ersetzt keine manuelle Prüfung von Fuß, Schatten und Richtung."
+    },
+    {
+      "type": "loewe",
+      "action": "tod",
+      "sheet": "loewe-walk-death",
+      "frames": 4,
+      "scale": 0.25396825396825395,
+      "file": "loewe-tod.png",
+      "sha256": "348770f301614a465552281882d060b263fa757175b04cefdaa6865ffd4aa8ea",
+      "extractions": [
+        {
+          "source_frame": 6,
+          "source_rectangle": [
+            0,
+            744,
+            375,
+            370
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 7,
+          "source_rectangle": [
+            375,
+            744,
+            400,
+            370
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 8,
+          "source_rectangle": [
+            775,
+            744,
+            431,
+            370
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 9,
+          "source_rectangle": [
+            1206,
+            744,
+            431,
+            370
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "loewe",
+      "action": "bruellen",
+      "sheet": "loewe-boss-roar-slam-4f",
+      "frames": 4,
+      "scale": 0.25396825396825395,
+      "file": "loewe-bruellen.png",
+      "sha256": "660b88c61862434c945f093756cbad0838a60aeabe00f02702cfed47a8b6cc30",
+      "extractions": [
+        {
+          "source_frame": 0,
+          "source_rectangle": [
+            0,
+            239,
+            391,
+            567
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 1,
+          "source_rectangle": [
+            391,
+            239,
+            393,
+            567
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 2,
+          "source_rectangle": [
+            784,
+            239,
+            402,
+            567
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 3,
+          "source_rectangle": [
+            1186,
+            239,
+            393,
+            567
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "type": "loewe",
+      "action": "pfotenschlag",
+      "sheet": "loewe-boss-roar-slam-4f",
+      "frames": 4,
+      "scale": 0.25396825396825395,
+      "file": "loewe-pfotenschlag.png",
+      "sha256": "62c864a9ca8300af4142882a868dbc5dca46b377e21dcd4a0fa3b8a9550cd503",
+      "extractions": [
+        {
+          "source_frame": 4,
+          "source_rectangle": [
+            0,
+            843,
+            389,
+            533
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 5,
+          "source_rectangle": [
+            351,
+            843,
+            438,
+            533
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 6,
+          "source_rectangle": [
+            789,
+            843,
+            400,
+            533
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        },
+        {
+          "source_frame": 7,
+          "source_rectangle": [
+            1189,
+            843,
+            411,
+            533
+          ],
+          "provisional_anchor": [
+            80,
+            148
+          ]
+        }
+      ]
+    }
+  ]
+}
