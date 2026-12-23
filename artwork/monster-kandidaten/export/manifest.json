@@ -466,7 +466,7 @@
       "frames": 6,
       "scale": 0.3130434782608696,
       "file": "gargoyle-flug.png",
-      "sha256": "46b8a187e00aac4f9eaaa9c770aa1819216ff6e6797273cce4e80187b1054e46",
+      "sha256": "3514b61eeb02804639ac61e7692940a0e9ec56bc6f2a72266a651c1748d28e3c",
       "extractions": [
         {
           "source_frame": 0,
@@ -547,7 +547,7 @@
           ]
         }
       ],
-      "manual_correction": "Hintergrund zwischen zusammengelegten Flügeln in Flug 2 bis 4 reduziert."
+      "manual_correction": "Hintergrund zwischen zusammengelegten Flügeln in Flug 2 bis 4 reduziert. Isolierter dunkler Rest in Flug 3 entfernt."
     },
     {
       "type": "gargoyle",

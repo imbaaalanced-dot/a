@@ -13,7 +13,7 @@ Die 25 Bildstreifen enthalten 116 Posen aus den vom Auftraggeber bereitgestellte
 
 ## Bekannte visuelle Grenzen
 
-Die erste unabhängige Sichtprüfung fand Hintergrundreste am Tafeldieb und unter dem Skelett, im Lauf aus der Quelle ergänzte Hellebardenschäfte, reduzierte Hintergrundreste zwischen zusammengelegten Gargoyleflügeln und verringerte, noch raue Effektränder am Kultisten. Der Geist wechselt zwischen Lauf und Angriff seine Gestalt und Ausrüstung. Beim Löwen wechseln die Blickrichtungen, eine Schwanzspitze ist im Ausschnitt unvollständig. Der Läufer nutzt zusätzlich eine auf seine dunklen Originale abgestimmte Farbabweichungsmaske. Sie erhält Körper und Angriffsbögen, lässt aber schwarze Schatten sowie Löcher zurück. Beim Brecher sind weitere Masken- und Übergangsprüfungen notwendig. Diese Liste ist kein Ersatz für die Sichtkontrolle aller 116 Posen.
+Die erste unabhängige Sichtprüfung fand Hintergrundreste am Tafeldieb und unter dem Skelett, im Lauf aus der Quelle ergänzte Hellebardenschäfte, reduzierte Hintergrundreste zwischen zusammengelegten Gargoyleflügeln und verringerte, noch raue Effektränder am Kultisten. Der isolierte matte Rest in Gargoyle-Flug 3 wurde entfernt. Der Geist wechselt zwischen Lauf und Angriff seine Gestalt und Ausrüstung. Beim Löwen wechseln die Blickrichtungen, eine Schwanzspitze ist im Ausschnitt unvollständig. Der Läufer nutzt zusätzlich eine auf seine dunklen Originale abgestimmte Farbabweichungsmaske. Sie erhält Körper und Angriffsbögen, lässt aber schwarze Schatten sowie Löcher zurück. Beim Brecher sind weitere Masken- und Übergangsprüfungen notwendig. Diese Liste ist kein Ersatz für die Sichtkontrolle aller 116 Posen.
 
 ## Reproduzieren
 
@@ -26,6 +26,7 @@ python3 tools/prepare-monster-candidates.py --source-dir /pfad/zum/export/sprite
 python3 tools/align-monster-candidates.py
 python3 tools/repair-skeleton-shaft.py --root artwork/monster-kandidaten --source /pfad/zum/export/sprites/skelett-komplett.webp --output artwork/monster-kandidaten/export/skelett-lauf.png
 python3 tools/repair-gargoyle-wings.py --root artwork/monster-kandidaten --source /pfad/zum/export/sprites/gargoyle-komplett.webp --output artwork/monster-kandidaten/export/gargoyle-flug.png
+python3 tools/refine-gargoyle-flight.py artwork/monster-kandidaten/export/gargoyle-flug.png artwork/monster-kandidaten/export/gargoyle-flug.png --manifest artwork/monster-kandidaten/export/manifest.json
 python3 tools/refine-cultist-effects.py artwork/monster-kandidaten/export/kultist-angriff.png artwork/monster-kandidaten/export/kultist-angriff.png --manifest artwork/monster-kandidaten/export/manifest.json
 python3 tests/monster-candidates.test.py
 ```

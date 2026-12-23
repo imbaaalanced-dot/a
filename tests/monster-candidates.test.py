@@ -44,4 +44,8 @@ for row in data['sequences']:
   for i in range(row['frames']):
    cell=image.crop((160*i,0,160*(i+1),160))
    assert cell.getchannel('A').getbbox(),f'empty frame {p}:{i}'
+   if (row['type'],row['action'],i)==('gargoyle','flug',2):
+    for point in [(94,107),(95,107),(94,108),(95,108),(94,109),(95,109)]:
+     assert cell.getpixel(point)[3]==0,f'residue remains at {point}'
+    assert cell.getpixel((98,108))[3]>0,'wing edge was damaged'
 print('25 Entwurfsstreifen, 116 nicht leere Zellen, Maße und Prüfsummen geprüft. Sichtabnahme bleibt offen.')
