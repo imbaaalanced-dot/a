@@ -497,6 +497,7 @@
     globalThis.DenkmalAssets?.release('level:'+level);
     if(level===1)monumentImage=null;
     if(level===3||level===4)globalThis.DenkmalTerrain?.releaseGround?.(level);
+    if(level===4)globalThis.Style2Level4Reference?.release?.();
     if(level<=2)globalThis.Style2Maps?.reset?.();
     if(level===5)globalThis.DenkmalHohensyburgArt?.release?.();
     if(level===6)globalThis.DenkmalGoetheArt?.release?.();

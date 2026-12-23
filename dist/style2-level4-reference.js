@@ -9,7 +9,6 @@
   const REGION=2048,RESOLUTION=1024,origin={x:center.x-REGION/2,y:center.y-REGION/2};
   let ground=null,lantern=null,builds=0,groundRequested=false,environmentRequested=false;
   function rnd(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);}
-  const random=rnd(18791879);
   function clear(x,y,road=112,pad=91){
     const f=layout.churchFootprint;
     if(Math.hypot(x-center.x,y-center.y)<188)return false;
@@ -56,6 +55,7 @@
     g.restore();
   }
   function buildGround(){
+    const random=rnd(18791879);
     ground=document.createElement('canvas');
     ground.width=ground.height=RESOLUTION;builds++;
     const g=ground.getContext('2d');g.save();
@@ -147,5 +147,10 @@
   function paintScenery(ctx,level){
     level.paths.forEach((path,index)=>church.drawRoad(ctx,path,index));
   }
-  globalThis.Style2Level4Reference={paintBase,paintScenery,clear,lamps,origin,region:REGION,get builds(){return builds;}};
+  function release(){
+    if(ground)ground.width=0;
+    if(lantern)lantern.width=0;
+    ground=lantern=null;
+  }
+  globalThis.Style2Level4Reference={paintBase,paintScenery,release,clear,lamps,origin,region:REGION,get builds(){return builds;}};
 })();
