@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync('dist/style2-level4-reference.js','utf8');
 const html=fs.readFileSync('dist/index.html','utf8');
-assert.ok(html.includes('style2-level4-reference.js?v=ref4a2'));
+assert.ok(html.includes('style2-level4-reference.js?v=kirchende-cache-1'));
 assert.ok(html.indexOf('church-art.js')<html.indexOf('style2-level4-reference.js'));
 assert.ok(html.indexOf('style2-level4-reference.js')<html.indexOf('game.js?v='));
 let made=0,painted=0,oldGround=0,oldSite=0,saves=0,groundLoads=0,environmentLoads=0,environmentReady=false;

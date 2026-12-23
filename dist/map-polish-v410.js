@@ -1,6 +1,6 @@
 /* V4.1 deterministic ground overlays. Existing geometry is the only placement source.
  * Ground-space marks only: no upright sprites, navigation, image fetches or animation.
- * Two transparent atlases, one active map, 18 MiB normal / 4.5 MiB low. */
+ * Use the active ground painting. Separate atlases only for the split fallback. */
 (()=>{'use strict';
 const WORLD=3072,TAU=Math.PI*2;
 const palettes=[null,['#8f815b36','#aaa17c55','#60704c70'],['#777c5636','#aaa38a55','#48613e70'],['#7b735436','#b3a38455','#546e4670'],['#87806936','#b6ae9155','#52664070'],['#7f806b36','#b6ad9455','#4a654970'],['#7c765736','#ada38b55','#58734470'],['#77785f36','#b0aa9055','#536c4770']];
@@ -82,15 +82,10 @@ function getPlan(level,layout){
  active={level,paths:layout.paths,slots:layout.slots,church:layout.churchFootprint,terrace:layout.syburgTerrace,cx:c.x,cy:c.y,gates:layout.gates,airGate:layout.airGate,sceneryGuard:level===3?globalThis.KirchendeArt?.groundDecorationClear:null,plan};planBuilds++;return plan;
 }
 function oval(g,x,y,rx,ry,angle,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,angle,0,TAU);g.fill();}
-function raster(level,layout,low){
- const plan=getPlan(level,layout);if(!plan)return false;
- const wanted=low?768:1536;if(ground&&details&&size===wanted)return true;if(failedSize===wanted)return false;
- ground=details=null;size=0;
- if(typeof document==='undefined'||typeof document.createElement!=='function'){failedSize=wanted;return false;}
- try{
-  const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=a.height=b.width=b.height=wanted;
-  const g=a.getContext('2d'),d=b.getContext('2d');if(!g||!d){failedSize=wanted;return false;}
-  g.scale(wanted/WORLD,wanted/WORLD);d.scale(wanted/WORLD,wanted/WORLD);
+// A map with its own static painting can draw directly into that canvas.
+// Keep the two passes in the original order around its paths and scenery.
+function paintLayers(plan,g,d,low,drawScenery,layout){
+  const level=plan.level;
   const palette=palettes[level];
   const stains=level===5?['#b1a27b18','#172b2424','#6c765426']:['#9f93631a','#172b2424','#60754928'];
   for(const p of plan.weathering){
@@ -112,6 +107,10 @@ function raster(level,layout,low){
   for(let i=0;i<plan.vegetation.length;i+=stride){
    const p=plan.vegetation[i],r=p.r;
    oval(g,p.x,p.y,r,r*.55,0,palette[0]);
+  }
+  if(drawScenery)drawScenery(g,layout);
+  for(let i=0;i<plan.vegetation.length;i+=stride){
+   const p=plan.vegetation[i],r=p.r;
    oval(d,p.x+2,p.y+3,r*.66,r*.23,0,'#18271e32');
    if(p.kind===1){
     oval(d,p.x,p.y,r*.58,r*.28,-.25,'#8b8d725e');oval(d,p.x-2,p.y-2,r*.35,r*.09,-.25,'#c4ba9255');
@@ -131,6 +130,33 @@ function raster(level,layout,low){
     if(!low){d.strokeStyle='#b0b27d60';d.lineWidth=1.5;d.beginPath();d.moveTo(p.x-4,p.y+2);d.lineTo(p.x-6,p.y-r*.6);d.moveTo(p.x+2,p.y+2);d.lineTo(p.x+5,p.y-r*.45);d.stroke();}
    }
   }
+}
+// Paint into a level's own static canvas when its roads are available at build time.
+// The split atlas path below remains available to previews with separate passes.
+// Single-build chapter paintings keep the same density on tier changes.
+// Rebuilding those large canvases during combat would stall the main thread.
+function bakeInto(ctx,level,layout,low=false,drawScenery){
+ const plan=getPlan(level,layout);
+ if(!plan)return false;
+ ctx.save();
+ try{paintLayers(plan,ctx,ctx,low,drawScenery,layout);}
+ finally{ctx.restore();}
+ active.baked=true;
+ return true;
+}
+function isBaked(level,layout){
+ return !!active?.baked&&same(level,layout);
+}
+function raster(level,layout,low){
+ const plan=getPlan(level,layout);if(!plan)return false;
+ const wanted=low?768:1536;if(ground&&details&&size===wanted)return true;if(failedSize===wanted)return false;
+ ground=details=null;size=0;
+ if(typeof document==='undefined'||typeof document.createElement!=='function'){failedSize=wanted;return false;}
+ try{
+  const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=a.height=b.width=b.height=wanted;
+  const g=a.getContext('2d'),d=b.getContext('2d');if(!g||!d){failedSize=wanted;return false;}
+  g.scale(wanted/WORLD,wanted/WORLD);d.scale(wanted/WORLD,wanted/WORLD);
+  paintLayers(plan,g,d,low);
   ground=a;details=b;size=wanted;failedSize=0;builds++;return true;
  }catch{failedSize=wanted;return false;}
 }
@@ -142,5 +168,5 @@ function composite(ctx,canvas,camera,w,h){
 }
 function drawGround(ctx,level,layout,camera,w=3072,h=3072,options){if(!raster(level,layout,!!options?.low))return false;composite(ctx,ground,camera,w,h);return true;}
 function drawDetails(ctx,level,layout,camera,w=3072,h=3072,options){if(!raster(level,layout,!!options?.low))return false;composite(ctx,details,camera,w,h);return true;}
-globalThis.DenkmalMapPolish={getPlan,drawGround,drawDetails,reset(){active=ground=details=null;size=failedSize=0;},stats(){return {activeLevel:active?.level||0,builds,planBuilds,size,retainedCanvases:(ground?1:0)+(details?1:0),bytes:size*size*4*2};}};
+globalThis.DenkmalMapPolish={getPlan,bakeInto,isBaked,drawGround,drawDetails,reset(){active=ground=details=null;size=failedSize=0;},stats(){return {activeLevel:active?.level||0,builds,planBuilds,size,retainedCanvases:(ground?1:0)+(details?1:0),bytes:size*size*4*2};}};
 })();

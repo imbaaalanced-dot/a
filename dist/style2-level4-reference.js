@@ -108,13 +108,16 @@
     c.fillStyle='#d3b16d';c.fillRect(32,18,5,5);
   }
   const oldGround=church.drawGround,oldSite=church.drawSite;
-  church.drawGround=function(ctx,camera,width,height){
+  function ensureGround(){
     if(!groundRequested){
       groundRequested=true;
       Promise.resolve(globalThis.DenkmalTerrain?.load?.()).then(ok=>{if(!ok)groundRequested=false;}).catch(()=>{groundRequested=false;});
     }
-    const value=oldGround.apply(this,arguments);
     if(!ground)buildGround();
+  }
+  church.drawGround=function(ctx,camera,width,height){
+    ensureGround();
+    const value=oldGround.apply(this,arguments);
     const x=Math.max(origin.x,camera.x),y=Math.max(origin.y,camera.y);
     const right=Math.min(origin.x+REGION,camera.x+width),bottom=Math.min(origin.y+REGION,camera.y+height);
     if(right>x&&bottom>y){
@@ -137,5 +140,12 @@
     }
     return result;
   };
-  globalThis.Style2Level4Reference={clear,lamps,origin,region:REGION,get builds(){return builds;}};
+  function paintBase(ctx){
+    ensureGround();
+    ctx.drawImage(ground,origin.x,origin.y,REGION,REGION);
+  }
+  function paintScenery(ctx,level){
+    level.paths.forEach((path,index)=>church.drawRoad(ctx,path,index));
+  }
+  globalThis.Style2Level4Reference={paintBase,paintScenery,clear,lamps,origin,region:REGION,get builds(){return builds;}};
 })();

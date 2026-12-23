@@ -1407,12 +1407,17 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   let groundCache=null;
   // Shared world bounds for static scenery, padded for camera shake and filtering.
   const sceneryView={left:0,top:0,right:0,bottom:0};
+  function drawCompositeGround(layout){
+    const pad=32+shake/(zoom*viewDepth);
+    sceneryView.left=camera.x-pad;
+    sceneryView.top=camera.y-pad;
+    sceneryView.right=camera.x+W/zoom+pad;
+    sceneryView.bottom=camera.y+H/(zoom*viewDepth)+pad;
+    const art=game.level===3?globalThis.KirchendeArt:globalThis.Style2Level4Reference;
+    const atlas=game.level===3?art?.image?.('environment'):null;
+    return globalThis.DenkmalTerrain?.drawComposite?.(ctx,game.level,layout,sceneryView,lowFX(),art,atlas);
+  }
   function drawGround(){
-    if(game.level===3){
-      const pad=32+shake/(zoom*viewDepth);
-      sceneryView.left=camera.x-pad;sceneryView.top=camera.y-pad;
-      sceneryView.right=camera.x+W/zoom+pad;sceneryView.bottom=camera.y+H/(zoom*viewDepth)+pad;
-    }
     if((game.level===1||game.level===2)&&globalThis.Style2Maps?.draw?.(ctx,game.level,camera,W/zoom,H/(zoom*viewDepth),polishedLayoutFor(game.level)))return;
     if(game.level===5){globalThis.DenkmalHohensyburgArt?.drawGround(ctx,campaign.levels[5]);return;}
     if(game.level===6){globalThis.DenkmalGoetheArt?.drawGround(ctx,campaign.levels[6]);return;}
@@ -1435,9 +1440,8 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   }
   function visible(o,margin=180){return o.x+margin>=camera.x&&o.x-margin<=camera.x+W/zoom&&o.y+margin>=camera.y&&o.y-margin<=camera.y+H/(zoom*viewDepth);}
 
-  function drawLevel(){
-    const level=campaign.levels[game.level];
-    if(game.level===3)globalThis.KirchendeArt?.drawScenery(ctx,campaign.center,null,{low:lowFX(),view:sceneryView});ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  function drawRoads(level){
+    if(game.level===3)globalThis.KirchendeArt?.drawScenery(ctx,campaign.center,null,{low:lowFX(),view:sceneryView});
     for(const [pathIndex,path] of level.paths.entries()){
       // The cached Style 2 atlas already paints existing Level 1/2 routes.
       if((game.level===1||game.level===2)&&globalThis.Style2Maps)continue;
@@ -1451,6 +1455,12 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
       ctx.setLineDash([12,22]);ctx.strokeStyle='#d8bb7755';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
     }
     if(game.level===3)globalThis.KirchendeArt?.drawSite(ctx,campaign.center);
+  }
+  function drawLevel(cachedRoads){
+    const level=campaign.levels[game.level];
+    ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+    if(!cachedRoads)drawRoads(level);
+    else if(game.level===3)globalThis.KirchendeArt.drawPlaza(ctx,campaign.center);
     if(game.level===4)globalThis.DenkmalChurch?.drawBackdrop(ctx,campaign.center);
     if(game.level===4)globalThis.DenkmalChurch?.drawSite(ctx,campaign.center);
     if(game.level===5)globalThis.DenkmalHohensyburgArt?.drawAirLane(ctx,level,game.intermission>0);
@@ -1672,7 +1682,39 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     for(const tower of game.towers){canopyActors.push(tower);canopyShielded.push(tower);}
     for(const enemy of game.enemies)canopyActors.push(enemy);
   }
-  function draw(){if(!game)return;ctx.save();if(shake>0&&!reducedMotion){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.82;if(shake<.3)shake=0}ctx.scale(zoom,zoom*viewDepth);fx.setViewZoom?.(zoom);ctx.translate(-camera.x,-camera.y);drawGround();const polishedLayout=polishedLayoutFor(game.level);const polishedGround=game.level!==9&&globalThis.DenkmalMapPolish?.drawGround(ctx,game.level,polishedLayout,camera,W/zoom,H/(zoom*viewDepth),{low:lowFX(),reduced:reducedMotion});if(!polishedGround&&game.level!==9)globalThis.Style2Phase6?.draw(ctx,game.level,polishedLayout,camera,W/zoom,H/(zoom*viewDepth));drawLevel();if(polishedGround)globalThis.DenkmalMapPolish.drawDetails(ctx,game.level,polishedLayout,camera,W/zoom,H/(zoom*viewDepth),{low:lowFX(),reduced:reducedMotion});globalThis.V2Expansion?.environment(ctx,game.level,polishedLayout,lowFX());drawPortal();globalThis.Style2Ambience?.drawGround(ctx,game.level,polishedLayout,time,{low:lowFX()});drawGateSurges();for(const l of game.loot){if(!visible(l,35))continue;if(globalThis.Style2Ambience?.drawLoot(ctx,l,time,lowFX()))continue;ctx.save();const item=l.kind==='item';ctx.shadowBlur=blurFor(item?20:13);ctx.shadowColor=item?'#efb85b':'#69d4c5';diamond(l.x,l.y,item?7:5,item?10:8,item?'#f0bd62':'#79d1c5');if(item){ctx.strokeStyle='#fff0b0';ctx.beginPath();ctx.arc(l.x,l.y,12+Math.sin(time*5)*2,0,7);ctx.stroke()}ctx.restore()}
+  function drawMap(layout){
+    const width=W/zoom,height=H/(zoom*viewDepth);
+    const polish=globalThis.DenkmalMapPolish;
+    let cachedRoads=false,splitLayers=false;
+    // Bilinear sampling for the large terrain copies. Restore the selected
+    // filter before drawing the steps, monuments, markers and moving actors.
+    ctx.save();
+    try{
+      ctx.imageSmoothingQuality='low';
+      if(game.level===3||game.level===4)cachedRoads=drawCompositeGround(layout);
+      if(!cachedRoads)drawGround();
+      if(game.level!==9&&!cachedRoads&&!polish?.isBaked?.(game.level,layout)){
+        splitLayers=polish?.drawGround(ctx,game.level,layout,camera,width,height,{low:lowFX(),reduced:reducedMotion});
+        if(!splitLayers)globalThis.Style2Phase6?.draw(ctx,game.level,layout,camera,width,height);
+      }
+    }finally{ctx.restore();}
+    drawLevel(cachedRoads);
+    if(splitLayers)polish.drawDetails(ctx,game.level,layout,camera,width,height,{low:lowFX(),reduced:reducedMotion});
+  }
+  function draw(){
+    if(!game)return;
+    ctx.save();
+    if(shake>0&&!reducedMotion){
+      ctx.translate(rand(-shake,shake),rand(-shake,shake));
+      shake*=.82;
+      if(shake<.3)shake=0;
+    }
+    ctx.scale(zoom,zoom*viewDepth);
+    fx.setViewZoom?.(zoom);
+    ctx.translate(-camera.x,-camera.y);
+    const polishedLayout=polishedLayoutFor(game.level);
+    drawMap(polishedLayout);
+    globalThis.V2Expansion?.environment(ctx,game.level,polishedLayout,lowFX());drawPortal();globalThis.Style2Ambience?.drawGround(ctx,game.level,polishedLayout,time,{low:lowFX()});drawGateSurges();for(const l of game.loot){if(!visible(l,35))continue;if(globalThis.Style2Ambience?.drawLoot(ctx,l,time,lowFX()))continue;ctx.save();const item=l.kind==='item';ctx.shadowBlur=blurFor(item?20:13);ctx.shadowColor=item?'#efb85b':'#69d4c5';diamond(l.x,l.y,item?7:5,item?10:8,item?'#f0bd62':'#79d1c5');if(item){ctx.strokeStyle='#fff0b0';ctx.beginPath();ctx.arc(l.x,l.y,12+Math.sin(time*5)*2,0,7);ctx.stroke()}ctx.restore()}
     if(drawStart!==null)mapEnd=performance.now();
     wrapUsed=0;drawObjs.length=0;selectedTowerFrame=typeof nearbyTower==='function'?nearbyTower():null;if(visible(game.monument,180))drawObjs.push(wrapObj(game.monument,'m'));for(const o of game.towers)if(visible(o,o.range))drawObjs.push(wrapObj(o,'t'));for(const o of game.enemies)if(visible(o,180))drawObjs.push(wrapObj(o,'e'));for(const o of game.militia||[])if(visible(o,120))drawObjs.push(wrapObj(o,'u'));for(const o of game.deathFx)if(visible(o,180))drawObjs.push(wrapObj(o,'d'));if(visible(game.hero,180))drawObjs.push(wrapObj(game.hero,'h'));drawObjs.sort((a,b)=>a.o.y-b.o.y);for(let ai=0;ai<drawObjs.length;ai++){const a=drawObjs[ai];if(globalThis.Style2Phase6){uprightCurrent=a;globalThis.Style2Phase6.upright(ctx,a.o,uprightPaint);}else paintObj(a);}
     if(drawStart!==null)objectsEnd=performance.now();

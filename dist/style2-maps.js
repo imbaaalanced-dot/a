@@ -286,6 +286,7 @@ function make(level,layout){
   architecture(g,level,layout);
   hedges(g,level,layout.paths,layout.slots,layout.gates);
   decorate(g,level,layout);
+  globalThis.DenkmalMapPolish?.bakeInto?.(g,level,layout);
   builds++;
   return c;
 }
