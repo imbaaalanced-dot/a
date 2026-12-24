@@ -24,6 +24,18 @@
       'assets/harkortberg/busch-v2.webp',
       'assets/harkortberg/terrasse-v3.webp',
       'assets/harkortberg/bank-v2.webp'
+    ],
+    11:[
+      'assets/blankenstein/castle.webp',
+      'assets/blankenstein/freiheit-haeuser.webp',
+      'assets/blankenstein/assets/boden-textur.webp',
+      'assets/blankenstein/assets/ruhrtal.webp',
+      'assets/blankenstein/assets/ringmauer.webp',
+      'assets/blankenstein/assets/vegetation.webp',
+      'assets/blankenstein/assets/boss-tor.webp',
+      'assets/blankenstein/assets/spawn-tor.webp',
+      'assets/blankenstein/assets/bauplatz.webp',
+      'assets/blankenstein/assets/hof-props.webp'
     ]
   };
   const walk='assets/enemies/walk-style2.webp?v=enemyv3-20261121';
