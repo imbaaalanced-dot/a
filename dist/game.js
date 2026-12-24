@@ -76,7 +76,7 @@
   function setWidth(el,value){if(uiCache.get(el)!==value){el.style.width=value;uiCache.set(el,value);}}
   function setHidden(el,hidden){const key='h'+hidden;if(uiCache.get(el)!==key){el.classList.toggle('hidden',hidden);uiCache.set(el,key);}}
   function setDisabled(el,disabled){disabled=!!disabled;if(el.disabled!==disabled)el.disabled=disabled;}
-  let W=0,H=0,dpr=1,last=0,time=0,state='start',audioOn=true,shake=0,hitStop=0,toastTimer=0,tutorialActive=false,tutorialPending=false,tutorialStepIndex=0,speedMultiplier=1,levelLoadRequest=0,adPaused=false;
+  let W=0,H=0,dpr=1,last=0,time=0,state='start',audioOn=true,shake=0,hitStop=0,toastTimer=0,toastQueue=[],toastActive=null,towerTipTimer=0,towerTipUntil=0,hudMenuPaused=false,tutorialActive=false,tutorialPending=false,tutorialStepIndex=0,speedMultiplier=1,levelLoadRequest=0,adPaused=false;
   let keys={}, mouse={x:0,y:0}, touch={x:0,y:0}, facing={x:0,y:-1}, moveIntent={x:0,y:0}, hudClock=0,camera={x:0,y:0},cameraLeadState={x:0,y:0};
   let autoWalk=null; // v1.04: click/tap target {x,y,slot|tower}; manual input cancels it.
   let telemetryOn=false,telemetryFrames=0,telemetryLast=0,telemetryFps=0;
@@ -284,7 +284,7 @@
       ?lines.join('\n\n')+'\n\nJe Welle das langsamste Messfenster ab 2 s. E und FX sind Spitzenwerte in diesem Fenster.'
       :'Für einen Messwert mindestens zwei Sekunden in einer laufenden Welle spielen.';
   }
-  function pauseGame(){if(state!=='playing'||tutorialActive)return;state='paused';globalThis.TD2CrazyGames?.gameplayStop();frameReport?.interrupt();showFrameReport();touchContextUI?.close?.();clearInput();saga.stopVoice();$('pauseScreen').classList.remove('hidden');focusModal($('pauseScreen'));globalThis.DenkmalAudio?.pause(true);syncDeveloperPanel();updateUI();if(document.hasFocus?.())globalThis.TD2GameMonetize?.showBanner();globalThis.TD2Playgama?.showInterstitial('pause');}
+  function pauseGame(){if(state!=='playing'||tutorialActive)return;closeHudMenu();hideToast();state='paused';globalThis.TD2CrazyGames?.gameplayStop();frameReport?.interrupt();showFrameReport();touchContextUI?.close?.();clearInput();saga.stopVoice();$('pauseScreen').classList.remove('hidden');focusModal($('pauseScreen'));globalThis.DenkmalAudio?.pause(true);syncDeveloperPanel();updateUI();if(document.hasFocus?.())globalThis.TD2GameMonetize?.showBanner();globalThis.TD2Playgama?.showInterstitial('pause');}
   function resumeGame(){if(state!=='paused')return;state='playing';globalThis.TD2CrazyGames?.gameplayStart();globalThis.DenkmalAudio?.pause(false);$('pauseScreen').classList.add('hidden');last=performance.now();focusGame();updateUI();}
   globalThis.TD2GameMonetize?.bind({pause:()=>{if(state==='playing'){adPaused=true;pauseGame();}},resume:()=>{if(adPaused){adPaused=false;resumeGame();}}});
   globalThis.TD2Playgama?.bind({pause:()=>{if(state==='playing'){adPaused=true;pauseGame();}},resume:()=>{if(adPaused){adPaused=false;resumeGame();}}});
@@ -359,13 +359,21 @@
     camera.y=vh>WORLD_H?(WORLD_H-vh)/2:clamp(game.hero.y+lead.y+opening.y-vh*focusY,0,WORLD_H-vh);
   }
   function screenToWorld(x,y){const rect=canvas.getBoundingClientRect();return {x:(x-rect.left)*W/rect.width/zoom+camera.x,y:(y-rect.top)*H/rect.height/(zoom*viewDepth)+camera.y};}
+  // v1.05: minimum canvas buffer width on touch devices. STANDARD keeps at
+  // least 360 CSS px of render width in portrait (640 landscape); the explicit
+  // SPARMODUS may go to 300. HOCH is unchanged. Effects budgets shrink instead.
+  function renderScaleFloor(width,height,mode=graphicsMode,mobile=mobileRender){
+    if(!mobile||mode==='high')return 0;
+    return Math.min(1,(height>width?(mode==='low'?300:360):640)/Math.max(1,width));
+  }
   function resize(pauseOnResize=true){
     W=innerWidth;H=innerHeight;
     const cap=graphicsMode==='high'?1.75:qualityTier==='high'?(mobileRender?1:1.5):qualityTier==='medium'?(mobileRender?.85:1.25):mobileRender?.70:.85;
     // A tall phone can otherwise allocate several million canvas pixels even at DPR 1.
     // Choose the buffer size when the viewport/mode changes; never resize it in the render loop.
-    const pixelBudget=mobileRender?(qualityTier==='high'?1400000:qualityTier==='medium'?650000:320000):Infinity;
+    const pixelBudget=mobileRender?(qualityTier==='high'?1400000:qualityTier==='medium'?750000:520000):Infinity;
     dpr=Math.min(cap,devicePixelRatio||1,Math.sqrt(pixelBudget/Math.max(1,W*H)))*(graphicsMode==='auto'&&mobileRender?adaptiveScale:1);
+    dpr=Math.max(dpr,renderScaleFloor(W,H));
     zoom=zoomForMode();$('app').classList.toggle('portrait',portraitLayout());
     const pixelWidth=Math.round(W*dpr),pixelHeight=Math.round(H*dpr);
     const bufferChanged=canvas.width!==pixelWidth||canvas.height!==pixelHeight;
@@ -439,7 +447,16 @@
     $('levelProgress').textContent=chapter+(campaign.storageAvailable?'':' · Fortschritt gilt nur für diese Sitzung');
   }
   // V4 alpha.4: the HUD menu is a <details> overlay; every screen switch must close it.
-  function closeHudMenu(){const menu=$('hudMenu');if(menu)menu.open=false;return true;}
+  function closeHudMenu(){const menu=$('hudMenu');if(menu)menu.open=false;hudMenuPaused=false;return true;}
+  // v1.05: opening the in-game menu freezes the simulation in every play mode
+  // (campaign, endless, portal) while the HUD stays readable behind the panel.
+  // Closing it resumes exactly where the run stopped; no wave logic re-runs.
+  function setHudMenuPaused(open){
+    hudMenuPaused=!!open&&state==='playing'&&!tutorialActive;
+    if(hudMenuPaused){keys={};touch={x:0,y:0};}
+    loopAccumulator=0;updateUI();
+  }
+  function hudMenuIsPaused(){return hudMenuPaused;}
   function closeScreens(){clearTimeout(showWaveBanner.timer);$('waveBanner')?.classList.remove('show');globalThis.DenkmalAudio?.pause(false);closeHudMenu();tutorialActive=false;tutorialPending=false;globalThis.DenkmalLevelIntro?.stop();saga.stopVoice();for(const id of ['startScreen','pauseScreen','perkScreen','gameover','levelComplete','storyScreen','levelIntroScreen','characterScreen','inventoryScreen','introTutorial'])$(id).classList.add('hidden');}
   const introTutorialSteps=[
     {title:'Bauplatz antippen',text:'Tippe auf einen freien Bauplatz oder klicke ihn an. Dein Held läuft selbst dorthin. Mit WASD, dem Steuerstick oder einem neuen Klick brichst du den Weg ab.',target:()=>$('game')},
@@ -839,8 +856,30 @@
     $('levelComplete').classList.remove('hidden');focusModal($('levelComplete'));fx.sfx?.('victory');updateUI();globalThis.TD2GameMonetize?.showBanner();globalThis.TD2Playgama?.sendMessage('level_completed');globalThis.TD2Playgama?.showInterstitial('level_completed');
   }
   function continueEndless(){if(pixelpunkDemo)return;if(state!=='levelcomplete')return;if(game.level===8&&campaign20Plan(game.wave))game.wave=campaign.levels[8].lastWave;game.mode='endless';state='playing';$('levelComplete').classList.add('hidden');endWave();}
-  function hideToast(){clearTimeout(toastTimer);ui.toast.hidden=true;ui.toast.classList.remove('show');}
-  function showToast(t){ui.toast.hidden=false;ui.toast.textContent=t;ui.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>ui.toast.classList.remove('show'),1500)}
+  // v1.05 toast queue: one visible toast at a time, keyed toasts replace
+  // themselves, everything expires (max 4 s) and ends hidden. Toasts never
+  // cover a modal (pause, defeat, menus) because they are dropped then.
+  function hideToast(){clearTimeout(toastTimer);toastQueue=[];toastActive=null;ui.toast.hidden=true;ui.toast.classList.remove('show');}
+  function pumpToast(){
+    if(toastActive||!toastQueue.length)return;
+    toastActive=toastQueue.shift();
+    ui.toast.hidden=false;ui.toast.textContent=toastActive.text;ui.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>{toastActive=null;ui.toast.classList.remove('show');ui.toast.hidden=true;pumpToast();},toastActive.duration);
+  }
+  function dismissToast(key){
+    if(!key)return;
+    toastQueue=toastQueue.filter(item=>item.key!==key);
+    if(toastActive?.key===key){clearTimeout(toastTimer);toastActive=null;ui.toast.classList.remove('show');ui.toast.hidden=true;pumpToast();}
+  }
+  function showToast(t,options={}){
+    if(document.querySelector('.modal:not(.hidden)'))return;
+    const item={text:t,key:options.key||null,duration:Math.min(4000,Math.max(900,options.duration||2200))};
+    if(item.key)dismissToast(item.key);
+    toastQueue.push(item);
+    while(toastQueue.length>3)toastQueue.shift();
+    pumpToast();
+  }
   function showWaveBanner(label){
     const el=$('waveBanner');if(!el)return;setText(el,label);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
     clearTimeout(showWaveBanner.timer);showWaveBanner.timer=setTimeout(()=>el.classList.remove('show'),1250);
@@ -947,7 +986,7 @@
   // the player instead of auto-starting after the build countdown. Later
   // chapters and waves keep the existing finite build pause.
   function manualBuildPhase(){return !!game&&game.mode==='campaign'&&game.level===campaign.route[0]&&campaignWaveLabel(game.wave)<=3;}
-  function startAutoWalk(target){autoWalk=target;showToast(target.tower?'HELD LÄUFT ZUM TURM':'HELD LÄUFT ZUM BAUPLATZ');}
+  function startAutoWalk(target){autoWalk=target;showToast(target.tower?'HELD LÄUFT ZUM TURM':'HELD LÄUFT ZUM BAUPLATZ',{key:'auto-walk',duration:4000});}
   function launchWave(){if(inPortal()){if(state!=='playing'||portalRun.phase!=='build')return;if(!portalTransition({type:'START'},portalSnapshot()))return;}if(state==='playing'&&!tutorialActive&&game.intermission>0){game.intermission=0;game.spawnTimer=.4;fx.sfx?.('waveLaunch');updateUI();}}
   function collectWaveLoot(){game.essence+=game.loot.length*4;game.loot=[];}
   function nearest(from,range){let best=null,bd=range*range;for(const e of game.enemies){if(e.dead)continue;const dx=from.x-e.x,dy=from.y-e.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}}return best}
@@ -960,7 +999,7 @@
     if(sparkParticles.has(p)&&particlePool.length<200)particlePool.push(p);
   }
   function spark(x,y,color,n=7){
-    if(lowFX())n=Math.min(n,4);else if(medFX())n=Math.min(n,6);
+    if(lowFX())n=Math.min(n,3);else if(medFX())n=Math.min(n,5);
     for(let i=0;i<n&&game.particles.length<fx.MAX_PARTICLES;i++){
       const p=getPooledParticle();sparkParticles.add(p);
       p.x=x;p.y=y;p.vx=rand(-90,90);p.vy=rand(-90,90);
@@ -1033,7 +1072,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     if(!enabledTowers.has(game.selectedTower))return;
     const spec=towerSpecs[game.selectedTower];if(game.essence<spec.cost)return showToast('NOCH '+(spec.cost-game.essence)+' ESSENZ NÖTIG');if(game.towers.length>=game.maxTowers)return showToast('TURMLIMIT ERREICHT');
     const error=placementError(p);if(error)return showToast(error);
-    if(game.selectedTower==='barracks')globalThis.DenkmalBarracks?.preload();game.essence-=spec.cost;const tower={...p,r:18,damage:spec.damage,baseDamage:spec.damage,fireRate:spec.rate,baseFireRate:spec.rate,fireCd:.1,range:spec.range,baseRange:spec.range,kind:game.selectedTower,level:1,spent:spec.cost,upgrades:{damage:0,range:0,speed:0},recruitCd:0,targetMode:'first'};applyTowerTier(tower);game.towers.push(tower);spark(p.x,p.y,'#d9b66b',18);showToast(spec.name.toUpperCase()+' ERRICHTET');fx.sfx?.('towerBuild');updateUI();
+    if(game.selectedTower==='barracks')globalThis.DenkmalBarracks?.preload();game.essence-=spec.cost;const tower={...p,r:18,damage:spec.damage,baseDamage:spec.damage,fireRate:spec.rate,baseFireRate:spec.rate,fireCd:.1,range:spec.range,baseRange:spec.range,kind:game.selectedTower,level:1,spent:spec.cost,upgrades:{damage:0,range:0,speed:0},recruitCd:0,targetMode:'first'};applyTowerTier(tower);game.towers.push(tower);spark(p.x,p.y,'#d9b66b',18);dismissToast('auto-walk');showToast(spec.name.toUpperCase()+' ERRICHTET');fx.sfx?.('towerBuild');updateUI();
   }
   function buildTower(){buildTowerAt(towerPosition());}
   function nearbyTower(){let best=null,bd=8464;for(const t of game.towers){const dx=game.hero.x-t.x,dy=game.hero.y-t.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=t}}return best}
@@ -1120,7 +1159,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     const tempo=kind==='barracks'?'—':spec.rate+' s';
     return `${spec.name} · ${info.role} Ziel: ${info.target} · Kosten ${spec.cost} Essenz · Schaden ${damage} · Tempo ${tempo} · Reichweite ${spec.range}`;
   }
-  function selectTower(kind){if(!towerSpecs[kind]||!enabledTowers.has(kind))return;game.selectedTower=kind;document.querySelectorAll('.arsenal button').forEach(b=>{b.classList.toggle('selected',b.dataset.tower===kind);b.setAttribute('aria-pressed',String(b.dataset.tower===kind));});$('buildText').textContent=`${towerSpecs[kind].name} BAUEN · ${towerSpecs[kind].cost}`;const tip=$('towerTooltip');if(tip)tip.textContent=towerTooltipText(kind);document.querySelectorAll('.arsenal button').forEach(b=>{if(towerSpecs[b.dataset.tower])b.title=towerTooltipText(b.dataset.tower);});updateUI()}
+  function selectTower(kind){if(!towerSpecs[kind]||!enabledTowers.has(kind))return;game.selectedTower=kind;document.querySelectorAll('.arsenal button').forEach(b=>{b.classList.toggle('selected',b.dataset.tower===kind);b.setAttribute('aria-pressed',String(b.dataset.tower===kind));});$('buildText').textContent=`${towerSpecs[kind].name} BAUEN · ${towerSpecs[kind].cost}`;const tip=$('towerTooltip');if(tip)tip.textContent=towerTooltipText(kind);towerTipUntil=performance.now()+6000;clearTimeout(towerTipTimer);towerTipTimer=setTimeout(()=>{const el=$('towerTooltip');if(el)setHidden(el,true);},6000);document.querySelectorAll('.arsenal button').forEach(b=>{if(towerSpecs[b.dataset.tower])b.title=towerTooltipText(b.dataset.tower);});updateUI()}
   let touchContextUI;
   function ensureTouchContext(){
     touchContextUI??=globalThis.DenkmalTouchContext?.create($('touchContext'),{
@@ -1131,14 +1170,14 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     return touchContextUI;
   }
   if(mobileRender)ensureTouchContext();
-  function openTouchBuildContext(slot){
+  function openTouchBuildContext(slot){dismissToast('auto-walk');
     if(!ensureTouchContext()||!game||placementError(slot))return;
     const kinds=[...enabledTowers];
     const heading=elements?.balanceTrial&&enabledTowers.has('frost')
       ? `TEST · SCHADEN FROST ${towerSpecs.frost.damage} / GIFT ${towerSpecs.poison.damage}` : undefined;
     touchContextUI.openBuild(slot,kinds.map(kind=>({kind,label:towerSpecs[kind].name.replace('TURM',''),cost:towerSpecs[kind].cost,enabled:game.essence>=towerSpecs[kind].cost&&game.towers.length<game.maxTowers})),heading);
   }
-  function openTouchTowerContext(tower){
+  function openTouchTowerContext(tower){dismissToast('auto-walk');
     if(!tower||!game.towers.includes(tower)||!ensureTouchContext())return;
     const upgradeCost=tierCost(tower)||0;
     const refund=inPortal()?tower.spent*(portalRun.phase==='build'?1:.75):Math.floor(tower.spent*.8);
@@ -1244,7 +1283,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     if(!pixelpunkDemo)saga.chapter(game.wave);
     updateUI();
   }
-  function gameOver(){if(state==='gameover')return;autoWalk=null;globalThis.TD2CrazyGames?.gameplayStop();if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';const survivedWaves=Math.max(0,campaignWaveLabel(game.wave)-1);ui.gameoverStats.textContent=`${survivedWaves} ${survivedWaves===1?'Welle':'Wellen'} überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}
+  function gameOver(){if(state==='gameover')return;autoWalk=null;hideToast();closeHudMenu();globalThis.TD2CrazyGames?.gameplayStop();if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';const survivedWaves=Math.max(0,campaignWaveLabel(game.wave)-1);ui.gameoverStats.textContent=`${survivedWaves} ${survivedWaves===1?'Welle':'Wellen'} überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}
     // Defeat closes the pause menu. Keep completed samples accessible until restart.
     const readings=telemetryOn&&frameReport?.lines();
     if(readings?.length){
@@ -1272,9 +1311,9 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
   const bossWarnings=new WeakSet();
   function update(dt){
     if(state!=='playing'||tutorialPending||tutorialActive)return;if(inPortal()&&portalTick(dt))return;// Hit-Stop als kurze Zeitlupe statt Voll-Freeze: Sim, Wellen-Timer und Eingabe laufen weiter, nur langsamer.
-if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles.length>90)game.particles.splice(0,game.particles.length-90);else if(medFX()&&game.particles.length>170)game.particles.splice(0,game.particles.length-170);time+=dt;routeTick++;game.elapsed+=dt;const h=game.hero,m=game.monument,heroStats=saga.stats(h);
+if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles.length>60)game.particles.splice(0,game.particles.length-60);else if(medFX()&&game.particles.length>120)game.particles.splice(0,game.particles.length-120);time+=dt;routeTick++;game.elapsed+=dt;const h=game.hero,m=game.monument,heroStats=saga.stats(h);
     h.fireCd-=dt;h.dodgeCd-=dt;h.invuln-=dt;if(h.dodge>0)h.dodge-=dt;
-    let dx=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0)+touch.x,dy=((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp)?1:0)+touch.y;let len=Math.hypot(dx,dy);if(len>.15)autoWalk=null;else if(autoWalk){const ax=autoWalk.x-h.x,ay=autoWalk.y-h.y,ad=Math.hypot(ax,ay);if(ad<=72){const target=autoWalk;autoWalk=null;if(ad>1)facing={x:ax/ad,y:ay/ad};dx=0;dy=0;len=0;if(target.tower)openTouchTowerContext(target.tower);else if(target.slot)openTouchBuildContext(target.slot);}else{dx=ax/ad;dy=ay/ad;len=1;}}if(len>0){dx/=Math.max(1,len);dy/=Math.max(1,len);const fl=Math.hypot(dx,dy)||1;facing={x:dx/fl,y:dy/fl};}const oldX=h.x,oldY=h.y;let sp=heroStats.speed*(inPortal()?1+.05*(portalRun.perkRanks.step||0):1);if(h.dodge>0){dx=h.dodgeX;dy=h.dodgeY;sp*=3.2;}const motion=Math.hypot(dx,dy);moveIntent=motion>0?{x:dx,y:dy}:{x:0,y:0};{const nx=clamp(h.x+dx*sp*dt,26,WORLD_W-26),ny=clamp(h.y+dy*sp*dt,26,WORLD_H-26);
+    let dx=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0)+touch.x,dy=((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp)?1:0)+touch.y;let len=Math.hypot(dx,dy);if(len>.15)autoWalk=null,dismissToast('auto-walk');else if(autoWalk){const ax=autoWalk.x-h.x,ay=autoWalk.y-h.y,ad=Math.hypot(ax,ay);if(ad<=72){const target=autoWalk;autoWalk=null;dismissToast('auto-walk');if(ad>1)facing={x:ax/ad,y:ay/ad};dx=0;dy=0;len=0;if(target.tower)openTouchTowerContext(target.tower);else if(target.slot)openTouchBuildContext(target.slot);}else{dx=ax/ad;dy=ay/ad;len=1;}}if(len>0){dx/=Math.max(1,len);dy/=Math.max(1,len);const fl=Math.hypot(dx,dy)||1;facing={x:dx/fl,y:dy/fl};}const oldX=h.x,oldY=h.y;let sp=heroStats.speed*(inPortal()?1+.05*(portalRun.perkRanks.step||0):1);if(h.dodge>0){dx=h.dodgeX;dy=h.dodgeY;sp*=3.2;}const motion=Math.hypot(dx,dy);moveIntent=motion>0?{x:dx,y:dy}:{x:0,y:0};{const nx=clamp(h.x+dx*sp*dt,26,WORLD_W-26),ny=clamp(h.y+dy*sp*dt,26,WORLD_H-26);
       if(!churchBlocks(nx,h.y,h.r))h.x=nx;
       if(!churchBlocks(h.x,ny,h.r))h.y=ny;
     }updateCamera(dt);saga.update(dt,len>0||h.dodge>0,facing,h.x!==oldX||h.y!==oldY);
@@ -1427,7 +1466,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     const progress=inPortal()?'':xp>=threshold?'Aufstieg nach der Welle':`Stufe ${level} · ${xp}/${threshold} EP`;
     setText($('heroProgress'),progress);
     setText($('compactHeroProgress'),progress);
-    setHidden($('compactHud'),!playing);setText($('compactHp'),`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);setText($('compactMonument'),`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText($('compactEssence'),game.essence);setText($('compactWave'),campaignWaveLabel(game.wave));setText($('compactSoul'),`${Math.ceil(h.soul)}%`);const remainingEnemies=Math.max(0,game.waveTotal-game.waveKilled);const enemyLabel=remainingEnemies===1?'FEIND':'FEINDE';const wavePrefix=game.intermission>0?'NÄCHSTE WELLE · ':'';setText($('compactEnemies'),`${wavePrefix}${remainingEnemies} ${enemyLabel}`);setText($('compactTowers'),`${game.towers.length} / ${game.maxTowers} TÜRME`);setText($('compactDodge'),h.dodgeCd>0?`${h.dodgeCd.toFixed(1)}s`:'BEREIT');setWidth($('compactHpBar'),`${clamp(h.hp/h.maxHp*100,0,100)}%`);setWidth($('compactMonumentBar'),`${clamp(m.hp/m.maxHp*100,0,100)}%`);setHidden($('mobileNextWaveBtn'),!playing||game.intermission<=0||(inPortal()&&portalRun.phase!=='build'));setHidden($('compactObjective'),!playing||!inPortal()||portalRun.phase!=='exit');setText($('compactObjective'),inPortal()&&portalRun.phase==='exit'?'↑ PORTAL OBEN · GEHE HINDURCH':'');const speedBtn=$('speedBtn'),speedAvailable=game.developerRun||game.level>=2||game.mode==='endless';setHidden(speedBtn,!speedAvailable);setDisabled(speedBtn,!playing||!speedAvailable);setText(speedBtn,`TEMPO: ${speedMultiplier}×`);speedBtn.setAttribute('aria-pressed',String(speedMultiplier!==1));const preview=$('wavePreview');if(preview){setText(preview,game.intermission>0?`VORSCHAU · ${wavePlan(game.wave).name} · ${wavePreviewText()}${campaign20Plan(game.wave)?bossAhead(game.wave):game.level===8?' · '+globalThis.DenkmalWittenHeven.warning(game.wave,game.mode):game.level===7?' · '+globalThis.DenkmalWesthofen.warning(game.wave,game.mode):game.level===6?' · '+globalThis.DenkmalGoethe.warning(game.wave):game.level===5?' · '+globalThis.DenkmalHohensyburg.warning(game.wave,game.mode):''}${game.level>=3?' · ZULÄUFE '+campaign.getWaveGates(game.level,game.wave,game.mode).map(i=>i+1).join(', '):''}`:`NÄCHSTE WELLE · ${wavePlan(game.wave+1).name} · ${wavePreviewText(game.wave+1)}${campaign20Plan(game.wave+1)?bossAhead(game.wave+1):''}`);setHidden(preview,!playing||inPortal()&&portalRun.phase!=='build');if(playing&&game.intermission>0&&!inPortal()&&bossVoiceSeen!==game.wave&&campaign20Plan(game.wave)&&!campaign20Plan(game.wave).boss&&campaign20Plan(game.wave+1)?.boss){bossVoiceSeen=game.wave;saga.speak('bossnear');}}setText(ui.wave,campaignWaveLabel(game.wave));setText($('levelLabel'),game.developerRun?`DEV · LEVEL ${game.level}`:game.level===1?'EINLEITUNG':`LEVEL ${chapterNumber()}`);const hpPct=clamp(h.hp/h.maxHp*100,0,100);setWidth(ui.playerHp,hpPct+'%');ui.playerHp.classList.toggle('low',hpPct<50&&hpPct>=25);ui.playerHp.classList.toggle('critical',hpPct<25);setText(ui.playerHpText,`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);const mPct=clamp(m.hp/m.maxHp*100,0,100);setWidth(ui.monumentHp,mPct+'%');ui.monumentHp.classList.toggle('low',mPct<50&&mPct>=25);ui.monumentHp.classList.toggle('critical',mPct<25);setText(ui.monumentHpText,`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText(ui.essence,game.essence);setText($('inventoryCount'),`${lootModel.count} / 30`);setDisabled($('inventoryBtn'),!playing);setText(ui.towerCount,game.towers.length);setText(ui.towerMax,game.maxTowers);setWidth(ui.waveProgress,`${game.waveKilled/game.waveTotal*100}%`);setText(ui.enemyCount,`${Math.max(0,game.waveTotal-game.waveKilled)} FEINDE VERBLEIBEN`);const objPanel=$('objective');objPanel.classList.toggle('urgent',playing&&game.intermission>0&&game.intermission<=5&&!manualBuildPhase()&&!inPortal());setText(ui.objectiveText,state==='perk'?'WELLE ABGESCHLOSSEN':state==='paused'?'WACHT PAUSIERT':game.intermission>0?(manualBuildPhase()?`BAUPHASE · WELLE ${campaignWaveLabel(game.wave)}/${waveLimit()||20} BEREIT`:`BAUPAUSE · ${Math.ceil(game.intermission)} s`):campaign20Plan(game.wave)?.boss||game.wave===5||game.level===4&&game.wave===16||game.level===8&&game.wave===32||game.level===9&&game.wave===36?'BOSSWELLE':`WELLE ${campaignWaveLabel(game.wave)}`);const nextWave=$('nextWaveBtn');setHidden(nextWave,!playing||game.intermission<=0);setText(nextWave,`WELLE ${campaignWaveLabel(game.wave)} STARTEN`);setText($('mobileNextWaveBtn'),`WELLE ${campaignWaveLabel(game.wave)} STARTEN`);const towerTip=$('towerTooltip');if(towerTip)setHidden(towerTip,!playing);setText(ui.storyText,game.level===11?'BURG BLANKENSTEIN · WESTWEG/FREIHEIT/OSTWEG · LUFT AUS DEM NORDEN':game.level===9?`HARKORTTURM · WELLE ${campaignWaveLabel(game.wave)}${harkortCampaign()?' / '+waveLimit():''}`:game.level===8?'WITTEN-HEVEN · WALDRAND WEST/OST · ZUGANG SÜD · LUFT AUS DEM NORDEN':game.level===7?'WESTHOFEN · ZWEI STRASSEN · GRÜNZUG · LUFTANGRIFFE':game.level===6?'GOETHESTRASSE · DREI WEGE · LUFTANGRIFFE':game.level===4?'ENDER DORFKIRCHE · SCHLAFENDER LÖWE':game.level===3?'KIRCHENDE · VIER ZULÄUFE':game.level===2?'LABYRINTH · MARKIERTE BAUPLÄTZE':`VIER TORE · MARKIERTE BAUPLÄTZE · WELLE ${campaignWaveLabel(game.wave)} / ${campaign20Plan(game.wave)?20:5}`);setDisabled($('pauseBtn'),!playing);setDisabled($('menuPauseBtn'),!playing);setDisabled($('dodgeBtn'),!playing||h.dodgeCd>0);setText($('dodgeText'),h.dodgeCd>0?`BEREIT IN ${h.dodgeCd.toFixed(1)} s`:'AUSWEICHEN');setDisabled($('buildBtn'),!playing||game.essence<towerSpecs[game.selectedTower].cost||game.towers.length>=game.maxTowers);setText($('buildText'),game.towers.length>=game.maxTowers?'TURMLIMIT':`${towerSpecs[game.selectedTower].name.replace('TURM','')} · ${towerSpecs[game.selectedTower].cost}`);const boss=game.enemies.find(e=>isBoss(e)&&!e.dead);setHidden(ui.bossHud,!boss);setText($('bossName'),boss?`${boss.type==='uprooted'?'DER ENTWURZELTE':game.level===8?'DER PFEILERWÄCHTER':game.level===4?'DER GRABWÄCHTER':game.level===11?'DER SCHATTEN IM TOR':'DER BELAGERER'} · ${boss.charge>0?'LÄDT '+boss.charge.toFixed(1)+' s':bossPhaseLabel(boss.phase)}`:'DER BELAGERER');ui.bossHud.classList.toggle('phase-2',!!boss&&boss.phase===2);ui.bossHud.classList.toggle('phase-3',!!boss&&boss.phase===3);if(boss)setWidth(ui.bossHp,`${clamp(boss.hp/boss.maxHp*100,0,100)}%`);const buildContext=buildContextActive();setHidden($('arsenal'),!playing);setHidden($('buildBtn'),!playing);setDisabled($('buildBtn'),!playing||!buildContext);const nearby=nearbyTower();setHidden($('upgradeBtn'),!nearby);setHidden($('specializeBtn'),!nearby||mobileRender);setHidden($('sellBtn'),!nearby);setHidden($('targetBtn'),!nearby);setDisabled($('upgradeBtn'),!playing||!nearby||nearby.level>=TOWER_MAX_LEVEL||game.essence<tierCost(nearby));setText($('upgradeText'),nearby?(nearby.level>=TOWER_MAX_LEVEL?'STUFE V':`AUFWERTEN · ${tierCost(nearby)}`):'AUFWERTEN');setDisabled($('sellBtn'),!playing||!nearby);setText($('sellText'),nearby?`VERKAUFEN · +${(inPortal()?nearby.spent*(portalRun.phase==='build'?1:.75):Math.floor(nearby.spent*.8))}`:'VERKAUFEN');setDisabled($('targetBtn'),!playing||!nearby);setText($('targetText'),nearby?`ZIEL · ${targetLabels[nearby.targetMode||'first']}`:'ZIEL');if(game.mode==='campaign-pilot'){setText($('levelLabel'),'KAMPAGNENPILOT');setText(ui.storyText,'DREI KAMPFPHASEN · WELLE '+game.wave+' / 8');}if(game.mode==='endless'){const endlessRecord=readEndlessRecord(game.level);if(endlessRecord>0)setText($('levelLabel'),'ENDLOS · REKORD WELLE '+endlessRecord);}if(inPortal()){setText($('wavePreview'),portalRun.phase==='build'?'VORSCHAU · '+wavePreviewText()+' · ZULÄUFE '+portalGates(portalRun.section).map(g=>g+1).join(', '):'');setText($('levelLabel'),'PORTALREISE '+portalRun.section+' / 3'+(readPortalRecord()>0?' · REKORD '+readPortalRecord():''));setText(ui.storyText,portalRun.phase==='exit'?'↑ PORTAL OBEN · GEHE HINDURCH':'VERTEIDIGE DEN SCHUTZPUNKT');setText(ui.objectiveText,portalRun.phase==='exit'?'ABSCHNITT GESICHERT':portalRun.phase==='build'?'BAUPHASE · BEREIT?':'WELLE '+portalRun.waveInSection+' / 2');setText(ui.essence,Number(game.essence.toFixed(2)));setHidden($('nextWaveBtn'),portalRun.phase!=='build');setHidden($('arsenal'),!playing||portalRun.phase==='exit');setHidden($('buildBtn'),!playing||portalRun.phase==='exit');setDisabled($('buildBtn'),!playing||!buildContext||portalRun.phase==='exit');}}
+    setHidden($('compactHud'),!playing);setText($('compactHp'),`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);setText($('compactMonument'),`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText($('compactEssence'),game.essence);setText($('compactWave'),campaignWaveLabel(game.wave));setText($('compactSoul'),`${Math.ceil(h.soul)}%`);const remainingEnemies=Math.max(0,game.waveTotal-game.waveKilled);const enemyLabel=remainingEnemies===1?'FEIND':'FEINDE';const wavePrefix=game.intermission>0?'NÄCHSTE WELLE · ':'';setText($('compactEnemies'),`${wavePrefix}${remainingEnemies} ${enemyLabel}`);setText($('compactTowers'),`${game.towers.length} / ${game.maxTowers} TÜRME`);setText($('compactDodge'),h.dodgeCd>0?`${h.dodgeCd.toFixed(1)}s`:'BEREIT');setWidth($('compactHpBar'),`${clamp(h.hp/h.maxHp*100,0,100)}%`);setWidth($('compactMonumentBar'),`${clamp(m.hp/m.maxHp*100,0,100)}%`);setHidden($('mobileNextWaveBtn'),!playing||game.intermission<=0||(inPortal()&&portalRun.phase!=='build'));setHidden($('compactObjective'),!playing||!inPortal()||portalRun.phase!=='exit');setText($('compactObjective'),inPortal()&&portalRun.phase==='exit'?'↑ PORTAL OBEN · GEHE HINDURCH':'');const speedBtn=$('speedBtn'),speedAvailable=game.developerRun||game.level>=2||game.mode==='endless';setHidden(speedBtn,!speedAvailable);setDisabled(speedBtn,!playing||!speedAvailable);setText(speedBtn,`TEMPO: ${speedMultiplier}×`);speedBtn.setAttribute('aria-pressed',String(speedMultiplier!==1));const preview=$('wavePreview');if(preview){setText(preview,game.intermission>0?`VORSCHAU · ${wavePlan(game.wave).name} · ${wavePreviewText()}${campaign20Plan(game.wave)?bossAhead(game.wave):game.level===8?' · '+globalThis.DenkmalWittenHeven.warning(game.wave,game.mode):game.level===7?' · '+globalThis.DenkmalWesthofen.warning(game.wave,game.mode):game.level===6?' · '+globalThis.DenkmalGoethe.warning(game.wave):game.level===5?' · '+globalThis.DenkmalHohensyburg.warning(game.wave,game.mode):''}${game.level>=3?' · ZULÄUFE '+campaign.getWaveGates(game.level,game.wave,game.mode).map(i=>i+1).join(', '):''}`:`NÄCHSTE WELLE · ${wavePlan(game.wave+1).name} · ${wavePreviewText(game.wave+1)}${campaign20Plan(game.wave+1)?bossAhead(game.wave+1):''}`);setHidden(preview,!playing||inPortal()&&portalRun.phase!=='build');if(playing&&game.intermission>0&&!inPortal()&&bossVoiceSeen!==game.wave&&campaign20Plan(game.wave)&&!campaign20Plan(game.wave).boss&&campaign20Plan(game.wave+1)?.boss){bossVoiceSeen=game.wave;saga.speak('bossnear');}}setText(ui.wave,campaignWaveLabel(game.wave));setText($('levelLabel'),game.developerRun?`DEV · LEVEL ${game.level}`:game.level===1?'EINLEITUNG':`LEVEL ${chapterNumber()}`);const hpPct=clamp(h.hp/h.maxHp*100,0,100);setWidth(ui.playerHp,hpPct+'%');ui.playerHp.classList.toggle('low',hpPct<50&&hpPct>=25);ui.playerHp.classList.toggle('critical',hpPct<25);setText(ui.playerHpText,`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);const mPct=clamp(m.hp/m.maxHp*100,0,100);setWidth(ui.monumentHp,mPct+'%');ui.monumentHp.classList.toggle('low',mPct<50&&mPct>=25);ui.monumentHp.classList.toggle('critical',mPct<25);setText(ui.monumentHpText,`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText(ui.essence,game.essence);setText($('inventoryCount'),`${lootModel.count} / 30`);setDisabled($('inventoryBtn'),!playing);setText(ui.towerCount,game.towers.length);setText(ui.towerMax,game.maxTowers);setWidth(ui.waveProgress,`${game.waveKilled/game.waveTotal*100}%`);setText(ui.enemyCount,`${Math.max(0,game.waveTotal-game.waveKilled)} FEINDE VERBLEIBEN`);const objPanel=$('objective');objPanel.classList.toggle('urgent',playing&&game.intermission>0&&game.intermission<=5&&!manualBuildPhase()&&!inPortal());setText(ui.objectiveText,state==='perk'?'WELLE ABGESCHLOSSEN':(state==='paused'||hudMenuPaused)?'WACHT PAUSIERT':game.intermission>0?(manualBuildPhase()?`BAUPHASE · WELLE ${campaignWaveLabel(game.wave)}/${waveLimit()||20} BEREIT`:`BAUPAUSE · ${Math.ceil(game.intermission)} s`):campaign20Plan(game.wave)?.boss||game.wave===5||game.level===4&&game.wave===16||game.level===8&&game.wave===32||game.level===9&&game.wave===36?'BOSSWELLE':`WELLE ${campaignWaveLabel(game.wave)}`);const nextWave=$('nextWaveBtn');setHidden(nextWave,!playing||game.intermission<=0);setText(nextWave,`WELLE ${campaignWaveLabel(game.wave)} STARTEN`);setText($('mobileNextWaveBtn'),`WELLE ${campaignWaveLabel(game.wave)} STARTEN`);const towerTip=$('towerTooltip');if(towerTip)setHidden(towerTip,!playing||performance.now()>towerTipUntil);setText(ui.storyText,game.level===11?'BURG BLANKENSTEIN · WESTWEG/FREIHEIT/OSTWEG · LUFT AUS DEM NORDEN':game.level===9?`HARKORTTURM · WELLE ${campaignWaveLabel(game.wave)}${harkortCampaign()?' / '+waveLimit():''}`:game.level===8?'WITTEN-HEVEN · WALDRAND WEST/OST · ZUGANG SÜD · LUFT AUS DEM NORDEN':game.level===7?'WESTHOFEN · ZWEI STRASSEN · GRÜNZUG · LUFTANGRIFFE':game.level===6?'GOETHESTRASSE · DREI WEGE · LUFTANGRIFFE':game.level===4?'ENDER DORFKIRCHE · SCHLAFENDER LÖWE':game.level===3?'KIRCHENDE · VIER ZULÄUFE':game.level===2?'LABYRINTH · MARKIERTE BAUPLÄTZE':`VIER TORE · MARKIERTE BAUPLÄTZE · WELLE ${campaignWaveLabel(game.wave)} / ${campaign20Plan(game.wave)?20:5}`);setDisabled($('pauseBtn'),!playing);setDisabled($('menuPauseBtn'),!playing);setDisabled($('dodgeBtn'),!playing||h.dodgeCd>0);setText($('dodgeText'),h.dodgeCd>0?`BEREIT IN ${h.dodgeCd.toFixed(1)} s`:'AUSWEICHEN');setDisabled($('buildBtn'),!playing||game.essence<towerSpecs[game.selectedTower].cost||game.towers.length>=game.maxTowers);setText($('buildText'),game.towers.length>=game.maxTowers?'TURMLIMIT':`${towerSpecs[game.selectedTower].name.replace('TURM','')} · ${towerSpecs[game.selectedTower].cost}`);const boss=game.enemies.find(e=>isBoss(e)&&!e.dead);setHidden(ui.bossHud,!boss);setText($('bossName'),boss?`${boss.type==='uprooted'?'DER ENTWURZELTE':game.level===8?'DER PFEILERWÄCHTER':game.level===4?'DER GRABWÄCHTER':game.level===11?'DER SCHATTEN IM TOR':'DER BELAGERER'} · ${boss.charge>0?'LÄDT '+boss.charge.toFixed(1)+' s':bossPhaseLabel(boss.phase)}`:'DER BELAGERER');ui.bossHud.classList.toggle('phase-2',!!boss&&boss.phase===2);ui.bossHud.classList.toggle('phase-3',!!boss&&boss.phase===3);if(boss)setWidth(ui.bossHp,`${clamp(boss.hp/boss.maxHp*100,0,100)}%`);const buildContext=buildContextActive();$('buildBtn').classList.toggle('build-ready',playing&&buildContext);setHidden($('arsenal'),!playing);setHidden($('buildBtn'),!playing);setDisabled($('buildBtn'),!playing||!buildContext);const nearby=nearbyTower();setHidden($('upgradeBtn'),!nearby);setHidden($('specializeBtn'),!nearby||mobileRender);setHidden($('sellBtn'),!nearby);setHidden($('targetBtn'),!nearby);setDisabled($('upgradeBtn'),!playing||!nearby||nearby.level>=TOWER_MAX_LEVEL||game.essence<tierCost(nearby));setText($('upgradeText'),nearby?(nearby.level>=TOWER_MAX_LEVEL?'STUFE V':`AUFWERTEN · ${tierCost(nearby)}`):'AUFWERTEN');setDisabled($('sellBtn'),!playing||!nearby);setText($('sellText'),nearby?`VERKAUFEN · +${(inPortal()?nearby.spent*(portalRun.phase==='build'?1:.75):Math.floor(nearby.spent*.8))}`:'VERKAUFEN');setDisabled($('targetBtn'),!playing||!nearby);setText($('targetText'),nearby?`ZIEL · ${targetLabels[nearby.targetMode||'first']}`:'ZIEL');if(game.mode==='campaign-pilot'){setText($('levelLabel'),'KAMPAGNENPILOT');setText(ui.storyText,'DREI KAMPFPHASEN · WELLE '+game.wave+' / 8');}if(game.mode==='endless'){const endlessRecord=readEndlessRecord(game.level);if(endlessRecord>0)setText($('levelLabel'),'ENDLOS · REKORD WELLE '+endlessRecord);}if(inPortal()){setText($('wavePreview'),portalRun.phase==='build'?'VORSCHAU · '+wavePreviewText()+' · ZULÄUFE '+portalGates(portalRun.section).map(g=>g+1).join(', '):'');setText($('levelLabel'),'PORTALREISE '+portalRun.section+' / 3'+(readPortalRecord()>0?' · REKORD '+readPortalRecord():''));setText(ui.storyText,portalRun.phase==='exit'?'↑ PORTAL OBEN · GEHE HINDURCH':'VERTEIDIGE DEN SCHUTZPUNKT');setText(ui.objectiveText,portalRun.phase==='exit'?'ABSCHNITT GESICHERT':portalRun.phase==='build'?'BAUPHASE · BEREIT?':'WELLE '+portalRun.waveInSection+' / 2');setText(ui.essence,Number(game.essence.toFixed(2)));setHidden($('nextWaveBtn'),portalRun.phase!=='build');setHidden($('arsenal'),!playing||portalRun.phase==='exit');setHidden($('buildBtn'),!playing||portalRun.phase==='exit');setDisabled($('buildBtn'),!playing||!buildContext||portalRun.phase==='exit');}}
 
   function diamond(x,y,w,h,fill,stroke){ctx.beginPath();ctx.moveTo(x,y-h);ctx.lineTo(x+w,y);ctx.lineTo(x,y+h);ctx.lineTo(x-w,y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
   let groundCache=null;
@@ -1847,12 +1886,12 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     // Normal downshifts and recovery still require full 3.5 s windows.
     if(adaptiveWindowMs<3500&&(adaptiveWindowMs<1000||adaptiveWindowFrames<6||fps>=12))return;
     const enoughCooldown=!adaptiveLastChange||now-adaptiveLastChange>=12000;
-    if(fps<45&&enoughCooldown&&adaptiveScale>.7){
+    if(fps<45&&enoughCooldown&&adaptiveScale>.85){
       // When the actual callback rate collapses below 28 FPS, drop directly
       // to the mobile pixel floor instead of requiring two 12 s cooldowns.
       // This only changes Canvas backing resolution, not simulation speed.
       const reduction=fps<28?.30:.15;
-      adaptiveScale=Math.max(.7,Math.round((adaptiveScale-reduction)*100)/100);
+      adaptiveScale=Math.max(.85,Math.round((adaptiveScale-reduction)*100)/100);
       adaptiveLastChange=now;adaptiveFastWindows=0;resize(false);
     }else if(fps>=56&&adaptiveScale<1){
       adaptiveFastWindows++;
@@ -1884,7 +1923,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     const frameSeconds=rawFrameSeconds>MAX_FRAME_SECONDS?MAX_FRAME_SECONDS:rawFrameSeconds;
     const profile=telemetryOn&&state==='playing'&&!document.hidden;
     const simulationStart=profile?performance.now():0;
-    if(state==='playing'){
+    if(state==='playing'&&!hudMenuPaused){
       loopAccumulator+=frameSeconds;
       const steps=simulationStepsPerFrame();
       let ticks=0;
@@ -1914,8 +1953,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
         :now;
     }
     if(profile)recordCpuFrame(renderStart-simulationStart,shouldDraw?performance.now()-renderStart:0,shouldDraw);
-    if(state==='playing')advanceQualityMonitor(rawFrameSeconds);
-    updateAdaptiveResolution(now);
+    if(state==='playing'&&!hudMenuPaused){advanceQualityMonitor(rawFrameSeconds);updateAdaptiveResolution(now);}
     updateTelemetry(now,shouldDraw);
     requestAnimationFrame(loop);
   }
@@ -1939,7 +1977,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if((e.code==='Escape'||e.key==='BrowserBack'||e.key==='GoBack')&&state==='inventory'){e.preventDefault();if(!lootUI?.dismiss?.())closeInventory();return;}
     if(e.code==='Escape'&&state==='levelintro'){e.preventDefault();globalThis.DenkmalLevelIntro?.close();return;}
     if(e.code==='Escape'&&state==='character'){saga.closeCharacter();return;}
-    if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat){e.preventDefault();state==='paused'?resumeGame():pauseGame();}return;}
+    if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat){e.preventDefault();const menu=$('hudMenu');if(menu?.open&&e.code==='Escape')closeHudMenu();else state==='paused'?resumeGame():pauseGame();}return;}
     if(state==='playing')keys[e.code]=true;
     if(e.repeat)return;
     if(e.code==='Space'&&state==='playing')dodge();
@@ -2012,7 +2050,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   document.querySelectorAll('.arsenal button').forEach(b=>b.onclick=()=>{if(state==='playing'){selectTower(b.dataset.tower);canvas.focus();}});
   $('mobileNextWaveBtn').onclick=launchWave;
   $('specializeBtn').onclick=()=>openTouchTowerContext(nearbyTower());
-  $('upgradeBtn').onclick=()=>{upgradeTower();updateUI();canvas.focus();};$('sellBtn').onclick=()=>{sellTower();updateUI();canvas.focus();};$('targetBtn').onclick=()=>{cycleTargetMode();canvas.focus();};$('inventoryBtn').onclick=openInventory;$('collectionBtn').onclick=openInventory;$('nextWaveBtn').onclick=launchWave;$('menuPauseBtn').onclick=pauseGame;
+  $('upgradeBtn').onclick=()=>{upgradeTower();updateUI();canvas.focus();};$('sellBtn').onclick=()=>{sellTower();updateUI();canvas.focus();};$('targetBtn').onclick=()=>{cycleTargetMode();canvas.focus();};$('inventoryBtn').onclick=openInventory;$('collectionBtn').onclick=openInventory;$('nextWaveBtn').onclick=launchWave;$('menuPauseBtn').onclick=pauseGame;$('hudMenu').addEventListener('toggle',e=>setHudMenuPaused(e.target.open));
   // V4 alpha.4 touch: tapping the playfield closes an open HUD menu; long-press menus stay off the canvas.
   let tapDown=null;
   canvas.addEventListener('pointerdown',e=>{
@@ -2038,7 +2076,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     const slot=campaign.nearestSlot(screenToWorld(e.clientX,e.clientY),game.level,120);
     if(tower){if(dist(game.hero,tower)<=92)openTouchTowerContext(tower);else startAutoWalk({x:tower.x,y:tower.y,tower});}
     else if(slot){if(dist(game.hero,slot)<=92)openTouchBuildContext(slot);else startAutoWalk({x:slot.x,y:slot.y,slot});}
-    else autoWalk=null;
+    else {autoWalk=null;dismissToast('auto-walk');}
   });
   function lowFX(){return reducedMotion||qualityTier==='low';}
   function medFX(){return qualityTier==='medium'&&!reducedMotion;}
@@ -2271,7 +2309,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
   saga.init({getCharacter:()=>selectedCharacter,waveLabel:campaignWaveLabel,openInventory,getGame:()=>game,getState:()=>state,setState:s=>{state=s;last=performance.now();},focusModal,focusGame,clearInput,updateUI,soundOn:()=>audioOn,hurtEnemy,spark,nearest,shoot});
   globalThis.DenkmalLevelIntro?.init({getState:()=>state,setState:s=>{state=s;last=performance.now();},focusModal,focusGame,clearInput,updateUI,showToast,soundOn:()=>audioOn});
   $('storyContinue').addEventListener('click',()=>{if(!tutorialSeen()&&game?.level===1){tutorialPending=true;requestAnimationFrame(()=>{if(state==='playing'&&game?.level===1)showIntroTutorial();else tutorialPending=false;});}},true);
-  globalThis.DenkmalTestHooks={manualBuildPhase,startAutoWalk,getAutoWalk:()=>autoWalk,towerTooltipText,startPortalRun,enterPortal,launchWave,getPortalRun:()=>portalRun,portalHit,projectileSynergy,wavePlan,applyWavePlan,enemyTypeForSpawn,wavePreview,placementError,resetGame:reset,getGame:()=>game,getView:()=>({camera:{...camera},zoom,viewDepth,width:W,height:H}),towerTarget,startGame,spawnEnemy,endWave,update,getState:()=>state,frameReadings:()=>frameReport?.lines()||[],simulationStepsPerFrame,toggleSpeed,getSpeedMultiplier:()=>speedMultiplier,toggleDeveloperMode,getDeveloperMode:()=>developerMode,developerAction,developerToolsAvailable,interceptPoint,projectileSpeed,shootBoomerang,moveBoomerang,closeHudMenu,churchBlocks,qualityTier:()=>qualityTier,medFX,advanceQualityMonitor,setGraphicsPreference,graphicsPreference:()=>graphicsMode};
+  globalThis.DenkmalTestHooks={manualBuildPhase,startAutoWalk,getAutoWalk:()=>autoWalk,towerTooltipText,startPortalRun,enterPortal,launchWave,getPortalRun:()=>portalRun,portalHit,projectileSynergy,wavePlan,applyWavePlan,enemyTypeForSpawn,wavePreview,placementError,resetGame:reset,getGame:()=>game,getView:()=>({camera:{...camera},zoom,viewDepth,width:W,height:H}),towerTarget,startGame,spawnEnemy,endWave,update,getState:()=>state,frameReadings:()=>frameReport?.lines()||[],simulationStepsPerFrame,toggleSpeed,getSpeedMultiplier:()=>speedMultiplier,toggleDeveloperMode,getDeveloperMode:()=>developerMode,developerAction,developerToolsAvailable,interceptPoint,projectileSpeed,shootBoomerang,moveBoomerang,closeHudMenu,hudMenuIsPaused,setHudMenuPaused,showToast,dismissToast,hideToast,getToastState:()=>({active:toastActive?.text||null,queued:toastQueue.map(item=>item.text)}),renderScaleFloor,churchBlocks,qualityTier:()=>qualityTier,medFX,advanceQualityMonitor,setGraphicsPreference,graphicsPreference:()=>graphicsMode};
   resize();reset();menuStatus();
   if(pixelpunkDemo){
     document.title='Denkmal TD2 · PixelPunk Demo';
