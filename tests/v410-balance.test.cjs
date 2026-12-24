@@ -14,9 +14,9 @@ test('campaign opens in Westhofen using its own budget and first five waves',asy
  const {campaignOpening}=await load();const c=campaignOpening();
  assert.equal(c.level,7);assert.equal(c.startEssence,340);
  assert.equal(c.openings.twoBow.remaining,290);
- assert.equal(c.waves[0].count,16);
- assert.equal(c.waves[0].bounty,32);
- assert.equal(c.waves[0].lootUpperBound,64);
+ assert.equal(c.waves[0].count,12); // v1.04 learning curve
+ assert.equal(c.waves[0].bounty,24);
+ assert.equal(c.waves[0].lootUpperBound,48);
  assert.equal(c.waves[3].chapterBonusOnEntry,35);
  assert.deepEqual(c.waves.map(row=>row.wave),[1,2,3,4,5]);
 });
