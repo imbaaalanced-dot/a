@@ -10,8 +10,8 @@ assert.equal(normal.box.DenkmalTestHooks.developerAction('drops'),false);
 
 const {box,t,element}=make({developerMode:true});
 const hooks=box.DenkmalTestHooks;
-assert.equal(Object.keys(box.DenkmalLevels.levels).length,9);
-assert.match(element('menuDeveloperInfo').textContent,/Alle neun Levels/);
+assert.equal(Object.keys(box.DenkmalLevels.levels).length,10);
+assert.match(element('menuDeveloperInfo').textContent,/Alle zehn Levels/);
 t.startGame(2);
 assert.equal(t.state,'playing');
 assert.equal(hooks.developerAction('essence'),false);

@@ -73,6 +73,8 @@ const expectedVersions = new Map([
   ['witten-heven-art.js','alpha101b'],
   ['harkortberg.js','harkortberg-20261215-see3'],
   ['harkortberg-art.js','alpha101b'],
+  ['blankenstein.js','blankenstein-proto1'],
+  ['blankenstein-art.js','blankenstein-proto1'],
   ['audio-options.css','audio-095'],
   ['audio-manager.js','audio-app-return-20261211'],
   ['audio-media-compat.js','media-voice-level-20261206'],

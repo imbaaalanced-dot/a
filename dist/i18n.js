@@ -859,8 +859,8 @@
     'FUND AUSSTEHEND · EXPORT ODER INVENTORY PRÜFEN': 'FIND PENDING · CHECK EXPORT OR INVENTORY',
     'NUR AUF MARKIERTEN BAUPLÄTZEN': 'ONLY ON MARKED BUILDING PLOTS',
     'ESSENZ NÖTIG': 'ESSENCE NEEDED',
-    'Alle neun Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Testwerkzeuge im Pausenmenü · Optionale Itemdrops nur als flüchtige Testbeute · Keine regulären Fortschritte oder Endlosrekorde.':
-      'All nine levels and endless maps unlocked for testing · Speed 1× / 2× / 3× · Test tools in the pause menu · Optional item drops only as temporary test loot · No regular progress or endless records.',
+    'Alle zehn Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Testwerkzeuge im Pausenmenü · Optionale Itemdrops nur als flüchtige Testbeute · Keine regulären Fortschritte oder Endlosrekorde.':
+      'All ten levels and endless maps unlocked for testing · Speed 1× / 2× / 3× · Test tools in the pause menu · Optional item drops only as temporary test loot · No regular progress or endless records.',
     'Aus · Normale Freischaltungen und reguläres 1× / 2×-Tempo.':
       'Off · Normal unlocks and regular 1× / 2× speed.',
     '3 Schauplätze · je 4 Wellen': '3 locations · 4 waves each',
