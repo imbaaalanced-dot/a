@@ -70,8 +70,8 @@ assert.ok(g.hero.x>startX,'hero walks toward the clicked pad');
 g.hero.x=slot.x-60;g.hero.y=slot.y;
 T.update(.1);
 assert.equal(hooks.getAutoWalk(),null,'arrival clears the auto-walk target');
-const tip=hooks.towerTooltipText('frost');
-for(const part of ['FROSTTURM','Hält ein Bodenziel kurz an.','Ziel: BODEN','Kosten 40','Schaden 14','Tempo','Reichweite 270'])
+const tip=hooks.towerTooltipText('bow');
+for(const part of ['BOGENTURM','Präzise Einzelschüsse gegen einzelne Ziele.','Ziel: BODEN + LUFT','Kosten 25','Schaden 12','Tempo','Reichweite 300'])
   assert.ok(tip.includes(part),'tooltip contains '+part);
 hooks.resetGame(7,'campaign');T.state='playing';g=hooks.getGame();
 g.hero.hp=0;g.monument.hp=500;g.wave=122;
