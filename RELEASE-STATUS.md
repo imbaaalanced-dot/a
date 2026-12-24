@@ -1,5 +1,20 @@
 # Denkmal TD2 – Release-Status
 
+## v1.05 · UI, Portrait, Performance
+
+**Status:** Patch implementiert; keine Beta- oder Finalfreigabe.
+**Datum:** 24.12.2026
+
+### Umfang
+- Spielmenü (☰) pausiert die Simulation in Kampagne, Endlos und Portal; HUD-Werte bleiben hinter dem halbtransparenten Panel lesbar, Schließen setzt exakt fort. Escape schließt zuerst das Menü, die eigene Pause bleibt unverändert.
+- Toast-Queue: ein Hinweis zur Zeit, Ablauf max. 4 s, danach ausgeblendet; „HELD LÄUFT ZUM BAUPLATZ/TURM“ endet bei Ankunft, Bauauswahl, Turmbau und Abbruch. Toasts erscheinen nicht über Modals (Pause/Niederlage/Menüs).
+- Safe Areas (Notch/Home-Indikator) für HUD, Turmleiste, Bottom-Navigation, Optionen inkl. DE|EN und FPS-Box; Turm-Tooltip nur 6 s nach Auswahl und oberhalb der Aktionsleiste; Bauen-Button groß und hervorgehoben, wenn ein Bauplatz in Reichweite ist; ERNEUT VERTEIDIGEN kontraststark.
+- Mindest-Renderskala auf Touchgeräten: STANDARD mindestens 360 px Renderbreite im Portrait (640 px Querformat), SPARMODUS 300 px, HOCH unverändert; adaptive Skala nicht unter 0,85. Dafür Partikelbudgets gesenkt (Sparks 3/5, Caps 60/120). Keine Gameplay- oder Balancewerte geändert, Spielstände und Freischaltungen unverändert.
+
+### Abnahme-Grenzen
+- Pflicht-CI am PR; veröffentlichter HTTPS-Build erst nach Merge verifizierbar.
+- Physisches Android (Redmi), Portrait-Abnahme und echte Geräte-FPS bleiben separate Prüfungen durch den Projektinhaber; keine Geräte-FPS behauptet.
+
 ## v1.04 · Die ersten 10 Minuten
 
 **Status:** Patch implementiert; keine Beta- oder Finalfreigabe.

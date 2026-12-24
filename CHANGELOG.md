@@ -2,6 +2,12 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
+## v1.05 · 24.12.2026
+- Spielmenü pausiert das Spiel bei lesbarem HUD; Schließen setzt exakt fort.
+- Toast-Queue ohne Überlappung; Auto-Walk-Hinweis endet bei Ankunft/Bau/Abbruch, kein Toast über Pause- oder Niederlagen-Screen.
+- Safe Areas für Portrait/Querformat, Tooltip nur noch kurz und oberhalb der Aktionsleiste, größere Touch-Ziele, kontraststarker ERNEUT-Button, DE|EN ungeschnitten in den Optionen.
+- Mindest-Renderbreite auf Touchgeräten (STANDARD 360 px Portrait) statt matschigem Herunterregeln; kleinere Partikelbudgets als Ausgleich. Keine Balance-/Save-Änderung.
+
 ## v1.04 · 24.12.2026
 - Kapitel 1, Wellen 1–3: Bauphase startet die Welle nicht mehr automatisch; „WELLE STARTEN“ ist manuell.
 - Auto-Walk-Hybrid: Bauplatz oder Turm anklicken/antippen, der Held läuft hin und die Auswahl öffnet sich bei Ankunft; manuelle Eingabe bricht ab.
