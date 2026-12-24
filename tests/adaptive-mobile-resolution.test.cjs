@@ -24,22 +24,22 @@ assert.equal(resizeCalls,1,'one canvas resize');
 now=frames(now,1000/30,130);
 assert.equal(stateBundle.adaptiveScale,.85,'cooldown avoids repeated rapid resize');
 now=frames(now,1000/30,400);
-assert.equal(stateBundle.adaptiveScale,.7,'slow hardware uses floor .7');
+assert.equal(stateBundle.adaptiveScale,.85,'v1.05: slow hardware uses floor .85');
 now=frames(now,1000/30,500);
-assert.equal(stateBundle.adaptiveScale,.7,'never shrink below minimum');
+assert.equal(stateBundle.adaptiveScale,.85,'never shrink below v1.05 minimum');
 now=frames(now,1000/60,1500);
-assert.equal(stateBundle.adaptiveScale,.85,'long stable 60fps recovers a step');
+assert.equal(stateBundle.adaptiveScale,1,'long stable 60fps recovers to full scale');
 stateBundle.document.hidden=true;
 now=frames(now,1000/30,350);
-assert.equal(stateBundle.adaptiveScale,.85,'hidden tab cannot trigger downgrade');
+assert.equal(stateBundle.adaptiveScale,1,'hidden tab cannot trigger downgrade');
 stateBundle.document.hidden=false;
 stateBundle.graphicsMode='high';
 now=frames(now,1000/30,350);
-assert.equal(stateBundle.adaptiveScale,.85,'manual settings bypass adaptation');
+assert.equal(stateBundle.adaptiveScale,1,'manual settings bypass adaptation');
 stateBundle.graphicsMode='auto';
 stateBundle.state='paused';
 now=frames(now,1000/30,350);
-assert.equal(stateBundle.adaptiveScale,.85,'pause bypasses adaptation');
+assert.equal(stateBundle.adaptiveScale,1,'pause bypasses adaptation');
 // Distinguish ordinary 30 FPS slowdown from a sustained severe ~23 FPS hitch.
 stateBundle.state='playing';
 stateBundle.graphicsMode='auto';
@@ -50,10 +50,10 @@ stateBundle.adaptiveWindowFrames=0;
 stateBundle.adaptiveLastChange=0;
 const oldResizeCount=resizeCalls;
 now=frames(now,1000/23,85);
-assert.equal(stateBundle.adaptiveScale,.7,'sustained 23 FPS goes directly to safe .7 canvas floor');
+assert.equal(stateBundle.adaptiveScale,.85,'sustained 23 FPS goes directly to safe .85 canvas floor');
 assert.equal(resizeCalls,oldResizeCount+1,'emergency downgrade resizes once, not every slow frame');
 now=frames(now,1000/23,110);
-assert.equal(stateBundle.adaptiveScale,.7,'severe slowdown cannot reduce backing resolution below floor');
+assert.equal(stateBundle.adaptiveScale,.85,'severe slowdown cannot reduce backing resolution below floor');
 console.log('Adaptive resolution: normal slowdown, emergency 23 FPS reduction, cooldown, floor, recovery and pause passed.');
 
 // Replay foreground callback intervals in the range seen in the Android HUD.
@@ -66,16 +66,16 @@ function resetAuto(){
 for(const interval of [250,333,366]){
   resetAuto();
   now=frames(now,interval,9);
-  assert.equal(stateBundle.adaptiveScale,.7,'sustained '+interval+' ms intervals must reach the existing floor');
+  assert.equal(stateBundle.adaptiveScale,.85,'sustained '+interval+' ms intervals must reach the v1.05 floor');
   assert.equal(resizeCalls,1);
   now=frames(now,interval,20);
   assert.equal(resizeCalls,1,'no repeated resize at floor');
 }
 resetAuto();
 now=frames(now,100,11);
-assert.equal(stateBundle.adaptiveScale,.7,'10 FPS gets early relief');
+assert.equal(stateBundle.adaptiveScale,.85,'10 FPS gets early relief');
 now=frames(now,1000/60,1500);
-assert.equal(stateBundle.adaptiveScale,.85,'stable recovery still works after severe load');
+assert.equal(stateBundle.adaptiveScale,1,'stable recovery still works after severe load');
 resetAuto();
 now=frames(now,1000/60,4);
 now=frames(now,900,1);
