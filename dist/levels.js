@@ -175,6 +175,18 @@
     [-875,12],[-590,12],[-350,12],[350,12],[590,12],[875,12],
     [-355,340],[355,340],[-162,600],[245,600],[-145,845]
   ].map(([x,y])=>point(x,y));
+  // Burg Blankenstein (Hattingen): three ground approaches plus an air lane
+  // from the north over the Ruhr valley. The walled-up gate objective sits
+  // at center; route lengths match the concept (A 1268, B 1090, C 967 px).
+  const blankensteinPaths=[
+    [[-780,820],[-640,520],[-560,260],[-380,220],[-180,180],[0,60],[0,0]],
+    [[-120,980],[-160,640],[-220,420],[-180,180],[0,60],[0,0]],
+    [[780,520],[560,380],[380,260],[200,160],[0,60],[0,0]]
+  ].map(route=>route.map(([x,y])=>point(x,y)));
+  const blankensteinSlots=[
+    [-700,300],[-430,430],[-420,60],[-360,640],[20,640],[-300,330],
+    [-40,300],[90,300],[300,430],[520,180],[330,60],[-90,-220]
+  ].map(([x,y])=>point(x,y));
   function configureHeven(mode){
     const l=levels[8],isCampaign=mode==='campaign';
     const paths=isCampaign?hevenCampaignPaths:hevenPaths;
@@ -197,6 +209,7 @@
     if(level===7)return wave===25?[0,1]:[0,1,2];
     if(level===8)return wave===29?[0,1]:[0,1,2];
     if(level===9)return wave===35?[0,1]:[0,1,2];
+    if(level===11)return wave<2?[0]:wave<4?[0,1]:wave<9?[0,1,2]:[0,1,2];
     if(level===4)return [0,1,2,3].slice(0,wave===13?2:wave===14?3:4);
     if(level===5)return wave===17?[0,1]:[0,1,2];
     return levels[level].gates.map((_,i)=>i);
@@ -210,14 +223,15 @@
     7:{name:'KRIEGERDENKMAL WESTHOFEN',gates:westhofenPaths.map(p=>p[0]),paths:westhofenPaths,slots:westhofenSlots,airGate:point(60,940),gateLabels:['REICHSHOFSTRASSE WEST','REICHSHOFSTRASSE OST','GRÜNZUG NORD'],firstWave:25,lastWave:28,startEssence:340,maxTowers:12,approximate:true},
     8:{name:'KRIEGERDENKMAL HEVEN · WITTEN',gates:hevenPaths.map(p=>p[0]),paths:hevenPaths,slots:hevenSlots.slice(),hevenLegacySlots:hevenSlots,hevenCampaignSlots,hevenCampaignOuterSlots,hevenCampaignInnerSlots:hevenCampaignOuterSlots,hevenLegacyPaths:hevenPaths,hevenCampaignPaths,hevenMonumentCore,airGate:point(0,-1020),gateLabels:['WALDRAND WEST','WALDRAND OST','ZUGANG SÜD'],firstWave:29,lastWave:32,startEssence:360,maxTowers:12,approximate:true,hevenPlatform,hevenWall},
     9:{name:'HARKORTTURM · WETTER',gates:harkortbergPaths.map(p=>p[0]),paths:harkortbergPaths,slots:harkortbergSlots,airGate:point(0,-1040),gateLabels:['WALDWEG WEST','WALDWEG OST','WIESENWEG SÜD'],firstWave:33,lastWave:36,startEssence:380,maxTowers:12,approximate:true},
-    4:{name:'DORFKIRCHE UND SCHLAFENDER LÖWE',gates:churchPaths.map(p=>p[0]),paths:churchPaths,slots:churchSlots,churchFootprint,gateLabels:['IN DEN EICHEN','DORFWEG OST','DORFWEG WEST','KIRCHHOF WEST'],firstWave:13,lastWave:16,startEssence:245,maxTowers:10,approximate:true}
+    4:{name:'DORFKIRCHE UND SCHLAFENDER LÖWE',gates:churchPaths.map(p=>p[0]),paths:churchPaths,slots:churchSlots,churchFootprint,gateLabels:['IN DEN EICHEN','DORFWEG OST','DORFWEG WEST','KIRCHHOF WEST'],firstWave:13,lastWave:16,startEssence:245,maxTowers:10,approximate:true},
+    11:{name:'BURG BLANKENSTEIN · DER SCHATTEN IM TOR',gates:blankensteinPaths.map(p=>p[0]),paths:blankensteinPaths,slots:blankensteinSlots,airGate:point(0,-1040),gateLabels:['WESTWEG','FREIHEIT','OSTWEG'],firstWave:1,lastWave:20,startEssence:400,maxTowers:12,approximate:true,prototype:true}
   };
   // Presentation order is independent of IDs used by combat, saves and assets.
   const route=Object.freeze([7,3,4,5,6,8,9]);
   const progressKey='denkmal-progress-v2',progressVersion=1;
-  const progressDefaults={level2:false,level4:false,level5:false,level6:false,level7:false,level8:false,level9:false};
-  // Levels 7 and 8 are additive: saves written before them lack the field and stay valid.
-  const validateProgress=p=>!!p&&typeof p==='object'&&!Array.isArray(p)&&['level2','level4','level5','level6'].every(k=>typeof p[k]==='boolean')&&(p.introOnly===undefined||typeof p.introOnly==='boolean')&&(p.level7===undefined||typeof p.level7==='boolean')&&(p.level8===undefined||typeof p.level8==='boolean')&&(p.level9===undefined||typeof p.level9==='boolean');
+  const progressDefaults={level2:false,level4:false,level5:false,level6:false,level7:false,level8:false,level9:false,level11:false};
+  // Levels 7, 8, 9 and 11 are additive: saves written before them lack the field and stay valid.
+  const validateProgress=p=>!!p&&typeof p==='object'&&!Array.isArray(p)&&['level2','level4','level5','level6'].every(k=>typeof p[k]==='boolean')&&(p.introOnly===undefined||typeof p.introOnly==='boolean')&&(p.level7===undefined||typeof p.level7==='boolean')&&(p.level8===undefined||typeof p.level8==='boolean')&&(p.level9===undefined||typeof p.level9==='boolean')&&(p.level11===undefined||typeof p.level11==='boolean');
   let storage;try{storage=localStorage;}catch{}
   const progressStore=globalThis.DenkmalPersistence.create(storage);
   const oldKeys={level2:'denkmal-level2-unlocked-v1',level4:'denkmal-level4-completed-v1',level5:'denkmal-level5-completed-v1',level6:'denkmal-level6-completed-v1',level7:'denkmal-level7-completed-v1',level8:'denkmal-level8-completed-v1',level9:'denkmal-level9-completed-v1'};
@@ -226,6 +240,7 @@
   if(progress.level7===undefined)progress.level7=false;
   if(progress.level8===undefined)progress.level8=false;
   if(progress.level9===undefined)progress.level9=false;
+  if(progress.level11===undefined)progress.level11=false;
   let storageAvailable=progressLoaded.writable;
   function saveFlag(flag){progress[flag]=true;storageAvailable=progressStore.save(progressKey,progressVersion,progress,validateProgress);return storageAvailable;}
   // Chapter transfer is deliberately separate from loot and developer preferences.
@@ -272,7 +287,8 @@
   function hevenUnlocked(){return !!(progress.level6||progress.level8||progress.level7&&!progress.introOnly);}
   function completeLevel8(){return saveFlag('level8');}
   function completeLevel9(){return saveFlag('level9');}
+  function completeLevel11(){return saveFlag('level11');}
   function nearestSlot(p,level=2,radius=88){let best=null,d=Infinity;for(const slot of (levels[level]?.slots||[])){const next=Math.hypot(p.x-slot.x,p.y-slot.y);if(next<d){best=slot;d=next;}}return d<=radius?best:null;}
   function advance(enemy,dt,path=maze){if(!path.length||!Number.isFinite(dt)||dt<=0)return;let budget=Math.max(0,enemy.speed*dt);while(enemy.waypoint<path.length&&budget>0){const p=path[enemy.waypoint],dx=p.x-enemy.x,dy=p.y-enemy.y,d=Math.hypot(dx,dy);if(d<=budget){enemy.x=p.x;enemy.y=p.y;budget-=d;enemy.waypoint++;}else{enemy.x+=dx/d*budget;enemy.y+=dy/d*budget;budget=0;}}}
-  globalThis.DenkmalLevels={levels,center,route,hevenUnlocked,configureHeven,exportCampaign,validateCampaign,validCampaign,importCampaign,unlock,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,completeLevel9,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},get level9Completed(){return progress.level9;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
+  globalThis.DenkmalLevels={levels,center,route,hevenUnlocked,configureHeven,exportCampaign,validateCampaign,validCampaign,importCampaign,unlock,completeLevel4,completeLevel5,completeLevel6,completeLevel7,completeLevel8,completeLevel9,completeLevel11,get level5Completed(){return progress.level5;},get level6Completed(){return progress.level6;},get level7Completed(){return progress.level7;},get level8Completed(){return progress.level8;},get level9Completed(){return progress.level9;},get level11Completed(){return progress.level11;},nearestSlot,advance,pathDistance,getWaveGates,get level4Completed(){return progress.level4;},get unlocked(){return progress.level2;},get storageAvailable(){return storageAvailable;}};
 })();
