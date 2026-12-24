@@ -1,0 +1,88 @@
+/* Denkmal TD2 v1.04 "Die ersten 10 Minuten" regressions.
+   Run: node tests/v104-first10.test.cjs
+   Covers: manual build phase in chapter 1 waves 1-3 (no auto-start),
+   auto-walk target/arrival/cancel wiring, wave display, defeat reason,
+   tower tooltip text and the chapter-1 learning curve. */
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const root=path.resolve(__dirname,'../dist');
+const gameSource=fs.readFileSync(path.join(root,'game.js'),'utf8');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const i18n=fs.readFileSync(path.join(root,'i18n.js'),'utf8');
+assert.ok(html.includes('<meta name="application-version" content="v1.04"'),'v1.04 metadata');
+assert.match(html,/class="menu-help" open/,'how-to-play starts open for newcomers');
+assert.match(html,/id="towerTooltip"/,'tower tooltip element exists');
+assert.match(html,/id="tutorialCount">1 \/ 3</,'tutorial has three steps');
+assert.equal((gameSource.match(/title:'(Bauplatz antippen|Turm bauen|Welle starten)'/g)||[]).length,3,'three focused tutorial steps');
+assert.match(gameSource,/tutorialSeen/,'tutorial still gated by the existing seen-flag');
+assert.match(gameSource,/if\(len>\.15\)autoWalk=null/,'manual movement cancels auto-walk');
+assert.match(gameSource,/else autoWalk=null;/,'clicking empty ground cancels auto-walk');
+assert.match(i18n,/HERO WALKS TO THE BUILD PAD/,'auto-walk toast translated');
+assert.match(i18n,/BUILD PHASE · WAVE/,'manual build phase label translated');
+const plannerBox={};vm.createContext(plannerBox);
+vm.runInContext(fs.readFileSync(path.join(root,'campaign-20-wave-plan.js'),'utf8'),plannerBox);
+const P=plannerBox.DenkmalCampaign20;
+assert.equal(P.describe(7,121).count,12,'chapter 1 wave 1: 16 -> 12 enemies');
+assert.equal(P.describe(7,122).count,13,'chapter 1 wave 2: 17 -> 13 enemies');
+assert.equal(P.describe(7,123).count,14,'chapter 1 wave 3: 18 -> 14 enemies');
+assert.ok(P.describe(7,121).interval>P.describe(7,124).interval,'early waves spawn slower');
+assert.equal(P.describe(7,124).count,20,'chapter 1 wave 4 unchanged');
+assert.equal(P.describe(3,41).count,11,'other chapters unchanged');
+const original=fs.readFileSync(path.join(__dirname,'game.test.cjs'),'utf8');
+const cut=original.indexOf("if(process.env.TEST_MOBILE==='1'){");
+assert.ok(cut>0,'game VM bootstrap available');
+let setup=original.slice(0,cut);
+const hook="vm.runInContext(fs.readFileSync(path.join(root,'levels.js'),'utf8'),sandbox);";
+assert.ok(setup.includes(hook),'planner loads before levels');
+setup=setup.replace(hook,"vm.runInContext(fs.readFileSync(path.join(root,'campaign-20-wave-plan.js'),'utf8'),sandbox);"+hook);
+setup=setup.replace('vm.runInContext(source,sandbox);',"source=source.replace('get state(){return state}', 'get state(){return state},set state(v){state=v}');vm.runInContext(source,sandbox);");
+const checks=String.raw`
+const T=sandbox.test, hooks=sandbox.DenkmalTestHooks;
+assert.ok(hooks && hooks.manualBuildPhase && hooks.startAutoWalk,'v1.04 hooks exported');
+hooks.resetGame(7,'campaign');T.state='playing';
+let g=hooks.getGame();
+assert.equal(g.wave,121,'chapter 1 starts at global wave 121');
+assert.equal(hooks.manualBuildPhase(),true,'wave 1 build phase is manual');
+assert.ok(g.intermission>0,'build phase active');
+const before=g.intermission;
+T.update(10);
+assert.equal(g.intermission,before,'manual build phase does not count down');
+assert.equal(g.waveSpawned,0,'no enemy spawns before the player starts the wave');
+assert.match(element('objectiveText').textContent,/BAUPHASE · WELLE 1\/20 BEREIT/,'wave display shows 1/20 ready');
+assert.equal(element('nextWaveBtn').textContent,'WELLE 1 STARTEN','start button names the wave');
+hooks.launchWave();hooks.launchWave();
+T.update(.6);
+assert.ok(g.waveSpawned>=1,'wave spawns after manual start');
+hooks.resetGame(7,'campaign');T.state='playing';g=hooks.getGame();
+g.wave=124;g.intermission=5;
+assert.equal(hooks.manualBuildPhase(),false,'wave 4 is not manual');
+T.update(2);
+assert.equal(g.intermission,3,'later build pause still counts down');
+hooks.resetGame(7,'campaign');T.state='playing';g=hooks.getGame();
+const slot=sandbox.DenkmalLevels.levels[7].slots[0];
+g.hero.x=slot.x-400;g.hero.y=slot.y;
+hooks.startAutoWalk({x:slot.x,y:slot.y,slot});
+assert.equal(hooks.getAutoWalk().slot,slot,'auto-walk target stored');
+const startX=g.hero.x;
+T.update(.1);
+assert.ok(g.hero.x>startX,'hero walks toward the clicked pad');
+g.hero.x=slot.x-60;g.hero.y=slot.y;
+T.update(.1);
+assert.equal(hooks.getAutoWalk(),null,'arrival clears the auto-walk target');
+const tip=hooks.towerTooltipText('bow');
+for(const part of ['BOGENTURM','Präzise Einzelschüsse gegen einzelne Ziele.','Ziel: BODEN + LUFT','Kosten 25','Schaden 12','Tempo','Reichweite 300'])
+  assert.ok(tip.includes(part),'tooltip contains '+part);
+hooks.resetGame(7,'campaign');T.state='playing';g=hooks.getGame();
+g.hero.hp=0;g.monument.hp=500;g.wave=122;
+T.gameOver();
+assert.equal(element('gameoverTitle').textContent,'DEIN HELD IST GEFALLEN','hero death labelled as hero fall');
+assert.match(element('gameoverStats').textContent,/^1 Welle überstanden/,'singular wave grammar');
+hooks.resetGame(7,'campaign');T.state='playing';g=hooks.getGame();
+g.hero.hp=100;g.monument.hp=0;g.wave=123;
+T.gameOver();
+assert.equal(element('gameoverTitle').textContent,'DAS DENKMAL IST GEFALLEN','monument fall labelled as monument fall');
+assert.match(element('gameoverStats').textContent,/^2 Wellen überstanden/,'plural wave grammar');
+console.log('TD2 v1.04 first-10-minutes checks passed');
+`;
+vm.runInNewContext(setup+checks,{require,process,console,__dirname,setTimeout,clearTimeout},{filename:'v104-first10.test.cjs',timeout:20000});

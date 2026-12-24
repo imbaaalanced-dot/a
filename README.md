@@ -24,7 +24,7 @@
 - JavaScript, HTML und CSS – ohne Installation im Browser spielbar
 - Android-/Touch-Optimierung in Arbeit (4-GB-Gerät als wichtiges Prüfziel)
 
-**Aktueller Stand · v1.03 (Alpha-Test)**. In der Kampagne stehen acht Türme zur Wahl. Die [Patchnotizen](RELEASE-STATUS.md#v103--sdk-speicher-und-host-trennung) beschreiben die SDK-Speicherkorrektur und Host-Trennung: CrazyGames verändert auf anderen Hosts weder `localStorage` noch Skript-Ladevorgänge, und vorhandene Cloud-Werte werden beim SDK-Start zuverlässiger übernommen. Gameplay, Balancing und Kampagnenumfang bleiben unverändert; die öffentliche Beta ist laut [Roadmap](ROADMAP.md) noch offen.
+**Aktueller Stand · v1.04 (Alpha-Test)**. In der Kampagne stehen acht Türme zur Wahl. Die [Patchnotizen](RELEASE-STATUS.md#v104--die-ersten-10-minuten) beschreiben den Auto-Walk-Hybrid: Bauplatz anklicken, Held läuft hin, in Kapitel 1 startet keine Welle von allein. Die öffentliche Beta ist laut [Roadmap](ROADMAP.md) noch offen.
 
 ## Schnellstart
 

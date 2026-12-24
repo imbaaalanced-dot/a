@@ -7,7 +7,7 @@ const dist = path.resolve(__dirname, '../dist');
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 
 assert.ok(!html.includes('class="release-badge"'), 'main menu must not show a patch badge');
-assert.ok(html.includes('<meta name="application-version" content="v1.03"'), 'v1.03 version remains available as metadata');
+assert.ok(html.includes('<meta name="application-version" content="v1.04"'), 'v1.04 version remains available as metadata');
 assert.match(html, /id="td2-version-label"/, 'menu version labels use the canonical metadata');
 
 // Asset versions are intentionally per-file, not one global version.
@@ -45,7 +45,7 @@ const expectedVersions = new Map([
   ['asset-manager.js', 'map-preload-1'],
   ['preloader.js', 'alpha101b'],
   ['persisted-state.js', 'save1'],
-  ['campaign-20-wave-plan.js', 'heven-campaign-20261129'],
+  ['campaign-20-wave-plan.js', 'v104-erste10-1'],
   ['levels.js', 'ruhrreise-20261218'],
   ['visuals.js', 'defer-scene-20261212'],
   ['equipment-catalog.js', 'witten-heven-20261127'],
@@ -81,7 +81,7 @@ const expectedVersions = new Map([
   ['tower-art-v5.js','alpha101b'],
   ['frame-report.js','android-20261215'],
   ['element-towers.js', 'element-standard-1'],
-  ['game.js', 'kirchende-cache-1'],
+  ['game.js', 'v104-erste10-1'],
   ['boss-fx-v5.js', 'alpha101b'],
   ['level-intro.js', 'ruhrreise-20261218'],
   ['level-intro.css', 'levelintro1'],
@@ -107,7 +107,7 @@ const expectedVersions = new Map([
   ['forest-crowns.js', 'style2-forest6b'],
   ['church-art.js','map-preload-1'],
   ['style2-level4-reference.js', 'kirchende-cache-1'],
-  ['i18n.js', 'gamemonetize-alpha101b'],
+  ['i18n.js', 'v104-erste10-1'],
   ['language.css', 'flags-1'],
   ['crazygames-sdk.js', 'crazygames-storage-20261223'],
   ['gamemonetize-sdk.js', 'gamemonetize-preroll-20261222'],

@@ -20,6 +20,10 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 ## Patchfolge
 
+### v1.04 · Die ersten 10 Minuten
+
+**Patchstand 24.12.2026.** Kapitel 1 (Westhofen) Wellen 1–3 ohne Auto-Wellenstart, Auto-Walk-Hybrid per Bauplatz-/Turm-Klick (Maus und Touch), Turm-Tooltip mit Rolle/Zieltyp/Werten, Lernbogen Wellen 1–3 (12/13/14 Gegner, langsamere Kadenz, weniger Druck), 3-Schritt-Tutorial für frische Profile, Anleitung offen. Spielstände, Freischaltungen und Kampagnenumfang bleiben unverändert. Physisches Android mit 4 GB RAM und Portrait-Abnahme bleiben separate Abnahmegrenzen. Keine Beta- oder Finalfreigabe.
+
 ### v1.03 · SDK-Speicher und Host-Trennung
 
 **Patchstand 23.12.2026.** Ohne ausdrücklichen `?crazygames=1`-Testaufruf bleibt CrazyGames auf GitHub Pages, itch.io, localhost und anderen Nicht-CrazyGames-Hosts vollständig inert: Dort werden weder `localStorage` noch Skript-Ladevorgänge verändert. Beim CrazyGames Data Module haben vorhandene Remote-Werte Vorrang, auch für bisher ungelesene Schlüssel; bei verfügbarer `key`/`length`-API werden zusätzlich ausschließlich remote vorhandene Schlüssel wiederhergestellt. Playgama übernimmt Remote-Werte ebenfalls für ungelesene lokale Schlüssel. CrazyGames-, GameMonetize- und Playgama-Tests laufen in der Pflicht-CI. Gameplay, Balancing, Kampagnenumfang und gespeicherte Schlüssel bleiben unverändert. Physisches Android mit 4 GB RAM sowie RAM-Spitzen und Langzeitverhalten bleiben separate Abnahmegrenzen. Keine Beta- oder Finalfreigabe.

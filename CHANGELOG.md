@@ -2,6 +2,13 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
+## v1.04 · 24.12.2026
+- Kapitel 1, Wellen 1–3: Bauphase startet die Welle nicht mehr automatisch; „WELLE STARTEN“ ist manuell.
+- Auto-Walk-Hybrid: Bauplatz oder Turm anklicken/antippen, der Held läuft hin und die Auswahl öffnet sich bei Ankunft; manuelle Eingabe bricht ab.
+- Turm-Tooltip (Rolle, Zieltyp, Kosten, Schaden, Tempo, Reichweite) auf Deutsch und Englisch, Reichweitenring in der Vorschau.
+- Lernbogen Wellen 1–3 in Kapitel 1: weniger Gegner, langsamere Kadenz, weniger Druck; Rest unverändert.
+- 3-Schritt-Tutorial für frische Profile, Anleitung startet offen, Niederlagen-Grammatik korrigiert.
+
 ## v1.03 · 23.12.2026
 - CrazyGames bleibt auf Nicht-CrazyGames-Hosts vollständig inert: kein ersetztes `localStorage`, kein injiziertes SDK-Skript und keine veränderten bestehenden Spielstände.
 - CrazyGames Data Module und Playgama Bridge übernehmen vorhandene Remote-Werte jetzt auch für bisher ungelesene lokale Schlüssel. CrazyGames stellt bei verfügbarer `key`/`length`-API zusätzlich ausschließlich remote vorhandene Schlüssel wieder her.
