@@ -13,7 +13,7 @@ assert.match(html,/game\.js\?v=v105-ui-1/,'game.js cache key bumped');
 assert.match(html,/<title>Denkmal TD2/,'browser title names TD2');
 assert.match(game,/addEventListener\('toggle',e=>setHudMenuPaused\(e\.target\.open\)\)/,'hud menu toggle pauses');
 assert.match(game,/state==='playing'&&!hudMenuPaused/,'simulation loop gated by menu pause');
-assert.match(game,/hudMenuPaused\?'WACHT PAUSIERT'/,'paused label while menu is open');
+assert.match(game,/hudMenuPaused\)\?'WACHT PAUSIERT'/,'paused label while menu is open');
 assert.match(game,/function dismissToast\(key\)/,'keyed toast dismissal exists');
 assert.match(game,/duration:Math\.min\(4000/,'toast duration capped at 4 s');
 assert.match(game,/ui\.toast\.hidden=true;pumpToast\(\)/,'expired toast ends hidden');
