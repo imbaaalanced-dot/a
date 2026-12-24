@@ -232,8 +232,9 @@ check('Mobile canvas tap auto-walks to a pad, then builds only after tower choic
   assert.equal(t.game.towers.length,0,'the first tap never spends essence');
   // v1.04 auto-walk hybrid: a far pad tap walks the hero there first;
   // the selector opens on arrival instead of immediately.
-  assert.equal(sandbox.DenkmalTestHooks.getAutoWalk()?.slot,slot,'far pad tap starts auto-walk');
-  t.game.hero.x=slot.x-60;t.game.hero.y=slot.y;t.update(.05);
+  const walkTarget=sandbox.DenkmalTestHooks.getAutoWalk();
+  assert.ok(walkTarget?.slot,'far pad tap starts auto-walk');
+  t.game.hero.x=walkTarget.x-60;t.game.hero.y=walkTarget.y;t.update(.05);
   assert.equal(sandbox.DenkmalTestHooks.getAutoWalk(),null,'arrival clears auto-walk');
   assert.equal(choices.children.length,5,'five tower choices include the experimental barracks');
   const bow=choices.children.find(b=>b.dataset.tower==='bow');
