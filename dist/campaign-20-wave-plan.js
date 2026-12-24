@@ -27,8 +27,12 @@
     const localWave=wave-c.firstWave+1;
     const boss=localWave===10||localWave===20;
     // Keep the authored wave size bounded for the 4GB Android target.
-    const count=Math.min(60,9+Math.floor((localWave-1)*1.35)+Math.floor((level-1)*1.2));
-    const interval=Math.max(.38,.88-(localWave-1)*.022-(level-1)*.013);
+    let count=Math.min(60,9+Math.floor((localWave-1)*1.35)+Math.floor((level-1)*1.2));
+    let interval=Math.max(.38,.88-(localWave-1)*.022-(level-1)*.013);
+    // v1.04 learning curve: chapter 1 is Westhofen (level 7), so the level-id
+    // term above would front-load the very first waves. Waves 1-3 spawn fewer
+    // enemies (16/17/18 -> 12/13/14) at a slower cadence; wave 4+ is unchanged.
+    if(level===7&&localWave<=3){count=Math.max(10,count-4);interval+=.18;}
     return Object.freeze({level,wave,localWave,boss,bossType:boss?bossTypes[level-1]:null,
       count,interval,firstWave:c.firstWave,lastWave:c.lastWave});
   }
