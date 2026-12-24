@@ -20,6 +20,10 @@ Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Leve
 
 ## Patchfolge
 
+### v1.05 · UI, Portrait, Performance
+
+**Patchstand 24.12.2026.** Spielmenü pausiert die Simulation (Kampagne, Endlos und Portal) bei lesbarem HUD; Toast-Queue mit Ablaufzeit statt Dauer-Überlagerung, Auto-Walk-Hinweis endet bei Ankunft/Bau/Abbruch; Safe Areas für Portrait und Querformat, Turm-Tooltip nur noch 6 s und oberhalb der Aktionsleiste, größere Touch-Ziele und kontraststarker ERNEUT-Button. Mindest-Renderbreite auf Touchgeräten: STANDARD 360 px Portrait / 640 px Querformat, SPARMODUS 300 px, HOCH unverändert; dafür kleinere Partikelbudgets. Keine Balance-, Level- oder Save-Änderung. Physisches Android/Portrait und echte Geräte-FPS bleiben separate Abnahme. Keine Beta- oder Finalfreigabe.
+
 ### v1.04 · Die ersten 10 Minuten
 
 **Patchstand 24.12.2026.** Kapitel 1 (Westhofen) Wellen 1–3 ohne Auto-Wellenstart, Auto-Walk-Hybrid per Bauplatz-/Turm-Klick (Maus und Touch), Turm-Tooltip mit Rolle/Zieltyp/Werten, Lernbogen Wellen 1–3 (12/13/14 Gegner, langsamere Kadenz, weniger Druck), 3-Schritt-Tutorial für frische Profile, Anleitung offen. Spielstände, Freischaltungen und Kampagnenumfang bleiben unverändert. Physisches Android mit 4 GB RAM und Portrait-Abnahme bleiben separate Abnahmegrenzen. Keine Beta- oder Finalfreigabe.

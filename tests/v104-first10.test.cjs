@@ -10,7 +10,7 @@ const root=path.resolve(__dirname,'../dist');
 const gameSource=fs.readFileSync(path.join(root,'game.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const i18n=fs.readFileSync(path.join(root,'i18n.js'),'utf8');
-assert.ok(html.includes('<meta name="application-version" content="v1.04"'),'v1.04 metadata');
+assert.ok(html.includes('<meta name="application-version" content="v1.05"'),'v1.05 metadata');
 assert.match(html,/class="menu-help" open/,'how-to-play starts open for newcomers');
 assert.match(html,/id="towerTooltip"/,'tower tooltip element exists');
 assert.match(html,/id="tutorialCount">1 \/ 3</,'tutorial has three steps');

@@ -7,7 +7,7 @@ const dist = path.resolve(__dirname, '../dist');
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 
 assert.ok(!html.includes('class="release-badge"'), 'main menu must not show a patch badge');
-assert.ok(html.includes('<meta name="application-version" content="v1.04"'), 'v1.04 version remains available as metadata');
+assert.ok(html.includes('<meta name="application-version" content="v1.05"'), 'v1.04 version remains available as metadata');
 assert.match(html, /id="td2-version-label"/, 'menu version labels use the canonical metadata');
 
 // Asset versions are intentionally per-file, not one global version.
@@ -83,7 +83,8 @@ const expectedVersions = new Map([
   ['tower-art-v5.js','alpha101b'],
   ['frame-report.js','android-20261215'],
   ['element-towers.js', 'element-standard-1'],
-  ['game.js', 'v104-erste10-1'],
+  ['game.js', 'v105-ui-1'],
+  ['v105-ui.css', 'v105-ui-1'],
   ['boss-fx-v5.js', 'alpha101b'],
   ['level-intro.js', 'ruhrreise-20261218'],
   ['level-intro.css', 'levelintro1'],
@@ -149,7 +150,7 @@ for(const filename of expectedVersions.keys()){
 }
 assert.match(gameSource,/mobileRender&&graphicsMode!=='high'\?1000\/60:0/,'mobile LOW and AUTO both target 60 FPS, HIGH remains uncapped');
 assert.match(gameSource,/qualityTier==='medium'\?\(mobileRender\?\.85:1\.25\):mobileRender\?\.70:\.85/,'mobile renderer uses conservative DPR caps');
-assert.match(gameSource,/qualityTier==='high'\?1400000:qualityTier==='medium'\?650000:320000/,'mobile low tier stays within a 320k pixel budget');
+assert.match(gameSource,/qualityTier==='high'\?1400000:qualityTier==='medium'\?750000:520000/,'v1.05 mobile pixel budgets with render floor');
 assert.match(gameSource,/for\(let s=0;s<steps;s\+\+\)update\(FIXED_STEP\)/,'simulation stays on the fixed 60 Hz path');
 console.log('TD2 V6 preview metadata and ' + resources.length + ' static JS/CSS cache references verified.');
 

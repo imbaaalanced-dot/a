@@ -24,7 +24,7 @@
 - JavaScript, HTML und CSS – ohne Installation im Browser spielbar
 - Android-/Touch-Optimierung in Arbeit (4-GB-Gerät als wichtiges Prüfziel)
 
-**Aktueller Stand · v1.04 (Alpha-Test)**. In der Kampagne stehen acht Türme zur Wahl. Die [Patchnotizen](RELEASE-STATUS.md#v104--die-ersten-10-minuten) beschreiben den Auto-Walk-Hybrid: Bauplatz anklicken, Held läuft hin, in Kapitel 1 startet keine Welle von allein. Die öffentliche Beta ist laut [Roadmap](ROADMAP.md) noch offen.
+**Aktueller Stand · v1.05 (Alpha-Test)**. In der Kampagne stehen acht Türme zur Wahl. Die [Patchnotizen](RELEASE-STATUS.md#v105--ui-portrait-performance) beschreiben v1.05: Spielmenü pausiert, Toast-Queue ohne Überlappung, Safe Areas im Portrait, Mindest-Renderskala statt Matschbild und größere Touch-Ziele. v1.04 brachte den Auto-Walk-Hybrid und die manuelle Bauphase in Kapitel 1. Die öffentliche Beta ist laut [Roadmap](ROADMAP.md) noch offen.
 
 ## Schnellstart
 
