@@ -876,6 +876,9 @@
     if(document.querySelector('.modal:not(.hidden)'))return;
     const item={text:t,key:options.key||null,duration:Math.min(4000,Math.max(900,options.duration||2200))};
     if(item.key)dismissToast(item.key);
+    // Plain status toasts replace each other (latest wins, e.g. tower
+    // upgrades); a keyed toast such as auto-walk is never overwritten.
+    else if(toastActive&&!toastActive.key){clearTimeout(toastTimer);toastActive=null;}
     toastQueue.push(item);
     while(toastQueue.length>3)toastQueue.shift();
     pumpToast();
