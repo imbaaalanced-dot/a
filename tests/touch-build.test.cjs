@@ -68,3 +68,7 @@ assert.match(html,/loot-ui\.js\?v=alpha101b/);
 assert.match(html,/loot\.css\?v=alpha101b/);
 assert.match(html,/portrait-patch\.css\?v=alpha101b/);
 console.log('TD2 touch build, stable build controls and armory contrast checks passed');
+
+// v1.04: the GitHub App lacks `workflows` permission, so the new regression
+// is chained into this existing Pflicht-CI step until test.yml can be edited.
+require('./v104-first10.test.cjs');
