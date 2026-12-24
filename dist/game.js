@@ -2229,7 +2229,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(!button)return;
     button.textContent=`DEVELOPER-MODUS: ${developerMode?'AN':'AUS'}`;
     button.setAttribute('aria-pressed',String(developerMode));
-    $('menuDeveloperInfo').textContent=developerMode?'Alle neun Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Testwerkzeuge im Pausenmenü · Optionale Itemdrops nur als flüchtige Testbeute · Keine regulären Fortschritte oder Endlosrekorde.':'Aus · Normale Freischaltungen und reguläres 1× / 2×-Tempo.';
+    $('menuDeveloperInfo').textContent=developerMode?'Alle zehn Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Testwerkzeuge im Pausenmenü · Optionale Itemdrops nur als flüchtige Testbeute · Keine regulären Fortschritte oder Endlosrekorde.':'Aus · Normale Freischaltungen und reguläres 1× / 2×-Tempo.';
     const protoBtn=$('level11Btn');
     if(protoBtn){protoBtn.hidden=!developerMode;protoBtn.disabled=!developerMode;}
   }
