@@ -225,9 +225,8 @@ check('Compact HUD reports enemies, capacity and dodge recovery',()=>{
 check('Mobile canvas tap auto-walks to a pad, then builds only after tower choice',()=>{
   if(process.env.TEST_MOBILE!=='1')return;
   const slot=sandbox.DenkmalLevels.levels[1].slots[0];t.game.essence=100;
-  const origin=t.screenToWorld(0,0),stepX=t.screenToWorld(1,0).x-origin.x,stepY=t.screenToWorld(0,1).y-origin.y;
   const canvas=element('game'),choices=element('touchContext:.touch-context-options');
-  function tap(world){const e={pointerType:'touch',clientX:(world.x-origin.x)/stepX,clientY:(world.y-origin.y)/stepY};canvas.pointerdown(e);canvas.pointerup(e);}
+  function tap(world){const origin=t.screenToWorld(0,0),stepX=t.screenToWorld(1,0).x-origin.x,stepY=t.screenToWorld(0,1).y-origin.y;const e={pointerType:'touch',clientX:(world.x-origin.x)/stepX,clientY:(world.y-origin.y)/stepY};canvas.pointerdown(e);canvas.pointerup(e);}
   tap(slot);
   assert.equal(t.game.towers.length,0,'the first tap never spends essence');
   // v1.04 auto-walk hybrid: a far pad tap walks the hero there first;
