@@ -222,7 +222,7 @@ check('Compact HUD reports enemies, capacity and dodge recovery',()=>{
  assert.equal(element('compactEnemies').textContent,'0 FEINDE');
  assert.equal(element('compactDodge').textContent,'BEREIT');
 });
-check('Mobile canvas tap selects a pad, then builds only after tower choice',()=>{
+check('Mobile canvas tap auto-walks to a pad, then builds only after tower choice',()=>{
   if(process.env.TEST_MOBILE!=='1')return;
   const slot=sandbox.DenkmalLevels.levels[1].slots[0];t.game.essence=100;
   const origin=t.screenToWorld(0,0),stepX=t.screenToWorld(1,0).x-origin.x,stepY=t.screenToWorld(0,1).y-origin.y;
@@ -230,6 +230,11 @@ check('Mobile canvas tap selects a pad, then builds only after tower choice',()=
   function tap(world){const e={pointerType:'touch',clientX:(world.x-origin.x)/stepX,clientY:(world.y-origin.y)/stepY};canvas.pointerdown(e);canvas.pointerup(e);}
   tap(slot);
   assert.equal(t.game.towers.length,0,'the first tap never spends essence');
+  // v1.04 auto-walk hybrid: a far pad tap walks the hero there first;
+  // the selector opens on arrival instead of immediately.
+  assert.equal(sandbox.DenkmalTestHooks.getAutoWalk()?.slot,slot,'far pad tap starts auto-walk');
+  t.game.hero.x=slot.x-60;t.game.hero.y=slot.y;t.update(.05);
+  assert.equal(sandbox.DenkmalTestHooks.getAutoWalk(),null,'arrival clears auto-walk');
   assert.equal(choices.children.length,5,'five tower choices include the experimental barracks');
   const bow=choices.children.find(b=>b.dataset.tower==='bow');
   assert.ok(bow,'bow option appears at the touched slot');bow.onclick();
@@ -238,6 +243,8 @@ check('Mobile canvas tap selects a pad, then builds only after tower choice',()=
   assert.equal(t.game.essence,75);
   const built=t.game.towers[0];t.game.hero.x=2800;t.game.hero.y=2800;
   tap(built);
+  assert.equal(sandbox.DenkmalTestHooks.getAutoWalk()?.tower,built,'far tower tap starts auto-walk');
+  t.game.hero.x=built.x-60;t.game.hero.y=built.y;t.update(.05);
   assert.equal(choices.children.length,6,'occupied pad opens tower management with build and stat upgrades');
   choices.children.find(b=>b.textContent.startsWith('ZIEL')).onclick();
   assert.equal(built.targetMode,'strongest','tap actions target the selected tower even when hero is far away');
