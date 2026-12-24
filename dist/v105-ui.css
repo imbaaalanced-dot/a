@@ -1,0 +1,107 @@
+/* Denkmal TD2 v1.05 — UI, portrait, performance.
+   Loaded last on purpose: one auditable layer for safe areas, touch targets
+   and contrast instead of edits spread over the historical HUD sheets. */
+:root{
+  --td2-safe-top:max(10px,env(safe-area-inset-top,0px));
+  --td2-safe-right:max(10px,env(safe-area-inset-right,0px));
+  --td2-safe-bottom:max(10px,env(safe-area-inset-bottom,0px));
+  --td2-safe-left:max(10px,env(safe-area-inset-left,0px));
+}
+/* Toast: below modals, inside the safe area, never a full-width banner. */
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);
+  top:calc(var(--td2-safe-top) + 92px);z-index:14;
+  max-width:min(92vw,560px);box-sizing:border-box;text-align:center;
+  pointer-events:none;overflow-wrap:anywhere;
+}
+/* In-game menu: translucent panel, HUD values stay readable behind it. */
+.hud-menu-panel{
+  background:rgba(13,22,25,.88)!important;backdrop-filter:blur(6px);
+  max-width:calc(100vw - var(--td2-safe-left) - var(--td2-safe-right));
+  max-height:calc(100dvh - var(--td2-safe-top) - var(--td2-safe-bottom) - 64px);
+  overflow-y:auto;box-sizing:border-box;
+}
+.hud-menu summary{min-height:44px;min-width:44px}
+.hud-menu-panel button{min-height:44px}
+/* Tower tooltip: temporary (JS expires it) and clear of the action bar. */
+#towerTooltip{
+  bottom:calc(var(--td2-safe-bottom) + 132px)!important;
+  max-width:min(92vw,560px)!important;box-sizing:border-box;
+  font-size:13px;line-height:1.35;overflow-wrap:anywhere;z-index:13!important;
+}
+/* Arsenal: all eight towers (incl. Blitz/Gift) fit without clipping. */
+.arsenal{
+  max-width:calc(100vw - var(--td2-safe-left) - var(--td2-safe-right));
+  box-sizing:border-box;
+}
+.arsenal button{min-height:48px;min-width:44px}
+.arsenal button b{font-size:13px}
+/* Big, obvious build action when a pad is in reach; joystick stays usable
+   at the same time because both keep their own pointer handling. */
+#buildBtn{min-height:52px;min-width:52px;touch-action:manipulation}
+#buildBtn.build-ready{
+  background:linear-gradient(180deg,#8a6a2f,#5f4718)!important;
+  color:#fff6dd!important;border:2px solid #f0d48a!important;
+  box-shadow:0 0 0 2px rgba(240,212,138,.35),0 6px 18px rgba(0,0,0,.45);
+  font-weight:700;
+}
+.controls .action-btn{min-height:48px;touch-action:manipulation}
+#mobileNextWaveBtn,#nextWaveBtn{min-height:52px;padding-inline:18px;touch-action:manipulation}
+.joystick{left:calc(var(--td2-safe-left) + 2px)!important;bottom:calc(var(--td2-safe-bottom) + 8px)!important;touch-action:none}
+/* FPS box: small, one wrapping line, only rendered when telemetry is on. */
+.fps-overlay{
+  left:var(--td2-safe-left)!important;
+  bottom:calc(var(--td2-safe-bottom) + 118px)!important;
+  max-width:min(70vw,340px);box-sizing:border-box;
+  font-size:10px!important;line-height:1.3;overflow-wrap:anywhere;z-index:9;
+}
+/* Compact HUD labels stay legible in portrait. */
+.compact-hud small{font-size:10px;letter-spacing:.04em}
+.compact-hud b{font-size:13px}
+/* Defeat / restart: strong contrast in every state. */
+#restartBtn,.gameover .primary{
+  background:linear-gradient(180deg,#a37c33,#6d521d)!important;
+  color:#fff8e2!important;border:2px solid #f0d48a!important;
+  min-height:52px;font-weight:700;
+}
+#restartBtn:focus-visible{outline:3px solid #ffe9a8;outline-offset:2px}
+/* Pause screen: badge/text cannot overlap the actions. */
+.pause-screen{gap:12px;padding:calc(var(--td2-safe-top) + 12px) 16px calc(var(--td2-safe-bottom) + 16px);box-sizing:border-box;overflow-y:auto}
+.pause-screen .primary{min-height:52px}
+/* Main menu: bottom navigation and options respect the safe area;
+   the DE | EN toggle is a full-width, uncut option button. */
+.v095-bottom-nav{
+  padding-bottom:var(--td2-safe-bottom);
+  padding-left:var(--td2-safe-left);padding-right:var(--td2-safe-right);
+  box-sizing:border-box;
+}
+.v095-bottom-nav button,.v095-bottom-nav a{min-height:48px;min-width:0}
+.menu-help{scroll-margin-bottom:calc(var(--td2-safe-bottom) + 120px)}
+#optionsMenu{padding-bottom:calc(var(--td2-safe-bottom) + 96px);box-sizing:border-box}
+#td2LangToggle{display:block;width:100%;min-height:48px;box-sizing:border-box;white-space:nowrap}
+.menu-options .icon-btn{min-height:48px;max-width:100%;box-sizing:border-box}
+/* Touch build/tower context: every option reachable, large targets. */
+.touch-context{
+  right:var(--td2-safe-right)!important;
+  bottom:calc(var(--td2-safe-bottom) + 84px)!important;
+  max-width:calc(100vw - var(--td2-safe-left) - var(--td2-safe-right));
+  max-height:calc(100dvh - var(--td2-safe-top) - var(--td2-safe-bottom) - 120px);
+  overflow-y:auto;box-sizing:border-box;
+}
+.touch-context-options button{min-height:48px;font-size:14px}
+@media (orientation:portrait) and (max-width:700px){
+  #towerTooltip{bottom:calc(var(--td2-safe-bottom) + 252px)!important;font-size:12px}
+  .toast{top:calc(var(--td2-safe-top) + 104px)}
+  .fps-overlay{bottom:calc(var(--td2-safe-bottom) + 112px)!important}
+  .compact-hud{max-width:calc(100vw - var(--td2-safe-left) - var(--td2-safe-right) - 58px)}
+}
+@media (orientation:landscape) and (max-height:600px){
+  #towerTooltip{bottom:calc(var(--td2-safe-bottom) + 104px)!important}
+  .toast{top:calc(var(--td2-safe-top) + 64px)}
+  .hud-menu-panel{max-height:calc(100dvh - var(--td2-safe-top) - var(--td2-safe-bottom) - 56px)}
+}
+@media (max-width:360px){
+  .compact-hud small{font-size:9px}
+  .compact-hud b{font-size:12px}
+  #towerTooltip{font-size:11px}
+}
