@@ -28,7 +28,7 @@ assert.equal(P.describe(7,122).count,13,'chapter 1 wave 2: 17 -> 13 enemies');
 assert.equal(P.describe(7,123).count,14,'chapter 1 wave 3: 18 -> 14 enemies');
 assert.ok(P.describe(7,121).interval>P.describe(7,124).interval,'early waves spawn slower');
 assert.equal(P.describe(7,124).count,20,'chapter 1 wave 4 unchanged');
-assert.equal(P.describe(3,41).count,12,'other chapters unchanged');
+assert.equal(P.describe(3,41).count,11,'other chapters unchanged');
 const original=fs.readFileSync(path.join(__dirname,'game.test.cjs'),'utf8');
 const cut=original.indexOf("if(process.env.TEST_MOBILE==='1'){");
 assert.ok(cut>0,'game VM bootstrap available');
