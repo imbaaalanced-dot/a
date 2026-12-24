@@ -8,15 +8,16 @@ const game=read('game.js'),levelsSource=read('levels.js'),lootUI=read('loot-ui.j
 // Tap-to-select: touch only, playing only, drag threshold, modal and menu guards.
 assert.match(game,/function buildTowerAt\(p\)\{/,'buildTowerAt must exist');
 assert.match(game,/function buildTower\(\)\{buildTowerAt\(towerPosition\(\)\);\}/,'the build button keeps delegating to the hero-facing slot');
-assert.match(game,/e\.pointerType==='mouse'\|\|state!=='playing'\|\|!tapDown/,'mouse or paused taps must not open build controls');
+assert.match(game,/startAutoWalk\(\{x:slot\.x,y:slot\.y,slot\}\)/,'v1.04: mouse/touch pad click starts auto-walk instead of a dead end');
+assert.match(game,/startAutoWalk\(\{x:tower\.x,y:tower\.y,tower\}\)/,'v1.04: tower click walks the hero there');
 assert.match(game,/Math\.hypot\(e\.clientX-tapDown\.x,e\.clientY-tapDown\.y\)>14/,'drag gestures must not open build controls');
 assert.match(game,/nearestSlot\(screenToWorld\(e\.clientX,e\.clientY\),game\.level,120\)/,'taps snap with a thumb-friendly radius');
 assert.match(game,/tapDown=null;\n    if\(document\.querySelector\('\.modal:not\(\.hidden\)'\)\)return;/,'an open modal must swallow taps after the drag check');
 assert.match(game,/const menu=\$\('hudMenu'\);if\(menu\?\.open\)return;/,'an open HUD menu must swallow taps');
 assert.match(game,/function openTouchBuildContext\(slot\)/,'free pads must open the tower selector');
 assert.match(game,/function openTouchTowerContext\(tower\)/,'existing towers must open targeted actions');
-assert.match(game,/if\(tower\)openTouchTowerContext\(tower\)/,'tower interaction takes priority over empty pad selection');
-assert.match(game,/else if\(slot\)openTouchBuildContext\(slot\)/,'taps on free pads select instead of buying');
+assert.match(game,/if\(tower\)\{if\(dist\(game\.hero,tower\)<=92\)openTouchTowerContext\(tower\);/,'nearby tower opens directly, far tower auto-walks');
+assert.match(game,/else if\(slot\)\{if\(dist\(game\.hero,slot\)<=92\)openTouchBuildContext\(slot\);/,'nearby pad opens the selector instead of buying');
 assert.doesNotMatch(game,/if\(slot\)buildTowerAt\(slot\)/,'one touch must never immediately spend essence');
 
 // Stable build controls: visible during play, dimmed without a build context.

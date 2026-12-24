@@ -1,5 +1,22 @@
 # Denkmal TD2 – Release-Status
 
+## v1.04 · Die ersten 10 Minuten
+
+**Status:** Patch implementiert; keine Beta- oder Finalfreigabe.
+**Datum:** 24.12.2026
+
+### Umfang
+- Kapitel 1 (Westhofen), Wellen 1–3: Die Bauphase startet die Welle nicht mehr automatisch. „WELLE STARTEN“ ist eine manuelle Entscheidung; Anzeige „BAUPHASE · WELLE X/20 BEREIT“. Spätere Kapitel/Wellen behalten die endliche Baupause.
+- Auto-Walk-Hybrid: Klick/Tipp auf einen Bauplatz oder Turm lässt den Helden dorthin laufen; bei Ankunft öffnet sich Bauauswahl bzw. Turmverwaltung (Aufbau, Spezialisierung, Ziel, Verkauf). WASD, Steuerstick, Ausweichen oder ein neuer Klick brechen den Weg ab. Maus und Touch verhalten sich gleich.
+- Turm-Tooltip mit Rolle, Zieltyp (Boden/Luft), Kosten, Schaden, Tempo und Reichweite, deutsch und englisch; Reichweitenring in der Bau-Vorschau auch während des Auto-Walks.
+- Lernbogen Kapitel 1, Wellen 1–3: 12/13/14 statt 16/17/18 Gegner, langsamere Spawn-Kadenz (+0,18 s) und 20 % weniger Gegnerdruck. Welle 4+ und andere Kapitel unverändert.
+- Mini-Tutorial auf drei Schritte verdichtet (Bauplatz antippen, Turm bauen, Welle starten), überspringbar, nur frisches Profil/Kapitel 1; bestehendes Tutorial-Flag und Spielstände bleiben unverändert.
+- Anleitung „SO SPIELST DU“ startet offen, letzte Zeile mit Abstand zur Bottom-Navigation. Niederlagen-Grund und Wellen-Grammatik („1 Welle“) korrigiert.
+
+### Abnahme-Grenzen
+- Pflicht-CI am PR; veröffentlichter HTTPS-Build erst nach Merge verifizierbar.
+- Physisches Android mit 4 GB RAM, Portrait-Abnahme und RAM-Spitzen bleiben separate Prüfungen durch den Projektinhaber.
+
 ## v1.03 · SDK-Speicher und Host-Trennung
 
 **Status:** Patch implementiert; keine Beta- oder Finalfreigabe.

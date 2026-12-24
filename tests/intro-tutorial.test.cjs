@@ -22,7 +22,7 @@ assert.match(coach[0], /id="tutorialArrow"/);
 assert.match(coach[0], /id="tutorialNext"/);
 assert.match(coach[0], /id="tutorialSkip"/);
 
-for (const phrase of ['Bewegen', 'Seelenruf', 'Ausweichen', 'Turm', 'Welle', 'Inventar', 'Beute']) {
+for (const phrase of ['Bewegen', 'Seelenruf', 'Ausweichen', 'Turm', 'Welle', 'Bauplatz']) {
   assert.match(game, new RegExp(phrase, 'i'), 'tutorial explains ' + phrase);
 }
 assert.match(game, /tutorialActive/);
