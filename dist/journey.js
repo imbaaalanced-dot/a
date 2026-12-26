@@ -184,7 +184,7 @@
     }
     function scene(c,cls='') {
       return `<div class="scene ${cls} place-${c.id}" data-fallback="${c.id}" aria-hidden="true">
-        ${picture(art[c.id]|| (images[c.id]?c.id:"valley"),art[c.id]?'monument':'landscape')}
+        ${picture(images[c.id]?c.id:"valley",'landscape')}
       </div>`;
     }
     function facts(c) {
