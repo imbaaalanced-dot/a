@@ -100,13 +100,18 @@ test('level preview starts only on confirmation and preserves locked chapters',(
 
 test('Heven artwork is uniformly versioned and reuses the gallery frame',()=>{
   const {imageUrl,levelMeta}=require(path.join(root,'level-gallery.js'));
-  assert.equal(imageUrl(levelMeta[7].image),'assets/menu/level-gallery/level-08-witten-heven.webp?v=menu-levels-20261226');
-  assert.equal(imageUrl(levelMeta[8].image),'assets/menu/level-gallery/level-09-harkortturm-v3.webp?v=menu-levels-20261226');
-  assert.equal(imageUrl(levelMeta[6].image),'assets/menu/level-gallery/level-07-westhofen.webp?v=menu-levels-20261226');
+  assert.equal(imageUrl(levelMeta[7].image),'assets/menu/level-gallery/level-08-witten-heven.webp?v=menu-levels-accurate-20261226');
+  assert.equal(imageUrl(levelMeta[8].image),'assets/menu/level-gallery/level-09-harkortturm-v3.webp?v=menu-levels-accurate-20261226');
+  assert.equal(imageUrl(levelMeta[6].image),'assets/menu/level-gallery/level-07-westhofen.webp?v=menu-levels-accurate-20261226');
   const art=fs.readFileSync(path.join(root,'assets/menu/level-gallery/level-08-witten-heven.webp'));
   assert.equal(art.toString('ascii',0,4),'RIFF');assert.equal(art.toString('ascii',8,12),'WEBP');
   assert.ok(art.length<150000,'menu art stays within mobile size budget');
   const art9=fs.readFileSync(path.join(root,'assets/menu/level-gallery/level-09-harkortturm-v3.webp'));
   assert.equal(art9.toString('ascii',0,4),'RIFF');assert.equal(art9.toString('ascii',8,12),'WEBP');
   assert.ok(art9.length<150000,'menu art stays within mobile size budget');
+  for(const image of ['level-04-ender-dorfkirche.webp','level-05-hohensyburg.webp']){
+    const cover=fs.readFileSync(path.join(root,'assets/menu/level-gallery',image));
+    assert.equal(cover.toString('ascii',0,4),'RIFF');assert.equal(cover.toString('ascii',8,12),'WEBP');
+    assert.ok(cover.length<150000,image+' stays within mobile size budget');
+  }
 });

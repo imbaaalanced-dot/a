@@ -35,10 +35,10 @@ const expectedVersions = new Map([
   ['combat-hud-layout-v3.css','td2hud-layout-20261113a'],
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
-  ['level-gallery.js', 'menu-levels-20261226']
+  ['level-gallery.js', 'menu-levels-accurate-20261226']
   ,['city-campaign.js', 'journey-1']
   ,['city-campaign.css', 'alpha101b'],
-  ['menu-portrait.js', 'menu-levels-20261226'],
+  ['menu-portrait.js', 'menu-levels-accurate-20261226'],
   ['menu-portrait.css', 'v095-genart-20261209'],
   ['menu-v095-art.css', 'menu-startup-20261211'],
   ['menu-v095-art.js', 'menu-startup-20261211'],
