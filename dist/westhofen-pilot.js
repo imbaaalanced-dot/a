@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const query = new URLSearchParams(location.search);
-  const standalone = document.documentElement.hasAttribute('data-westhofen-preview');
+  const standalone = document.documentElement?.hasAttribute?.('data-westhofen-preview');
   if ((!standalone && query.get('westhofen') !== 'pilot') || query.get('pixelpunk') === '1') return;
 
   // Reloads keep this tab's progress. The regular localStorage is never touched.

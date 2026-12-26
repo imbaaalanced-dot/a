@@ -14,7 +14,7 @@ assert.match(html, /id="td2-version-label"/, 'menu version labels use the canoni
 // A changed JS/CSS file must have its own cache key bumped in index.html
 // and the expected key updated here; unchanged files keep their existing keys.
 const expectedVersions = new Map([
-  ['westhofen-pilot.js','westhofen-pilot-1'],
+  ['westhofen-pilot.js','westhofen-pilot-2'],
   ['westhofen-pilot.css','westhofen-pilot-1'],
   ['journey.js','journey-2'],
   ['journey.css','journey-1'],
