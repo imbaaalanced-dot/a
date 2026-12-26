@@ -63,8 +63,7 @@
     const chapterTitle = c => t('Kapitel ','Chapter ')+roman[c.index];
     const waveText = c => c.waves+t(' Wellen',' waves');
     const backLabel = () => t('Zurück','Back');
-    const art = {3:'kirchende',5:'syburg',6:'goethe',7:'west',8:'heven',9:'tower'};
-    const picture = (key,cls='') => `<img class="${cls}" data-img="${key}" alt="" decoding="sync">`;
+        const picture = (key,cls='') => `<img class="${cls}" data-img="${key}" alt="" decoding="sync">`;
     const primary = (action,text,symbol='shield') =>
       `<button class="gold" data-action="${action}">${icon(symbol)}${text}</button>`;
     const barButton = (action,symbol,text,extra='') =>
@@ -185,7 +184,7 @@
     }
     function scene(c,cls='') {
       return `<div class="scene ${cls} place-${c.id}" data-fallback="${c.id}" aria-hidden="true">
-        ${picture(art[c.id]|| (images[c.id]?c.id:"valley"),art[c.id]?'monument':'landscape')}
+        ${picture(images[c.id]?c.id:"valley",'landscape')}
       </div>`;
     }
     function facts(c) {
