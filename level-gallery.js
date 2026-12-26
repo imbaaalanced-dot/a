@@ -39,7 +39,7 @@
     return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')!=='0';
   }
   function imageUrl(image) {
-    return prefix+image+'?v='+(image==='level-09-harkortturm-v3.webp'?'harkortturm-v3-20261215':image==='level-08-witten-heven.webp'?'heven-art-20261130':'menu-v4a2');
+    return prefix+image+'?v=menu-levels-20261226';
   }
   function visibleLevel(id, unlocked) {
     const level = levelMeta.find(entry => entry.id === id);
