@@ -64,7 +64,7 @@ assert.match(lootCss,/#loadoutStats\{display:flex;flex-direction:column;gap:7px;
 // Cache keys for every changed file.
 // Current game.js cache key is audited centrally in cache-busting.test.cjs.
 assert.match(html,/levels\.js\?v=ruhrreise-20261218/);
-assert.match(html,/loot-ui\.js\?v=alpha101b/);
+assert.match(html,/loot-ui\.js\?v=journey-1/);
 assert.match(html,/loot\.css\?v=alpha101b/);
 assert.match(html,/portrait-patch\.css\?v=alpha101b/);
 console.log('TD2 touch build, stable build controls and armory contrast checks passed');

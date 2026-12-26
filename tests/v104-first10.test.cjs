@@ -17,7 +17,7 @@ assert.match(html,/id="tutorialCount">1 \/ 3</,'tutorial has three steps');
 assert.equal((gameSource.match(/title:'(Bauplatz antippen|Turm bauen|Welle starten)'/g)||[]).length,3,'three focused tutorial steps');
 assert.match(gameSource,/tutorialSeen/,'tutorial still gated by the existing seen-flag');
 assert.match(gameSource,/if\(len>\.15\)autoWalk=null/,'manual movement cancels auto-walk');
-assert.match(gameSource,/else autoWalk=null;/,'clicking empty ground cancels auto-walk');
+assert.match(gameSource,/else \{autoWalk=null;dismissToast\('auto-walk'\);\}/,'clicking empty ground cancels auto-walk');
 assert.match(i18n,/HERO WALKS TO THE BUILD PAD/,'auto-walk toast translated');
 assert.match(i18n,/BUILD PHASE · WAVE/,'manual build phase label translated');
 const plannerBox={};vm.createContext(plannerBox);

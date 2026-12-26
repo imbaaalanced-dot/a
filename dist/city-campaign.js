@@ -1,6 +1,7 @@
 /* The map and list share game.js's real buttons. Combat IDs never determine display order. */
 (() => {
   'use strict';
+  if (globalThis.TD2Journey) return;
   const byId = id => document.getElementById(id);
   const campaign = byId('campaignMenu'), screen = byId('startScreen');
   const list = campaign?.querySelector('.map-card-list');

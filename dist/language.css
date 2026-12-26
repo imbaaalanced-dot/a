@@ -1,18 +1,45 @@
-#languageChoice::backdrop { background: radial-gradient(ellipse at center,#182e39ee,#030709); }
 #languageChoice {
-  margin:auto; padding:clamp(16px,5vw,36px); width:min(90vw,410px);
-  border:1px solid #aa874d; border-radius:16px; background:linear-gradient(#16242c,#080e14);
-  box-shadow:0 12px 60px #000b,inset 0 0 0 5px #090f14; text-align:center; color:#f1ce8d;
+  --valley:url("assets/menu/portrait-v095/ruhr-valley.webp?v=journey-1");
+  --paper:#f8eed8;--gold:#e5bf7c;--panel:linear-gradient(115deg,#20302eeb,#111a1bed);
+  box-sizing:border-box;font-family:Inter,system-ui,sans-serif;
 }
-#languageChoice strong { font: bold 13px system-ui; letter-spacing:.2em }
-#languageChoice h1 { margin:14px 0 22px; font: 24px/1.3 Georgia,serif; color:#fff1cf; letter-spacing:normal }
-#languageChoice h1 span[lang=de] { font-size:19px; color:#cfc4af }
-#languageChoice div { display:grid; grid-template-columns:1fr 1fr; gap:14px }
-#languageChoice button {
-  display:grid; place-items:center; grid-template-rows:56px auto; gap:8px;
-  padding:12px 4px; background:#1b2b34; color:#fff3dc;
-  border:1px solid #806c48; border-radius:9px; font:600 16px system-ui; cursor:pointer;
+#languageChoice h1,#languageChoice h2 {margin:0;font:700 24px/1.2 Cinzel,Georgia,serif}
+#languageChoice h1 b {color:var(--gold)}
+#languageChoice button {min-width:44px;color:var(--paper);font-family:inherit;cursor:pointer;touch-action:manipulation}
+#languageHeading {outline:none}
+#languageChoice .ornament {display:flex;align-items:center;justify-content:center;gap:14px;color:var(--gold)}
+#languageChoice .ornament:before,#languageChoice .ornament:after {content:"";width:54px;height:7px;background:linear-gradient(90deg,transparent,currentColor) center left / calc(100% - 6px) 1px no-repeat,linear-gradient(45deg,transparent 29%,currentColor 30% 70%,transparent 71%) right center / 6px 6px no-repeat;clip-path:polygon(0 42%,87% 42%,94% 0,100% 50%,94% 100%,87% 58%,0 58%)}
+#languageChoice .ornament:after {transform:rotate(180deg)}
+#languageChoice {
+  width:100%;height:100%;max-width:none;max-height:none;overflow:auto;
+  border:0;padding:24px 12px;color:var(--paper);text-align:center;
+  background:linear-gradient(#0003,#050e10a8 42%,#081011 98%),var(--valley) center 22%/cover;
 }
-#languageChoice button:hover,#languageChoice button:focus-visible { background:#294453; outline:2px solid #efc573; outline-offset:2px }
-#languageChoice svg { width:min(20vw,86px); overflow:hidden; box-shadow:0 2px 6px #0008 }
+#languageChoice[open] {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+#languageChoice::backdrop {background:#080f10}
+#languageChoice img {filter:drop-shadow(0 3px 14px #150f07);margin-top:auto}
+#languageChoice h1 {font-size:clamp(30px,8.5vw,50px);letter-spacing:.025em;text-shadow:0 2px 6px black}
+#languageChoice h2 {font-size:clamp(17px,5vw,24px);line-height:1.65;font-weight:600;margin:2dvh auto}
+#languageChoice .languages {display:flex;gap:14px;width:min(94%,400px);margin-bottom:auto}
+#languageChoice .languages button {flex:1;display:grid;place-items:center;align-content:center;gap:16px;font-size:16px;font-weight:650;height:132px;border:1px solid #b78e58;background:var(--panel);box-shadow:inset 0 0 0 4px #0e1719, inset 0 0 0 5px #82613e66,0 6px 24px #0006;border-radius:6px}
+#languageChoice .languages button:focus:not(:focus-visible) {outline:none}
+#languageChoice .languages svg {width:64px;height:36px;filter:drop-shadow(0 2px 6px #0009)}
+
 html:lang(en) #campaignMenu .world-map::before { content:"LOCATIONS" }
+/* The new view is isolated from the styles of the legacy panel and the in-game HUD. */
+#startScreen.journey-on:not(.hidden) {display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#startScreen.journey-on::before,#startScreen.journey-on::after,
+#startScreen.journey-on > :not(#journeyHost) {display:none!important}
+#journeyHost {position:absolute;inset:0;isolation:isolate;text-align:left;letter-spacing:normal;text-transform:none;text-shadow:none}
+#inventoryScreen.journey-saves .loot-columns,#inventoryScreen.journey-saves .loot-tabs,
+#inventoryScreen.journey-saves .loot-meta,#inventoryScreen.journey-saves #inventoryMode {display:none!important}
+#inventoryScreen.journey-saves .loot-shell {display:flex;flex-direction:column;justify-content:center;max-width:540px;height:auto;max-height:92dvh;overflow:auto;gap:14px}
+#inventoryScreen.journey-saves .loot-footer {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;overflow:visible}
+#inventoryScreen.journey-saves .loot-footer button:not([hidden]) {display:block;min-height:48px;white-space:normal}
+#inventoryScreen.journey-saves .loot-header {display:block}
+#inventoryScreen.journey-saves .loot-header h2 {font:650 21px Cinzel,serif}
+#inventoryScreen.journey-gear .loot-footer {display:none!important}
+#inventoryScreen:is(.journey-gear,.journey-saves) button {min-height:44px;min-width:44px}
+
+#inventoryScreen.journey-saves .loot-footer p:not(#journeySaveHint) {display:none!important}
+#inventoryScreen.journey-saves #journeySaveHint {grid-column:1/-1;color:#e0e5df;font-size:14px;line-height:1.55}
