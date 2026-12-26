@@ -71,5 +71,6 @@ console.log('TD2 touch build, stable build controls and armory contrast checks p
 
 // v1.04: the GitHub App lacks `workflows` permission, so the new regression
 // is chained into this existing Pflicht-CI step until test.yml can be edited.
+require('./tower-tooltip.test.cjs');
 require('./v104-first10.test.cjs');
 require('./v105-ui-portrait.test.cjs');
