@@ -7,10 +7,10 @@ const source=fs.readFileSync(require('node:path').join(__dirname,'../dist/game.j
 const loopSource=source.slice(source.indexOf('  function loop(now){'),source.indexOf('  function tone('));
 const renderSource=source.match(/^  function targetRenderInterval\(\)\{.*\}$/m)?.[0];
 assert.ok(renderSource,'production frame limiter must be available');
-function run(intervals,{mobile=true,mode='low'}={}){
+function run(intervals,{mobile=true,mode='low',hudMenuPaused=false}={}){
  let draws=0,updates=0;
  const box={last:0,MAX_FRAME_SECONDS:.25,FIXED_STEP:1/60,loopAccumulator:0,
- telemetryOn:false,state:'playing',document:{hidden:false},lastIdleDraw:0,lastGameplayDraw:0,
+ telemetryOn:false,state:'playing',hudMenuPaused,document:{hidden:false},lastIdleDraw:0,lastGameplayDraw:0,
  performance:{now:()=>0},simulationStepsPerFrame:()=>1,
  mobileRender:mobile,graphicsMode:mode,
  update(){updates++;},draw(){draws++;},recordCpuFrame(){},advanceQualityMonitor(){},
@@ -36,6 +36,7 @@ const jittered=Array.from({length:600},(_,i)=>1000/60+(i%2?.8:-.8));
 for(const mode of ['low','auto'])assert.ok(run(jittered,{mode}).draws>=598,mode+' must not halve 60 FPS on jitter');
 const slow=run(Array(100).fill(100));
 assert.equal(slow.draws,100,'slow callbacks draw once, without catch-up bursts');
+assert.equal(run(Array(60).fill(1000/60),{hudMenuPaused:true}).updates,0,'open HUD menu pauses simulation');
 const hidden=run([]);hidden.box.document.hidden=true;hidden.tick(1000);
 assert.equal(hidden.box.lastGameplayDraw,0,'background callback does not consume render deadline');
 for(const state of ['start','inventory','character']){

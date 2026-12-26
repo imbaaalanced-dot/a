@@ -1,0 +1,22 @@
+{
+  "baseline": "4064bc4",
+  "runtime": "v24.22.1",
+  "ticks": 360,
+  "results": {
+    "campaign-25-sustained": "3440defbc0b6355ad1b8bc1e0d63f259297d1b22057aaea142c1e6908431aff5",
+    "campaign-25-lethal": "40aae531c3b13c32a36b57ae5373160947132729aa1cc23bcad9c6ea33916204",
+    "campaign-50-sustained": "20157d2c6166c45c8c3915184b357702161ac6b85cb326cff5cb10074e4beae3",
+    "campaign-50-lethal": "f8d69d308b63ab6cd2fc1ee59e58e825ebcdcf134045c17b80fe264afd8e9653",
+    "campaign-100-sustained": "479464b93b36a4cfd9d1ab8f6b70d1583c2dc27694c18406b3259d4177b5a2f0",
+    "campaign-100-lethal": "378388cfe14a1610b8ed3d15588283838bfded6b013859583fe140208bd97a73",
+    "campaign-200-sustained": "6b3340835d3390190053668fd215feb999e30d90a125cf0358a66e339ce5ee41",
+    "campaign-200-lethal": "8321b958fd10e6056c419ed13715126a313612336210295c17c5a8fea1e43c40",
+    "campaign-mixed-level-1": "6d750765ee777235f7dc86a8b1b47d986f8d7f92c8903af112bf1bb3d3aec604",
+    "campaign-mixed-level-2": "fc4e42cd15b894a14cbec14778fd9d6cb423be290b1865b1ac374b9d209d0c2f",
+    "campaign-mixed-level-3": "afdaf2c7b36292423bfb7e0dbef41de990d29bb11528ed7367bf931b91390de1",
+    "campaign-mixed-level-4": "b966ffb7e4e05e5a1009df882d485b6939c979c43a509ff3250ab97e9dffe5c0",
+    "campaign-mixed-level-5": "3ed34266bcd18da9a81af35faeafb54ce5686d4d3b328621d8b23f9099e2b85a",
+    "campaign-mixed-level-6": "94342db2731602761c4b5db47febfcd276c20c739fde62788bab642a4146d586",
+    "campaign-mixed-level-7": "b258af5739139a4a631a44edc21b29b7d947ce2a5fcd99f0851be51baa03a174"
+  }
+}
