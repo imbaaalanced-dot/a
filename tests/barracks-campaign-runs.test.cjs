@@ -38,7 +38,11 @@ for(let level=1;level<=8;level++)for(const scenario of scenarios){
   if(['gameover','levelcomplete'].includes(T.state))break;
   if(T.state==='story'){saga.continueStory();continue;}
   if(T.state==='perk'){T.selectPerk(T.getPerks()[0]);continue;}
-  assert.equal(T.state,'playing');T.update(1/60);
+  assert.equal(T.state,'playing');
+  // Chapter 1 (level 7) waves 1-3 use the manual build phase (v1.04): like a
+  // player pressing "WELLE STARTEN", launch the wave instead of waiting forever.
+  if(sandbox.DenkmalTestHooks.manualBuildPhase()&&g.intermission>0)T.launchWave();
+  T.update(1/60);
   const active=g.militia.filter(u=>u.hp>0).length;
   maxActive=Math.max(maxActive,active);maxRetained=Math.max(maxRetained,g.militia.length);maxEnemies=Math.max(maxEnemies,g.enemies.length);
   assert.ok(active<=10&&g.militia.length<=20,'bounded live and death-animation lists');
