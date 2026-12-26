@@ -53,7 +53,7 @@
       row.classList.toggle('chronicle-featured',entry === feature);
       const media = el('img','chronicle-illustration');
       media.width = 144;media.height = 144;media.alt = '';media.decoding = 'async';media.loading = 'lazy';
-      media.src = entry.id===9 ? gallery.imageUrl(entry.image) : `assets/menu/portrait-v095/chapter-${entry.id}.webp`;
+      media.src = entry.id===9 ? gallery.imageUrl(entry.image) : `assets/menu/portrait-v095/chapter-${entry.id}.webp?v=menu-levels-20261226`;
       const copy = el('div','chronicle-entry-copy');
       const status = {complete:'Abgeschlossen',open:'Spielbar',locked:'Noch gesperrt'}[entry.state];
       copy.append(el('small',null,`Kapitel ${index+1} · ${entry.city}`),el('h3',null,entry.name),el('p',null,status));

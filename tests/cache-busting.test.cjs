@@ -14,7 +14,7 @@ assert.match(html, /id="td2-version-label"/, 'menu version labels use the canoni
 // A changed JS/CSS file must have its own cache key bumped in index.html
 // and the expected key updated here; unchanged files keep their existing keys.
 const expectedVersions = new Map([
-  ['journey.js','journey-1'],
+  ['journey.js','journey-2'],
   ['journey.css','journey-1'],
   ['canonical-hero-art-v5.js', 'alpha101b'],
   ['cdn-asset-map.js', 'heven-cdn-20261129'],
@@ -35,10 +35,10 @@ const expectedVersions = new Map([
   ['combat-hud-layout-v3.css','td2hud-layout-20261113a'],
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
-  ['level-gallery.js', 'city-campaign-20261216']
+  ['level-gallery.js', 'menu-levels-20261226']
   ,['city-campaign.js', 'journey-1']
   ,['city-campaign.css', 'alpha101b'],
-  ['menu-portrait.js', 'journey-1'],
+  ['menu-portrait.js', 'menu-levels-20261226'],
   ['menu-portrait.css', 'v095-genart-20261209'],
   ['menu-v095-art.css', 'menu-startup-20261211'],
   ['menu-v095-art.js', 'menu-startup-20261211'],
