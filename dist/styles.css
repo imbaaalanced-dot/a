@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;600;700&display=swap');
+@font-face{font-family:Cinzel;font-weight:400 900;font-display:swap;src:url("assets/menu/fonts/cinzel.woff2?v=journey-1") format("woff2")}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url("assets/menu/fonts/inter.woff2?v=journey-1") format("woff2")}
 
 :root{--gold:#c39a52;--gold2:#f0d498;--blood:#a44332;--ink:#07090a;--stone:#151a1b;--mist:#abc1bd;--blue:#5faaa8}
 *{box-sizing:border-box}html,body,#app{width:100%;height:100%;margin:0;overflow:hidden;background:#07090a;color:#e6e0d5;font-family:Inter,system-ui,sans-serif}canvas{display:block;width:100%;height:100%;cursor:crosshair;background:#080c0d}

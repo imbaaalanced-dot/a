@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{
       await page.goto(`http://127.0.0.1:${server.address().port}/index.html`,{waitUntil:'domcontentloaded'});
       await page.locator('#languageChoice button[lang=de]').click();
       await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
-      await page.locator('#menuCharacterBtn').click();await page.locator('#collectionBtn').click();
+      await page.locator('[data-go=options]').click();await page.locator('[data-action=saves]').click();
       await page.locator('#inventoryScreen').waitFor({state:'visible'});
       const downloadEvent=page.waitForEvent('download');await page.locator('#chapterExportBtn').click();
       const download=await downloadEvent;assert.equal(download.suggestedFilename(),'Denkmal-TD2-Kapitel.json');
@@ -47,7 +47,10 @@ const server=http.createServer((req,res)=>{
       const screenshot=path.join(output,`${mobile?'touch':'desktop'}-chapter-transfer.png`);
       await page.locator('#inventoryScreen').screenshot({path:screenshot,animations:'disabled',timeout:15000});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no horizontal page overflow');
-      await page.locator('#inventoryClose').click();await page.locator('#menuBackBtn').click();await page.locator('#menuCampaignBtn').click();
+      await page.locator('#inventoryClose').click();await page.locator('[data-go=journey]').click();
+      await page.locator('[data-go=chapters]').click();
+      await page.locator('[data-chapter="6"].open').waitFor();
+      await page.locator('[data-chapter="8"].open').waitFor();
       assert.equal(await page.locator('#level6Btn').isEnabled(),true,'imported level5 flag refreshes chapter VI access');
       assert.equal(await page.locator('#level8Btn').isEnabled(),true,'imported level7 flag refreshes chapter VIII access');
       assert.deepEqual(errors,[],'no JavaScript runtime errors');

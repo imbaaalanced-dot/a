@@ -1,5 +1,5 @@
 * {box-sizing:border-box}
-:root {
+:host {
   color-scheme:dark;
   --gold:#e5bf7c;
   --paper:#f8eed8;
@@ -13,7 +13,7 @@
   background:#080f10;
   -webkit-tap-highlight-color:transparent;
 }
-body {margin:0}
+
 button,a {color:inherit;font:inherit;border:0;background:none;text-decoration:none;cursor:pointer;min-width:44px;min-height:44px;padding:0;touch-action:manipulation}
 button:active:not(:disabled),a:active {filter:brightness(1.25)}
 button:focus-visible,a:focus-visible {outline:2px solid #fff4bf;outline-offset:-3px}
@@ -29,20 +29,6 @@ small {display:block;font-size:12px;color:var(--muted)}
 .ornament {display:flex;align-items:center;justify-content:center;gap:14px;color:var(--gold)}
 .ornament:before,.ornament:after {content:"";width:54px;height:7px;background:linear-gradient(90deg,transparent,currentColor) center left / calc(100% - 6px) 1px no-repeat,linear-gradient(45deg,transparent 29%,currentColor 30% 70%,transparent 71%) right center / 6px 6px no-repeat;clip-path:polygon(0 42%,87% 42%,94% 0,100% 50%,94% 100%,87% 58%,0 58%)}
 .ornament:after {transform:rotate(180deg)}
-#languageChoice {
-  width:100%;height:100%;max-width:none;max-height:none;overflow:auto;
-  border:0;padding:24px 12px;color:var(--paper);text-align:center;
-  background:linear-gradient(#0003,#050e10a8 42%,#081011 98%),var(--valley) center 22%/cover;
-}
-#languageChoice[open] {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
-#languageChoice::backdrop {background:#080f10}
-#languageChoice img {filter:drop-shadow(0 3px 14px #150f07);margin-top:auto}
-#languageChoice h1 {font-size:clamp(30px,8.5vw,50px);letter-spacing:.025em;text-shadow:0 2px 6px black}
-#languageChoice h2 {font-size:clamp(17px,5vw,24px);line-height:1.65;font-weight:600;margin:2dvh auto}
-.languages {display:flex;gap:14px;width:min(94%,400px);margin-bottom:auto}
-.languages button {flex:1;display:grid;place-items:center;align-content:center;gap:16px;font-size:16px;font-weight:650;height:132px;border:1px solid #b78e58;background:var(--panel);box-shadow:inset 0 0 0 4px #0e1719, inset 0 0 0 5px #82613e66,0 6px 24px #0006;border-radius:6px}
-.languages button:focus:not(:focus-visible) {outline:none}
-.languages svg {width:64px;height:36px;filter:drop-shadow(0 2px 6px #0009)}
 #menu {
   height:100vh;height:100dvh;
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;
@@ -55,7 +41,7 @@ header h1 {font-size:clamp(16px,5.2vw,23px);font-weight:650}
 header>div:empty {width:44px}
 header button,.brand,.language {display:flex;align-items:center;justify-content:center}
 .brand {gap:9px;letter-spacing:.055em;font-size:clamp(17px,5vw,23px);font-weight:750}
-.brand b,#languageChoice b {color:var(--gold)}
+.brand b {color:var(--gold)}
 .brand img {width:36px;height:36px}
 .language {gap:8px;font-size:12px;font-weight:650}
 .language svg:first-child {width:25px;height:17px}
@@ -119,7 +105,7 @@ div.progress {grid-template-columns:1fr}
 .modes button {display:flex;align-items:center;justify-content:center;gap:7px;font-size:clamp(11px,3.15vw,14px);font-weight:600;min-height:clamp(46px,6.6dvh,58px);border:1px solid var(--line);background:linear-gradient(120deg,#1d2626,#141c1c);border-radius:5px}
 .modes .icon {width:22px}
 @media (max-height:680px) and (max-width:799px) {
-  :root {--gap:8px}
+  :host {--gap:8px}
   .caption {padding-bottom:3px}
   .caption h1 {font-size:28px;margin:1px auto 3px}
   .caption h1.long {font-size:23px}
@@ -240,7 +226,7 @@ blockquote {font-family:Georgia,serif;font-style:italic;font-size:17px}
   button:not(:disabled):hover,a:hover {filter:brightness(1.2)}
   .row:hover,.chapter:hover,.modes button:hover {border-color:var(--gold)}
 }
-#languageHeading {outline:none}
+
 /* Separate the two closest hit areas while keeping the seals on their coordinates. */
 .pin[data-city=Wetter] {margin-left:-6px}
 .pin[data-city=Wetter] i {transform:translateX(6px)}
@@ -258,3 +244,8 @@ blockquote {font-family:Georgia,serif;font-style:italic;font-size:17px}
 .scene.place-6 .monument {bottom:15%;height:79%;width:100%;left:0;filter:brightness(.72) drop-shadow(0 6px 12px #080907cc)}
 .place-4 .landscape {object-position:24% center}
 #menu:empty::before {content:"DENKMAL TD2";font:700 23px cinzel,Georgia,serif;color:var(--gold);position:fixed;inset:0;display:grid;place-items:center}
+.warning {text-align:center;color:#ffdb91;font-size:12px;padding:4px;background:#1f211c}
+label.row input {min-height:44px;width:42%;accent-color:var(--gold)}
+label.row output {min-width:42px}
+
+.vista .warning {position:absolute;inset:0 0 auto;z-index:1;background:#151713df}

@@ -316,7 +316,11 @@
     $('chapterImportBtn').onclick=()=>{if(editable()&&chapterModel?.importCampaign)$('chapterImportFile').click();};
     $('chapterImportFile').onchange=async e=>{const file=e.target.files?.[0],token=generation;e.target.value='';if(!file||!editable()||!chapterModel?.validateCampaign)return;try{if(file.size>65536)throw Error('Datei ist zu groß.');const text=await file.text();if(token!==generation||!editable())return;const imported=chapterModel.validateCampaign(text),count=Object.values(imported).filter(Boolean).length;pending={message:`Kapitelsicherung mit ${count} aktiven Kapitel-Flags übernehmen? Vorhandene Freischaltungen bleiben erhalten. Beute und DEV-Einstellungen werden nicht verändert.`,failure:'Kapitelimport abgelehnt: Datei, Speicherzugriff oder Tab-Stand ist nicht mehr aktuell.',success:'Kapitel übernommen. Vorhandene Freischaltungen und Beute bleiben erhalten.',run:()=>{const ok=chapterModel.importCampaign(text);if(ok)onImport?.();return ok;}};notice='';}catch{notice='Kapitelimport abgelehnt: beschädigte Datei oder falsches Kapitelformat.';}render();$('lootConfirm').scrollIntoView({block:'nearest'});};
     $('inventoryClose').onclick=()=>{if(selected)closeDetail();onClose();};
-    return {render,closeDetail,dismiss,close(){generation++;selected=null;pending=null;notice='';syncPanels();}};
+    return {render,closeDetail,dismiss,inspect(tab,id){
+      if(!editable()||!tabs.includes(tab))return;
+      showTab(tab);
+      if(id&&model.find(id))choose(id);
+    },close(){generation++;selected=null;pending=null;notice='';syncPanels();}};
   }
   globalThis.DenkmalLootUI={create};
 })();
