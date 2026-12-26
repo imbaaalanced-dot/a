@@ -109,4 +109,9 @@ test('Heven artwork is uniformly versioned and reuses the gallery frame',()=>{
   const art9=fs.readFileSync(path.join(root,'assets/menu/level-gallery/level-09-harkortturm-v3.webp'));
   assert.equal(art9.toString('ascii',0,4),'RIFF');assert.equal(art9.toString('ascii',8,12),'WEBP');
   assert.ok(art9.length<150000,'menu art stays within mobile size budget');
+  for(const image of ['level-04-ender-dorfkirche.webp','level-05-hohensyburg.webp']){
+    const cover=fs.readFileSync(path.join(root,'assets/menu/level-gallery',image));
+    assert.equal(cover.toString('ascii',0,4),'RIFF');assert.equal(cover.toString('ascii',8,12),'WEBP');
+    assert.ok(cover.length<150000,image+' stays within mobile size budget');
+  }
 });
