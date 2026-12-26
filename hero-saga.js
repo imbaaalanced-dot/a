@@ -50,7 +50,7 @@
   const portraitFor=actor=>globalThis.TD2CanonicalHeroArt?.[actor]?.portrait||
     (actor==='kim'?'assets/menu/v5-avatars/kim-marksman-v6.webp?v=portrait-v6-clean-20261117':'assets/menu/v5-avatars/marcel-guardian-v7.webp?v=portrait-v7-wand-20261122');
   const isKim=()=> (api.getGame?.()?.hero?.character||api.getCharacter?.())==='kim';
-  const lineFor=id=>isKim()&&id==='intro'?'Ich bin Kim, die Treffsichere. Wir halten die Wacht.':lines[id];
+  const lineFor=(id,kim=isKim())=>kim&&id==='intro'?'Ich bin Kim, die Treffsichere. Wir halten die Wacht.':lines[id];
   const storyFor=(entry,kim)=>kim&&entry.id==='intro'
     ? 'Verteidige das Denkmal mit deinem Bogen und Türmen entlang der Wege. Kim schießt von selbst. Zwischen zwei Wellen hast du Zeit, neue Türme zu bauen.'
     : entry.text;
@@ -431,5 +431,12 @@
     $('journalTab').onclick=()=>{selectedTab='journal';renderCharacter();};
     $('voiceBtn').onclick=()=>{voiceEnabled=!voiceEnabled;stopVoice();voiceLabel();try{localStorage.setItem('denkmal-voice',voiceEnabled?'on':'off');}catch{}if(voiceEnabled&&currentStory)say(currentStory.id,true);};
   }
-  globalThis.HeroSaga={walkAtlas,init,reset,stats,chapter,continueStory,openCharacter,closeCharacter,equip,update,draw,updateUI,onKill,onAttack,prepareShot,trackShot,shotTip,projectileView,advanceFall,damage,syncVoiceVolume,unleash,stopVoice,say,speak:say,lines};
+  // The journal belongs to the current run. Switching heroes in the menu
+  // must neither reveal the other hero's journal nor change storySeen.
+  function memories(actor) {
+    const sameHero=api.getGame()?.hero?.character===actor;
+    return story.filter(entry=>entry.id==='intro'||(sameHero&&storySeen.has(entry.id)))
+      .map(entry=>lineFor(entry.id,actor==='kim'));
+  }
+  globalThis.HeroSaga={memories,walkAtlas,init,reset,stats,chapter,continueStory,openCharacter,closeCharacter,equip,update,draw,updateUI,onKill,onAttack,prepareShot,trackShot,shotTip,projectileView,advanceFall,damage,syncVoiceVolume,unleash,stopVoice,say,speak:say,lines};
 })();

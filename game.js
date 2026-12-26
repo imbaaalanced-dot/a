@@ -105,6 +105,7 @@
     mage:{label:'KONTROLLE',icon:'✦'},
     rift:{label:'KETTE',icon:'ϟ'},boomerang:{label:'RÜCKFLUG',icon:'↶'},barracks:{label:'VERTEIDIGUNG',icon:'⚔'}
   };
+  let journey;
   let inventoryReturn='start';
   let storage;try{storage=localStorage;}catch{}
   // Separate test preference. Do not import the obsolete td2_developer_mode_enabled flag.
@@ -273,7 +274,7 @@
     {name:'DIE VERGLASTE KRONE',note:'Der Aschenkönig hat deine Spur aufgenommen.',until:Infinity}
   ];
   function clearInput(){autoWalk=null;keys={};touch={x:0,y:0};if(pointerId!==null&&stick.hasPointerCapture?.(pointerId)){try{stick.releasePointerCapture(pointerId);}catch{}}pointerId=null;activeTouchId=null;$('joystick').firstElementChild.style.transform='translate(0,0)';}
-  function focusModal(el){touchContextUI?.close?.();clearInput();document.querySelectorAll('#app > :not(.modal)').forEach(n=>n.inert=true);if(el.id==='startScreen')$(menuPanel==='home'?'menuCampaignBtn':'menuBackBtn').focus();else el.querySelector('button')?.focus();}
+  function focusModal(el){touchContextUI?.close?.();clearInput();document.querySelectorAll('#app > :not(.modal)').forEach(n=>n.inert=true);if(el.id==='startScreen'&&journey){journey.show();return;}if(el.id==='startScreen')$(menuPanel==='home'?'menuCampaignBtn':'menuBackBtn').focus();else el.querySelector('button')?.focus();}
   function focusGame(){document.querySelectorAll('#app > :not(.modal)').forEach(n=>n.inert=false);canvas.focus({preventScroll:true});}
   function showFrameReport(lines=frameReport?.lines()||[]){
     const panel=$('frameReport');
@@ -528,7 +529,7 @@
     globalThis.Style2Phase6?.reset?.();
     globalThis.DenkmalMapPolish?.reset?.();globalThis.TD2DirectionalActions?.setLevel?.(0);
   }
-  function mainMenu(){levelLoadRequest++;if(game&&state!=='start')collectWaveLoot();if(game?.developerRun){game.developerDrops=false;game.developerLoot=null;}releaseLevelArt(assetLevel);globalThis.TD2TowerArt?.release?.();assetLevel=0;closeScreens();clearInput();state='start';showMenuPanel('home',false);menuStatus();ui.start.classList.remove('hidden');focusModal(ui.start);updateUI();}
+  function mainMenu(){levelLoadRequest++;if(game&&state!=='start')collectWaveLoot();if(game?.developerRun){game.developerDrops=false;game.developerLoot=null;}releaseLevelArt(assetLevel);globalThis.TD2TowerArt?.release?.();assetLevel=0;closeScreens();clearInput();state='start';journey?.reset();showMenuPanel('home',false);menuStatus();ui.start.classList.remove('hidden');focusModal(ui.start);updateUI();}
   // Portal runs use local wave numbers, independent of campaign unlock milestones.
   let portalRun=null,portalSavedRevision=null,portalInside=false,portalRewardPending=null;
   const portalStore=globalThis.PortalRun?.createStore(storage);
@@ -797,7 +798,13 @@
   function closeInventory(updateHistory=true){
     if(state!=='inventory')return;
     if(updateHistory)releaseInventoryBack();else inventoryHistoryEntry=null;
-    lootUI?.close();$('inventoryScreen').classList.add('hidden');state=inventoryReturn;last=performance.now();
+    lootUI?.close();
+    if(journey){
+      $('inventoryScreen').classList.remove('journey-saves','journey-gear');
+      $('journeySaveHint').hidden=true;
+      $('inventoryTitle').textContent='DIE RÜSTKAMMER';
+    }
+    $('inventoryScreen').classList.add('hidden');state=inventoryReturn;last=performance.now();
     if(state==='start'){menuStatus();ui.start.classList.remove('hidden');focusModal(ui.start);}else if(state==='paused'){$('pauseScreen').classList.remove('hidden');focusModal($('pauseScreen'));}else focusGame();updateUI();
   }
   function lootFor(){return {kind:'essence'};}
@@ -2325,5 +2332,31 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     $('menuOptionsBtn').querySelector('small').textContent='Ton und Grafik';
     for(const node of document.querySelectorAll('#menuDeveloperBtn,#menuDeveloperInfo,.menu-save-details,.v095-bottom-nav,#menuCompactStatus'))node.style.setProperty('display','none','important');
   }
+  if(globalThis.TD2Journey)document.addEventListener('DOMContentLoaded',()=>{
+    journey=globalThis.TD2Journey({
+      screen:ui.start, campaignState, readRestoration, readEndlessRecord, startGame, chooseCharacter,
+      active:()=>state==='start',
+      developer:()=>developerMode,
+      getSettings:()=>({character:selectedCharacter,sound:audioOn,graphics:graphicsMode,zoom:zoomMode,
+        telemetry:telemetryOn,volume:mixer?.settings().master??volume}),
+      cancelLoad(){levelLoadRequest++;globalThis.TD2PrepareMap?.cancel?.();},
+      memories:()=>saga.memories(selectedCharacter),
+      gear:()=>lootModel.view(selectedCharacter),
+      getEssence:()=>lootModel.profile.essence,
+      upgradePreview:id=>lootModel.upgradePreview(id),
+      storageWarning:()=>lootModel.status,
+      manage(tab,id,saveLabels){
+        if(state!=='start')return;
+        const saves=tab==='saves';
+        $('inventoryScreen').classList.add(saves?'journey-saves':'journey-gear');
+        openInventory();
+        if(saves){
+          $('inventoryTitle').textContent=saveLabels.title;
+          $('journeySaveHint').textContent=saveLabels.hint;
+          $('journeySaveHint').hidden=false;
+        }else lootUI?.inspect(tab,id);
+      }
+    });
+  },{once:true});
   focusModal(ui.start);requestAnimationFrame(loop);
 })();

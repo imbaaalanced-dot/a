@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta name="application-version" content="v1.05" />
-  <meta name="application-build" content="c718551ec39945ff070f9b52320ce378c1f68cf1" />
+  <meta name="application-build" content="8759515c7d5231a41f5ddb113788c8f94b5e171a" />
   <meta name="application-channel" content="alpha-test" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#080b0c" />
   <title>Denkmal TD2 · Preserve the Memory</title>
   <meta name="description" content="Verteidige historische Denkmäler mit Marcel oder Kim. Baue Türme, überstehe Gegnerwellen und entdecke sieben Denkmäler im Ruhrgebiet." />
-  <link rel="stylesheet" href="styles.css?v=lesbarkeit-20261125" />
+  <link rel="stylesheet" href="styles.css?v=journey-1" />
   <link rel="stylesheet" href="hero.css?v=v400a4merge1" />
   <link rel="stylesheet" href="polish.css?v=android-20261215" />
   <link rel="stylesheet" href="loot.css?v=alpha101b" />
@@ -31,8 +31,9 @@
   <link rel="stylesheet" href="menu-portrait.css?v=v095-genart-20261209" />
 <link rel="stylesheet" href="menu-v095-art.css?v=menu-startup-20261211" />
 <link rel="stylesheet" href="city-campaign.css?v=alpha101b" />
-  <link rel="stylesheet" href="language.css?v=flags-1" />
+  <link rel="stylesheet" href="language.css?v=journey-1" />
   <link rel="stylesheet" href="v105-ui.css?v=v105-ui-1" />
+  <link id="journeyStyle" rel="stylesheet" media="not all" href="journey.css?v=journey-1" />
 </head>
 <body>
   <div id="td2Loading" role="status" aria-live="polite" aria-label="Spielgrafiken werden geladen"><img id="td2LoadArt" class="td2-load-image" data-td2-asset="assets/loading/kim-marcel-loading-v8.webp" alt="" /><div class="td2-load-panel"><h2 class="td2-load-fallback-title">DENKMAL TD2</h2><div id="td2LoadTrack" class="td2-load-track" role="progressbar" aria-label="Ladefortschritt der Startgrafiken" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="td2LoadBar"></div></div><div class="td2-load-caption"><span id="td2LoadStatus">Spielgrafiken werden geladen …</span><strong id="td2LoadPercent">0%</strong></div><small id="td2LoadVersion" class="td2-load-version"></small></div></div>
@@ -52,11 +53,20 @@
   <script src="gamemonetize-sdk.js?v=gamemonetize-preroll-20261222"></script>
   <script src="playgama-sdk.js?v=playgama-storage-20261223"></script>
   <dialog id="languageChoice" aria-labelledby="languageHeading">
-    <strong>DENKMAL TD2</strong>
-    <h1 id="languageHeading"><span lang="en">Choose your language</span><br><span lang="de">Sprache wählen</span></h1>
-    <div>
+    <img width="92" height="92" src="assets/menu/portrait-v095/lion.webp?v=journey-1" alt="">
+    <h1>DENKMAL <b>TD2</b></h1>
+    <div class="ornament" aria-hidden="true">◆</div>
+    <h2 tabindex="-1" autofocus id="languageHeading"><span lang="de">Sprache wählen</span><br><span lang="en">Choose your language</span></h2>
+    <div class="languages">
+      <button type="button" lang="de">
+        <svg preserveAspectRatio="none" aria-hidden="true" viewBox="0 0 60 36">
+          <path fill="black" d="M0 0h60v12H0z"/>
+          <path fill="#d00" d="M0 12h60v12H0z"/>
+          <path fill="#ffce00" d="M0 24h60v12H0z"/>
+        </svg>Deutsch
+      </button>
       <button type="button" lang="en">
-        <svg aria-hidden="true" viewBox="0 0 60 30">
+        <svg preserveAspectRatio="none" aria-hidden="true" viewBox="0 0 60 30">
           <path fill="#012169" d="M0 0h60v30H0z"/>
           <path stroke="white" stroke-width="6" d="M0 0l60 30M0 30L60 0"/>
           <path stroke="#c8102e" stroke-width="2" d="M-1 0l30 15M31 15L61 30M1 30l30-15M29 15L59 0"/>
@@ -64,16 +74,9 @@
           <path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/>
         </svg>English
       </button>
-      <button type="button" lang="de">
-        <svg aria-hidden="true" viewBox="0 0 60 36">
-          <path fill="black" d="M0 0h60v12H0z"/>
-          <path fill="#d00" d="M0 12h60v12H0z"/>
-          <path fill="#ffce00" d="M0 24h60v12H0z"/>
-        </svg>Deutsch
-      </button>
     </div>
   </dialog>
-  <script src="i18n.js?v=v104-erste10-1"></script>
+  <script src="i18n.js?v=journey-1"></script>
   <script src="canonical-hero-art-v5.js?v=alpha101b"></script>
   <script src="cdn-asset-map.js?v=heven-cdn-20261129"></script>
   <script src="asset-manager.js?v=map-preload-1"></script>
@@ -330,7 +333,7 @@
           <aside class="loot-panel" id="lootDetail" role="region" tabindex="-1" aria-label="Gegenstandsvergleich"></aside>
         </div>
         <p id="lootNotice" role="status" aria-live="polite"></p><div id="lootConfirm" class="loot-confirm" role="alertdialog" aria-modal="true" aria-label="Änderung am Spielstand bestätigen" hidden></div>
-        <footer class="loot-footer"><button id="lootExportBtn" class="loot-action">SPIELSTAND EXPORTIEREN</button><button id="lootImportBtn" class="loot-action">SPIELSTAND IMPORTIEREN</button><button id="chapterExportBtn" class="loot-action" type="button">KAPITEL EXPORTIEREN</button><button id="chapterImportBtn" class="loot-action" type="button">KAPITEL IMPORTIEREN</button><button id="lootPreMigrationBtn" class="loot-action" hidden>VORHERIGE VERSION EXPORTIEREN</button><button id="lootRecoveryBtn" class="loot-action" hidden>ROHSICHERUNG EXPORTIEREN</button><input id="lootImportFile" type="file" accept="application/json,.json" hidden/><input id="chapterImportFile" type="file" accept="application/json,.json" hidden/><p>Beute bleibt nach Niederlagen erhalten. Ausrüstung wechselst du im Hauptmenü. Exportiere deinen Spielstand als Sicherung, zum Beispiel vor einem Gerätewechsel. Die separate Kapitelsicherung enthält nur Kapitel-Flags, keine Beute und keine DEV-Einstellungen; ihr Import ergänzt vorhandene Freischaltungen. Mit I oder Esc schließt du die Rüstkammer.</p></footer>
+        <footer class="loot-footer"><button id="lootExportBtn" class="loot-action">SPIELSTAND EXPORTIEREN</button><button id="lootImportBtn" class="loot-action">SPIELSTAND IMPORTIEREN</button><button id="chapterExportBtn" class="loot-action" type="button">KAPITEL EXPORTIEREN</button><button id="chapterImportBtn" class="loot-action" type="button">KAPITEL IMPORTIEREN</button><button id="lootPreMigrationBtn" class="loot-action" hidden>VORHERIGE VERSION EXPORTIEREN</button><button id="lootRecoveryBtn" class="loot-action" hidden>ROHSICHERUNG EXPORTIEREN</button><input id="lootImportFile" type="file" accept="application/json,.json" hidden/><input id="chapterImportFile" type="file" accept="application/json,.json" hidden/><p>Beute bleibt nach Niederlagen erhalten. Ausrüstung wechselst du im Hauptmenü. Exportiere deinen Spielstand als Sicherung, zum Beispiel vor einem Gerätewechsel. Die separate Kapitelsicherung enthält nur Kapitel-Flags, keine Beute und keine DEV-Einstellungen; ihr Import ergänzt vorhandene Freischaltungen. Mit I oder Esc schließt du die Rüstkammer.</p><p id="journeySaveHint" hidden></p></footer>
       </div>
     </section>
 
@@ -431,11 +434,11 @@
   <script src="directional-hero-assets-v5.js?v=v5-alpha-repair-20261116"></script>
   <script src="directional-actions-v410.js?v=alpha101b"></script>
   <script src="v2-expansion.js?v=map-preload-1"></script>
-  <script src="loot-ui.js?v=alpha101b"></script>
+  <script src="loot-ui.js?v=journey-1"></script>
   <script src="audio-manager.js?v=audio-app-return-20261211"></script>
   <script src="audio-media-compat.js?v=media-voice-level-20261206"></script>
   <script src="audio-catalog.js?v=audio-099"></script>
-  <script src="hero-saga.js?v=alpha101b"></script>
+  <script src="hero-saga.js?v=journey-1"></script>
   <script src="combat-fx.js?v=alpha101b"></script>
   <script src="style2-impact-atlas.js?v=fx-v3-refresh-20261122"></script>
   <script src="style2-impact-atlas-v4.js?v=map-preload-1"></script>
@@ -482,12 +485,13 @@
   <script src="boss-fx-v5.js?v=alpha101b"></script>
   <script src="frame-report.js?v=android-20261215"></script>
   <script src="element-towers.js?v=element-standard-1"></script>
-  <script src="game.js?v=v105-ui-2"></script>
+  <script src="journey.js?v=journey-1"></script>
+  <script src="game.js?v=journey-1"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
   <script src="menu-v095-art.js?v=menu-startup-20261211"></script>
-  <script src="menu-portrait.js?v=alpha101b"></script>
+  <script src="menu-portrait.js?v=journey-1"></script>
   <script src="level-gallery.js?v=city-campaign-20261216"></script>
-  <script src="city-campaign.js?v=reise-20261219"></script>
+  <script src="city-campaign.js?v=journey-1"></script>
 <script id="td2-v095-navigation">
 document.querySelector('.v095-bottom-nav').addEventListener('click',function(event){
   const button=event.target.closest('button[data-menu-target]');

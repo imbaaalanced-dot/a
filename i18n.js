@@ -9,6 +9,10 @@
   try { stored = localStorage.getItem(KEY); } catch (e) {}
   var lang = stored === 'de' ? 'de' : 'en';
   var choice = document.getElementById('languageChoice');
+  // Keep the two original flags available after dismissing the first-run dialog.
+  if (choice) window.TD2_LANGUAGE_FLAGS = Object.fromEntries(
+    Array.from(choice.querySelectorAll('button'), button => [button.lang, button.querySelector('svg')?.outerHTML])
+  );
   var skipChoice = stored==='en'||stored==='de'|| (function(){ try { return new URLSearchParams(location.search).has('skipLanguageChoice'); } catch(e){ return false; } })();
   if (choice && !skipChoice) {
     choice.addEventListener('cancel', function (event) { event.preventDefault(); });
