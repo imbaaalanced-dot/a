@@ -34,9 +34,12 @@ const {chromium}=require('playwright');
    await page.evaluate(()=>DenkmalTestHooks.endWave());
    await page.locator('#completeMenuBtn').click();
    assert.equal(await page.evaluate(()=>DenkmalAssets.status(DenkmalAssets.levelAssets[8][0])),'unrequested');
-   if(await page.locator('#menuCampaignBtn').isVisible())await page.locator('#menuCampaignBtn').click();
-   await page.locator('.city-pin-witten').click();
-   await page.locator('#level8Btn').click();
+   // Journey UI replaced the city campaign map (city-campaign.js bails out when
+   // TD2Journey is active), so re-enter Heven via chapter overview -> card -> start.
+   const chaptersBtn=page.locator('button[data-go="chapters"]').first();
+   if(await chaptersBtn.isVisible().catch(()=>false))await chaptersBtn.click();
+   await page.locator('button.chapter[data-chapter="8"]').click();
+   await page.locator('button[data-action="start-8"]').click();
    await page.waitForFunction(()=>DenkmalTestHooks.getGame().level===8&&DenkmalTestHooks.getState()==='playing');
    await page.waitForFunction(()=>DenkmalAssets.status(DenkmalAssets.levelAssets[8][0])==='ready');
    assert.equal(await page.evaluate(()=>DenkmalAssets.status('assets/witten-heven/monument-heven-style2.webp?v=witten-heven-monument1')),'unrequested');
