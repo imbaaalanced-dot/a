@@ -39,7 +39,7 @@
     return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')!=='0';
   }
   function imageUrl(image) {
-    return prefix+image+'?v=menu-levels-20261226';
+    return prefix+image+'?v=menu-levels-accurate-20261226';
   }
   function visibleLevel(id, unlocked) {
     const level = levelMeta.find(entry => entry.id === id);
@@ -234,7 +234,7 @@
             if(worldMap&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
           };
           if(image){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
-            img.addEventListener('error',()=>{if(visual.dataset.image===visualKey)symbol();});img.src=artCard&&data.id===9?imageUrl(levelMeta[i].image):artCard?'assets/menu/portrait-v095/'+image+'?v=menu-levels-20261226':imageUrl(image);visual.append(img);
+            img.addEventListener('error',()=>{if(visual.dataset.image===visualKey)symbol();});img.src=artCard&&data.id===9?imageUrl(levelMeta[i].image):artCard?'assets/menu/portrait-v095/'+image+'?v=menu-levels-accurate-20261226':imageUrl(image);visual.append(img);
             if(artCard&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
           }else symbol();
           visual.dataset.image=visualKey;
