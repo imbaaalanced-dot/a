@@ -105,3 +105,14 @@
   .compact-hud b{font-size:12px}
   #towerTooltip{font-size:11px}
 }
+
+/* Handy quer: Kampf-HUD schmal halten, damit das Denkmal sichtbar bleibt. */
+@media (orientation:landscape) and (max-height:500px) {
+  #app #compactHud.compact-hud:not(.hidden) {width:232px;max-width:232px;padding:5px 7px}
+  #app #compactHud .compact-hud-values {gap:4px}
+  #app #compactHud .compact-hud-values b {font-size:11px}
+  #app #compactHud .compact-hud-values small {font-size:8px}
+  #app #compactHud .compact-hud-bars {margin-top:3px}
+  #app #compactHud .compact-hud-detail {flex-wrap:wrap;gap:1px 6px;margin-top:3px}
+  #app #compactHud #mobileNextWaveBtn {min-height:44px;margin-top:4px;padding-block:4px}
+}
