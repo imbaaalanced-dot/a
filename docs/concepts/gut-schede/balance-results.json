@@ -1,0 +1,767 @@
+{
+  "ref": "working tree",
+  "placement": "active-routes",
+  "policy": "scripted regular joystick input, dodge and soul call; authored chapter starts, fresh inventory, earned essence and normal perk offers; map access only initialized in a VM",
+  "results": [
+    {
+      "level": 12,
+      "character": "marcel",
+      "seed": 23,
+      "loadout": "mixed",
+      "startEssence": 400,
+      "wave": 20,
+      "result": "levelcomplete",
+      "kills": 333,
+      "heroHp": 200,
+      "monumentHp": 580,
+      "traveled": 1353,
+      "dodges": 0,
+      "abilities": 0,
+      "ranked": 16,
+      "bosses": [
+        10,
+        20
+      ],
+      "spent": 1782,
+      "towers": [
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1505,
+          "y": 1915
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1910,
+          "y": 2125
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1070,
+          "y": 1810
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1630,
+          "y": 2440
+        },
+        {
+          "kind": "barracks",
+          "level": 4,
+          "x": 1665,
+          "y": 1180
+        },
+        {
+          "kind": "bow",
+          "level": 3,
+          "x": 790,
+          "y": 1880
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1920,
+          "y": 1480
+        },
+        {
+          "kind": "cannon",
+          "level": 3,
+          "x": 1875,
+          "y": 970
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1525,
+          "y": 900
+        },
+        {
+          "kind": "barracks",
+          "level": 4,
+          "x": 755,
+          "y": 2020
+        },
+        {
+          "kind": "bow",
+          "level": 3,
+          "x": 650,
+          "y": 2125
+        },
+        {
+          "kind": "mage",
+          "level": 3,
+          "x": 1975,
+          "y": 2520
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "character": "kim",
+      "seed": 23,
+      "loadout": "mixed",
+      "startEssence": 400,
+      "wave": 20,
+      "result": "levelcomplete",
+      "kills": 333,
+      "heroHp": 200,
+      "monumentHp": 580,
+      "traveled": 1353,
+      "dodges": 0,
+      "abilities": 0,
+      "ranked": 16,
+      "bosses": [
+        10,
+        20
+      ],
+      "spent": 1782,
+      "towers": [
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1505,
+          "y": 1915
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1910,
+          "y": 2125
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1070,
+          "y": 1810
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1630,
+          "y": 2440
+        },
+        {
+          "kind": "barracks",
+          "level": 4,
+          "x": 1665,
+          "y": 1180
+        },
+        {
+          "kind": "bow",
+          "level": 3,
+          "x": 790,
+          "y": 1880
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1920,
+          "y": 1480
+        },
+        {
+          "kind": "cannon",
+          "level": 3,
+          "x": 1875,
+          "y": 970
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1525,
+          "y": 900
+        },
+        {
+          "kind": "barracks",
+          "level": 4,
+          "x": 755,
+          "y": 2020
+        },
+        {
+          "kind": "bow",
+          "level": 3,
+          "x": 650,
+          "y": 2125
+        },
+        {
+          "kind": "mage",
+          "level": 3,
+          "x": 1975,
+          "y": 2520
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "character": "marcel",
+      "seed": 23,
+      "loadout": "ranged",
+      "startEssence": 400,
+      "wave": 20,
+      "result": "levelcomplete",
+      "kills": 333,
+      "heroHp": 200,
+      "monumentHp": 500,
+      "traveled": 697,
+      "dodges": 0,
+      "abilities": 0,
+      "ranked": 21,
+      "bosses": [
+        10,
+        20
+      ],
+      "spent": 1920,
+      "towers": [
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1505,
+          "y": 1915
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1910,
+          "y": 2125
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1070,
+          "y": 1810
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1630,
+          "y": 2440
+        },
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 790,
+          "y": 1880
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 755,
+          "y": 2020
+        },
+        {
+          "kind": "cannon",
+          "level": 3,
+          "x": 1920,
+          "y": 1480
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1665,
+          "y": 1180
+        },
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1875,
+          "y": 970
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1525,
+          "y": 900
+        },
+        {
+          "kind": "cannon",
+          "level": 3,
+          "x": 650,
+          "y": 2125
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1975,
+          "y": 2520
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "character": "kim",
+      "seed": 23,
+      "loadout": "ranged",
+      "startEssence": 400,
+      "wave": 20,
+      "result": "levelcomplete",
+      "kills": 333,
+      "heroHp": 200,
+      "monumentHp": 500,
+      "traveled": 697,
+      "dodges": 0,
+      "abilities": 0,
+      "ranked": 21,
+      "bosses": [
+        10,
+        20
+      ],
+      "spent": 1920,
+      "towers": [
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1505,
+          "y": 1915
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1910,
+          "y": 2125
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1070,
+          "y": 1810
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1630,
+          "y": 2440
+        },
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 790,
+          "y": 1880
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 755,
+          "y": 2020
+        },
+        {
+          "kind": "cannon",
+          "level": 3,
+          "x": 1920,
+          "y": 1480
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1665,
+          "y": 1180
+        },
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1875,
+          "y": 970
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1525,
+          "y": 900
+        },
+        {
+          "kind": "cannon",
+          "level": 3,
+          "x": 650,
+          "y": 2125
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1975,
+          "y": 2520
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "character": "marcel",
+      "seed": 451,
+      "loadout": "mixed",
+      "startEssence": 400,
+      "wave": 20,
+      "result": "levelcomplete",
+      "kills": 333,
+      "heroHp": 125,
+      "monumentHp": 580,
+      "traveled": 1289,
+      "dodges": 0,
+      "abilities": 0,
+      "ranked": 20,
+      "bosses": [
+        10,
+        20
+      ],
+      "spent": 1926,
+      "towers": [
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1505,
+          "y": 1915
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1910,
+          "y": 2125
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1070,
+          "y": 1810
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1630,
+          "y": 2440
+        },
+        {
+          "kind": "barracks",
+          "level": 4,
+          "x": 1665,
+          "y": 1180
+        },
+        {
+          "kind": "bow",
+          "level": 3,
+          "x": 790,
+          "y": 1880
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1920,
+          "y": 1480
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1875,
+          "y": 970
+        },
+        {
+          "kind": "rift",
+          "level": 4,
+          "x": 1525,
+          "y": 900
+        },
+        {
+          "kind": "barracks",
+          "level": 3,
+          "x": 755,
+          "y": 2020
+        },
+        {
+          "kind": "bow",
+          "level": 3,
+          "x": 650,
+          "y": 2125
+        },
+        {
+          "kind": "mage",
+          "level": 3,
+          "x": 1975,
+          "y": 2520
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "character": "kim",
+      "seed": 451,
+      "loadout": "mixed",
+      "startEssence": 400,
+      "wave": 20,
+      "result": "levelcomplete",
+      "kills": 333,
+      "heroHp": 125,
+      "monumentHp": 580,
+      "traveled": 1289,
+      "dodges": 0,
+      "abilities": 0,
+      "ranked": 20,
+      "bosses": [
+        10,
+        20
+      ],
+      "spent": 1926,
+      "towers": [
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1505,
+          "y": 1915
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1910,
+          "y": 2125
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1070,
+          "y": 1810
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1630,
+          "y": 2440
+        },
+        {
+          "kind": "barracks",
+          "level": 4,
+          "x": 1665,
+          "y": 1180
+        },
+        {
+          "kind": "bow",
+          "level": 3,
+          "x": 790,
+          "y": 1880
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1920,
+          "y": 1480
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1875,
+          "y": 970
+        },
+        {
+          "kind": "rift",
+          "level": 4,
+          "x": 1525,
+          "y": 900
+        },
+        {
+          "kind": "barracks",
+          "level": 3,
+          "x": 755,
+          "y": 2020
+        },
+        {
+          "kind": "bow",
+          "level": 3,
+          "x": 650,
+          "y": 2125
+        },
+        {
+          "kind": "mage",
+          "level": 3,
+          "x": 1975,
+          "y": 2520
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "character": "marcel",
+      "seed": 451,
+      "loadout": "ranged",
+      "startEssence": 400,
+      "wave": 20,
+      "result": "levelcomplete",
+      "kills": 333,
+      "heroHp": 200,
+      "monumentHp": 500,
+      "traveled": 896,
+      "dodges": 0,
+      "abilities": 0,
+      "ranked": 21,
+      "bosses": [
+        10,
+        20
+      ],
+      "spent": 1932,
+      "towers": [
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1505,
+          "y": 1915
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1910,
+          "y": 2125
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1070,
+          "y": 1810
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1630,
+          "y": 2440
+        },
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 790,
+          "y": 1880
+        },
+        {
+          "kind": "mage",
+          "level": 3,
+          "x": 755,
+          "y": 2020
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1920,
+          "y": 1480
+        },
+        {
+          "kind": "rift",
+          "level": 4,
+          "x": 1665,
+          "y": 1180
+        },
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1875,
+          "y": 970
+        },
+        {
+          "kind": "mage",
+          "level": 3,
+          "x": 1525,
+          "y": 900
+        },
+        {
+          "kind": "cannon",
+          "level": 3,
+          "x": 650,
+          "y": 2125
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1975,
+          "y": 2520
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "character": "kim",
+      "seed": 451,
+      "loadout": "ranged",
+      "startEssence": 400,
+      "wave": 20,
+      "result": "levelcomplete",
+      "kills": 333,
+      "heroHp": 200,
+      "monumentHp": 500,
+      "traveled": 896,
+      "dodges": 0,
+      "abilities": 0,
+      "ranked": 21,
+      "bosses": [
+        10,
+        20
+      ],
+      "spent": 1932,
+      "towers": [
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1505,
+          "y": 1915
+        },
+        {
+          "kind": "mage",
+          "level": 4,
+          "x": 1910,
+          "y": 2125
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1070,
+          "y": 1810
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1630,
+          "y": 2440
+        },
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 790,
+          "y": 1880
+        },
+        {
+          "kind": "mage",
+          "level": 3,
+          "x": 755,
+          "y": 2020
+        },
+        {
+          "kind": "cannon",
+          "level": 4,
+          "x": 1920,
+          "y": 1480
+        },
+        {
+          "kind": "rift",
+          "level": 4,
+          "x": 1665,
+          "y": 1180
+        },
+        {
+          "kind": "bow",
+          "level": 4,
+          "x": 1875,
+          "y": 970
+        },
+        {
+          "kind": "mage",
+          "level": 3,
+          "x": 1525,
+          "y": 900
+        },
+        {
+          "kind": "cannon",
+          "level": 3,
+          "x": 650,
+          "y": 2125
+        },
+        {
+          "kind": "rift",
+          "level": 3,
+          "x": 1975,
+          "y": 2520
+        }
+      ]
+    }
+  ]
+}
