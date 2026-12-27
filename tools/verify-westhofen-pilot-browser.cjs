@@ -25,7 +25,11 @@ const server=http.createServer(async(req,res)=>{
  const source='http://127.0.0.1:'+server.address().port+'/';
  const browser=await chromium.launch({executablePath:process.env.TD2_CHROMIUM_EXECUTABLE||undefined});
  try{
-  for(const [width,height,pilot] of [[360,800,false],[360,800,true],[320,568,true],[412,915,true],[1366,800,true]]){
+  for(const [width,height,variant] of [
+   [360,800,'classic'],[360,800,'campaign'],[320,568,'campaign'],[412,915,'campaign'],
+   [360,800,'pilot'],[1366,800,'campaign']
+  ]){
+   const pilot=variant==='pilot',classic=variant==='classic';
    const touch=width<700;
    const page=await browser.newPage({...(touch?devices['Pixel 5']:{}),viewport:{width,height},deviceScaleFactor:1});
    const errors=[];
@@ -34,27 +38,28 @@ const server=http.createServer(async(req,res)=>{
     if(resp.status()>=400&&resp.url().startsWith(source))errors.push(resp.status()+' '+resp.url());
    });
    const click=selector=>touch?page.locator(selector).tap():page.locator(selector).click();
-   const shot=scene=>output&&page.screenshot({path:path.join(output,`${pilot?'pilot':'base'}-${width}-${scene}.png`),animations:'disabled'});
-   await page.goto(source+(pilot?'?westhofen=pilot':''),{waitUntil:'domcontentloaded'});
+   const shot=scene=>output&&page.screenshot({path:path.join(output,`${variant}-${width}-${scene}.png`),animations:'disabled'});
+   await page.goto(source+(variant==='campaign'?'':`?westhofen=${variant}`),{waitUntil:'domcontentloaded'});
    await click('#languageChoice button[lang="de"]');
    await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
    await click('[data-action=start-7]');
    await page.locator('#tutorialSkip').waitFor({timeout:45000});
    await click('#tutorialSkip');
    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing');
-   if(!pilot){
+   if(classic){
     assert.equal(await page.locator('#app').getAttribute('data-westhofen'),null);
     assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('hornbeam.webp'))),false);
    }else{
     await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('hornbeam.webp')));
     assert.equal(await page.locator('#app').getAttribute('data-westhofen'),'playing');
+    assert.equal(await page.evaluate(()=>localStorage instanceof Storage),!pilot);
     assert.equal(await page.locator('#compactWave').textContent(),'1/20');
    }
    // The map screenshots compare the same camera, hero and wave before input.
    await shot('build');
-   if(!(pilot&&touch)){
+   if(classic||!touch){
     assert.deepEqual(errors,[]);
-    console.log('PASS',width,pilot?'desktop pilot start':'default build start');
+    console.log('PASS',width,variant,'start');
     await page.close();
     continue;
    }
@@ -100,7 +105,7 @@ const server=http.createServer(async(req,res)=>{
    });
    await page.locator('#levelComplete').waitFor();
    assert.equal(await page.locator('#toast.show').count(),0);
-   assert.match(await page.locator('#levelSaveNote').innerText(),/in dieser Vorschau/);
+   assert.match(await page.locator('#levelSaveNote').innerText(),pilot?/in dieser Vorschau/:/Fortschritt und Beute wurden gespeichert/);
    await shot('success');
    await click('#completeMenuBtn');
    await page.locator('[data-action=start-3]').waitFor();
@@ -108,13 +113,50 @@ const server=http.createServer(async(req,res)=>{
    await page.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
    await page.locator('[data-action=start-3]').waitFor();
    assert.equal(await page.locator('#languageChoice').count(),0);
-   // A regular page on the same origin and in the same tab still sees a fresh profile.
-   await page.goto(source,{waitUntil:'domcontentloaded'});
-   await page.locator('#languageChoice').waitFor();
-   assert.equal(await page.evaluate(()=>localStorage.getItem('denkmal-progress-v2')),null);
+   if(pilot){
+    // Returning to the normal origin in the same tab still sees a fresh profile.
+    await page.goto(source,{waitUntil:'domcontentloaded'});
+    await page.locator('#languageChoice').waitFor();
+    assert.equal(await page.evaluate(()=>localStorage.getItem('denkmal-progress-v2')),null);
+   }else{
+    assert.equal(await page.evaluate(()=>DenkmalLevels.level7Completed),true);
+    assert.ok(await page.evaluate(()=>localStorage.getItem('denkmal-progress-v2')));
+    if(width===360){
+     // The standard save also opens Kirchende, whose HUD uses its current layout.
+     await click('[data-action=start-3]');
+     await page.waitForFunction(()=>DenkmalTestHooks.getGame()?.level===3);
+     await page.waitForFunction(()=>!document.getElementById('app').hasAttribute('data-westhofen'));
+    }
+   }
    assert.deepEqual(errors,[]);
-   console.log('PASS',width,'build, upgrade, wave, pause, win and isolated save');
+   console.log('PASS',width,variant,'build, upgrade, wave, pause, win and save');
    await page.close();
   }
+  const saved=await browser.newPage({...devices['Pixel 5'],viewport:{width:360,height:800},deviceScaleFactor:1});
+  await saved.addInitScript(()=>{
+   if(localStorage.getItem('td2-language'))return;
+   localStorage.setItem('td2-language','en');
+   localStorage.setItem('denkmal-level7-completed-v1','true');
+   localStorage.setItem('td2.restoration.level7','2');
+   localStorage.setItem('denkmal-preferences-v1',JSON.stringify({schemaVersion:1,lastUpdated:1,data:{
+    character:'kim',graphics:'low',sound:false,zoom:'wide',tutorialSeen:true,telemetry:false
+   }}));
+  });
+  await saved.goto(source,{waitUntil:'domcontentloaded'});
+  await saved.locator('#td2Loading').waitFor({state:'detached',timeout:45000});
+  await saved.locator('[data-action=start-3]').waitFor();
+  assert.equal(await saved.locator('#languageChoice').count(),0);
+  assert.match(await saved.locator('.hero-switch').innerText(),/Kim/);
+  assert.equal(await saved.evaluate(()=>localStorage.getItem('td2.restoration.level7')),'2');
+  await saved.locator('[data-go=chapters]').first().tap();
+  await saved.locator('[data-chapter="7"]').tap();
+  await saved.locator('[data-action=start-7]').tap();
+  await saved.locator('#app[data-westhofen="playing"]').waitFor({timeout:45000});
+  assert.deepEqual(await saved.evaluate(()=>{
+   const g=DenkmalTestHooks.getGame();
+   return [g.level,g.hero.character,g.monument.maxHp];
+  }),[7,'kim',600]);
+  console.log('PASS existing English profile, Kim, chapter unlock and restored monument');
+  await saved.close();
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;}).finally(()=>server.close());

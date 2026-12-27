@@ -104,6 +104,8 @@ jobs:
         run: node tools/verify-chapter-transfer-browser.cjs
       - name: Verify the journey and atlas on touch and desktop
         run: node tools/verify-journey-browser.cjs
+      - name: Check regular Westhofen, classic view and isolated preview
+        run: node tools/verify-westhofen-pilot-browser.cjs
       - name: Check classic Android portrait menu in Chromium
         run: node tools/verify-portrait-menu-browser.cjs
 
