@@ -146,6 +146,46 @@ async function check(browser,width,height,url) {
   await see('[data-action=test-11]');
   assert.equal(await page.locator('[data-action^="test-"]').count(),10);
   await shot('developer');
+  const beforeCastle=await storage(page);
+  assert.equal(await page.evaluate(()=>DenkmalAssets.status(DenkmalAssets.levelAssets[11][0])),'unrequested');
+  await action('test-11');
+  await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing'&&DenkmalTestHooks.getGame().level===11);
+  assert.equal(await text('#compactWave'),'1/20');
+  const assets=await page.evaluate(()=>DenkmalAssets.levelAssets[11].map(url=>DenkmalAssets.status(url)));
+  assert.ok(assets.every(status=>status==='ready'),'castle art is decoded before entry');
+  await page.evaluate(()=>DenkmalTestHooks.hideToast());
+  if(output)await page.screenshot({path:path.join(output,'blankenstein-'+width+'.png')});
+
+  if(width===360){
+    const [x,y]=await page.evaluate(()=>{
+      const {camera,zoom,viewDepth}=DenkmalTestHooks.getView();
+      const slot=DenkmalLevels.levels[11].slots.find(p=>p.x===DenkmalLevels.center.x+90);
+      return [(slot.x-camera.x)*zoom,(slot.y-camera.y)*zoom*viewDepth];
+    });
+    await page.touchscreen.tap(x,y);
+    await page.locator('.touch-context-options [data-tower=bow]').tap();
+    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().towers[0]?.kind),'bow');
+  }
+  await page.evaluate(()=>{
+    const game=DenkmalTestHooks;
+    game.pauseGame();
+    game.developerAction('jump',10);
+    game.resumeGame();
+    game.launchWave();
+  });
+  await page.waitForFunction(()=>document.querySelector('#bossName').textContent.includes('TORWÄCHTER'));
+  if(width<800)assert.ok(await page.locator('#compactWave').evaluate(el=>el.scrollWidth<=el.clientWidth),'10/20 fits the compact HUD');
+  if(output)await page.screenshot({path:path.join(output,'blankenstein-boss-'+width+'.png')});
+  await page.evaluate(()=>{
+    DenkmalTestHooks.getGame().wave=20;
+    DenkmalTestHooks.endWave();
+  });
+  assert.equal(await text('#levelCompleteTitle'),'BURG BLANKENSTEIN IST SICHER');
+  await click('#completeMenuBtn');
+  assert.equal(await page.evaluate(()=>DenkmalAssets.status(DenkmalAssets.levelAssets[11][0])),'unrequested');
+  assert.deepEqual(await storage(page),beforeCastle,'test chapter leaves local storage untouched');
+  await go('options');
+  await action('developer');
   await action('toggleDev');
   await go('journey');await see('.home');
   await action('language');

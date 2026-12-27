@@ -1,5 +1,15 @@
 # Burg Blankenstein · Levelentwurf für Denkmal TD2
 
+## Spielbarer Stand
+
+Über **Optionen → Entwickleroptionen → Entwicklermodus → Burg Blankenstein** startet ein Testkapitel mit drei Bodenwegen, zwölf Bauplätzen und 20 Wellen. Gargoyles kommen erstmals in Welle 9 aus dem Ruhrtal. Der Torwächter steht in Welle 10, der Schatten im Tor in Welle 20. Beide nutzen das vorhandene Bossverhalten. Der nördliche Bauplatz deckt die Fluglinie ab. Ein Sieg bietet einen Neustart und die Rückkehr ins Hauptmenü.
+
+Der Torturm mit seinen heutigen Anbauten ist eine Spielillustration nach der heutigen Luftaufnahme und dem Lageplan der [LWL-Altertumskommission](https://www.altertumskommission.lwl.org/de/forschung/burgen/burg-blankenstein-hattingen). Die Aussicht, der Ringmauerverlauf und die Wege sind für die Spielkarte gestaltet. Die historischen Tore und Grundstücksgrenzen lassen sich aus ihr nicht ablesen. Beide neuen Spielbilder sind generierte WebP-Dateien. Die Vegetation und die Oberflächen stammen aus dem bestehenden Spielbestand.
+
+Das Kapitel ist im Entwicklermodus zugänglich. Die Monsterkandidaten weiter unten bleiben Teil des Entwurfs. Für die Abnahme auf einem physischen Android-Gerät und die Freigabe als Kampagnenkapitel stehen noch eigene Prüfungen aus.
+
+## Ursprünglicher Entwurf
+
 **Status** · Theoretischer Vorschlag, 23. Dezember 2026. Kein freigegebener Kampagnenplatz, keine implementierte Karte und kein Nachweis einer Spiel-, Balance- oder Geräteabnahme. Die Darstellung der Anlage verlangt vor einer Umsetzung weitere aktuelle Referenzen und die Freigabe des Projektinhabers. Die neun bestehenden Kapitel und ihre Reihenfolge bleiben durch dieses Dokument unberührt.
 
 ## Idee und Auswahl

@@ -20,7 +20,7 @@
 #startScreen .td2-dock-button { border-color:#826b46 !important; }
 @media (pointer:coarse) {
   .compact-hud { backdrop-filter:none; border-color:#b89d6866; background:#0d191bed; }
-  .compact-hud-values { gap:clamp(3px,1.2vw,8px); grid-template-columns:minmax(0,1.25fr) minmax(0,1.35fr) minmax(0,.65fr) minmax(0,.55fr); }
+  .compact-hud-values { gap:clamp(3px,1.2vw,8px); grid-template-columns:minmax(0,1.25fr) minmax(0,1.35fr) minmax(0,.65fr) minmax(4ch,.55fr); }
   .compact-hud-values small { font-size:clamp(8px,2vw,10px); letter-spacing:0; }
   .compact-hud-values b { font-size:clamp(9px,2.5vw,13px); overflow:hidden; text-overflow:ellipsis; }
   .compact-hud-bars>span { height:4px; }

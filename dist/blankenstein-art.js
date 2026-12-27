@@ -1,95 +1,150 @@
-/* Burg Blankenstein (Hattingen) prototype art: procedural cobblestone ground
- * with the castle/tower at center, Ruhr valley panorama to the north, and
- * three spawn gates. Local WebP assets are placed when available; the ground
- * is baked once into a single canvas to avoid visible tiling. */
+/* Burg Blankenstein, Hattingen. The playable courtyard and approaches are
+ * schematic. The upright gate tower is anchored at the door, the objective. */
 (()=>{
  'use strict';
  const C=1536, SIZE=C*2;
- const urls=globalThis.DenkmalAssets?.levelAssets?.[11]||[];
- let cache=null;
- function bake(level, images){
+ const assets=globalThis.DenkmalAssets;
+ const urls=assets.levelAssets[11];
+ let ground=null;
+
+ function bake(level,valley,tree,bush,forestFloor,courtyardStone,roadStone){
   const canvas=document.createElement('canvas');
-  canvas.width=canvas.height=1536;
-  const q=canvas.getContext('2d');q.scale(.5,.5);
-  // Base: dark cobblestone with moss patches (Style 2 palette).
-  q.fillStyle='#2a2d33';q.fillRect(0,0,SIZE,SIZE);
+  canvas.width=canvas.height=C;
+  const q=canvas.getContext('2d',{alpha:false});
+  q.scale(.5,.5);
   let seed=20261224;
   function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;}
-  for(let i=0;i<2600;i++){
-   const x=rand()*SIZE,y=rand()*SIZE,s=2+rand()*7;
-   const moss=rand()<.18;
-   q.fillStyle=moss?`rgba(${90+rand()*30|0},${110+rand()*30|0},${60+rand()*20|0},${.12+rand()*.18})`:`rgba(${52+rand()*30|0},${50+rand()*26|0},${58+rand()*28|0},${.25+rand()*.3})`;
-   q.beginPath();q.ellipse(x,y,s,s*(0.6+rand()*.5),rand()*3,0,Math.PI*2);q.fill();
+  function polygon(points){
+   q.beginPath();
+   for(const [x,y] of points)q.lineTo(C+x,C+y);
+   q.closePath();
   }
-  // Cobblestone grid hints.
-  q.strokeStyle='rgba(20,22,26,.35)';q.lineWidth=1.5;
-  for(let y=0;y<SIZE;y+=34){q.beginPath();q.moveTo(0,y);q.lineTo(SIZE,y);q.stroke();}
-  for(let x=0;x<SIZE;x+=34){q.beginPath();q.moveTo(x,0);q.lineTo(x,SIZE);q.stroke();}
-  // Ruhr valley panorama strip in the north.
-  const valley=q.createLinearGradient(0,0,0,340);
-  valley.addColorStop(0,'#1a2436');valley.addColorStop(.6,'#24344c');valley.addColorStop(1,'#2a3a50');
-  q.fillStyle=valley;q.fillRect(0,0,SIZE,340);
-  // Distant hills silhouette.
-  q.fillStyle='#16202f';q.beginPath();q.moveTo(0,300);
-  for(let x=0;x<=SIZE;x+=80)q.lineTo(x,280+Math.sin(x*.005)*30+rand()*20);
-  q.lineTo(SIZE,340);q.lineTo(0,340);q.fill();
-  // River Ruhr shimmer.
-  q.strokeStyle='rgba(120,160,200,.25)';q.lineWidth=3;
-  q.beginPath();q.moveTo(0,315);
-  for(let x=0;x<=SIZE;x+=60)q.lineTo(x,310+Math.sin(x*.008)*8);
-  q.stroke();
-  // Draw paths.
-  function path(points,width){
-   q.save();q.lineCap='round';q.lineJoin='round';
-   q.beginPath();for(const p of points)q.lineTo(p.x,p.y);
-   for(const [w,color] of [[1.4,'#3a2f2219'],[1.1,'#5a4a3a42'],[.95,'#7a6a5ac4'],[.85,'#9a8a76df']]){
-    q.lineWidth=width*w;q.strokeStyle=color;q.stroke();
+  function shadow(x,y,w,h){
+   q.save();q.translate(x,y);q.scale(w,h);
+   const fade=q.createRadialGradient(0,0,.1,0,0,1);
+   fade.addColorStop(0,'#111414b8');fade.addColorStop(1,'#11141400');
+   q.fillStyle=fade;q.fillRect(-1,-1,2,2);
+   q.restore();
+  }
+
+  const field=q.createLinearGradient(0,720,0,SIZE);
+  field.addColorStop(0,'#273b3a');field.addColorStop(.39,'#41483a');field.addColorStop(1,'#292f26');
+  const forest=q.createPattern(forestFloor,'repeat');
+  q.fillStyle=forest;q.fillRect(0,0,SIZE,SIZE);
+  q.globalAlpha=.52;q.fillStyle=field;q.fillRect(0,0,SIZE,SIZE);q.globalAlpha=1;
+  for(let i=0;i<6500;i++){
+   const x=rand()*SIZE,y=930+rand()*(SIZE-930);
+   q.fillStyle=['#68734b59','#83805a37','#171f1d54','#a39a682e'][i%4];
+   q.fillRect(x,y,2+rand()*12,1+rand()*3);
+  }
+
+  // The valley fades into the edge of the hill before the playable courtyard.
+  if(valley){
+   q.drawImage(valley,0,0,SIZE,1320);
+   const edge=q.createLinearGradient(0,1000,0,1320);
+   edge.addColorStop(0,'#39443500');edge.addColorStop(1,'#394435');
+   q.fillStyle=edge;q.fillRect(0,1000,SIZE,320);
+   const seam=q.createLinearGradient(0,1320,0,1420);
+   seam.addColorStop(0,'#394435');seam.addColorStop(1,'#39443500');
+   q.fillStyle=seam;q.fillRect(0,1320,SIZE,100);
+  }
+
+  const ridge=[[-975,-155],[-742,-272],[-430,-336],[-236,-392],[-70,-470],
+   [119,-520],[256,-509],[375,-385],[559,-271],[817,-192],[943,28],[835,250],[-877,281]];
+  polygon(ridge);
+  q.lineJoin='round';q.lineWidth=44;q.strokeStyle='#222b25';q.stroke();
+  const grass=q.createLinearGradient(0,C-385,0,C+290);
+  grass.addColorStop(0,'#353e2e');grass.addColorStop(1,'#575744');
+  q.fillStyle=forest;q.fill();
+  q.globalAlpha=.55;q.fillStyle=grass;q.fill();q.globalAlpha=1;
+  const courtyard=[[-342,-165],[-212,-241],[166,-237],[307,-140],[391,18],
+   [349,176],[207,248],[-175,255],[-345,195],[-393,68]];
+  polygon(courtyard);
+  q.lineWidth=26;q.strokeStyle='#2e342a';q.stroke();
+  q.lineWidth=14;q.strokeStyle='#9c907280';q.stroke();
+  q.fillStyle=q.createPattern(courtyardStone,'repeat');q.fill();
+
+  // Draw each shared stretch once so the approach lanes merge cleanly.
+  q.beginPath();
+  for(const path of level.paths){
+   q.moveTo(path[0].x,path[0].y);
+   for(const point of path.slice(1))q.lineTo(point.x,point.y);
+  }
+  q.lineCap='round';
+  q.lineWidth=101;q.strokeStyle='#342e2785';q.stroke();
+  q.lineWidth=88;q.strokeStyle='#9c907288';q.stroke();
+  q.lineWidth=74;q.strokeStyle=q.createPattern(roadStone,'repeat');q.stroke();
+  q.strokeStyle='#d5bc8c30';q.stroke();
+
+  // Low remnants of the ring wall above the forecourt. The rear line is
+  // intentionally schematic and lies clear of every ground route and pad.
+  const west=[[-780,-211],[-638,-275],[-451,-319],[-249,-355],[-82,-358]];
+  const east=[[47,-357],[243,-329],[416,-285],[552,-233],[695,-183]];
+  for(const wall of [west,east]){
+   for(let i=1;i<wall.length;i++){
+    const [x,y]=wall[i-1],[nextX,nextY]=wall[i];
+    const length=Math.hypot(nextX-x,nextY-y);
+    q.save();q.translate(C+x,C+y);q.rotate(Math.atan2(nextY-y,nextX-x));
+    q.fillStyle='#191f1d94';q.fillRect(0,-6,length+3,23);
+    q.fillStyle='#55554b';q.fillRect(0,-28,length+2,32);
+    for(let row=0;row<3;row++){
+     for(let step=0;step<length;step+=18){
+      const offset=row%2===0?0:8;
+      if(step+offset>=length)continue;
+      q.fillStyle=['#756f60','#918271','#676457','#80796a'][Math.floor(rand()*4)];
+      q.fillRect(step+offset,-25+row*9,Math.min(17,length-step-offset),8);
+     }
+    }
+    q.fillStyle='#a4977a';q.fillRect(0,-31,length+2,5);
+    q.fillStyle='#817967';q.fillRect(0,-35,length+2,4);
+    q.restore();
    }
-   q.restore();
   }
-  for(const lane of level.paths)path(lane,48);
-  // Castle/tower at center.
-  const cx=C,cy=C;
-  q.save();q.translate(cx,cy);
-  q.fillStyle='#1c1e24';q.beginPath();q.arc(0,0,120,0,Math.PI*2);q.fill();
-  q.strokeStyle='#4a4038';q.lineWidth=8;q.beginPath();q.arc(0,0,120,0,Math.PI*2);q.stroke();
-  q.fillStyle='#3a3428';q.fillRect(-70,-70,140,140);
-  q.strokeStyle='#5a5040';q.lineWidth=4;q.strokeRect(-70,-70,140,140);
-  q.fillStyle='#2a2520';q.fillRect(-40,-40,80,80);
-  q.strokeStyle='#6a5a4a';q.lineWidth=3;q.strokeRect(-40,-40,80,80);
-  // Tower roof.
-  q.fillStyle='#1a2436';q.beginPath();q.moveTo(-50,-70);q.lineTo(0,-130);q.lineTo(50,-70);q.fill();
-  q.restore();
-  // Spawn gates: red portals.
-  for(const gate of level.gates){
-   q.save();q.translate(gate.x,gate.y);
-   q.fillStyle='#5a1a1a';q.beginPath();q.arc(0,0,42,0,Math.PI*2);q.fill();
-   q.strokeStyle='#a03030';q.lineWidth=4;q.beginPath();q.arc(0,0,42,0,Math.PI*2);q.stroke();
-   q.fillStyle='#c04040';q.beginPath();q.arc(0,0,28,0,Math.PI*2);q.fill();
-   q.restore();
+
+  const plants=[
+   [tree,-1010,-68,223],[tree,-860,-263,178],[tree,-640,-343,195],
+   [tree,639,-321,210],[tree,857,-196,220],[tree,1050,61,239],
+   [tree,-1000,435,205],[tree,994,495,197],[tree,945,836,230],
+   [tree,-955,935,206],[tree,-526,938,181],[tree,345,1040,185],
+   [bush,-680,83,104],[bush,492,-52,97],[bush,674,259,114],
+   [bush,-875,582,102],[bush,542,735,121],[bush,-352,785,105]
+  ];
+  for(const [image,x,y,width] of plants){
+   if(!image)continue;
+   const height=width*image.naturalHeight/image.naturalWidth;
+   shadow(C+x,C+y,width*.62,width*.18);
+   q.drawImage(image,C+x-width/2,C+y-height,width,height);
   }
-  // Air gate marker in the north.
-  if(level.airGate){
-   q.save();q.translate(level.airGate.x,level.airGate.y);
-   q.strokeStyle='#a03030';q.lineWidth=3;q.setLineDash([12,8]);
-   q.beginPath();q.arc(0,0,48,0,Math.PI*2);q.stroke();q.setLineDash([]);
-   q.restore();
-  }
-  // Build slots: rune circles.
-  for(const slot of level.slots){
-   q.save();q.translate(slot.x,slot.y);
-   q.strokeStyle='rgba(120,180,220,.4)';q.lineWidth=2;
-   q.beginPath();q.arc(0,0,36,0,Math.PI*2);q.stroke();
-   q.strokeStyle='rgba(120,180,220,.2)';q.lineWidth=1;
-   q.beginPath();q.arc(0,0,28,0,Math.PI*2);q.stroke();
-   q.restore();
-  }
+
+  shadow(C-38,C-24,282,48);
   return canvas;
  }
- function drawGround(ctx,level){
-  if(!cache)cache=bake(level,[]);
-  ctx.drawImage(cache,0,0);
+
+ function drawGround(ctx,level,camera,width,height){
+  if(!ground)ground=bake(level,...urls.slice(1).map(url=>assets.ready(url)));
+  const left=Math.max(0,camera.x-32),top=Math.max(0,camera.y-32);
+  const right=Math.min(SIZE,camera.x+width+32),bottom=Math.min(SIZE,camera.y+height+32);
+  const w=right-left,h=bottom-top;
+  ctx.fillStyle='#222b23';ctx.fillRect(camera.x-32,camera.y-32,width+64,height+64);
+  ctx.drawImage(ground,left/2,top/2,w/2,h/2,left,top,w,h);
  }
- function release(){cache=null;}
- globalThis.DenkmalBlankensteinArt={drawGround,release};
+ function drawMonument(ctx,m){
+  const tower=assets.ready(urls[0]);
+  if(!tower)return false;
+  const width=512,height=width*tower.naturalHeight/tower.naturalWidth;
+  ctx.drawImage(tower,m.x-width*.545,m.y+5-height,width,height);
+  return true;
+ }
+ function drawAirLane(ctx,level){
+  const {x,y}=level.airGate;
+  ctx.save();
+  ctx.strokeStyle='#a8dae3ad';ctx.lineWidth=4;ctx.setLineDash([12,16]);
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(C,C-450);ctx.stroke();
+  ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(C-15,C-469);ctx.lineTo(C,C-450);
+  ctx.lineTo(C+15,C-469);ctx.stroke();
+  ctx.fillStyle='#c1e0e5';ctx.textAlign='center';ctx.font='700 18px sans-serif';
+  ctx.fillText(document.documentElement.lang==='en'?'AIR APPROACH FROM THE VALLEY':'LUFT AUS DEM RUHRTAL',x,y-24);
+  ctx.restore();
+ }
+ globalThis.DenkmalBlankensteinArt={drawGround,drawMonument,drawAirLane,release(){ground=null;}};
 })();

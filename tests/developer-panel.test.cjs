@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const vm=require('node:vm');
 const make=require('./helpers/game.cjs');
 
 const normal=make({developerMode:false});
@@ -109,6 +110,61 @@ dev.developerAction('jump',1);
 planned.t.resumeGame();
 planned.t.spawnEnemy();
 assert.equal(wave.enemies[0].type,planned.t.enemyTypeForSpawn(wave.wave,0));
+
+// Level 11 must end after its authored waves and never advance the live campaign.
+const castle=make({developerMode:true,campaign20:true});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/blankenstein.js'),'utf8'),castle.box);
+const {t:watch,box:castleBox,element:castleElement}=castle;
+const layout=castleBox.DenkmalLevels.levels[11];
+const castleStore=castleBox.localStorage.data;
+const savedBefore=[...castleStore];
+assert.ok(!castleBox.DenkmalLevels.route.includes(11));
+watch.startGame(11,'endless');
+assert.equal(watch.state,'start');
+watch.startGame(11);
+assert.equal(watch.game.level,11);
+assert.equal(watch.game.developerRun,true);
+assert.equal(layout.slots.length,12);
+assert.ok(layout.slots.every(slot=>!watch.placementError(slot)));
+assert.equal(castleBox.DenkmalTestHooks.churchBlocks(layout.paths[0].at(-1).x,layout.paths[0].at(-1).y-70),true);
+assert.equal(castleBox.DenkmalTestHooks.churchBlocks(layout.paths[0].at(-1).x,layout.paths[0].at(-1).y),false);
+
+for(let number=1;number<=20;number++){
+  assert.equal(watch.game.wave,number);
+  assert.match(castleElement('compactWave').textContent,new RegExp('^'+number+'/20$'));
+  const activeGates=castleBox.DenkmalLevels.getWaveGates(11,number,'campaign');
+  assert.deepEqual(Array.from(activeGates),number===1?[0]:number<4?[0,1]:[0,1,2]);
+  watch.launchWave();
+  for(let i=0;i<watch.game.waveTotal;i++)watch.spawnEnemy();
+  for(const enemy of watch.game.enemies){
+    const origin=enemy.flying?layout.airGate:layout.gates[enemy.gateIndex];
+    assert.deepEqual([enemy.x,enemy.y],[origin.x,origin.y]);
+    if(enemy.flying)assert.ok(number>=9);
+    if(enemy.type==='boss'){
+      assert.ok(number===10||number===20);
+      watch.pauseGame();
+      assert.match(castleElement('bossName').textContent,number===10?/TORWÄCHTER/:/DER SCHATTEN IM TOR/);
+      watch.resumeGame();
+      for(const [ratio,phase] of [[.5,2],[.25,3]]){
+        enemy.hp=enemy.maxHp*ratio;
+        watch.updateEnemyPressure(enemy);
+        assert.equal(enemy.phase,phase);
+      }
+    }else assert.equal(enemy.miniBoss,false);
+    watch.hurtEnemy(enemy,1e9,{fixedDamage:true});
+  }
+  watch.update(1/60);
+  while(watch.state==='perk')watch.selectPerk(watch.getPerks()[0]);
+}
+assert.equal(watch.state,'levelcomplete');
+assert.equal(castleElement('levelCompleteTitle').textContent,'BURG BLANKENSTEIN IST SICHER');
+assert.equal(castleElement('continueEndlessBtn').classList.contains('hidden'),true);
+castleElement('continueEndlessBtn').onclick();
+assert.equal(watch.state,'levelcomplete');
+castleElement('nextLevelBtn').onclick();
+assert.equal(watch.game.level,11);
+assert.equal(watch.game.wave,1);
+assert.deepEqual([...castleStore],savedBefore);
 
 const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8');
 assert.match(html,/<details id="developerPanel" hidden/);

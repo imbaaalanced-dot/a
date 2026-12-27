@@ -176,8 +176,8 @@
     [-355,340],[355,340],[-162,600],[245,600],[-145,845]
   ].map(([x,y])=>point(x,y));
   // Burg Blankenstein (Hattingen): three ground approaches plus an air lane
-  // from the north over the Ruhr valley. The walled-up gate objective sits
-  // at center; route lengths match the concept (A 1268, B 1090, C 967 px).
+  // from the north over the Ruhr valley. All three paths meet at the gate
+  // forecourt, just south of the playable castle footprint.
   const blankensteinPaths=[
     [[-780,820],[-640,520],[-560,260],[-380,220],[-180,180],[0,60],[0,0]],
     [[-120,980],[-160,640],[-220,420],[-180,180],[0,60],[0,0]],
@@ -185,7 +185,7 @@
   ].map(route=>route.map(([x,y])=>point(x,y)));
   const blankensteinSlots=[
     [-700,300],[-430,430],[-420,60],[-360,640],[20,640],[-300,330],
-    [-40,300],[90,300],[300,430],[520,180],[330,60],[-90,-220]
+    [-40,300],[90,300],[300,430],[520,180],[330,60],[150,-440]
   ].map(([x,y])=>point(x,y));
   function configureHeven(mode){
     const l=levels[8],isCampaign=mode==='campaign';
@@ -209,7 +209,7 @@
     if(level===7)return wave===25?[0,1]:[0,1,2];
     if(level===8)return wave===29?[0,1]:[0,1,2];
     if(level===9)return wave===35?[0,1]:[0,1,2];
-    if(level===11)return wave<2?[0]:wave<4?[0,1]:wave<9?[0,1,2]:[0,1,2];
+    if(level===11)return wave<2?[0]:wave<4?[0,1]:[0,1,2];
     if(level===4)return [0,1,2,3].slice(0,wave===13?2:wave===14?3:4);
     if(level===5)return wave===17?[0,1]:[0,1,2];
     return levels[level].gates.map((_,i)=>i);
@@ -224,7 +224,7 @@
     8:{name:'KRIEGERDENKMAL HEVEN · WITTEN',gates:hevenPaths.map(p=>p[0]),paths:hevenPaths,slots:hevenSlots.slice(),hevenLegacySlots:hevenSlots,hevenCampaignSlots,hevenCampaignOuterSlots,hevenCampaignInnerSlots:hevenCampaignOuterSlots,hevenLegacyPaths:hevenPaths,hevenCampaignPaths,hevenMonumentCore,airGate:point(0,-1020),gateLabels:['WALDRAND WEST','WALDRAND OST','ZUGANG SÜD'],firstWave:29,lastWave:32,startEssence:360,maxTowers:12,approximate:true,hevenPlatform,hevenWall},
     9:{name:'HARKORTTURM · WETTER',gates:harkortbergPaths.map(p=>p[0]),paths:harkortbergPaths,slots:harkortbergSlots,airGate:point(0,-1040),gateLabels:['WALDWEG WEST','WALDWEG OST','WIESENWEG SÜD'],firstWave:33,lastWave:36,startEssence:380,maxTowers:12,approximate:true},
     4:{name:'DORFKIRCHE UND SCHLAFENDER LÖWE',gates:churchPaths.map(p=>p[0]),paths:churchPaths,slots:churchSlots,churchFootprint,gateLabels:['IN DEN EICHEN','DORFWEG OST','DORFWEG WEST','KIRCHHOF WEST'],firstWave:13,lastWave:16,startEssence:245,maxTowers:10,approximate:true},
-    11:{name:'BURG BLANKENSTEIN · DER SCHATTEN IM TOR',gates:blankensteinPaths.map(p=>p[0]),paths:blankensteinPaths,slots:blankensteinSlots,airGate:point(0,-1040),gateLabels:['WESTWEG','FREIHEIT','OSTWEG'],firstWave:1,lastWave:20,startEssence:400,maxTowers:12,approximate:true,prototype:true}
+    11:{name:'BURG BLANKENSTEIN · DER SCHATTEN IM TOR',gates:blankensteinPaths.map(p=>p[0]),paths:blankensteinPaths,slots:blankensteinSlots,airGate:point(0,-1040),gateLabels:['WESTWEG','FREIHEIT','OSTWEG'],castleFootprint:{left:-260,right:210,top:-122,bottom:-16},firstWave:1,lastWave:20,startEssence:400,maxTowers:12,approximate:true,prototype:true}
   };
   // Presentation order is independent of IDs used by combat, saves and assets.
   const route=Object.freeze([7,3,4,5,6,8,9]);
