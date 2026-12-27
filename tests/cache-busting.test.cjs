@@ -14,7 +14,7 @@ assert.match(html, /id="td2-version-label"/, 'menu version labels use the canoni
 // A changed JS/CSS file must have its own cache key bumped in index.html
 // and the expected key updated here; unchanged files keep their existing keys.
 const expectedVersions = new Map([
-  ['westhofen-pilot.js','westhofen-pilot-2'],
+  ['westhofen-pilot.js','westhofen-kampagne-1'],
   ['westhofen-pilot.css','westhofen-pilot-1'],
   ['journey.js','journey-2'],
   ['journey.css','journey-1'],
@@ -72,7 +72,7 @@ const expectedVersions = new Map([
   ['goethestrasse.js', 'goethe2'],
   ['goethestrasse-art.js','alpha101b'],
   ['westhofen.js', 'westhofen2'],
-  ['westhofen-art.js','westhofen-pilot-1'],
+  ['westhofen-art.js','westhofen-kampagne-1'],
   ['witten-heven.js','witten-heven-20261127'],
   ['witten-heven-art.js','alpha101b'],
   ['harkortberg.js','harkortberg-20261215-see3'],
@@ -112,13 +112,13 @@ const expectedVersions = new Map([
   ['style2-environment-palette.js','v5-style2a1'],
   ['terrain-polish.js','kirchende-cache-1'],
   ['forest-crowns.js', 'style2-forest6b'],
-  ['church-art.js','map-preload-1'],
+  ['church-art.js','lion-meadow-20261227'],
   ['style2-level4-reference.js', 'kirchende-cache-1'],
   ['i18n.js', 'journey-1'],
   ['language.css', 'journey-1'],
-  ['crazygames-sdk.js', 'westhofen-pilot-1'],
-  ['gamemonetize-sdk.js', 'westhofen-pilot-1'],
-  ['playgama-sdk.js', 'westhofen-pilot-1'],
+  ['crazygames-sdk.js', 'westhofen-kampagne-1'],
+  ['gamemonetize-sdk.js', 'westhofen-kampagne-1'],
+  ['playgama-sdk.js', 'westhofen-kampagne-1'],
 ]);
 
 const resources = [
