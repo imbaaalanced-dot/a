@@ -7,7 +7,7 @@
  const urls=assets.levelAssets[11];
  let ground=null;
 
- function bake(level,valley,tree,bush,forestFloor,courtyardStone,roadStone){
+ function bake(level,valley,tree,bush,forestFloor,courtyardStone,roadStone,ringGate,stoneHouse,portal,fern,crown,trunk){
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=C;
   const q=canvas.getContext('2d',{alpha:false});
@@ -62,7 +62,7 @@
   polygon(courtyard);
   q.lineWidth=26;q.strokeStyle='#2e342a';q.stroke();
   q.lineWidth=14;q.strokeStyle='#9c907280';q.stroke();
-  q.fillStyle=q.createPattern(courtyardStone,'repeat');q.fill();
+  q.fillStyle=q.createPattern(courtyardStone||roadStone,'repeat');q.fill();
 
   // Draw each shared stretch once so the approach lanes merge cleanly.
   q.beginPath();
@@ -73,7 +73,7 @@
   q.lineCap='round';
   q.lineWidth=101;q.strokeStyle='#342e2785';q.stroke();
   q.lineWidth=88;q.strokeStyle='#9c907288';q.stroke();
-  q.lineWidth=74;q.strokeStyle=q.createPattern(roadStone,'repeat');q.stroke();
+  q.lineWidth=74;q.strokeStyle=q.createPattern(courtyardStone||roadStone,'repeat');q.stroke();
   q.strokeStyle='#d5bc8c30';q.stroke();
 
   // Low remnants of the ring wall above the forecourt. The rear line is
@@ -101,13 +101,27 @@
    }
   }
 
+  // Authored, freestanding masonry sprites on the rear ridge and outside
+  // the played approaches. Keep the actual castle collision and routes intact.
+  function prop(image,x,y,width,anchor=.5){
+   if(!image)return;
+   const height=width*image.naturalHeight/image.naturalWidth;
+   shadow(x,y,width*.46,width*.12);
+   q.drawImage(image,x-width*anchor,y-height,width,height);
+  }
+  prop(ringGate,C-525,C-275,395,.52);
+  prop(stoneHouse,C+675,C+675,255,.52);
+  // Portal base is at the *actual* ground gate, never at the air lane.
+  for(const g of level.gates)prop(portal,g.x,g.y,126);
+
   const plants=[
    [tree,-1010,-68,223],[tree,-860,-263,178],[tree,-640,-343,195],
    [tree,639,-321,210],[tree,857,-196,220],[tree,1050,61,239],
    [tree,-1000,435,205],[tree,994,495,197],[tree,945,836,230],
    [tree,-955,935,206],[tree,-526,938,181],[tree,345,1040,185],
    [bush,-680,83,104],[bush,492,-52,97],[bush,674,259,114],
-   [bush,-875,582,102],[bush,542,735,121],[bush,-352,785,105]
+   [bush,-875,582,102],[bush,542,735,121],[bush,-352,785,105],
+   [fern,-850,150,79],[fern,470,585,76],[fern,-430,890,75],[fern,875,115,78]
   ];
   for(const [image,x,y,width] of plants){
    if(!image)continue;
@@ -116,6 +130,13 @@
    q.drawImage(image,C+x-width/2,C+y-height,width,height);
   }
 
+  // Only decorative edge vegetation; canopy remains clear of build pads.
+  if(trunk&&crown){
+   for(const [x,y,w] of [[-1020,350,185],[1050,760,205]]){
+    prop(trunk,C+x,C+y,w*.42);
+    prop(crown,C+x,C+y-w*.64,w);
+   }
+  }
   shadow(C-38,C-24,282,48);
   return canvas;
  }
@@ -131,8 +152,9 @@
  function drawMonument(ctx,m){
   const tower=assets.ready(urls[0]);
   if(!tower)return false;
-  const width=512,height=width*tower.naturalHeight/tower.naturalWidth;
-  ctx.drawImage(tower,m.x-width*.545,m.y+5-height,width,height);
+  const width=455,height=width*tower.naturalHeight/tower.naturalWidth;
+  // User's entrance sits at ~74% of sprite width, near 91% of height.
+  ctx.drawImage(tower,m.x-width*.74,m.y-height*.91,width,height);
   return true;
  }
  function drawAirLane(ctx,level){
