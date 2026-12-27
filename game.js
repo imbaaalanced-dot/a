@@ -850,7 +850,7 @@
     }
     saga.stopVoice();state='levelcomplete';globalThis.TD2CrazyGames?.gameplayStop();clearInput();game.enemies=[];game.bullets=[];game.loot=[];
     $('levelCompleteTitle').textContent=game.level===9?'HARKORTTURM IST SICHER':game.level===8?'HEVEN IST SICHER':game.level===7?'WESTHOFEN IST SICHER':game.level===6?'DIE GOETHESTRASSE IST SICHER':game.level===5?'HOHENSYBURG IST SICHER':game.level===1?'DAS LABYRINTH IST OFFEN':game.level===2?'KIRCHENDE IST OFFEN':game.level===3?'DIE DORFKIRCHE IST OFFEN':'DER SCHLAFENDE LÖWE IST SICHER';
-    $('levelSaveNote').textContent=inWesthofenPilot()&&!game.developerRun&&!lootModel.status&&campaign.storageAvailable
+    $('levelSaveNote').textContent=westhofenPilot?.preview&&!game.developerRun&&!lootModel.status&&campaign.storageAvailable
       ?westhofenPilot.text('Fortschritt in dieser Vorschau gespeichert.','Progress saved in this preview.')
       :game.developerRun?'DEVELOPER-TESTLAUF · Kein Kampagnenfortschritt und keine Beute gespeichert.':(style2Preview&&game.level===6||level5Preview&&game.level===5||style2Preview&&game.level===7)?'Testvorschau abgeschlossen · Kampagnenfortschritt wurde nicht verändert.':lootModel.status||(!campaign.storageAvailable?'Speichern nicht möglich · Fortschritt gilt nur für diese Sitzung.':'Fortschritt und Beute wurden gespeichert.');
     const next=nextChapter();
@@ -1506,7 +1506,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if((game.level===1||game.level===2)&&globalThis.Style2Maps?.draw?.(ctx,game.level,camera,W/zoom,H/(zoom*viewDepth),polishedLayoutFor(game.level)))return;
     if(game.level===5){globalThis.DenkmalHohensyburgArt?.drawGround(ctx,campaign.levels[5]);return;}
     if(game.level===6){globalThis.DenkmalGoetheArt?.drawGround(ctx,campaign.levels[6]);return;}
-    if(game.level===7){globalThis.DenkmalWesthofenArt?.drawGround(ctx,campaign.levels[7]);return;}
+    if(game.level===7){globalThis.DenkmalWesthofenArt?.drawGround(ctx,campaign.levels[7],inWesthofenPilot()||!!westhofenPilot?.preview);return;}
     if(game.level===8){globalThis.DenkmalWittenHevenArt?.drawGround(ctx,campaign.levels[8]);return;}
     if(game.level===9){globalThis.DenkmalHarkortbergArt?.drawGround(ctx,campaign.levels[9]);return;}
     if(game.level===11){globalThis.DenkmalBlankensteinArt?.drawGround(ctx,campaign.levels[11]);return;}
