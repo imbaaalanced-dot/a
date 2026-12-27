@@ -11,6 +11,14 @@
   const q=canvas.getContext('2d');q.scale(.5,.5);
   // One continuous photograph-style ground avoids seams through the lake.
   q.drawImage(field,0,0,SIZE,SIZE);
+  // Grade the lake and meadow before drawing the lighter paths and terrace.
+  const light=q.createLinearGradient(0,0,0,SIZE);
+  light.addColorStop(0,'#1b303a62');
+  light.addColorStop(.43,'#1c313361');
+  light.addColorStop(.68,'#263b322e');
+  light.addColorStop(1,'#172a2370');
+  q.fillStyle=light;
+  q.fillRect(0,0,SIZE,SIZE);
   let seed=9421;
   function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;}
   function shadow(x,y,w,h){

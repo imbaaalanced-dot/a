@@ -8,10 +8,11 @@
  const mods={34:{armorAll:.05},35:{speedAll:1.06},36:{damageAll:1.08}};
  function campaignWave(wave,mode='campaign'){return mode==='campaign'&&opening[wave]||null;}
  function waveMods(wave,mode='campaign'){return mode==='campaign'&&mods[wave]||null;}
+ function hasAirAttack(wave,mode='campaign'){return mode!=='campaign'||wave>=34;}
  function enemyType(wave,index,mode='campaign'){
   if(campaignWave(wave,mode)){
    if(wave===36&&index===0)return 'boss';
-   if(wave>=34&&index%8===7)return air[Math.floor(index/8)%Math.min(3,wave-33)];
+   if(hasAirAttack(wave,mode)&&index%8===7)return air[Math.floor(index/8)%Math.min(3,wave-33)];
    const ground=wave===33?['wraith','wraith','runner']
     :wave===34?['wraith','runner','guardian']
     :wave===35?['wraith','runner','guardian','archer','brute']
@@ -27,5 +28,5 @@
  }
  const names={33:'NEBEL ÜBER DEM HARKORTSEE',34:'DIE VIER WEGE',35:'STURM VOM BERG',36:'DIE LETZTE WACHT AM TURM'};
  const waveName=wave=>names[wave]||'WACHT AM HARKORTTURM';
- globalThis.DenkmalHarkortberg={enemyType,waveName,campaignWave,waveMods};
+ globalThis.DenkmalHarkortberg={enemyType,waveName,campaignWave,waveMods,hasAirAttack};
 })();
