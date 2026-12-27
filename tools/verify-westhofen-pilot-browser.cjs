@@ -97,6 +97,33 @@ const server=http.createServer(async(req,res)=>{
    await shot('pause');
    await click('#hudMenu summary');
    await page.waitForFunction(()=>!DenkmalTestHooks.hudMenuIsPaused());
+   if(width===360&&!pilot){
+    // Touch needs a way back after the regular pause overlay is hidden.
+    const enterPausedBuild=async()=>{
+     await click('#hudMenu summary');
+     await click('#menuPauseBtn');
+     await click('#pauseBuildBtn');
+     assert.equal(await page.evaluate(()=>DenkmalTestHooks.getPauseBuildMode()),true);
+    };
+    await enterPausedBuild();
+    await shot('pause-build');
+    const resume=page.locator('#mobileNextWaveBtn');
+    assert.equal(await resume.innerText(),'WEITER');
+    assert.ok((await resume.boundingBox()).height>=44);
+    const pausedWave=await page.evaluate(()=>{
+     const g=DenkmalTestHooks.getGame();
+     return g.wave;
+    });
+    await resume.tap();
+    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getState()),'playing');
+    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().wave),pausedWave);
+    await enterPausedBuild();
+    await click('#hudMenu summary');
+    assert.equal(await page.locator('#menuPauseBtn').innerText(),'WEITER VERTEIDIGEN');
+    await click('#menuPauseBtn');
+    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getState()),'playing');
+    assert.equal(await page.locator('#hudMenu').getAttribute('open'),null);
+   }
    // Exercise the real victory and save handler without waiting for all 20 waves.
    await page.evaluate(()=>{
     const g=DenkmalTestHooks.getGame();
