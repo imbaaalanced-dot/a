@@ -57,7 +57,7 @@ if(process.env.TEST_MOBILE==='1'){
 }
 assert.ok(!fs.readFileSync(path.join(root,'game.js'),'utf8').includes('tower-boomerang-atlas.webp'),'legacy tower atlases must not load on startup');
 let rewardSerial=0;function bossReward(){return t.lootModel.claimBoss({mapId:1,wave:5,bossType:'boss',runId:'inventory-fixture',spawnId:String(++rewardSerial)}).item;}
-const tests=[];function check(name,fn){t.startGame();saga.continueStory();fn();tests.push(name);}
+const tests=[];function check(name,fn){t.startGame();saga.continueStory();try{fn();}catch(error){console.log('::error title=game.test check failed::'+name+' — '+(error&&error.message));throw error;}tests.push(name);}
 check('Cosmetic hero choice switches Kim and Marcel without changing combat stats',()=>{
   t.mainMenu();
   const before={damage:t.game.hero.damage,speed:t.game.hero.speed,maxHp:t.game.hero.maxHp};
@@ -245,7 +245,7 @@ check('Mobile canvas tap auto-walks to a pad, then builds only after tower choic
   tap(built);
   assert.equal(sandbox.DenkmalTestHooks.getAutoWalk()?.tower,built,'far tower tap starts auto-walk');
   t.game.hero.x=built.x-60;t.game.hero.y=built.y;t.update(.05);
-  assert.equal(choices.children.length,6,'occupied pad opens tower management with build and stat upgrades');
+  assert.equal(choices.children.length,7,'occupied pad opens tower management with build, stat upgrades and explicit hero call');
   choices.children.find(b=>b.textContent.startsWith('ZIEL')).onclick();
   assert.equal(built.targetMode,'strongest','tap actions target the selected tower even when hero is far away');
 });
@@ -258,7 +258,7 @@ check('Tower upgrade toast disappears when perks open and can reappear',()=>{
   t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};t.game.essence=200;
   t.selectTower('bow');t.buildTower();t.upgradeTower();t.upgradeTower();
   const toast=element('toast');
-  assert.equal(toast.textContent,'TURM AUF STUFE 3');
+  assert.match(toast.textContent,/BOGENTURM · STUFE III/,'v1.06 upgrade toast names tower and level');
   assert.ok(toast.classList.contains('show'));
   t.game.heroProgress.xp=8;t.endWave();
   assert.equal(t.state,'perk');assert.equal(toast.hidden,true);assert.equal(toast.classList.contains('show'),false);
@@ -660,7 +660,7 @@ check('Loading or failed tower upgrades never select a different historic design
   }
 });
 check('Zoom maps screen coordinates back to world coordinates',()=>{const point=t.screenToWorld(sandbox.innerWidth/2,sandbox.innerHeight/2);assert.ok(Math.abs(point.x-t.game.hero.x)<1e-8);assert.ok(Math.abs(point.y-t.game.hero.y)<1e-8);t.game.hero.x=26;t.game.hero.y=26;t.resize();const corner=t.screenToWorld(0,0);assert.equal(corner.x,0);assert.equal(corner.y,0);});
-check('Build pause is finite and can be skipped without duplicating waves',()=>{t.update(2);assert.equal(t.game.waveSpawned,0);assert.equal(t.game.intermission,3);t.launchWave();t.launchWave();t.update(.5);assert.equal(t.game.waveSpawned,1);t.endWave();assert.equal(t.game.intermission,6);});
+check('Campaign build phase is manual and launching cannot duplicate waves',()=>{const before=t.game.intermission;assert.ok(before>0);t.update(2);assert.equal(t.game.waveSpawned,0);assert.equal(t.game.intermission,before,'v1.06: no countdown forcing the wave start');t.launchWave();t.launchWave();t.update(.5);assert.equal(t.game.waveSpawned,1);t.endWave();assert.equal(t.game.intermission,6);t.update(10);assert.equal(t.game.intermission,6,'build phase after the wave also waits for the player');});
 check('New boss loot never changes active hero stats and survives defeat',()=>{const before=JSON.stringify(saga.stats(t.game.hero)),i=bossReward();assert.equal(JSON.stringify(saga.stats(t.game.hero)),before);t.gameOver();assert.ok(t.lootModel.find(i.id));});
 check('Final wave retains boss loot before unlocking level 2',()=>{const before=t.lootModel.profile.owned.length;t.game.wave=5;t.spawnEnemy('boss');t.hurtEnemy(t.game.enemies.at(-1),1e7,{fixedDamage:true});t.endWave();assert.equal(t.lootModel.profile.owned.length,before+1);assert.equal(t.state,'levelcomplete');});
 check('Towers choose the enemy closest to the monument within range',()=>{const m=t.game.monument,a={x:m.x+180,y:m.y},b={x:m.x+90,y:m.y},out={x:m.x+1,y:m.y};t.game.enemies=[a,b,out];const tower={x:m.x+190,y:m.y,range:150};assert.equal(t.towerTarget(tower),b);});
