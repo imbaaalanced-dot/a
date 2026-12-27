@@ -158,7 +158,8 @@ for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
 }
 assert.equal(t.state,'levelcomplete');
 assert.equal(sandbox.DenkmalLevels.level9Completed,true);
-element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.game.wave,37);
+assert.match(element('nextLevelBtn').textContent,/BURG BLANKENSTEIN/);
+element('continueEndlessBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.game.wave,37);
 assert.equal(element('wave').textContent,'37','endless retains global IDs');
 element('pauseMenuBtn').onclick();
 for(const url of assets.levelAssets[9])assert.equal(assets.status(url),'unrequested');

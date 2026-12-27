@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..', 'dist');
 
 test('gallery keeps campaign order and never reveals locked monument data', () => {
   const {levelMeta, visibleLevel} = require(path.join(root, 'level-gallery.js'));
-  assert.deepEqual(levelMeta.map(x => x.id), [1,2,3,4,5,6,7,8,9]);
+  assert.deepEqual(levelMeta.map(x => x.id), [1,2,3,4,5,6,7,8,9,11]);
   assert.equal(levelMeta[4].name, 'Hohensyburg');
   assert.equal(levelMeta[5].name, 'Goethestraße');
   assert.deepEqual(visibleLevel(8, false), {id:8, city:'Witten', locked:true});
@@ -33,7 +33,7 @@ test('world map is the initial view and covers all eight original chapter slots'
   assert.equal(worldMapEnabled('?td2Cdn=1&td2WorldMap=1'),true);
   assert.deepEqual(Object.keys(worldMapPositions).map(Number),levelMeta.map(x=>x.id));
   const points=Object.values(worldMapPositions);
-  assert.equal(new Set(points.map(x=>x.join(','))).size,9);
+  assert.equal(new Set(points.map(x=>x.join(','))).size,10);
   assert.ok(points.every(([x,y])=>x>=12.5&&x<=87.5&&y>=10&&y<=90));
   assert.equal(visibleLevel(8,false).locked,true);
   assert.equal(visibleLevel(8,false).image,undefined);
@@ -70,11 +70,11 @@ test('level preview starts only on confirmation and preserves locked chapters',(
       if(!stopped){this.listeners.get('click')?.(event);this.onclick?.();}
     }
   }
-  const list=new Node(),campaign=new Node('section'),buttons=Array.from({length:9},(_,i)=>{const b=new Node('button');b.disabled=i>0;return b;});
+  const list=new Node(),campaign=new Node('section'),buttons=Array.from({length:10},(_,i)=>{const b=new Node('button');b.disabled=i>0;return b;});
   let starts=0;buttons[0].onclick=()=>starts++;
   campaign.append(list);list.append(...buttons);
   const doc={defaultView:{location:{search:'?td2WorldMap=1'}},querySelector:()=>list,
-    getElementById(id){if(id==='campaignMenu')return campaign;if(id==='startBtn')return buttons[0];return buttons[Number(id.match(/level(\d+)Btn/)?.[1])-1];},
+    getElementById(id){if(id==='campaignMenu')return campaign;if(id==='startBtn')return buttons[0];return buttons[(id==='level11Btn'?9:Number(id.match(/level(\d+)Btn/)?.[1])-1)];},
     createElement:tag=>new Node(tag),createElementNS:(namespaceURI,tag)=>Object.assign(new Node(tag),{namespaceURI}),activeElement:null};
   const old=global.MutationObserver;
   global.MutationObserver=class{constructor(fn){this.fn=fn;observers.push(this);}observe(){}};

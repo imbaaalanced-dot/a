@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#080b0c" />
   <title>Denkmal TD2 · Preserve the Memory</title>
-  <meta name="description" content="Verteidige historische Denkmäler mit Marcel oder Kim. Baue Türme, überstehe Gegnerwellen und entdecke sieben Denkmäler im Ruhrgebiet." />
+  <meta name="description" content="Verteidige historische Denkmäler mit Marcel oder Kim. Baue Türme, überstehe Gegnerwellen und entdecke acht historische Schauplätze im Ruhrgebiet." />
   <link rel="stylesheet" href="styles.css?v=journey-1" />
   <link rel="stylesheet" href="hero.css?v=v400a4merge1" />
   <link rel="stylesheet" href="polish.css?v=android-20261215" />
@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="level-gallery.css?v=v095-genart-20261209" />
   <link rel="stylesheet" href="portrait-avatars-v5.css?v=duo-v5a1" />
   <link rel="stylesheet" href="combat-hud-v2.css?v=tower-tier-093" />
-  <link rel="stylesheet" href="style2-v5-ui-refinement.css?v=20261109a" />
+  <link rel="stylesheet" href="style2-v5-ui-refinement.css?v=blankenstein-2" />
   <link rel="stylesheet" href="combat-hud-layout-v3.css?v=td2hud-layout-20261113a" />
   <link rel="stylesheet" href="level4-options-menu-compact.css?v=level4menu-20261114a" />
   <link rel="stylesheet" href="level-intro.css?v=levelintro1" />
@@ -78,10 +78,10 @@
       </button>
     </div>
   </dialog>
-  <script src="i18n.js?v=journey-1"></script>
+  <script src="i18n.js?v=burg-campaign-1"></script>
   <script src="canonical-hero-art-v5.js?v=alpha101b"></script>
   <script src="cdn-asset-map.js?v=heven-cdn-20261129"></script>
-  <script src="asset-manager.js?v=map-preload-1"></script>
+  <script src="asset-manager.js?v=blankenstein-graphics-3"></script>
   <script src="preloader.js?v=alpha101b"></script>
   <main id="app">
     <canvas id="game" tabindex="0" aria-label="Spielbereich Denkmal TD2. Bewegen mit WASD oder Pfeiltasten, ausweichen mit Leertaste, Turm bauen mit E, pausieren mit Escape."></canvas>
@@ -185,7 +185,7 @@
           <button id="menuBackBtn" class="menu-back" type="button" hidden>‹ Zurück zum Hauptmenü</button>
           <div class="menu-actions" aria-label="Spielmodi">
             <section class="menu-section campaign-menu" id="campaignMenu" data-city-campaign="true" hidden aria-labelledby="campaignTitle">
-              <div class="menu-section-heading"><div><p class="menu-kicker">DEIN WEG DURCH DIE KAMPAGNE</p><h2 id="campaignTitle">KAMPAGNE</h2></div><span class="menu-section-mark" aria-hidden="true">I–VII</span></div>
+              <div class="menu-section-heading"><div><p class="menu-kicker">DEIN WEG DURCH DIE KAMPAGNE</p><h2 id="campaignTitle">KAMPAGNE</h2></div><span class="menu-section-mark" aria-hidden="true">I–VIII</span></div>
               <button id="menuArcadeBtn" class="campaign-endless-link" type="button" aria-controls="endlessMenu">Freigeschaltete Karten endlos spielen <span aria-hidden="true">∞ ›</span></button>
               <div class="map-card-list">
                 <button id="level7Btn" class="map-card map-card-kirchende" type="button">
@@ -209,8 +209,8 @@
                 <button id="level9Btn" class="map-card map-card-kirchende" type="button" disabled>
                   <span class="map-number">07</span><span class="map-copy"><small>KAPITEL VII</small><strong>HARKORTTURM</strong><span>Aussichtsturm · Zwei Waldwege, Wiesenweg Süd und Luftangriffe · 4 Wellen</span><span>Wird nach Heven freigeschaltet</span></span><span class="map-status" data-map-status>GESPERRT</span>
                 </button>
-                <button id="level11Btn" class="map-card map-card-kirchende" type="button" hidden disabled>
-                  <span class="map-number">08</span><span class="map-copy"><small>PROTOTYP · DEV</small><strong>BURG BLANKENSTEIN</strong><span>Der Schatten im Tor · Drei Wege plus Luft · 20 Wellen</span><span>Nur im Entwicklermodus</span></span><span class="map-status" data-map-status>DEV · PROTOTYP</span>
+                <button id="level11Btn" class="map-card map-card-kirchende" type="button" disabled>
+                  <span class="map-number">08</span><span class="map-copy"><small>KAPITEL VIII</small><strong>BURG BLANKENSTEIN</strong><span>Der Schatten im Tor · Drei Wege plus Luft · 20 Wellen</span><span>Wird nach Harkortturm freigeschaltet</span></span><span class="map-status" data-map-status>GESPERRT</span>
                 </button>
                 <button id="startBtn" class="map-card map-card-primary" type="button" hidden>
                   <span class="map-number">01</span><span class="map-copy"><small>KAPITEL I · LEVEL 1</small><strong>EINLEITUNG</strong><span>Die Grundlagen · Vier Tore · 20 Wellen</span></span><span class="map-status" data-map-status>FREIGESCHALTET</span>
@@ -427,7 +427,7 @@
   </main>
   <script src="persisted-state.js?v=save1"></script>
   <script src="campaign-20-wave-plan.js?v=v104-erste10-1"></script>
-  <script src="levels.js?v=ruhrreise-20261218"></script>
+  <script src="levels.js?v=burg-campaign-1"></script>
   <script src="visuals.js?v=defer-scene-20261212"></script>
   <script src="equipment-catalog.js?v=witten-heven-20261127"></script>
   <script src="loot.js?v=setboni-20261126"></script>
@@ -447,7 +447,7 @@
   <script src="rift-shot-art.js?v=map-preload-1"></script>
   <script src="style2-user-towers-v4.js?v=map-preload-1"></script>
   <script src="enemy-art-v5.js?v=alpha101b"></script>
-  <script src="enemy-animations.js?v=alpha101b"></script>
+  <script src="enemy-animations.js?v=blankenstein-2"></script>
   <script src="ground-v3.js?v=map-preload-1"></script>
   <script src="style2-maps.js?v=kirchende-cache-1"></script>
   <script src="kirchende-combat.js?v=v400a5combined1"></script>
@@ -472,8 +472,8 @@
   <script src="witten-heven-art.js?v=alpha101b"></script>
   <script src="harkortberg.js?v=harkortberg-20261215-see3"></script>
   <script src="harkortberg-art.js?v=alpha101b"></script>
-  <script src="blankenstein.js?v=blankenstein-proto1"></script>
-  <script src="blankenstein-art.js?v=blankenstein-proto1"></script>
+  <script src="blankenstein.js?v=blankenstein-3"></script>
+  <script src="blankenstein-art.js?v=blankenstein-graphics-3"></script>
   <script src="hohensyburg.js?v=syburg-balance2"></script>
   <script src="hohensyburg-art.js?v=alpha101b"></script>
   <script src="campaign-balance.js?v=portal1"></script>
@@ -487,13 +487,13 @@
   <script src="boss-fx-v5.js?v=alpha101b"></script>
   <script src="frame-report.js?v=android-20261215"></script>
   <script src="element-towers.js?v=element-standard-1"></script>
-  <script src="journey.js?v=journey-2"></script>
-  <script src="game.js?v=v106-pause-touch-1"></script>
+  <script src="journey.js?v=burg-campaign-1"></script>
+  <script src="game.js?v=burg-campaign-1"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
   <script src="menu-v095-art.js?v=menu-startup-20261211"></script>
-  <script src="menu-portrait.js?v=menu-levels-accurate-20261226"></script>
-  <script src="level-gallery.js?v=menu-levels-accurate-20261226"></script>
-  <script src="city-campaign.js?v=journey-1"></script>
+  <script src="menu-portrait.js?v=burg-campaign-1"></script>
+  <script src="level-gallery.js?v=burg-campaign-1"></script>
+  <script src="city-campaign.js?v=burg-campaign-2"></script>
 <script id="td2-v095-navigation">
 document.querySelector('.v095-bottom-nav').addEventListener('click',function(event){
   const button=event.target.closest('button[data-menu-target]');

@@ -71,6 +71,12 @@ function forLevel(level,mode){
    const {count}=planner.describe(level,wave);
    for(let i=0;i<count;i++)types.add(planner.enemyType(level,wave,i));
   }
+ }else if(level===11&&globalThis.DenkmalBlankenstein){
+  const plan=globalThis.DenkmalBlankenstein;
+  const {firstWave,lastWave}=globalThis.DenkmalLevels.levels[11];
+  for(let wave=firstWave;wave<=lastWave;wave++){
+   for(let i=0;i<plan.waveSize(wave);i++)types.add(plan.enemyType(wave,i));
+  }
  }else{
   for(const type of ['wraith','runner','guardian','archer','brute','sapper','boss'])types.add(type);
   if(level===3)for(const type of ['rootrunner','stoneguard','mistcaller','uprooted'])types.add(type);

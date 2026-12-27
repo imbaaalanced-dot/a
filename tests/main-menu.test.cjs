@@ -15,7 +15,7 @@ const section = id => {
 };
 const campaign = section('campaignMenu');
 const endless = section('endlessMenu');
-assert.match(html,/sieben Denkmäler im Ruhrgebiet/,'description covers the seven real monuments');
+assert.match(html,/acht historische Schauplätze im Ruhrgebiet/,'description covers the seven real monuments');
 assert.match(campaign,/HARKORTTURM[\s\S]*?4 Wellen/,'finale has four waves');
 assert.doesNotMatch(html, /menuAnsturmBtn|ansturm\/index\.html/);
 

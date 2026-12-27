@@ -33,10 +33,10 @@ function fixture(search=''){
    if(this.parent===list)list.listeners.get('click')?.(event);
    if(!stopped){this.listeners.get('click')?.(event);this.onclick?.();}}
  }
- const list=new Element(),campaign=new Element('section'),buttons=Array.from({length:9},(_,i)=>{const b=new Element('button');b.disabled=i>0;b.status=new Element('span');b.status.textContent=i>0?'GESPERRT':'FREIGESCHALTET';return b;});
+ const list=new Element(),campaign=new Element('section'),buttons=Array.from({length:10},(_,i)=>{const b=new Element('button');b.disabled=i>0;b.status=new Element('span');b.status.textContent=i>0?'GESPERRT':'FREIGESCHALTET';return b;});
  let starts=0;buttons[0].onclick=()=>starts++;
  campaign.append(list);list.append(...buttons);
- doc={defaultView:{location:{search},history,addEventListener:(type,fn)=>events.set(type,fn)},addEventListener:(type,fn)=>events.set(type,fn),querySelector:()=>list,getElementById(id){if(id==='campaignMenu')return campaign;if(id==='startBtn')return buttons[0];return buttons[Number(id.match(/level(\d+)Btn/)?.[1])-1];},createElement:tag=>new Element(tag),createElementNS(namespaceURI,tag){return Object.assign(new Element(tag),{namespaceURI});},activeElement:null};
+ doc={defaultView:{location:{search},history,addEventListener:(type,fn)=>events.set(type,fn)},addEventListener:(type,fn)=>events.set(type,fn),querySelector:()=>list,getElementById(id){if(id==='campaignMenu')return campaign;if(id==='startBtn')return buttons[0];return buttons[(id==='level11Btn'?9:Number(id.match(/level(\d+)Btn/)?.[1])-1)];},createElement:tag=>new Element(tag),createElementNS(namespaceURI,tag){return Object.assign(new Element(tag),{namespaceURI});},activeElement:null};
  const old=global.MutationObserver;
  global.MutationObserver=class{constructor(fn){this.fn=fn;observers.push(this);}observe(){}};
  require('../dist/level-gallery.js').mount(doc);

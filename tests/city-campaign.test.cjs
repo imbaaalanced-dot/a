@@ -18,8 +18,8 @@ const screen=new Element();screen.dataset.menuPanel='campaign';
 const campaign=new Element();campaign.dataset.cityCampaign='true';
 const list=new Element();campaign.querySelector=()=>list;
 const back=new Element(),endless=new Element();
-const buttons=Array.from({length:9},(_,i)=>{const b=new Element();b.disabled=i!==6;b.dataset.campaignProgress=i===6?'open':'locked';return b;});
-document={getElementById(id){if(id==='startScreen')return screen;if(id==='campaignMenu')return campaign;if(id==='menuBackBtn')return back;if(id==='menuArcadeBtn')return endless;if(id==='startBtn')return buttons[0];return buttons[Number(id.match(/^level(\d+)Btn$/)?.[1])-1]||null;},createElement(){return new Element();},addEventListener(name,fn){listeners[name]=fn;}};
+const buttons=Array.from({length:10},(_,i)=>{const b=new Element();b.disabled=i!==6;b.dataset.campaignProgress=i===6?'open':'locked';return b;});
+document={getElementById(id){if(id==='startScreen')return screen;if(id==='campaignMenu')return campaign;if(id==='menuBackBtn')return back;if(id==='menuArcadeBtn')return endless;if(id==='startBtn')return buttons[0];return buttons[(id==='level11Btn'?9:Number(id.match(/^level(\d+)Btn$/)?.[1])-1)]||null;},createElement(){return new Element();},addEventListener(name,fn){listeners[name]=fn;}};
 const observers=[];
 const box={document,TD2LevelGallery:require('../dist/level-gallery.js'),
   MutationObserver:class{constructor(fn){observers.push(fn);}observe(){}}};
@@ -29,11 +29,11 @@ for(const name of ['persisted-state','levels','campaign-20-wave-plan','city-camp
 }
 const [observer,refresh]=observers;
 const byClass=name=>all.find(node=>node.className===name);
-assert.equal(all.filter(node=>node.className?.startsWith('city-pin city-pin-')).length,5);
+assert.equal(all.filter(node=>node.className?.startsWith('city-pin city-pin-')).length,6);
 assert.ok(list.hidden);
 byClass('city-pin city-pin-herdecke').click();
 assert.equal(byClass('city-levels-title').textContent,'Herdecke');
-assert.deepEqual(buttons.map(b=>b.hidden),[true,true,false,false,true,false,true,true,true]);
+assert.deepEqual(buttons.map(b=>b.hidden),[true,true,false,false,true,false,true,true,true,true]);
 assert.equal(buttons[2].disabled,true,'navigation must not unlock a level');
 byClass('city-back').click();
 assert.ok(list.hidden);
@@ -48,8 +48,8 @@ buttons.forEach((b,index)=>b.addEventListener('click',()=>started=index+1));
 byClass('city-resume').click();
 assert.equal(started,7);
 byClass('city-overview').click();
-assert.deepEqual(list.children.map(b=>buttons.indexOf(b)+1),[7,3,4,5,6,8,9]);
-assert.deepEqual(buttons.map(b=>b.hidden),[true,true,false,false,false,false,false,false,false]);
+assert.deepEqual(list.children.map(b=>(buttons.indexOf(b)===9?11:buttons.indexOf(b)+1)),[7,3,4,5,6,8,9,11]);
+assert.deepEqual(buttons.map(b=>b.hidden),[true,true,false,false,false,false,false,false,false,false]);
 back.click();
 buttons[6].dataset.campaignProgress='complete';
 buttons[2].dataset.campaignProgress='open';buttons[2].disabled=false;refresh();

@@ -26,16 +26,19 @@
       'assets/harkortberg/bank-v2.webp'
     ],
     11:[
-      'assets/blankenstein/castle.webp',
-      'assets/blankenstein/freiheit-haeuser.webp',
-      'assets/blankenstein/assets/boden-textur.webp',
-      'assets/blankenstein/assets/ruhrtal.webp',
-      'assets/blankenstein/assets/ringmauer.webp',
-      'assets/blankenstein/assets/vegetation.webp',
-      'assets/blankenstein/assets/boss-tor.webp',
-      'assets/blankenstein/assets/spawn-tor.webp',
-      'assets/blankenstein/assets/bauplatz.webp',
-      'assets/blankenstein/assets/hof-props.webp'
+      'assets/blankenstein/burg-user-v3.webp',
+      'assets/blankenstein/ruhrtal-style2.webp',
+      'assets/harkortberg/baum-v2.webp',
+      'assets/harkortberg/busch-v2.webp',
+      'assets/style2-pilot-v1/environment/ground/forest_floor.webp',
+      'assets/blankenstein/pflaster-user-v3.webp',
+      'assets/reference-ground-v3/churchyard_cobble.webp',
+      'assets/blankenstein/ringtor-user-v3.webp',
+      'assets/blankenstein/steinbau-user-v3.webp',
+      'assets/blankenstein/spawn-portal-user-v3.webp',
+      'assets/blankenstein/farn-user-v3.webp',
+      'assets/blankenstein/krone-user-v3.webp',
+      'assets/blankenstein/baumstamm-user-v3.webp'
     ]
   };
   const walk='assets/enemies/walk-style2.webp?v=enemyv3-20261121';

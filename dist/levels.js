@@ -176,8 +176,8 @@
     [-355,340],[355,340],[-162,600],[245,600],[-145,845]
   ].map(([x,y])=>point(x,y));
   // Burg Blankenstein (Hattingen): three ground approaches plus an air lane
-  // from the north over the Ruhr valley. The walled-up gate objective sits
-  // at center; route lengths match the concept (A 1268, B 1090, C 967 px).
+  // from the north over the Ruhr valley. All three paths meet at the gate
+  // forecourt, just south of the playable castle footprint.
   const blankensteinPaths=[
     [[-780,820],[-640,520],[-560,260],[-380,220],[-180,180],[0,60],[0,0]],
     [[-120,980],[-160,640],[-220,420],[-180,180],[0,60],[0,0]],
@@ -185,7 +185,7 @@
   ].map(route=>route.map(([x,y])=>point(x,y)));
   const blankensteinSlots=[
     [-700,300],[-430,430],[-420,60],[-360,640],[20,640],[-300,330],
-    [-40,300],[90,300],[300,430],[520,180],[330,60],[-90,-220]
+    [-40,300],[90,300],[300,430],[520,180],[330,60],[150,-440]
   ].map(([x,y])=>point(x,y));
   function configureHeven(mode){
     const l=levels[8],isCampaign=mode==='campaign';
@@ -209,7 +209,7 @@
     if(level===7)return wave===25?[0,1]:[0,1,2];
     if(level===8)return wave===29?[0,1]:[0,1,2];
     if(level===9)return wave===35?[0,1]:[0,1,2];
-    if(level===11)return wave<2?[0]:wave<4?[0,1]:wave<9?[0,1,2]:[0,1,2];
+    if(level===11)return wave<2?[0]:wave<4?[0,1]:[0,1,2];
     if(level===4)return [0,1,2,3].slice(0,wave===13?2:wave===14?3:4);
     if(level===5)return wave===17?[0,1]:[0,1,2];
     return levels[level].gates.map((_,i)=>i);
@@ -224,10 +224,10 @@
     8:{name:'KRIEGERDENKMAL HEVEN · WITTEN',gates:hevenPaths.map(p=>p[0]),paths:hevenPaths,slots:hevenSlots.slice(),hevenLegacySlots:hevenSlots,hevenCampaignSlots,hevenCampaignOuterSlots,hevenCampaignInnerSlots:hevenCampaignOuterSlots,hevenLegacyPaths:hevenPaths,hevenCampaignPaths,hevenMonumentCore,airGate:point(0,-1020),gateLabels:['WALDRAND WEST','WALDRAND OST','ZUGANG SÜD'],firstWave:29,lastWave:32,startEssence:360,maxTowers:12,approximate:true,hevenPlatform,hevenWall},
     9:{name:'HARKORTTURM · WETTER',gates:harkortbergPaths.map(p=>p[0]),paths:harkortbergPaths,slots:harkortbergSlots,airGate:point(0,-1040),gateLabels:['WALDWEG WEST','WALDWEG OST','WIESENWEG SÜD'],firstWave:33,lastWave:36,startEssence:380,maxTowers:12,approximate:true},
     4:{name:'DORFKIRCHE UND SCHLAFENDER LÖWE',gates:churchPaths.map(p=>p[0]),paths:churchPaths,slots:churchSlots,churchFootprint,gateLabels:['IN DEN EICHEN','DORFWEG OST','DORFWEG WEST','KIRCHHOF WEST'],firstWave:13,lastWave:16,startEssence:245,maxTowers:10,approximate:true},
-    11:{name:'BURG BLANKENSTEIN · DER SCHATTEN IM TOR',gates:blankensteinPaths.map(p=>p[0]),paths:blankensteinPaths,slots:blankensteinSlots,airGate:point(0,-1040),gateLabels:['WESTWEG','FREIHEIT','OSTWEG'],firstWave:1,lastWave:20,startEssence:400,maxTowers:12,approximate:true,prototype:true}
+    11:{name:'BURG BLANKENSTEIN · DER SCHATTEN IM TOR',gates:blankensteinPaths.map(p=>p[0]),paths:blankensteinPaths,slots:blankensteinSlots,airGate:point(0,-1040),gateLabels:['WESTWEG','FREIHEIT','OSTWEG'],castleFootprint:{left:-260,right:210,top:-122,bottom:-16},firstWave:1,lastWave:20,startEssence:400,maxTowers:12,approximate:true}
   };
   // Presentation order is independent of IDs used by combat, saves and assets.
-  const route=Object.freeze([7,3,4,5,6,8,9]);
+  const route=Object.freeze([7,3,4,5,6,8,9,11]);
   const progressKey='denkmal-progress-v2',progressVersion=1;
   const progressDefaults={level2:false,level4:false,level5:false,level6:false,level7:false,level8:false,level9:false,level11:false};
   // Levels 7, 8, 9 and 11 are additive: saves written before them lack the field and stay valid.
@@ -248,17 +248,22 @@
   // Legacy Westhofen victories also unlocked Heven. Only a new intro win
   // needs distinguishing, until Goethestraße unlocks Heven on the new route.
   const introFormat='denkmal-td2/chapter-flags/v2';
+  const castleFormat='denkmal-td2/chapter-flags/v3',castleIntroFormat='denkmal-td2/chapter-flags/v4';
+  const castleFlags=[...chapterFlags,'level11'];
   function exportCampaign(){
-    const format=progress.introOnly&&!progress.level6?introFormat:chapterFormat;
-    return JSON.stringify({format,flags:Object.fromEntries(chapterFlags.map(flag=>[flag,progress[flag]===true]))});}
+    const intro=progress.introOnly&&!progress.level6;
+    const format=progress.level11?(intro?castleIntroFormat:castleFormat):(intro?introFormat:chapterFormat);
+    const flags=progress.level11?castleFlags:chapterFlags;
+    return JSON.stringify({format,flags:Object.fromEntries(flags.map(flag=>[flag,progress[flag]===true]))});}
   function readTransfer(text){
     if(typeof text!=='string'||text.length>65536)throw Error('Ungültige Kapitelsicherung');
     const envelope=JSON.parse(text);
-    if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||![chapterFormat,introFormat].includes(envelope.format)||Object.keys(envelope).sort().join(',')!=='flags,format')throw Error('Ungültige Kapitelsicherung');
+    if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||![chapterFormat,introFormat,castleFormat,castleIntroFormat].includes(envelope.format)||Object.keys(envelope).sort().join(',')!=='flags,format')throw Error('Ungültige Kapitelsicherung');
     const imported=envelope.flags;
-    if(!imported||typeof imported!=='object'||Array.isArray(imported)||Object.keys(imported).sort().join(',')!==chapterFlags.slice().sort().join(','))throw Error('Ungültige Kapitelsicherung');
-    for(const flag of chapterFlags)if(typeof imported[flag]!=='boolean')throw Error('Ungültige Kapitelsicherung');
-    return {flags:imported,introOnly:envelope.format===introFormat};
+    const flags=[castleFormat,castleIntroFormat].includes(envelope.format)?castleFlags:chapterFlags;
+    if(!imported||typeof imported!=='object'||Array.isArray(imported)||Object.keys(imported).sort().join(',')!==flags.slice().sort().join(','))throw Error('Ungültige Kapitelsicherung');
+    for(const flag of flags)if(typeof imported[flag]!=='boolean')throw Error('Ungültige Kapitelsicherung');
+    return {flags:imported,introOnly:[introFormat,castleIntroFormat].includes(envelope.format)};
   }
   function validateCampaign(text){return readTransfer(text).flags;}
   function validCampaign(text){try{validateCampaign(text);return true;}catch{return false;}}
@@ -269,7 +274,7 @@
     if(imported.level7&&(!progress.level7||progress.introOnly&&!transfer.introOnly)){
       next.introOnly=transfer.introOnly;changed=true;
     }
-    for(const flag of chapterFlags)if(imported[flag]&&!next[flag]){next[flag]=true;changed=true;}
+    for(const flag of castleFlags)if(imported[flag]&&!next[flag]){next[flag]=true;changed=true;}
     if(!changed)return true;
     // Persist first: quota errors and stale tabs must not alter either stored or live progress.
     storageAvailable=progressStore.save(progressKey,progressVersion,next,validateProgress);
