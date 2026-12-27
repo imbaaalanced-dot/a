@@ -131,6 +131,30 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(errors,[]);
    console.log(JSON.stringify({chapter:9,mobile,wave:report.wave,buildable:report.slots.length,art:report.urls,capture}));
    if(mobile){
+    // Exercise the real victory and save handler in the touch layout.
+    await page.evaluate(()=>{
+     const hooks=DenkmalTestHooks;
+     hooks.getGame().wave=DenkmalLevels.levels[9].lastWave;
+     hooks.endWave();
+    });
+    const result=page.locator('#levelComplete.harkort-finale');
+    await result.waitFor();
+    assert.equal(await result.locator('#harkortFinaleWaves').innerText(),'4 / 4');
+    assert.equal(await result.locator('#levelCompleteKicker').innerText(),'CHAPTER COMPLETED','the profile has not cleared the entire route');
+    assert.equal(await page.evaluate(()=>DenkmalLevels.level9Completed),true);
+    const actions=result.locator('button:visible');
+    assert.deepEqual(await actions.allTextContents(),['START BLANKENSTEIN CASTLE','CONTINUE IN ENDLESS','BACK TO JOURNEY']);
+    assert.ok(await actions.evaluateAll(buttons=>buttons.every(button=>{
+     const {top,bottom,width,height}=button.getBoundingClientRect();
+     return width>=44&&height>=44&&top>=0&&bottom<=innerHeight;
+    })),'all three result actions fit the portrait viewport');
+    await result.locator('#nextLevelBtn').tap();
+    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing'&&DenkmalTestHooks.getGame().level===11);
+    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().developerRun),false,'Burg transfer starts regular campaign');
+    await page.evaluate(()=>document.getElementById('pauseBtn').click());
+    await page.locator('#pauseMenuBtn').tap();
+    await page.locator('#startScreen').waitFor();
+    console.log('Harkortturm touch profile: finale actions, progress and return to journey passed');
     // Use this disposable touch profile to exercise real combat timings and the pause dialog.
     await page.evaluate(()=>{
      DenkmalLevels.completeLevel7();
