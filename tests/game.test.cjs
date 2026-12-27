@@ -258,7 +258,7 @@ check('Tower upgrade toast disappears when perks open and can reappear',()=>{
   t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};t.game.essence=200;
   t.selectTower('bow');t.buildTower();t.upgradeTower();t.upgradeTower();
   const toast=element('toast');
-  assert.equal(toast.textContent,'TURM AUF STUFE 3');
+  assert.match(toast.textContent,/TURM · STUFE III AUFGEWERTET/,'v1.06 upgrade toast names tower and level');
   assert.ok(toast.classList.contains('show'));
   t.game.heroProgress.xp=8;t.endWave();
   assert.equal(t.state,'perk');assert.equal(toast.hidden,true);assert.equal(toast.classList.contains('show'),false);
