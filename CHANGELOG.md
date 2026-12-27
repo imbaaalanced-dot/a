@@ -2,6 +2,9 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
+## v1.06 · 27.12.2026
+- Upgrade-UX aus den Kampagnen-Tests: Bauen/Aufwerten in der Pause möglich (Pause stoppt den Kampf, nicht die Verteidigung), Bauphase in der Kampagne startet Wellen nicht mehr automatisch (auch nicht nach Level-up/Vermächtnis-Wahl), Turm-Tap während laufender Welle öffnet das Panel ohne Auto-Walk des Helden in Gegnergruppen (Herholen ist ein eigener Panel-Eintrag), Panel zeigt Turmname und Stufe. Endlos behält den Baupausen-Countdown. Keine Balance-/Save-Änderung.
+
 ## v1.05 · 24.12.2026
 - Spielmenü pausiert das Spiel bei lesbarem HUD; Schließen setzt exakt fort.
 - Toast-Queue ohne Überlappung; Auto-Walk-Hinweis endet bei Ankunft/Bau/Abbruch, kein Toast über Pause- oder Niederlagen-Screen.

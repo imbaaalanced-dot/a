@@ -16,8 +16,8 @@ assert.match(game,/tapDown=null;\n    if\(document\.querySelector\('\.modal:not\
 assert.match(game,/const menu=\$\('hudMenu'\);if\(menu\?\.open\)return;/,'an open HUD menu must swallow taps');
 assert.match(game,/function openTouchBuildContext\(slot\)/,'free pads must open the tower selector');
 assert.match(game,/function openTouchTowerContext\(tower\)/,'existing towers must open targeted actions');
-assert.match(game,/if\(tower\)\{if\(dist\(game\.hero,tower\)<=92\)openTouchTowerContext\(tower\);/,'nearby tower opens directly, far tower auto-walks');
-assert.match(game,/else if\(slot\)\{if\(dist\(game\.hero,slot\)<=92\)openTouchBuildContext\(slot\);/,'nearby pad opens the selector instead of buying');
+assert.match(game,/if\(tower\)\{if\(pauseBuildMode\|\|game\.intermission<=0\|\|dist\(game\.hero,tower\)<=92\)openTouchTowerContext\(tower\);else startAutoWalk/,'v1.06: tower tap in a running wave opens the panel, build phase keeps auto-walk');
+assert.match(game,/else if\(slot\)\{if\(pauseBuildMode\|\|dist\(game\.hero,slot\)<=92\)openTouchBuildContext\(slot\);/,'nearby pad opens the selector instead of buying');
 assert.doesNotMatch(game,/if\(slot\)buildTowerAt\(slot\)/,'one touch must never immediately spend essence');
 
 // Stable build controls: visible during play, dimmed without a build context.
@@ -74,3 +74,4 @@ console.log('TD2 touch build, stable build controls and armory contrast checks p
 require('./tower-tooltip.test.cjs');
 require('./v104-first10.test.cjs');
 require('./v105-ui-portrait.test.cjs');
+require('./v106-upgrade-ux.test.cjs');
