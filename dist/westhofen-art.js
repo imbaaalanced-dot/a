@@ -3,12 +3,12 @@
    from the photo-guided artwork of 23.11.2026. Fixed 300x200 world footprint.
    Low-tier touch uses a smaller copy of the same decoded image. */
 (()=>{'use strict';
-let ground=null,materialRevision=-1,environmentRequested=false,groundLamps=false,bakedLayout=null;
+let ground=null,materialRevision=-1,enhancedGround=false,environmentRequested=false,groundLamps=false,bakedLayout=null;
 let memorialSprite=null,memorialRequested=false,memorialBitmap=null;
 let hedgeSprite=null,pilotTree=null;
 const pilotHedgeUrl='assets/westhofen/pilot/hornbeam.webp?v=westhofen-pilot-1';
 function requestPilotProps(){
- if(!globalThis.TD2WesthofenPilot||hedgeSprite||typeof Image!=='function')return;
+ if(hedgeSprite||typeof Image!=='function')return;
  function prop(url){
   const image=new Image();
   image.decoding='async';
@@ -194,14 +194,13 @@ function paintPilotTrees(q,layout){
  }
 }
 
-function createGround(layout){
+function createGround(layout,pilot){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1536;const q=canvas.getContext('2d');q.scale(.5,.5);
  if(!globalThis.TD2GroundV3?.meadow?.(q,7)){q.fillStyle=globalThis.TD2GroundV3?.patternFor?.(q,7,'base')||'#3c503b';q.fillRect(0,0,3072,3072);}
  const tile=globalThis.DenkmalTerrain?.groundImage;
  if(!globalThis.TD2GroundV3?.imageFor?.(7,'base')&&tile?.complete&&tile.naturalWidth){const pattern=q.createPattern(tile,'repeat');if(pattern){q.save();q.globalAlpha=.16;q.fillStyle=pattern;q.fillRect(0,0,3072,3072);q.restore();}}
  let seed=4127;const rnd=()=>((seed=(Math.imul(seed,1664525))+1013904223)>>>0)/4294967296;
  for(let i=0;i<2100;i++){const x=rnd()*3072,y=rnd()*3072;q.fillStyle=['#6a7c5224','#a89a642c','#1a2f2834'][i%3];q.beginPath();q.ellipse(x,y,4+rnd()*30,2+rnd()*12,0,0,7);q.fill();}
- const pilot=!!globalThis.TD2WesthofenPilot;
  if(pilot)gradePilotClearing(q);
  // Reichshofstraße runs along the southern edge of the memorial green.
  const street=streetRoute;
@@ -287,9 +286,15 @@ function createGround(layout){
  bakedLayout=layout;groundLamps=paintGroundLamps(q,layout);
  return canvas;
 }
-function drawGround(ctx,layout){requestSharedEnvironment();requestPilotProps();
+function drawGround(ctx,layout,pilot=false){
+ requestSharedEnvironment();
+ if(pilot)requestPilotProps();
  const revision=globalThis.TD2GroundV3?.revision||0;
- if(!ground||materialRevision!==revision){ground=createGround(layout);materialRevision=revision;}
+ if(!ground||materialRevision!==revision||enhancedGround!==pilot){
+  ground=createGround(layout,pilot);
+  materialRevision=revision;
+  enhancedGround=pilot;
+ }
  ctx.drawImage(ground,0,0,3072,3072);}
 function drawMonument(ctx,m,compact=false){
  if(readyMemorial()){

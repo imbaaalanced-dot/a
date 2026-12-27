@@ -1,45 +1,49 @@
-/* Opt-in Westhofen preview. Loaded before any save or preference reader. */
+/* Westhofen campaign presentation and isolated preview storage. */
 (() => {
   'use strict';
-  const query = new URLSearchParams(location.search);
-  const standalone = document.documentElement?.hasAttribute?.('data-westhofen-preview');
-  if ((!standalone && query.get('westhofen') !== 'pilot') || query.get('pixelpunk') === '1') return;
+  const query = new URLSearchParams(globalThis.location?.search);
+  const variant = query.get('westhofen');
+  const standalone = globalThis.document?.documentElement?.hasAttribute?.('data-westhofen-preview');
+  if (query.get('pixelpunk') === '1' || (variant === 'classic' && !standalone)) return;
+  const preview = Boolean(standalone || variant === 'pilot');
 
-  // Reloads keep this tab's progress. The regular localStorage is never touched.
-  const prefix = 'td2.westhofen.pilot.';
-  const memory = new Map();
-  let session;
-  try {
-    session = window.sessionStorage;
-    session.setItem(prefix + 'probe', '');
-    session.removeItem(prefix + 'probe');
-  } catch {
-    session = null;
-  }
-  Object.defineProperty(window, 'localStorage', {
-    configurable: true,
-    value: {
-      getItem: key => session ? session.getItem(prefix + key) : memory.get(String(key)) ?? null,
-      setItem(key, value) {
-        if (session) session.setItem(prefix + key, value);
-        else memory.set(String(key), String(value));
-      },
-      removeItem(key) {
-        if (session) session.removeItem(prefix + key);
-        else memory.delete(String(key));
-      }
+  if (preview) {
+    // Reloads keep this tab's progress. The regular localStorage is never touched.
+    const prefix = 'td2.westhofen.pilot.';
+    const memory = new Map();
+    let session;
+    try {
+      session = window.sessionStorage;
+      session.setItem(prefix + 'probe', '');
+      session.removeItem(prefix + 'probe');
+    } catch {
+      session = null;
     }
-  });
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: key => session ? session.getItem(prefix + key) : memory.get(String(key)) ?? null,
+        setItem(key, value) {
+          if (session) session.setItem(prefix + key, value);
+          else memory.set(String(key), String(value));
+        },
+        removeItem(key) {
+          if (session) session.removeItem(prefix + key);
+          else memory.delete(String(key));
+        }
+      }
+    });
+  }
 
-  const text = (de, en) => window.TD2_LANGUAGE === 'en' ? en : de;
+  const text = (de, en) => globalThis.TD2_LANGUAGE === 'en' ? en : de;
   const impacts = [];
   let previousState, approachPlan;
   function showState(app, active, state) {
     const current = active ? state : '';
     if (previousState === current) return;
     previousState = current;
-    if (current) app.dataset.westhofen = current;
-    else delete app.dataset.westhofen;
+    if (current) app?.setAttribute?.('data-westhofen',current);
+    else app?.removeAttribute?.('data-westhofen');
     if (state !== 'playing') impacts.length = 0;
   }
   function markImpact(enemy, now, critical) {
@@ -108,5 +112,5 @@
     approachPlan = null;
   }
 
-  window.TD2WesthofenPilot = { text, showState, markImpact, drawImpacts, drawRange, drawApproaches, approaches, reset };
+  globalThis.TD2WesthofenPilot = { preview, text, showState, markImpact, drawImpacts, drawRange, drawApproaches, approaches, reset };
 })();

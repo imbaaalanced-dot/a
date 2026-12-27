@@ -14,7 +14,7 @@ assert.match(html, /id="td2-version-label"/, 'menu version labels use the canoni
 // A changed JS/CSS file must have its own cache key bumped in index.html
 // and the expected key updated here; unchanged files keep their existing keys.
 const expectedVersions = new Map([
-  ['westhofen-pilot.js','westhofen-pilot-2'],
+  ['westhofen-pilot.js','westhofen-kampagne-1'],
   ['westhofen-pilot.css','westhofen-pilot-1'],
   ['journey.js','journey-2'],
   ['journey.css','journey-1'],
@@ -72,7 +72,7 @@ const expectedVersions = new Map([
   ['goethestrasse.js', 'goethe2'],
   ['goethestrasse-art.js','alpha101b'],
   ['westhofen.js', 'westhofen2'],
-  ['westhofen-art.js','westhofen-pilot-1'],
+  ['westhofen-art.js','westhofen-kampagne-1'],
   ['witten-heven.js','witten-heven-20261127'],
   ['witten-heven-art.js','alpha101b'],
   ['harkortberg.js','harkortberg-20261215-see3'],
@@ -87,7 +87,7 @@ const expectedVersions = new Map([
   ['tower-art-v5.js','alpha101b'],
   ['frame-report.js','android-20261215'],
   ['element-towers.js', 'element-standard-1'],
-  ['game.js', 'westhofen-pilot-1'],
+  ['game.js', 'westhofen-kampagne-1'],
   ['v105-ui.css', 'v105-ui-1'],
   ['boss-fx-v5.js', 'alpha101b'],
   ['level-intro.js', 'ruhrreise-20261218'],
@@ -116,9 +116,9 @@ const expectedVersions = new Map([
   ['style2-level4-reference.js', 'kirchende-cache-1'],
   ['i18n.js', 'journey-1'],
   ['language.css', 'journey-1'],
-  ['crazygames-sdk.js', 'westhofen-pilot-1'],
-  ['gamemonetize-sdk.js', 'westhofen-pilot-1'],
-  ['playgama-sdk.js', 'westhofen-pilot-1'],
+  ['crazygames-sdk.js', 'westhofen-kampagne-1'],
+  ['gamemonetize-sdk.js', 'westhofen-kampagne-1'],
+  ['playgama-sdk.js', 'westhofen-kampagne-1'],
 ]);
 
 const resources = [

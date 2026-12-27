@@ -1,12 +1,16 @@
 # Westhofen-Pilot
 
-Der Pilot benutzt das reguläre Kapitel Westhofen, ID 7, mit den bestehenden Laufwegen, Bauplätzen und 20 Wellen. Die Startseite und die finalen Kampfzustände stammen aus dem vorhandenen Spiel. Der Pilot sitzt auf v1.05 bei Main `a25e613`. Die normale Startadresse verwendet weiterhin das bisherige Westhofen.
+Westhofen, ID 7, verwendet in der regulären Kampagne die abgenommene Darstellung des Piloten. Die 20 Wellen, Wege und Bauplätze stammen aus dem bestehenden Kapitel. Der Projektinhaber hat den veröffentlichten Piloten aus [PR #690](https://github.com/imbaaalanced-dot/a/pull/690) auf Android als bestanden bestätigt. Gerätemodell, RAM und Messwerte wurden in der Bestätigung nicht angegeben.
 
 ```sh
 python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
 ```
 
-[Spielbare Vorschau](http://127.0.0.1:3000/?westhofen=pilot). Die Vorschau speichert Sprache, Beute und Freischaltungen in einem separaten Bereich des Sitzungsspeichers. Neuladen im gleichen Tab erhält die Daten. Eine geschlossene Browsersitzung beendet den Pilot-Spielstand. Die drei Portal-SDKs sind im Pilot inaktiv.
+| Einstieg | Darstellung | Spielstand |
+| --- | --- | --- |
+| [Reguläre Kampagne](http://127.0.0.1:3000/) | Neue Umgebung und neues HUD in Westhofen | Bestehender Spielstand |
+| [Vorschau](http://127.0.0.1:3000/?westhofen=pilot) | Gleiche Kampagnendarstellung mit Vorschau-Hinweis beim Speichern | Separater Sitzungsspeicher. Portal-SDKs sind inaktiv. |
+| [Klassische Darstellung](http://127.0.0.1:3000/?westhofen=classic) | Bisherige Umgebung und bisheriges HUD | Bestehender Spielstand |
 
 <img src="base-360-build.webp" width="270" alt="Bisherige Bauphase in Westhofen"> <img src="pilot-360-build.webp" width="270" alt="Bauphase mit Reichshofstraße, Hecken und dem Wellenstart am unteren Rand"> <img src="pilot-360-tower.webp" width="270" alt="Frostturm mit Reichweite, Aufwertung und Zielwahl">
 
@@ -30,8 +34,8 @@ node tests/westhofen.test.cjs
 node tools/verify-westhofen-pilot-browser.cjs
 ```
 
-Der Browserlauf prüft den unveränderten Standardeinstieg, den Piloteinstieg auf Desktop sowie Bau, Turmauswahl, Aufwertung, Wellenstart und Pause im emulierten Android-Hochformat bei 320, 360 und 412 px. Er löst den Sieg anschließend über die vorhandene Prüfschnittstelle aus, kontrolliert die Freischaltung von Kirchende nach dem Neuladen und prüft, dass der reguläre Spielstand vom Pilot getrennt bleibt.
+Der Browserlauf prüft den klassischen Einstieg, den regulären Einstieg und die isolierte Vorschau. Auf 320, 360 und 412 px prüft er Bau, Turmauswahl, Aufwertung, Wellenstart und Pause im emulierten Android-Hochformat. Er löst den Sieg über die vorhandene Prüfschnittstelle aus, prüft Kirchendes Freischaltung nach dem Neuladen und startet Kirchende mit dessen bisherigem HUD. Im normalen Einstieg landet der Abschluss im regulären Spielstand. Die Vorschau behält ihren separaten Spielstand.
 
 Ein separater Testbot spielte alle 20 Wellen mit Marcel über die reguläre Kampfsimulation. Westhofen endete mit 273 Lebenspunkten am Denkmal und 555 besiegten Gegnern. Kirchende blieb nach dem Neuladen verfügbar und Westhofen ließ sich im Endlosmodus öffnen. Die HTML-Datei startete außerdem offline in Chromium mit englischer Sprachwahl und einer echten ersten Welle.
 
-Die Bildschirmaufnahmen stammen aus Chromium im Hochformat bei 360 × 800 px. Leistung, Touch auf einem physischen Android-Gerät und RAM unter Dauerlast stehen zur Prüfung auf Hardware aus.
+Die Bildschirmaufnahmen zeigen den visuellen Pilotvergleich in Chromium bei 360 × 800 px. Der reguläre Rollout verwendet dieselbe Darstellung. Vergleichbare FPS- und RAM-Messwerte unter Dauerlast auf einem physischen Android-Gerät stehen noch aus.
