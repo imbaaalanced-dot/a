@@ -22,7 +22,7 @@ for(const variant of variants)for(let level=8;level<=8;level++)for(const strateg
   const context={require,process,console,__dirname,setTimeout,clearTimeout,level,strategy,seed,character,speed,variant,result:null};
   vm.runInNewContext(setup+checks,context,{filename:__filename,timeout:180000});
   const run=context.result;
-  if(!experiment&&level===8){assert.equal(run.final.result,'levelcomplete','known Heven regression '+strategy+'/'+seed+'/'+speed);assert.equal(run.final.wave,20);}
+  if(!experiment&&level===8){if(run.final.result!=='levelcomplete')console.log('::error title=heven balance::'+strategy+'/'+seed+'/'+speed+' result='+run.final.result+' wave='+run.final.wave+' essence='+run.final.essence+' monumentHp='+run.final.monumentHp+' heroHp='+run.final.heroHp);assert.equal(run.final.result,'levelcomplete','known Heven regression '+strategy+'/'+seed+'/'+speed);assert.equal(run.final.wave,20);}
   if(speed===1)reference=JSON.stringify({initial:run.initial,final:run.final});
   else assert.equal(JSON.stringify({initial:run.initial,final:run.final}),reference,'fixed-step speed equivalence '+level+'/'+strategy+'/'+seed);
   const item={level,strategy,seed,character,speed,variant,...run};results.push(item);
