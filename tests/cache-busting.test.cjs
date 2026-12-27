@@ -112,7 +112,7 @@ const expectedVersions = new Map([
   ['style2-environment-palette.js','v5-style2a1'],
   ['terrain-polish.js','kirchende-cache-1'],
   ['forest-crowns.js', 'style2-forest6b'],
-  ['church-art.js','map-preload-1'],
+  ['church-art.js','lion-meadow-20261227'],
   ['style2-level4-reference.js', 'kirchende-cache-1'],
   ['i18n.js', 'journey-1'],
   ['language.css', 'journey-1'],

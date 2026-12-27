@@ -7,9 +7,13 @@
   // Keep the fallback foot at -170 while clearing the portrait HUD during loading.
   const churchFrame={x:-500,y:-810,w:720,h:640};
   const trees=[[-760,-920,96],[-790,-130,105],[-510,510,90],[690,400,93],[670,-240,102],[360,-920,92]];
-  // User photos, 14 Nov: the standing stones form a grass/leaf-covered group
-  // beside the church, rather than a ring around the lion. Illustrative positions.
-  const graves=[[550,-660],[650,-600],[770,-550],[560,-490],[670,-410],[770,-300],[610,-140],[760,-100]];
+  // Photo reference, 14 Nov: staggered rows on the lawn left of the lion.
+  // Back to front, leaving the bench, tower pads and southern approach clear.
+  const graves=[
+    [-401,190],[-315,178],[-224,158],
+    [-428,297],[-338,285],[-246,265],
+    [-425,385],[-333,380]
+  ];
   const benches=[[-500,125],[320,380]];
   let church=null,site=null,lionArt=null;
   const sources=[];
@@ -33,7 +37,7 @@
     sprite.src='assets/church-ende-reference-20261114.webp?v=1';
   }
   const graveAtlasFrame=512;
-  const graveSpriteSizes=[[112,132],[112,132],[132,116],[105,132]];
+  const graveSpriteSizes=[[93,110],[93,110],[110,97],[88,110]];
   let graveAtlas=null,graveAtlasRequested=false,graveAtlasReady=false,graveAtlasFailed=false;
   function requestGraveAtlas(){
     if(graveAtlasRequested||graveAtlasFailed||typeof Image!=='function')return;
@@ -313,14 +317,16 @@
     if(globalThis.DenkmalTerrain?.drawGround)globalThis.DenkmalTerrain.drawGround(ctx,x,y,w,h,4);
     else{ctx.fillStyle=globalThis.TD2Style2Materials?.terrain||'#3c4b37';ctx.fillRect(x,y,w,h);}
   }
+  // Lower edge of each stone in its 512px atlas cell, excluding transparent padding.
+  const graveFeet=[499,500,441,438];
   function drawGrave(ctx,x,y,index){
     ctx.save();ctx.translate(x,y);
-    ctx.fillStyle='#17241e66';ctx.beginPath();ctx.ellipse(5,8,25,9,0,0,7);ctx.fill();
+    ctx.fillStyle='#17241e66';ctx.beginPath();ctx.ellipse(3,3,graveAtlasReady&&index%4===2?39:24,9,0,0,7);ctx.fill();
     if(graveAtlasReady&&graveAtlas){
       const frame=index%4,sx=(frame%2)*graveAtlasFrame,sy=Math.floor(frame/2)*graveAtlasFrame;
       const [w,h]=graveSpriteSizes[frame];
-      const paint=()=>ctx.drawImage(graveAtlas,sx,sy,graveAtlasFrame,graveAtlasFrame,-w/2,-h+8,w,h);
-      if(globalThis.Style2Phase6)globalThis.Style2Phase6.upright(ctx,{x:0,y:8},paint);else paint();
+      const paint=()=>ctx.drawImage(graveAtlas,sx,sy,graveAtlasFrame,graveAtlasFrame,-w/2,5-h*graveFeet[frame]/graveAtlasFrame,w,h);
+      if(globalThis.Style2Phase6)globalThis.Style2Phase6.upright(ctx,{x:0,y:5},paint);else paint();
       ctx.restore();return;
     }
     ctx.fillStyle=['#9c9983','#a9a790','#898f80'][index%3];ctx.beginPath();
