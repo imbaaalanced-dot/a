@@ -363,7 +363,7 @@
     }
     function devStage(id) {
       const meta=TD2LevelGallery.levelMeta.find(entry=>entry.id===id);
-      const name=({1:t('Einleitung','Introduction'),2:t('Labyrinth','Maze'),11:t('Burg Blankenstein','Blankenstein Castle')})[id]||meta?.name;
+      const name=({1:t('Einleitung','Introduction'),2:t('Labyrinth','Maze'),11:t('Burg Blankenstein','Blankenstein Castle'),12:t('Gut Schede – Das Flüstern im Wald','Gut Schede – Whispering Woods')})[id]||meta?.name;
       return {id,name};
     }
     function content() {
