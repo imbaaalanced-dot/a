@@ -7,7 +7,7 @@ const html=fs.readFileSync('dist/index.html','utf8');
 const png=fs.readFileSync('dist/assets/church-ende-reference-20261114.webp');
 assert.equal(png.subarray(0,4).toString('ascii'),'RIFF');
 assert.equal(png.subarray(8,12).toString('ascii'),'WEBP');
-assert.match(html,/church-art\.js\?v=map-preload-1/);
+assert.match(html,/church-art\.js\?v=lion-meadow-20261227/);
 let canvases=0,draws=[],save=0,loadUrls=[];
 const grad=()=>({addColorStop(){}});
 const ctx=new Proxy({
@@ -48,6 +48,10 @@ assert.deepEqual(first.slice(1),[-520,-847,760,507]);
 assert.ok(Math.abs(first[3]/first[4]-960/640)<0.01,'preserve the source aspect ratio');
 const graveDraws=draws.filter(a=>a[0]===graveImage&&a.length===9);
 assert.equal(graveDraws.length,8,'all authored grave positions use atlas sprites');
+for(const [i,draw] of graveDraws.entries()){
+  const foot=[499,500,441,438][i%4];
+  assert.ok(Math.abs(draw[6]+draw[8]*foot/512-5)<1,'visible stone base touches the shadow');
+}
 assert.deepEqual(graveDraws.slice(0,4).map(a=>a.slice(1,5)),[[0,0,512,512],[512,0,512,512],[0,512,512,512],[512,512,512,512]],'the four grave variants use stable atlas cells');
 assert.equal(canvases,0,'loaded asset should bypass procedural church rasterization');
 for(let i=0;i<70;i++)art.drawBackdrop(ctx,center);
