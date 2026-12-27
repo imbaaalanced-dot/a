@@ -23,7 +23,8 @@ for(const level of [memorial,church]){
     assert.ok(campaign.pathDistance(slot,route)>=64,'authored tower sites stay off paths');
 }
 for(const [x,y] of sandbox.DenkmalChurch.graves){
-  assert.ok(x>church.churchFootprint.right,'standing stones grouped beside the church');
+  assert.ok(x>=-480&&x<=-205&&y>=115&&y<=415,'stones stay on the lawn left of the lion');
+  assert.ok(Math.hypot(x+500,y-125)>=90,'bench stays clear');
   const p={x:c.x+x,y:c.y+y};
   for(const route of church.paths)assert.ok(campaign.pathDistance(p,route)>=100,'grave silhouettes stay clear of the footpath');
   for(const slot of church.slots)assert.ok(Math.hypot(slot.x-p.x,slot.y-p.y)>=85,'grave group leaves tower pads visible');
