@@ -214,6 +214,32 @@
     "Nachschub": "Supplies",
     "PIXELPUNK-DEMO GESCHAFFT": "PIXELPUNK DEMO COMPLETE",
     "DEMO NEU STARTEN": "RESTART DEMO",
+    "BURG BLANKENSTEIN IST SICHER": "BLANKENSTEIN CASTLE IS SAFE",
+    "Der Schatten im Tor ist besiegt · 20 Wellen überstanden.": "The Shadow in the Gate is defeated · 20 waves survived.",
+    "ERNEUT SPIELEN": "PLAY AGAIN",
+    "BURG BLANKENSTEIN": "BLANKENSTEIN CASTLE",
+    "DER SCHATTEN IM TOR": "THE SHADOW IN THE GATE",
+    "WESTWEG/FREIHEIT/OSTWEG · LUFT AUS DEM NORDEN": "WEST PATH / FREIHEIT / EAST PATH · AIR ATTACKS FROM THE NORTH",
+    "TESTKAPITEL · DEV": "TEST CHAPTER · DEV",
+    "DIE ERSTEN SCHATTEN": "THE FIRST SHADOWS",
+    "ZUGANG FREIHEIT": "FREIHEIT APPROACH",
+    "LÄUFER AUS DEM WESTEN": "RUNNERS FROM THE WEST",
+    "OSTWEG GEHT AUF": "THE EAST PATH OPENS",
+    "DER ERSTE BRECHER": "THE FIRST BRUTE",
+    "GEISTERFLUT": "TIDE OF WRAITHS",
+    "SAPPEURE IM WESTEN": "SAPPERS IN THE WEST",
+    "WÄCHTER DER RUINE": "GUARDIANS OF THE RUINS",
+    "GARGOYLES ÜBER DEM TAL": "GARGOYLES OVER THE VALLEY",
+    "TORWÄCHTER": "GATEKEEPER",
+    "NEBELRUFER AM TOR": "MISTCALLERS AT THE GATE",
+    "LUFTANGRIFF MIT WÄCHTERN": "AIR RAID WITH GUARDIANS",
+    "SAPPEURE IN SCHAREN": "SAPPER SWARMS",
+    "BRECHER UND WÄCHTER": "BRUTES AND GUARDIANS",
+    "NEBEL UND FLÜGEL": "MIST AND WINGS",
+    "LÄUFERMASSEN": "RUNNER HORDES",
+    "BRECHER MIT SAPPEUREN": "BRUTES WITH SAPPERS",
+    "NEBELRUFER-STURM": "MISTCALLER STORM",
+    "DER ANSTURM": "THE ONSLAUGHT",
     "HARKORTTURM IST SICHER": "HARKORTTURM IS SAFE",
     "HEVEN IST SICHER": "HEVEN IS SAFE",
     "WESTHOFEN IST SICHER": "WESTHOFEN IS SAFE",
@@ -884,6 +910,11 @@
     'Speichern nicht möglich · Fortschritt gilt nur für diese Sitzung.':
       'Saving not possible · Progress only counts for this session.',
     'Fortschritt und Beute wurden gespeichert.': 'Progress and loot have been saved.',
+    'BURG BLANKENSTEIN IST SICHER':'BLANKENSTEIN CASTLE IS SAFE',
+    'Der Schatten im Tor ist besiegt · 20 Wellen überstanden.':'The Shadow at the Gate is defeated · survived 20 waves.',
+    'BURG BLANKENSTEIN STARTEN':'START BLANKENSTEIN CASTLE',
+    'KAPITEL VIII':'CHAPTER VIII',
+    'Wird nach Harkortturm freigeschaltet':'Unlocks after Harkort Tower',
     'Harkortturm verteidigt · Ende der Route.': 'Harkort Tower defended · End of the route.',
     'Vorschau beendet · Weiter im Endlosmodus.': 'Preview ended · Continue in endless mode.',
     '↑ ZUM NÄCHSTEN ABSCHNITT': '↑ TO THE NEXT SECTION',
@@ -987,8 +1018,8 @@
       'Increases the monument maximum health by 80 and restores 80 points.',
     'Für einen Messwert mindestens zwei Sekunden in einer laufenden Welle spielen.':
       'Play at least two seconds in a running wave for a measurement.',
-    'Verteidige historische Denkmäler mit Marcel oder Kim. Baue Türme, überstehe Gegnerwellen und entdecke sieben Denkmäler im Ruhrgebiet.':
-      'Defend historic monuments with Marcel or Kim. Build towers, survive enemy waves and discover seven monuments in the Ruhr area.'
+    'Verteidige historische Denkmäler mit Marcel oder Kim. Baue Türme, überstehe Gegnerwellen und entdecke acht historische Schauplätze im Ruhrgebiet.':
+      'Defend historic monuments with Marcel or Kim. Build towers, survive enemy waves and discover eight historical sites in the Ruhr area.'
   };
 
   /* Phrase replacements for composed/dynamic strings, longest first. */
