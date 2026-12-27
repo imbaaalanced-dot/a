@@ -77,6 +77,65 @@
 }
 @media (prefers-reduced-motion:reduce){.compact-hud-bars i{transition:none}}
 
+/* Harkortturm campaign result. The preview is fetched only for this result. */
+.harkort-finale-art,.harkort-finale-stats{display:none}
+#levelComplete.harkort-finale{
+  gap:10px;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+    max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  justify-content:safe center;
+  background:radial-gradient(ellipse at 50% 20%,#263a3a 0,#111d21 55%,#090f13 100%);
+}
+#levelComplete.harkort-finale:not(.hidden) .harkort-finale-art{
+  display:flex;
+  align-items:flex-end;
+  width:min(100%,480px);
+  height:clamp(92px,22vh,200px);
+  flex:none;
+  box-sizing:border-box;
+  padding:10px 12px;
+  border:1px solid #bb9c645c;
+  border-radius:8px;
+  background:linear-gradient(0deg,#0b1318ed,transparent 42%),
+    url("assets/menu/level-gallery/level-09-harkortturm-v3.webp") center 48% / cover no-repeat;
+  color:#e4d3b2;
+  font:600 12px/1.3 system-ui;
+}
+#levelComplete.harkort-finale #levelCompleteKicker{
+  margin:2px 0 0;
+  color:#dfbc7d;
+  font-size:clamp(11px,3vw,13px);
+}
+#levelComplete.harkort-finale #levelCompleteTitle{
+  max-width:min(100%,480px);
+  margin:0;
+  font-size:clamp(23px,6.6vw,36px);
+  line-height:1.13;
+}
+#levelComplete.harkort-finale .harkort-finale-stats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  width:min(100%,400px);
+  border-block:1px solid #bb9c6452;
+  background:#101a1eb5;
+}
+.harkort-finale-stats>div{display:grid;gap:3px;padding:8px 4px}
+.harkort-finale-stats>div+div{border-inline-start:1px solid #bb9c6452}
+.harkort-finale-stats b{color:#ebc484;font:700 19px/1.1 system-ui;font-variant-numeric:tabular-nums}
+.harkort-finale-stats span{color:#d0d9d4;font:500 11px/1.3 system-ui}
+#levelComplete.harkort-finale #levelSaveNote{
+  max-width:min(100%,400px);
+  margin:0;
+  color:#bccbc6;
+  font:400 12px/1.4 system-ui;
+}
+#levelComplete.harkort-finale #levelCompleteInfo{display:none}
+#levelComplete.harkort-finale :is(#nextLevelBtn,#continueEndlessBtn,#completeMenuBtn){
+  width:min(100%,320px);
+  min-height:46px;
+  margin:0;
+}
+
 @media (pointer:fine){
   .touch-context{display:block;position:fixed;bottom:calc(var(--hud-safe-bottom,12px) + 86px);right:var(--hud-safe-right,12px);width:min(242px,65vw);box-sizing:border-box;padding:9px;z-index:10;border:1px solid #b9a06e88;border-radius:10px;background:linear-gradient(145deg,#132223f5,#0b1315f7);box-shadow:0 7px 26px #000b}
   .touch-context.hidden{display:none!important}
