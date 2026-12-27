@@ -245,7 +245,7 @@ check('Mobile canvas tap auto-walks to a pad, then builds only after tower choic
   tap(built);
   assert.equal(sandbox.DenkmalTestHooks.getAutoWalk()?.tower,built,'far tower tap starts auto-walk');
   t.game.hero.x=built.x-60;t.game.hero.y=built.y;t.update(.05);
-  assert.equal(choices.children.length,6,'occupied pad opens tower management with build and stat upgrades');
+  assert.equal(choices.children.length,7,'occupied pad opens tower management with build, stat upgrades and explicit hero call');
   choices.children.find(b=>b.textContent.startsWith('ZIEL')).onclick();
   assert.equal(built.targetMode,'strongest','tap actions target the selected tower even when hero is far away');
 });
@@ -258,7 +258,7 @@ check('Tower upgrade toast disappears when perks open and can reappear',()=>{
   t.game.hero.x=slot.x-58;t.game.hero.y=slot.y;t.facing={x:1,y:0};t.game.essence=200;
   t.selectTower('bow');t.buildTower();t.upgradeTower();t.upgradeTower();
   const toast=element('toast');
-  assert.match(toast.textContent,/TURM · STUFE III AUFGEWERTET/,'v1.06 upgrade toast names tower and level');
+  assert.match(toast.textContent,/BOGENTURM · STUFE III/,'v1.06 upgrade toast names tower and level');
   assert.ok(toast.classList.contains('show'));
   t.game.heroProgress.xp=8;t.endWave();
   assert.equal(t.state,'perk');assert.equal(toast.hidden,true);assert.equal(toast.classList.contains('show'),false);

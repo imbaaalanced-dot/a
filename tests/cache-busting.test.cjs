@@ -94,7 +94,7 @@ const expectedVersions = new Map([
   ['level-intro.css', 'levelintro1'],
 
   ['barracks.js','audio2-militia-20261202'],
-  ['touch-context-hud.js','westhofen-pilot-1'],
+  ['touch-context-hud.js','v106-1'],
   ['portal-run.js','save2'],
   ['portal-perks.js','portal1'],
   ['campaign-balance.js','portal1'],

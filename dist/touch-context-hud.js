@@ -38,7 +38,7 @@ globalThis.DenkmalTouchContext=(()=>{
       if(!actions.isPlaying()){close();return false;}
       title.textContent=heading;
       options.replaceChildren();
-      if(layout){
+      if(layout&&layout.primary){
         for(const [index,entryIndex] of layout.primary.entries()){
           options.appendChild(createOption(entries[entryIndex],index===0));
         }
