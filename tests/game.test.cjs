@@ -57,7 +57,7 @@ if(process.env.TEST_MOBILE==='1'){
 }
 assert.ok(!fs.readFileSync(path.join(root,'game.js'),'utf8').includes('tower-boomerang-atlas.webp'),'legacy tower atlases must not load on startup');
 let rewardSerial=0;function bossReward(){return t.lootModel.claimBoss({mapId:1,wave:5,bossType:'boss',runId:'inventory-fixture',spawnId:String(++rewardSerial)}).item;}
-const tests=[];function check(name,fn){t.startGame();saga.continueStory();fn();tests.push(name);}
+const tests=[];function check(name,fn){t.startGame();saga.continueStory();try{fn();}catch(error){console.log('::error title=game.test check failed::'+name+' — '+(error&&error.message));throw error;}tests.push(name);}
 check('Cosmetic hero choice switches Kim and Marcel without changing combat stats',()=>{
   t.mainMenu();
   const before={damage:t.game.hero.damage,speed:t.game.hero.speed,maxHp:t.game.hero.maxHp};
