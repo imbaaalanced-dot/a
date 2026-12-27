@@ -126,7 +126,7 @@
     createController: createController, SDK_URL: SDK_URL };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (!root || !root.document || root.TD2PixelPunkDemo) return;
-  if (!shouldLoadSdk(root.location && root.location.hostname,
+  if (root.TD2WesthofenPilot || !shouldLoadSdk(root.location && root.location.hostname,
                      root.location && root.location.search)) {
     root.TD2Playgama = { isActive: function () { return false; },
       showInterstitial: function () { return false; },

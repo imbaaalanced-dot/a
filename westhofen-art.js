@@ -5,6 +5,20 @@
 (()=>{'use strict';
 let ground=null,materialRevision=-1,environmentRequested=false,groundLamps=false,bakedLayout=null;
 let memorialSprite=null,memorialRequested=false,memorialBitmap=null;
+let hedgeSprite=null,pilotTree=null;
+const pilotHedgeUrl='assets/westhofen/pilot/hornbeam.webp?v=westhofen-pilot-1';
+function requestPilotProps(){
+ if(!globalThis.TD2WesthofenPilot||hedgeSprite||typeof Image!=='function')return;
+ function prop(url){
+  const image=new Image();
+  image.decoding='async';
+  image.onload=()=>{ground=null;};
+  image.src=url;
+  return image;
+ }
+ hedgeSprite=prop(pilotHedgeUrl);
+ pilotTree=prop('assets/harkortberg/baum-v2.webp?v=westhofen-pilot-1');
+}
 const C={x:1536,y:1536};
 const streetRoute=[{x:C.x-1120,y:C.y+760},{x:C.x-560,y:C.y+700},{x:C.x+40,y:C.y+720},{x:C.x+640,y:C.y+660},{x:C.x+1120,y:C.y+700}];
 const walkRoute=[{x:C.x-1120,y:C.y+632},{x:C.x-560,y:C.y+574},{x:C.x+40,y:C.y+592},{x:C.x+640,y:C.y+536},{x:C.x+1120,y:C.y+574}];
@@ -65,6 +79,121 @@ function requestSharedEnvironment(){
   if(ground&&!groundLamps)groundLamps=paintGroundLamps(ground.getContext('2d'),bakedLayout);
  }).catch(()=>{environmentRequested=false;});
 }
+// Grade the clearing before painting the roads, so the active approaches keep
+// their material contrast. The palette and dressing are cached with the ground.
+function gradePilotClearing(q){
+ const light=q.createRadialGradient(C.x-330,C.y+140,130,C.x-190,C.y+35,1700);
+ light.addColorStop(0,'#d7ad6044');
+ light.addColorStop(.34,'#ab9b5b28');
+ light.addColorStop(.67,'#253f3040');
+ light.addColorStop(1,'#122923a9');
+ q.fillStyle=light;
+ q.fillRect(0,0,3072,3072);
+ const woodedEdge=q.createLinearGradient(0,C.y-1300,0,C.y-70);
+ woodedEdge.addColorStop(0,'#0e272099');
+ woodedEdge.addColorStop(1,'#0e272000');
+ q.fillStyle=woodedEdge;
+ q.fillRect(0,C.y-1300,3072,1230);
+}
+
+function paintPilotShelter(q,x,y){
+ // The contemporary stop is a small street landmark. Flat glass, steel posts,
+ // a bench and a roof read at the ordinary game zoom.
+ q.fillStyle='#182a2396';
+ q.beginPath();
+ q.ellipse(x+25,y+22,76,23,-.1,0,Math.PI*2);
+ q.fill();
+ q.fillStyle='#aba38b';
+ q.fillRect(x-76,y-14,152,34);
+ q.fillStyle='#304f49';
+ q.fillRect(x-60,y-63,120,71);
+ q.fillStyle='#778d82';
+ q.fillRect(x-53,y-54,106,38);
+ q.fillStyle='#b9cab77a';
+ q.fillRect(x-50,y-53,90,4);
+ q.fillStyle='#ba9564';
+ q.fillRect(x-38,y-17,66,8);
+ for(const offset of [-62,-20,20,59]){
+  q.fillStyle='#2d4039';
+  q.fillRect(x+offset,y-56,4,64);
+ }
+ q.beginPath();
+ q.moveTo(x-71,y-71);
+ q.lineTo(x+55,y-71);
+ q.lineTo(x+69,y-54);
+ q.lineTo(x-57,y-54);
+ q.closePath();
+ q.fillStyle='#687a70';
+ q.fill();
+ q.fillStyle='#354742';
+ q.fillRect(x-58,y-55,127,7);
+ q.strokeStyle='#c2b9a2';
+ q.lineWidth=3;
+ q.beginPath();
+ q.moveTo(x+97,y+5);
+ q.lineTo(x+97,y-67);
+ q.stroke();
+ q.fillStyle='#d5bd71';
+ q.beginPath();
+ q.arc(x+97,y-65,14,0,Math.PI*2);
+ q.fill();
+ q.fillStyle='#375344';
+ q.font='bold 17px sans-serif';
+ q.textAlign='center';
+ q.fillText('H',x+97,y-59);
+}
+
+function paintPilotHedges(q,layout,rnd){
+ const ready=hedgeSprite?.complete&&hedgeSprite.naturalWidth;
+ for(const [dx,dy,width] of [[-480,-254,230],[480,-230,236],[-710,541,208],[30,474,176],[-425,-795,245],[460,-716,226]]){
+  const x=C.x+dx,y=C.y+dy;
+  // Account for the whole width of the prop, not just its center.
+  const safe=[-.5,-.25,0,.25,.5].every(offset=>{
+   const point={x:x+offset*width,y:y-18};
+   return layout.paths.every(lane=>globalThis.DenkmalLevels.pathDistance(point,lane)>=75)
+    && layout.slots.every(slot=>Math.hypot(slot.x-point.x,slot.y-point.y)>=75);
+  });
+  if(!safe)continue;
+  const shade=q.createRadialGradient(x+8,y+7,2,x+8,y+7,width*.58);
+  shade.addColorStop(0,'#111f18a0');
+  shade.addColorStop(1,'#111f1800');
+  q.fillStyle=shade;
+  q.beginPath();
+  q.ellipse(x+8,y+7,width*.63,width*.145,0,0,Math.PI*2);
+  q.fill();
+  if(ready){
+   const h=width*hedgeSprite.naturalHeight/hedgeSprite.naturalWidth;
+   q.drawImage(hedgeSprite,x-width/2,y-h,width,h);
+  }else{
+   for(let j=0;j<15;j++){
+    const px=x+(j/14-.5)*width,py=y-14-rnd()*14;
+    globalThis.DenkmalForest?.drawShrub?.(q,px,py,15+rnd()*7,j);
+   }
+  }
+ }
+}
+
+function paintPilotTrees(q,layout){
+ if(!pilotTree?.complete||!pilotTree.naturalWidth)return;
+ const items=[[-437,-285,177],[458,-250,204],[680,-640,230],[-486,-855,205],[-855,198,237],[839,157,183]];
+ for(const [dx,dy,size] of items){
+  const x=C.x+dx,y=C.y+dy;
+  const radius=size*.49;
+  // A tree's visible crown projects to the north of its foot.
+  const crown={x,y:y-size*.74};
+  if(layout.paths.some(lane=>globalThis.DenkmalLevels.pathDistance(crown,lane)<radius+43)
+   ||layout.slots.some(slot=>Math.hypot(slot.x-x,slot.y-crown.y)<radius+32))continue;
+  const shade=q.createRadialGradient(x+22,y+21,1,x+22,y+21,size*.46);
+  shade.addColorStop(0,'#14231bc8');
+  shade.addColorStop(1,'#14231b00');
+  q.fillStyle=shade;
+  q.beginPath();
+  q.ellipse(x+25,y+21,size*.55,size*.35,.27,0,Math.PI*2);
+  q.fill();
+  q.drawImage(pilotTree,x-size/2,y-size*1.25,size,size*1.25);
+ }
+}
+
 function createGround(layout){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1536;const q=canvas.getContext('2d');q.scale(.5,.5);
  if(!globalThis.TD2GroundV3?.meadow?.(q,7)){q.fillStyle=globalThis.TD2GroundV3?.patternFor?.(q,7,'base')||'#3c503b';q.fillRect(0,0,3072,3072);}
@@ -72,15 +201,19 @@ function createGround(layout){
  if(!globalThis.TD2GroundV3?.imageFor?.(7,'base')&&tile?.complete&&tile.naturalWidth){const pattern=q.createPattern(tile,'repeat');if(pattern){q.save();q.globalAlpha=.16;q.fillStyle=pattern;q.fillRect(0,0,3072,3072);q.restore();}}
  let seed=4127;const rnd=()=>((seed=(Math.imul(seed,1664525))+1013904223)>>>0)/4294967296;
  for(let i=0;i<2100;i++){const x=rnd()*3072,y=rnd()*3072;q.fillStyle=['#6a7c5224','#a89a642c','#1a2f2834'][i%3];q.beginPath();q.ellipse(x,y,4+rnd()*30,2+rnd()*12,0,0,7);q.fill();}
+ const pilot=!!globalThis.TD2WesthofenPilot;
+ if(pilot)gradePilotClearing(q);
  // Reichshofstraße runs along the southern edge of the memorial green.
  const street=streetRoute;
- path(q,street,'#3f443f66',165);path(q,street,'#a5a28c',159);path(q,street,'#676f6b',143);path(q,street,globalThis.TD2GroundV3?.patternFor?.(q,7,'street')||'#767d7444',118);
+ path(q,street,pilot?'#121e1aa0':'#3f443f66',165);path(q,street,pilot?'#8a8e7c':'#a5a28c',159);path(q,street,pilot?'#404c4d':'#676f6b',143);path(q,street,globalThis.TD2GroundV3?.patternFor?.(q,7,'street')||'#767d7444',118);
+ if(pilot)path(q,street,'#26373840',118);
  laneMarks(q,street);
  // Sidewalk between street and green strip; the air corridor crosses it.
  const walk=walkRoute;
  path(q,walk,'#4a4f4a',58);path(q,walk,globalThis.TD2GroundV3?.patternFor?.(q,7,'sidewalk')||'#8f9482',54);
  // Bus stop "Westhofen Denkmal" at the eastern roadside (Reichshofstr. 142).
  const bx=C.x+330,by=C.y+596;
+ if(pilot)paintPilotShelter(q,bx,by);else {
  q.fillStyle='#15211e77';q.fillRect(bx-52,by-34,126,60);
  q.fillStyle='#324a45';q.fillRect(bx-58,by-40,116,46);
  q.fillStyle='#788e85';q.fillRect(bx-55,by-37,110,38);
@@ -92,12 +225,13 @@ function createGround(layout){
  q.fillStyle='#4b524d';q.fillRect(bx-60,by-49,120,23);
  q.fillStyle='#858b7b';q.fillRect(bx-60,by-49,120,16);
  q.fillStyle='#b8b79c';q.fillRect(bx-60,by-49,120,3);
+ }
  // Lane footpaths: two street accesses and the northern green corridor.
  // Compacted gravel with a soft grass verge. Keep all three existing approaches.
  const gravel=globalThis.TD2GroundV3?.patternFor?.(q,7,'road');
  for(const lane of layout.paths){
-  path(q,lane,'#24332544',104);path(q,lane,'#83745588',84);
-  path(q,lane,gravel||'#816858',72);path(q,lane,'#dabb893d',62);
+  path(q,lane,pilot?'#162b2251':'#24332544',104);path(q,lane,pilot?'#91805c44':'#83745588',84);
+  path(q,lane,gravel||'#816858',72);path(q,lane,pilot?'#dfba754d':'#dabb893d',62);
  }
  // Paved approach plates where the lanes meet street and sidewalk (Anschlüsse).
  for(const lane of layout.paths){globalThis.TD2GroundV3?.approachPlates?.(q,[lane],streetRoute,88);globalThis.TD2GroundV3?.approachPlates?.(q,[lane],walkRoute,42);}
@@ -141,9 +275,10 @@ function createGround(layout){
  const seam=q.createRadialGradient(C.x,C.y+75,40,C.x,C.y+75,235);
  seam.addColorStop(0,'#1a2b2070');seam.addColorStop(.65,'#26392a28');seam.addColorStop(1,'#27392a00');
  q.fillStyle=seam;q.beginPath();q.ellipse(C.x,C.y+64,245,125,0,0,Math.PI*2);q.fill();
+ if(pilot){paintPilotHedges(q,layout,rnd);paintPilotTrees(q,layout);}
  // Hedges with benches frame the green; both stay clear of lanes and pads.
  for(const side of [-1,1]){const hx=C.x+side*430,hy=C.y-260;q.fillStyle='#16211577';q.beginPath();q.ellipse(hx+5,hy+10,84,38,0,0,7);q.fill();
-  for(let j=0;j<26;j++){const px=hx+(rnd()-.5)*160,py=hy+(rnd()-.5)*76;globalThis.DenkmalForest?.drawShrub?.(q,px,py,19+rnd()*8,j);}
+  for(let j=0;j<(pilot?10:26);j++){const px=hx+(rnd()-.5)*160,py=hy+(rnd()-.5)*76;globalThis.DenkmalForest?.drawShrub?.(q,px,py,19+rnd()*8,j);}
   const px2=C.x+side*430,py2=C.y-190;q.fillStyle='#3a3f38';q.fillRect(px2-26,py2-6,52,10);q.fillStyle='#5a4b3a';q.fillRect(px2-26,py2-22,52,6);q.fillStyle='#4a4a44';q.fillRect(px2-22,py2+4,6,16);q.fillRect(px2+16,py2+4,6,16);}
  // Trees: northern green corridor and the street side, off authored lanes/pads.
  for(let i=0;i<30;i++){const north=i<20,x=north?C.x-1000+rnd()*2000:C.x-1050+rnd()*730,y=north?C.y-980+rnd()*520:C.y+430+rnd()*180,r=70+rnd()*80;const p={x,y};if(layout.paths.some(l=>globalThis.DenkmalLevels.pathDistance(p,l)<r+75)||layout.slots.some(s=>Math.hypot(x-s.x,y-s.y)<r+60))continue;
@@ -152,7 +287,7 @@ function createGround(layout){
  bakedLayout=layout;groundLamps=paintGroundLamps(q,layout);
  return canvas;
 }
-function drawGround(ctx,layout){requestSharedEnvironment();
+function drawGround(ctx,layout){requestSharedEnvironment();requestPilotProps();
  const revision=globalThis.TD2GroundV3?.revision||0;
  if(!ground||materialRevision!==revision){ground=createGround(layout);materialRevision=revision;}
  ctx.drawImage(ground,0,0,3072,3072);}

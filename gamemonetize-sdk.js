@@ -100,7 +100,7 @@
     GAME_ID: GAME_ID, SDK_URL: SDK_URL, AD_COOLDOWN_MS: AD_COOLDOWN_MS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (!root || !root.document || root.TD2PixelPunkDemo) return;
-  if (!shouldLoadSdk(root.location && root.location.hostname,
+  if (root.TD2WesthofenPilot || !shouldLoadSdk(root.location && root.location.hostname,
                      root.location && root.location.search,
                      root.document && root.document.referrer)) {
     root.TD2GameMonetize = { isActive: function(){return false;},
