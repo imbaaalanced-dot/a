@@ -125,7 +125,7 @@
 
   // Outside CrazyGames the wrapper must be completely inert: do not replace
   // localStorage, inject a script, or change the behavior of existing saves.
-  var enabled = shouldLoadSdk(root.location && root.location.hostname, root.location && root.location.search);
+  var enabled = !root.TD2WesthofenPilot && shouldLoadSdk(root.location && root.location.hostname, root.location && root.location.search);
   if (!enabled) { root.TD2CrazyGames = inertApi(); return; }
 
   var real = null;

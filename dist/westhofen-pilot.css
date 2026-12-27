@@ -1,0 +1,144 @@
+/* Visual changes apply only on the opt-in Westhofen map. */
+#app[data-westhofen] {
+  --wfp-ink: #101c1b;
+  --wfp-deep: #0a1415;
+  --wfp-label: #b6c4ac;
+  --wfp-cream: #f7ebd1;
+  --wfp-gold: #dfb679;
+  --wfp-stroke: #a48b5e95;
+}
+#app[data-westhofen] .compact-hud,
+#app[data-westhofen] #touchContext,
+#app[data-westhofen] .hud-menu-panel {
+  background: linear-gradient(155deg,#1d2b24f7,var(--wfp-deep));
+  border-color: var(--wfp-stroke);
+  box-shadow: 0 8px 24px #040b09a0;
+}
+#app[data-westhofen] .compact-hud small {color: var(--wfp-label)}
+#app[data-westhofen] .compact-hud b {color: var(--wfp-cream)}
+#app[data-westhofen] .compact-hud-bars > span {background:#68574455}
+#app[data-westhofen] .compact-hud-bars > span:first-child i {background:#e8bc83}
+#app[data-westhofen] .compact-hud-bars > span:last-child i {background:#90c9b8}
+#app[data-westhofen] #touchContext:not([hidden]) {
+  position:fixed;
+  right:var(--td2-safe-right);
+  display:block;
+  bottom:var(--td2-safe-bottom)!important;
+  width:min(440px,calc(100vw - var(--td2-safe-left) - var(--td2-safe-right)));
+  max-height: min(390px,46dvh);
+  padding:12px;
+  border-radius:12px;
+  z-index:12;
+}
+#app[data-westhofen] .touch-context-heading {
+  min-height:44px;
+  margin-bottom:10px;
+}
+#app[data-westhofen] .touch-context-title {
+  color:var(--wfp-cream);
+  font:700 17px/1.22 Cinzel, Georgia, serif;
+  letter-spacing:0;
+}
+#app[data-westhofen] .touch-context-close {
+  background:#24312a;
+  border-color:#76694e;
+  color:var(--wfp-cream);
+  min-width:44px;
+  min-height:44px;
+  width:44px;
+  height:44px;
+}
+#app[data-westhofen] .touch-context-options button {
+  min-height:46px;
+  border-color:#76694e;
+  background:#23312a;
+  color:var(--wfp-cream);
+  font:650 12px/1.2 Inter,system-ui,sans-serif;
+}
+#app[data-westhofen] .touch-context-options .context-primary,
+#app[data-westhofen] #mobileNextWaveBtn {
+  background:linear-gradient(#efd093,#cd9e60);
+  border:1px solid #f3d9a1;
+  color:#221a11;
+  font-weight:800;
+  box-shadow:0 4px 16px #21150c80;
+}
+#app[data-westhofen] .context-more {grid-column:1/-1;color:var(--wfp-cream)}
+#app[data-westhofen] .context-more summary {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:44px;
+  padding-inline:10px;
+  color:var(--wfp-gold);
+  cursor:pointer;
+  font-size:12px;
+}
+#app[data-westhofen] .context-more summary::before {content:'+';font-size:17px}
+#app[data-westhofen] .context-more[open] summary::before {content:'−'}
+#app[data-westhofen] .context-more-options {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+}
+#app[data-westhofen] .context-more-options button:last-child {color:#ffd7b5}
+#app[data-westhofen] .gameover,
+#app[data-westhofen] #levelComplete,
+#app[data-westhofen] #perkScreen {
+  background: radial-gradient(ellipse at 50% 30%,#15272575,#081210ed 80%),#08121060;
+}
+#app[data-westhofen] :is(#levelComplete,#gameover) h2 {max-width:16ch}
+#app[data-westhofen] :is(#levelComplete,#gameover) :is(.primary,.icon-btn) {min-height:44px}
+#app[data-westhofen] :is(#levelSaveNote,#levelCompleteInfo,#gameoverStats) {
+  max-width:min(420px,90%);
+  color:var(--wfp-cream);
+  line-height:1.55;
+}
+#app[data-westhofen="playing"] .toast {
+  top:calc(var(--td2-safe-top) + 84px);
+  max-width:min(86vw,410px);
+  background:#131e1be8;
+}
+
+@media (pointer:coarse) and (orientation:portrait) {
+  #app[data-westhofen].portrait #compactHud {display:block}
+  #app[data-westhofen].portrait #compactHud.hidden {display:none!important}
+  #app[data-westhofen].portrait #compactHud.compact-hud .compact-hud-values {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.14fr) minmax(0,.74fr) minmax(0,.62fr);
+    gap:4px;
+  }
+  #app[data-westhofen] .compact-hud-values small {font-size:clamp(8px,2.4vw,11px)}
+  #app[data-westhofen] .compact-hud-values b {
+    font-size:clamp(10px,2.8vw,13px);
+    overflow:visible;
+    text-overflow:clip;
+  }
+  #app[data-westhofen].portrait #compactHud.compact-hud .compact-hud-detail {
+    font-size:clamp(8px,2.25vw,10px);
+    gap:4px 6px;
+  }
+  #app[data-westhofen] #compactHeroProgress {display:none}
+  #app[data-westhofen].portrait #mobileNextWaveBtn {
+    position:fixed;
+    right:var(--td2-safe-right);
+    bottom:calc(var(--td2-safe-bottom) + 86px);
+    width:auto;
+    min-width:126px;
+    max-width:min(210px,60vw);
+    padding:9px 16px;
+    font:800 13px/1.2 Inter,system-ui,sans-serif;
+  }
+  #app[data-westhofen]:has(#touchContext:not([hidden])) :is(#mobileNextWaveBtn,#controls,#joystick) {
+    visibility:hidden;
+  }
+  #app[data-westhofen] #touchContext:not([hidden]) {left:var(--td2-safe-left);max-height:42dvh}
+}
+@media (pointer:coarse) and (orientation:landscape) {
+  #app[data-westhofen] #touchContext:not([hidden]) {bottom:calc(var(--td2-safe-bottom) + 67px)!important;width:min(350px,50vw)}
+}
+#app[data-westhofen]:has(#touchContext:not([hidden])) :is(#controls,#arsenal,#towerTooltip,.toast) {
+  visibility:hidden;
+}
+@media (prefers-reduced-motion:reduce) {
+  #app[data-westhofen] .compact-hud-bars i {transition:none}
+}
