@@ -24,7 +24,7 @@ for(const variant of variants)for(let level=8;level<=8;level++)for(const strateg
   const run=context.result;
   if(!experiment&&level===8){if(run.final.result!=='levelcomplete')console.log('::error title=heven balance::'+strategy+'/'+seed+'/'+speed+' result='+run.final.result+' wave='+run.final.wave+' essence='+run.final.essence+' monumentHp='+run.final.monumentHp+' heroHp='+run.final.heroHp);assert.equal(run.final.result,'levelcomplete','known Heven regression '+strategy+'/'+seed+'/'+speed);assert.equal(run.final.wave,20);}
   if(speed===1)reference=JSON.stringify({initial:run.initial,final:run.final});
-  else assert.equal(JSON.stringify({initial:run.initial,final:run.final}),reference,'fixed-step speed equivalence '+level+'/'+strategy+'/'+seed);
+  else{if(JSON.stringify({initial:run.initial,final:run.final})!==reference)console.log('::error title=heven speed equivalence::'+strategy+'/'+seed+' wave='+run.final.wave+' result='+run.final.result+' essence='+run.final.essence+' monumentHp='+run.final.monumentHp+' ticks='+run.final.ticks+' travel='+run.final.travel);assert.equal(JSON.stringify({initial:run.initial,final:run.final}),reference,'fixed-step speed equivalence '+level+'/'+strategy+'/'+seed);}
   const item={level,strategy,seed,character,speed,variant,...run};results.push(item);
   console.log(JSON.stringify({level,strategy,seed,character,speed,variant,result:run.final.result,wave:run.final.wave,kills:run.final.kills,essence:run.final.essence,spent:run.final.spent,heroHp:run.final.heroHp,monumentHp:run.final.monumentHp,travel:run.final.travel,bosses:run.final.bosses,casts:run.final.casts,peakEnemies:run.final.peakEnemies,peakMilitia:run.final.peakMilitia,frames:run.frames}));
  }
