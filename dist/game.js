@@ -1032,7 +1032,14 @@
   // the finite countdown so AFK runs keep flowing; portal has its own
   // build phase; campaign-pilot stays scripted.
   function manualBuildPhase(){return !!game&&game.mode==='campaign';}
-  function startAutoWalk(target){autoWalk=target;showToast(target.tower?'HELD LÄUFT ZUM TURM':'HELD LÄUFT ZUM BAUPLATZ',{key:'auto-walk',duration:4000});}
+  function startAutoWalk(target){
+    autoWalk=target;
+    if(game.level===11){
+      const via=globalThis.DenkmalBlankenstein.detour(game.hero,target,campaign.levels[11].castleFootprint,campaign.center);
+      if(via.length)autoWalk={...target,via};
+    }
+    showToast(target.tower?'HELD LÄUFT ZUM TURM':'HELD LÄUFT ZUM BAUPLATZ',{key:'auto-walk',duration:4000});
+  }
   function launchWave(){if(inPortal()){if(state!=='playing'||portalRun.phase!=='build')return;if(!portalTransition({type:'START'},portalSnapshot()))return;}if(state==='playing'&&!tutorialActive&&game.intermission>0){game.intermission=0;game.spawnTimer=.4;fx.sfx?.('waveLaunch');updateUI();}}
   function collectWaveLoot(){game.essence+=game.loot.length*4;game.loot=[];}
   function nearest(from,range){let best=null,bd=range*range;for(const e of game.enemies){if(e.dead)continue;const dx=from.x-e.x,dy=from.y-e.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}}return best}
@@ -1375,7 +1382,23 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     if(state!=='playing'||tutorialPending||tutorialActive)return;if(inPortal()&&portalTick(dt))return;// Hit-Stop als kurze Zeitlupe statt Voll-Freeze: Sim, Wellen-Timer und Eingabe laufen weiter, nur langsamer.
 if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles.length>60)game.particles.splice(0,game.particles.length-60);else if(medFX()&&game.particles.length>120)game.particles.splice(0,game.particles.length-120);time+=dt;routeTick++;game.elapsed+=dt;const h=game.hero,m=game.monument,heroStats=saga.stats(h);
     h.fireCd-=dt;h.dodgeCd-=dt;h.invuln-=dt;if(h.dodge>0)h.dodge-=dt;
-    let dx=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0)+touch.x,dy=((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp)?1:0)+touch.y;let len=Math.hypot(dx,dy);if(len>.15)autoWalk=null,dismissToast('auto-walk');else if(autoWalk){const ax=autoWalk.x-h.x,ay=autoWalk.y-h.y,ad=Math.hypot(ax,ay);if(ad<=72){const target=autoWalk;autoWalk=null;dismissToast('auto-walk');if(ad>1)facing={x:ax/ad,y:ay/ad};dx=0;dy=0;len=0;if(target.tower)openTouchTowerContext(target.tower);else if(target.slot)openTouchBuildContext(target.slot);}else{dx=ax/ad;dy=ay/ad;len=1;}}if(len>0){dx/=Math.max(1,len);dy/=Math.max(1,len);const fl=Math.hypot(dx,dy)||1;facing={x:dx/fl,y:dy/fl};}const oldX=h.x,oldY=h.y;let sp=heroStats.speed*(inPortal()?1+.05*(portalRun.perkRanks.step||0):1);if(h.dodge>0){dx=h.dodgeX;dy=h.dodgeY;sp*=3.2;}const motion=Math.hypot(dx,dy);moveIntent=motion>0?{x:dx,y:dy}:{x:0,y:0};{const nx=clamp(h.x+dx*sp*dt,26,WORLD_W-26),ny=clamp(h.y+dy*sp*dt,26,WORLD_H-26);
+    let dx=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0)+touch.x,dy=((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp)?1:0)+touch.y;let len=Math.hypot(dx,dy);if(len>.15)autoWalk=null,dismissToast('auto-walk');else if(autoWalk){
+      let point=autoWalk.via?.[0]??autoWalk;
+      if(point!==autoWalk&&dist(point,h)<=6){
+        autoWalk.via.shift();
+        point=autoWalk.via[0]??autoWalk;
+      }
+      const ax=point.x-h.x,ay=point.y-h.y,ad=Math.hypot(ax,ay);
+      if(point===autoWalk&&ad<=72){
+        const target=autoWalk;autoWalk=null;dismissToast('auto-walk');
+        if(ad>1)facing={x:ax/ad,y:ay/ad};
+        dx=0;dy=0;len=0;
+        if(target.tower)openTouchTowerContext(target.tower);
+        else if(target.slot)openTouchBuildContext(target.slot);
+      }else{
+        dx=ax/ad;dy=ay/ad;len=1;
+      }
+    }if(len>0){dx/=Math.max(1,len);dy/=Math.max(1,len);const fl=Math.hypot(dx,dy)||1;facing={x:dx/fl,y:dy/fl};}const oldX=h.x,oldY=h.y;let sp=heroStats.speed*(inPortal()?1+.05*(portalRun.perkRanks.step||0):1);if(h.dodge>0){dx=h.dodgeX;dy=h.dodgeY;sp*=3.2;}const motion=Math.hypot(dx,dy);moveIntent=motion>0?{x:dx,y:dy}:{x:0,y:0};{const nx=clamp(h.x+dx*sp*dt,26,WORLD_W-26),ny=clamp(h.y+dy*sp*dt,26,WORLD_H-26);
       if(!churchBlocks(nx,h.y,h.r))h.x=nx;
       if(!churchBlocks(h.x,ny,h.r))h.y=ny;
     }updateCamera(dt);saga.update(dt,len>0||h.dodge>0,facing,h.x!==oldX||h.y!==oldY);

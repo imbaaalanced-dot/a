@@ -53,5 +53,44 @@
   if(wave===20)return {name:'BOSS · DER SCHATTEN IM TOR'};
   return null;
  }
- globalThis.DenkmalBlankenstein={enemyType,waveName,waveSize,waveMods,isBossWave,bossName,hasAirAttack};
+ function detour(hero,target,footprint,center){
+  const left=center.x+footprint.left-hero.r,right=center.x+footprint.right+hero.r;
+  const top=center.y+footprint.top-hero.r,bottom=center.y+footprint.bottom+hero.r;
+  // Clip a walking segment against the footprint expanded by the hero radius.
+  function crosses(from,to){
+   let enter=0,exit=1;
+   for(const [a,b,min,max] of [[from.x,to.x,left,right],[from.y,to.y,top,bottom]]){
+    const delta=b-a;
+    if(delta===0){
+     if(a<=min||a>=max)return false;
+     continue;
+    }
+    const near=(min-a)/delta,far=(max-a)/delta;
+    enter=Math.max(enter,Math.min(near,far));
+    exit=Math.min(exit,Math.max(near,far));
+    if(enter>=exit)return false;
+   }
+   return true;
+  }
+  if(!crosses(hero,target))return [];
+
+  // A single rectangle needs at most two corners. Leave room for the
+  // movement tolerance so a turn cannot scrape across the masonry.
+  const corners=[{x:left-14,y:top-14},{x:right+14,y:top-14},
+   {x:left-14,y:bottom+14},{x:right+14,y:bottom+14}];
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  let route=[],shortest=Infinity;
+  for(const first of corners){
+   if(crosses(hero,first))continue;
+   for(const last of corners){
+    if(crosses(first,last)||crosses(last,target))continue;
+    const length=distance(hero,first)+distance(first,last)+distance(last,target);
+    if(length>=shortest)continue;
+    shortest=length;
+    route=first===last?[first]:[first,last];
+   }
+  }
+  return route;
+ }
+ globalThis.DenkmalBlankenstein={enemyType,waveName,waveSize,waveMods,isBossWave,bossName,hasAirAttack,detour};
 })();

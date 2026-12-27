@@ -129,6 +129,14 @@ assert.ok(layout.slots.every(slot=>!watch.placementError(slot)));
 assert.equal(castleBox.DenkmalTestHooks.churchBlocks(layout.paths[0].at(-1).x,layout.paths[0].at(-1).y-70),true);
 assert.equal(castleBox.DenkmalTestHooks.churchBlocks(layout.paths[0].at(-1).x,layout.paths[0].at(-1).y),false);
 
+const castleHooks=castleBox.DenkmalTestHooks;
+for(const slot of [layout.slots.at(-1),layout.slots[6]]){
+  castleHooks.startAutoWalk({...slot,slot});
+  for(let tick=0;tick<600&&castleHooks.getAutoWalk();tick++)watch.update(1/60);
+  assert.equal(castleHooks.getAutoWalk(),null,'the hero walks around the castle');
+  assert.ok(Math.hypot(watch.game.hero.x-slot.x,watch.game.hero.y-slot.y)<=72);
+}
+
 for(let number=1;number<=20;number++){
   assert.equal(watch.game.wave,number);
   assert.match(castleElement('compactWave').textContent,new RegExp('^'+number+'/20$'));

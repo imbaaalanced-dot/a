@@ -159,12 +159,16 @@ async function check(browser,width,height,url) {
   if(width===360){
     const [x,y]=await page.evaluate(()=>{
       const {camera,zoom,viewDepth}=DenkmalTestHooks.getView();
-      const slot=DenkmalLevels.levels[11].slots.find(p=>p.x===DenkmalLevels.center.x+90);
+      const slot=DenkmalLevels.levels[11].slots.at(-1);
       return [(slot.x-camera.x)*zoom,(slot.y-camera.y)*zoom*viewDepth];
     });
     await page.touchscreen.tap(x,y);
     await page.locator('.touch-context-options [data-tower=bow]').tap();
-    assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().towers[0]?.kind),'bow');
+    assert.ok(await page.evaluate(()=>{
+      const tower=DenkmalTestHooks.getGame().towers[0];
+      const slot=DenkmalLevels.levels[11].slots.at(-1);
+      return tower?.kind==='bow'&&tower.x===slot.x&&tower.y===slot.y;
+    }),'touch auto-walk reaches the northern air defence pad');
   }
   await page.evaluate(()=>{
     const game=DenkmalTestHooks;
