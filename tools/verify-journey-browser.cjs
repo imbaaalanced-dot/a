@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
   fs.readFile(file,(err,data)=>{res.writeHead(err?404:200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(err?'missing':data);});
 });
-const route=[7,3,4,5,6,8,9];
+const route=[7,3,4,5,6,8,9,11];
 const storage = page => page.evaluate(()=>({...localStorage}));
 async function snap(page, name) {
   await page.evaluate(async()=>{
@@ -76,7 +76,7 @@ async function check(browser,width,height,url) {
   await shot('after');
   await go('chapters');
   assert.deepEqual(await page.locator('.chapter').evaluateAll(nodes=>nodes.map(el=>Number(el.dataset.chapter))),route);
-  assert.equal(await page.locator('.chapter.locked').count(),6);
+  assert.equal(await page.locator('.chapter.locked').count(),7);
   for (const id of route) {
     const waves=await page.evaluate(id=>{
       const c=DenkmalCampaign20.chapter(id)||DenkmalLevels.levels[id];
@@ -94,7 +94,7 @@ async function check(browser,width,height,url) {
   await page.keyboard.press('Escape');
   await see('.home');
   await go('atlas');
-  assert.equal(await page.locator('.pin').count(),5);
+  assert.equal(await page.locator('.pin').count(),6);
   for(const name of ['Hagen','Bochum','Essen','Mülheim','Oberhausen']) assert.ok((await text('.atlas-foot')).includes(name));
   await shot('atlas');
   await click('[data-city="Herdecke"]');
@@ -283,15 +283,26 @@ async function check(browser,width,height,url) {
       if(!index)continue;
       await shot('watch-'+id);
       await see('[data-action=start-'+id+']');
-      await page.evaluate(id=>{
+      if(id===11){
+        await action('start-11');
+        await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing'&&DenkmalTestHooks.getGame().level===11);
+        assert.equal(await page.evaluate(()=>DenkmalTestHooks.getGame().developerRun),false,'normal chapter, not DEV');
+        assert.equal(await text('#compactWave'),'1/20');
+        assert.ok(await page.evaluate(()=>DenkmalAssets.levelAssets[11].every(url=>DenkmalAssets.status(url)==='ready')));
+        if(output)await page.screenshot({path:path.join(output,'blankenstein-campaign-'+width+'.png')});
+        await page.evaluate(()=>{DenkmalTestHooks.getGame().wave=20;DenkmalTestHooks.endWave();});
+        assert.equal(await page.evaluate(()=>DenkmalLevels.level11Completed),true,'regular victory saves castle');
+        await click('#completeMenuBtn');
+        await see('.home');
+      }else await page.evaluate(id=>{
         if(id===3)DenkmalLoot.create().claimKirchendeCompletion();
         else DenkmalLevels['completeLevel'+id]();
       },id);
       await page.reload();await ready();
-      assert.equal(await text('.progress b'),(index+1)+' / 7');
+      assert.equal(await text('.progress b'),(index+1)+' / 8');
     }
     await go('chapters');
-    assert.equal(await page.locator('.chapter.complete').count(),7);
+    assert.equal(await page.locator('.chapter.complete').count(),8);
     await shot('completed');
   }
   assert.deepEqual(errors,[]);

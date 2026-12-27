@@ -910,6 +910,11 @@
     'Speichern nicht möglich · Fortschritt gilt nur für diese Sitzung.':
       'Saving not possible · Progress only counts for this session.',
     'Fortschritt und Beute wurden gespeichert.': 'Progress and loot have been saved.',
+    'BURG BLANKENSTEIN IST SICHER':'BLANKENSTEIN CASTLE IS SAFE',
+    'Der Schatten im Tor ist besiegt · 20 Wellen überstanden.':'The Shadow at the Gate is defeated · survived 20 waves.',
+    'BURG BLANKENSTEIN STARTEN':'START BLANKENSTEIN CASTLE',
+    'KAPITEL VIII':'CHAPTER VIII',
+    'Wird nach Harkortturm freigeschaltet':'Unlocks after Harkort Tower',
     'Harkortturm verteidigt · Ende der Route.': 'Harkort Tower defended · End of the route.',
     'Vorschau beendet · Weiter im Endlosmodus.': 'Preview ended · Continue in endless mode.',
     '↑ ZUM NÄCHSTEN ABSCHNITT': '↑ TO THE NEXT SECTION',
@@ -1013,8 +1018,8 @@
       'Increases the monument maximum health by 80 and restores 80 points.',
     'Für einen Messwert mindestens zwei Sekunden in einer laufenden Welle spielen.':
       'Play at least two seconds in a running wave for a measurement.',
-    'Verteidige historische Denkmäler mit Marcel oder Kim. Baue Türme, überstehe Gegnerwellen und entdecke sieben Denkmäler im Ruhrgebiet.':
-      'Defend historic monuments with Marcel or Kim. Build towers, survive enemy waves and discover seven monuments in the Ruhr area.'
+    'Verteidige historische Denkmäler mit Marcel oder Kim. Baue Türme, überstehe Gegnerwellen und entdecke acht historische Schauplätze im Ruhrgebiet.':
+      'Defend historic monuments with Marcel or Kim. Build towers, survive enemy waves and discover eight historical sites in the Ruhr area.'
   };
 
   /* Phrase replacements for composed/dynamic strings, longest first. */

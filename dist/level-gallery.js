@@ -16,16 +16,17 @@
     {id:6, city:'Herdecke', name:'Goethestraße', image:'level-06-goethestrasse.webp'},
     {id:7, city:'Schwerte', name:'Westhofen', image:'level-07-westhofen.webp'},
     {id:8, city:'Witten', name:'Heven', image:'level-08-witten-heven.webp'},
-    {id:9, city:'Wetter', name:'Harkortturm', image:'level-09-harkortturm-v3.webp'}
+    {id:9, city:'Wetter', name:'Harkortturm', image:'level-09-harkortturm-v3.webp'},
+    {id:11, city:'Hattingen', name:'Burg Blankenstein', image:'level-11-blankenstein.webp'}
   ];
   // Regional schematic, north up. Kirchende's two nearby landmarks are separated for touch targets.
   // Tutorial and labyrinth are fictional staging slots, not geographic sites.
   const worldMapPositions=Object.freeze({
     1:[23,86],2:[73,86],3:[35,42],4:[60,22],
-    5:[73,63],6:[42,63],7:[85,38],8:[16,16],9:[14,30]
+    5:[73,63],6:[42,63],7:[85,38],8:[16,16],9:[14,30],11:[14,52]
   });
   const worldMapLandmarks=Object.freeze([[1,'memorial'],[2,'keep'],[3,'memorial'],[4,'church'],
-    [5,'keep'],[6,'street'],[7,'bridge'],[8,'memorial'],[9,'keep']]);
+    [5,'keep'],[6,'street'],[7,'bridge'],[8,'memorial'],[9,'keep'],[11,'keep']]);
   const svgNS='http://www.w3.org/2000/svg';
   function marker(doc,id,extra=''){
     const svg=doc.createElementNS(svgNS,'svg'),use=doc.createElementNS(svgNS,'use');
@@ -64,7 +65,7 @@
     let page=0,swipeStart=null,selected=null,forwarding=false;
     const pages=Math.ceil(buttons.length/4),campaign=doc.getElementById('campaignMenu');
     const portrait=doc.getElementById('startScreen')?.classList.contains('td2-portrait-menu')===true;
-    const portraitPositions={1:[23,82],2:[62,83],3:[77,63],4:[45,60],5:[20,45],6:[47,35],7:[77,27],8:[43,14],9:[24,30]};
+    const portraitPositions={1:[23,82],2:[62,83],3:[77,63],4:[45,60],5:[20,45],6:[47,35],7:[77,27],8:[43,14],9:[24,30],11:[14,64]};
     const positions=portrait?portraitPositions:worldMapPositions;
     const cardOnMap=()=>portrait&&worldMap;
     list.classList.add('level-gallery');
@@ -95,8 +96,8 @@
       const title=doc.createElement('span');title.className='level-gallery-title';
       const city=doc.createElement('span');city.className='level-gallery-city';
       const status=doc.createElement('span');status.className='level-gallery-state';
-      button.append(visual,title,city,status);button.dataset.galleryId=String(index+1);
-      const [x,y]=positions[index+1];button.style.setProperty('--wm-x',x+'%');button.style.setProperty('--wm-y',y+'%');
+      button.append(visual,title,city,status);button.dataset.galleryId=String(levelMeta[index].id);
+      const [x,y]=positions[levelMeta[index].id];button.style.setProperty('--wm-x',x+'%');button.style.setProperty('--wm-y',y+'%');
       return {button,visual,title,city,status};
     });
     // Decorative route follows the same coordinates as the existing level buttons.
@@ -215,7 +216,7 @@
     mapView.addEventListener('click',()=>setView(true));galleryView.addEventListener('click',()=>setView(false));
     function render(){
       visuals.forEach(({button,visual,title,city,status},i)=>{
-        const data=visibleLevel(i+1,!button.disabled),progress=statusText(button);
+        const data=visibleLevel(levelMeta[i].id,!button.disabled),progress=statusText(button);
         const artCard=cardOnMap();
         button.hidden=!worldMap&&Math.floor(i/4)!==page;
         button.classList.toggle('gallery-locked',data.locked);button.classList.toggle('gallery-unlocked',!data.locked);
@@ -234,7 +235,7 @@
             if(worldMap&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
           };
           if(image){const img=doc.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';
-            img.addEventListener('error',()=>{if(visual.dataset.image===visualKey)symbol();});img.src=artCard&&data.id===9?imageUrl(levelMeta[i].image):artCard?'assets/menu/portrait-v095/'+image+'?v=menu-levels-accurate-20261226':imageUrl(image);visual.append(img);
+            img.addEventListener('error',()=>{if(visual.dataset.image===visualKey)symbol();});img.src=artCard&&[9,11].includes(data.id)?imageUrl(levelMeta[i].image):artCard?'assets/menu/portrait-v095/'+image+'?v=menu-levels-accurate-20261226':imageUrl(image);visual.append(img);
             if(artCard&&data.locked)visual.append(marker(doc,'lock','level-gallery-lock-badge'));
           }else symbol();
           visual.dataset.image=visualKey;

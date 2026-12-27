@@ -118,7 +118,7 @@ const {t:watch,box:castleBox,element:castleElement}=castle;
 const layout=castleBox.DenkmalLevels.levels[11];
 const castleStore=castleBox.localStorage.data;
 const savedBefore=[...castleStore];
-assert.ok(!castleBox.DenkmalLevels.route.includes(11));
+assert.equal(castleBox.DenkmalLevels.route.at(-1),11);
 watch.startGame(11,'endless');
 assert.equal(watch.state,'start');
 watch.startGame(11);

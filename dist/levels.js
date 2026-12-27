@@ -224,10 +224,10 @@
     8:{name:'KRIEGERDENKMAL HEVEN · WITTEN',gates:hevenPaths.map(p=>p[0]),paths:hevenPaths,slots:hevenSlots.slice(),hevenLegacySlots:hevenSlots,hevenCampaignSlots,hevenCampaignOuterSlots,hevenCampaignInnerSlots:hevenCampaignOuterSlots,hevenLegacyPaths:hevenPaths,hevenCampaignPaths,hevenMonumentCore,airGate:point(0,-1020),gateLabels:['WALDRAND WEST','WALDRAND OST','ZUGANG SÜD'],firstWave:29,lastWave:32,startEssence:360,maxTowers:12,approximate:true,hevenPlatform,hevenWall},
     9:{name:'HARKORTTURM · WETTER',gates:harkortbergPaths.map(p=>p[0]),paths:harkortbergPaths,slots:harkortbergSlots,airGate:point(0,-1040),gateLabels:['WALDWEG WEST','WALDWEG OST','WIESENWEG SÜD'],firstWave:33,lastWave:36,startEssence:380,maxTowers:12,approximate:true},
     4:{name:'DORFKIRCHE UND SCHLAFENDER LÖWE',gates:churchPaths.map(p=>p[0]),paths:churchPaths,slots:churchSlots,churchFootprint,gateLabels:['IN DEN EICHEN','DORFWEG OST','DORFWEG WEST','KIRCHHOF WEST'],firstWave:13,lastWave:16,startEssence:245,maxTowers:10,approximate:true},
-    11:{name:'BURG BLANKENSTEIN · DER SCHATTEN IM TOR',gates:blankensteinPaths.map(p=>p[0]),paths:blankensteinPaths,slots:blankensteinSlots,airGate:point(0,-1040),gateLabels:['WESTWEG','FREIHEIT','OSTWEG'],castleFootprint:{left:-260,right:210,top:-122,bottom:-16},firstWave:1,lastWave:20,startEssence:400,maxTowers:12,approximate:true,prototype:true}
+    11:{name:'BURG BLANKENSTEIN · DER SCHATTEN IM TOR',gates:blankensteinPaths.map(p=>p[0]),paths:blankensteinPaths,slots:blankensteinSlots,airGate:point(0,-1040),gateLabels:['WESTWEG','FREIHEIT','OSTWEG'],castleFootprint:{left:-260,right:210,top:-122,bottom:-16},firstWave:1,lastWave:20,startEssence:400,maxTowers:12,approximate:true}
   };
   // Presentation order is independent of IDs used by combat, saves and assets.
-  const route=Object.freeze([7,3,4,5,6,8,9]);
+  const route=Object.freeze([7,3,4,5,6,8,9,11]);
   const progressKey='denkmal-progress-v2',progressVersion=1;
   const progressDefaults={level2:false,level4:false,level5:false,level6:false,level7:false,level8:false,level9:false,level11:false};
   // Levels 7, 8, 9 and 11 are additive: saves written before them lack the field and stay valid.
@@ -248,17 +248,22 @@
   // Legacy Westhofen victories also unlocked Heven. Only a new intro win
   // needs distinguishing, until Goethestraße unlocks Heven on the new route.
   const introFormat='denkmal-td2/chapter-flags/v2';
+  const castleFormat='denkmal-td2/chapter-flags/v3',castleIntroFormat='denkmal-td2/chapter-flags/v4';
+  const castleFlags=[...chapterFlags,'level11'];
   function exportCampaign(){
-    const format=progress.introOnly&&!progress.level6?introFormat:chapterFormat;
-    return JSON.stringify({format,flags:Object.fromEntries(chapterFlags.map(flag=>[flag,progress[flag]===true]))});}
+    const intro=progress.introOnly&&!progress.level6;
+    const format=progress.level11?(intro?castleIntroFormat:castleFormat):(intro?introFormat:chapterFormat);
+    const flags=progress.level11?castleFlags:chapterFlags;
+    return JSON.stringify({format,flags:Object.fromEntries(flags.map(flag=>[flag,progress[flag]===true]))});}
   function readTransfer(text){
     if(typeof text!=='string'||text.length>65536)throw Error('Ungültige Kapitelsicherung');
     const envelope=JSON.parse(text);
-    if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||![chapterFormat,introFormat].includes(envelope.format)||Object.keys(envelope).sort().join(',')!=='flags,format')throw Error('Ungültige Kapitelsicherung');
+    if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||![chapterFormat,introFormat,castleFormat,castleIntroFormat].includes(envelope.format)||Object.keys(envelope).sort().join(',')!=='flags,format')throw Error('Ungültige Kapitelsicherung');
     const imported=envelope.flags;
-    if(!imported||typeof imported!=='object'||Array.isArray(imported)||Object.keys(imported).sort().join(',')!==chapterFlags.slice().sort().join(','))throw Error('Ungültige Kapitelsicherung');
-    for(const flag of chapterFlags)if(typeof imported[flag]!=='boolean')throw Error('Ungültige Kapitelsicherung');
-    return {flags:imported,introOnly:envelope.format===introFormat};
+    const flags=[castleFormat,castleIntroFormat].includes(envelope.format)?castleFlags:chapterFlags;
+    if(!imported||typeof imported!=='object'||Array.isArray(imported)||Object.keys(imported).sort().join(',')!==flags.slice().sort().join(','))throw Error('Ungültige Kapitelsicherung');
+    for(const flag of flags)if(typeof imported[flag]!=='boolean')throw Error('Ungültige Kapitelsicherung');
+    return {flags:imported,introOnly:[introFormat,castleIntroFormat].includes(envelope.format)};
   }
   function validateCampaign(text){return readTransfer(text).flags;}
   function validCampaign(text){try{validateCampaign(text);return true;}catch{return false;}}
@@ -269,7 +274,7 @@
     if(imported.level7&&(!progress.level7||progress.introOnly&&!transfer.introOnly)){
       next.introOnly=transfer.introOnly;changed=true;
     }
-    for(const flag of chapterFlags)if(imported[flag]&&!next[flag]){next[flag]=true;changed=true;}
+    for(const flag of castleFlags)if(imported[flag]&&!next[flag]){next[flag]=true;changed=true;}
     if(!changed)return true;
     // Persist first: quota errors and stale tabs must not alter either stored or live progress.
     storageAvailable=progressStore.save(progressKey,progressVersion,next,validateProgress);

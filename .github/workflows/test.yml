@@ -52,6 +52,7 @@ jobs:
           node tests/kirchende-render-cache.test.cjs
           node tests/kirchende-memorial-orientation.test.cjs
           node tests/developer-panel.test.cjs
+          node tests/blankenstein-campaign.test.cjs
       - name: Heven balance baseline
         run: node tests/heven-active-balance.test.cjs
       - name: Tower progression contract
@@ -261,7 +262,9 @@ jobs:
       - name: Developer panel regression (desktop and mobile)
         run: |
           node tests/developer-panel.test.cjs
+          node tests/blankenstein-campaign.test.cjs
           TEST_MOBILE=1 node tests/developer-panel.test.cjs
+          node tests/blankenstein-campaign.test.cjs
       - name: Combat FX regression suite
         run: node tests/combat-fx.test.cjs
       - name: V4 alpha.4 + alpha.5 and churchyard regression

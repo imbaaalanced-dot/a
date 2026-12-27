@@ -59,7 +59,7 @@
     const journeyTitle = () => t('Kapitelreise','Chapters');
     const endlessTitle = () => t('Endlosmodus','Endless mode');
     const watchTitle = () => t('Wacht beginnen','Begin the Watch');
-    const roman = ['I','II','III','IV','V','VI','VII'];
+    const roman = ['I','II','III','IV','V','VI','VII','VIII'];
     const chapterTitle = c => t('Kapitel ','Chapter ')+roman[c.index];
     const waveText = c => c.waves+t(' Wellen',' waves');
     const backLabel = () => t('Zurück','Back');
@@ -111,7 +111,8 @@
       Witten: [51.4439,7.3354,0,-49],
       Schwerte: [51.4411,7.5675,-7,-49],
       Herdecke: [51.3998,7.4346,64,-13],
-      Wetter: [51.3871,7.3927,-55,13]
+      Wetter: [51.3871,7.3927,-55,13],
+      Hattingen: [51.40,7.24,29,25]
     };
     const planned = ['Hagen','Bochum','Essen','Mülheim','Oberhausen'];
     const places = {
@@ -128,7 +129,9 @@
       8:['Über der Treppe am Hang stehen vier Steinpfeiler mit einem Kreuz. In die Anlage sind Namenstafeln eingelassen. An einem Pfeiler ist die Jahreszahl 1918 zu lesen.',
         'Four stone pillars and a cross rise above the hillside steps. The memorial holds plaques bearing names. One pillar carries the year 1918.'],
       9:['Auf dem Harkortberg in Wetter steht der Aussichtsturm über dem Harkortsee. Über dem hellen Schaft öffnet sich die Turmkrone mit ihren vier kleinen Dächern.',
-        'This lookout tower on the Harkortberg in Wetter overlooks Lake Harkort. Four small roofs crown the open gallery above its pale shaft.']
+        'This lookout tower on the Harkortberg in Wetter overlooks Lake Harkort. Four small roofs crown the open gallery above its pale shaft.'],
+      11:['Die Burg Blankenstein erhebt sich über dem Ruhrtal bei Hattingen. Der steinerne Turm, die angrenzenden Gebäude und der Burghof prägen das Level.',
+        'Blankenstein Castle rises above the Ruhr valley near Hattingen. The stone tower, adjoining buildings and courtyard shape this level.']
     };
     function point([lat,lon]) {
       return [(lon-7.28)*1080,(51.56-lat)*1735];
@@ -143,7 +146,7 @@
       const pins = Object.entries(centres).map(([name,[lat,lon,dx,dy]])=>{
         const local=chapters.filter(c=>c.city===name);
         if (!local.length) return '';
-        const [x,y]=point([lat,lon]);
+        const [x,y]=name==='Hattingen'?[35,269]:point([lat,lon]); // western atlas edge, schematic Blankenstein marker
         const current=target.city===name, done=local.every(c=>c.complete);
         const status=current?'current':done?'complete':local.some(c=>c.open)?'open':'locked';
         const label=current?t('Nächstes Ziel','Next destination'):stateText(status);
@@ -333,7 +336,7 @@
       switch(page) {
         case 'endless': {
           const {complete}=campaignState();
-          const maps=[...list,devStage(1),devStage(2)].filter(c=>complete[c.id]||developer);
+          const maps=[...list,devStage(1),devStage(2)].filter(c=>c.id!==11&&(complete[c.id]||developer));
           return `<div class="stack"><article><h3>${icon('endless')}${endlessTitle()}</h3>
             <p>${t('Verteidige ein Denkmal in der Kampagne, um es hier ohne Wellenlimit zu spielen.',
             'Defend a monument in the campaign to play it here with unlimited waves.')}</p></article>

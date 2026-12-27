@@ -14,7 +14,7 @@
   const cities = [
     ['schwerte','Schwerte',84,52], ['herdecke','Herdecke',56,67],
     ['dortmund','Dortmund',78,22], ['witten','Witten',31,49],
-    ['wetter','Wetter',23,77], ['hagen','Hagen',66,89],
+    ['wetter','Wetter',23,77], ['hattingen','Hattingen',10,49], ['hagen','Hagen',66,89],
     ['bochum','Bochum',52,10], ['essen','Essen',38,28],
     ['muelheim','Mülheim',12,28], ['oberhausen','Oberhausen',17,10]
   ];

@@ -16,7 +16,7 @@ assert.match(html, /id="td2-version-label"/, 'menu version labels use the canoni
 const expectedVersions = new Map([
   ['westhofen-pilot.js','westhofen-kampagne-1'],
   ['westhofen-pilot.css','westhofen-pilot-1'],
-  ['journey.js','journey-2'],
+  ['journey.js','burg-campaign-1'],
   ['journey.css','journey-1'],
   ['canonical-hero-art-v5.js', 'alpha101b'],
   ['cdn-asset-map.js', 'heven-cdn-20261129'],
@@ -37,10 +37,10 @@ const expectedVersions = new Map([
   ['combat-hud-layout-v3.css','td2hud-layout-20261113a'],
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
-  ['level-gallery.js', 'menu-levels-accurate-20261226']
-  ,['city-campaign.js', 'journey-1']
+  ['level-gallery.js', 'burg-campaign-1']
+  ,['city-campaign.js', 'burg-campaign-1']
   ,['city-campaign.css', 'alpha101b'],
-  ['menu-portrait.js', 'menu-levels-accurate-20261226'],
+  ['menu-portrait.js', 'burg-campaign-1'],
   ['menu-portrait.css', 'v095-genart-20261209'],
   ['menu-v095-art.css', 'menu-startup-20261211'],
   ['menu-v095-art.js', 'menu-startup-20261211'],
@@ -50,7 +50,7 @@ const expectedVersions = new Map([
   ['preloader.js', 'alpha101b'],
   ['persisted-state.js', 'save1'],
   ['campaign-20-wave-plan.js', 'v104-erste10-1'],
-  ['levels.js', 'blankenstein-2'],
+  ['levels.js', 'burg-campaign-1'],
   ['visuals.js', 'defer-scene-20261212'],
   ['equipment-catalog.js', 'witten-heven-20261127'],
   ['loot.js', 'setboni-20261126'],
@@ -87,7 +87,7 @@ const expectedVersions = new Map([
   ['tower-art-v5.js','alpha101b'],
   ['frame-report.js','android-20261215'],
   ['element-towers.js', 'element-standard-1'],
-  ['game.js', 'blankenstein-3'],
+  ['game.js', 'burg-campaign-1'],
   ['v105-ui.css', 'v105-ui-1'],
   ['boss-fx-v5.js', 'alpha101b'],
   ['level-intro.js', 'ruhrreise-20261218'],
@@ -114,7 +114,7 @@ const expectedVersions = new Map([
   ['forest-crowns.js', 'style2-forest6b'],
   ['church-art.js','lion-meadow-20261227'],
   ['style2-level4-reference.js', 'kirchende-cache-1'],
-  ['i18n.js', 'blankenstein-2'],
+  ['i18n.js', 'burg-campaign-1'],
   ['language.css', 'journey-1'],
   ['crazygames-sdk.js', 'westhofen-kampagne-1'],
   ['gamemonetize-sdk.js', 'westhofen-kampagne-1'],

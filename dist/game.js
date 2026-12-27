@@ -424,7 +424,7 @@
     const profile=lootModel.profile;
     const complete=[false,campaign.unlocked,profile.level3,profile.kirchendeCompleted,
       campaign.level4Completed,campaign.level5Completed,campaign.level6Completed,
-      campaign.level7Completed,campaign.level8Completed,campaign.level9Completed];
+      campaign.level7Completed,campaign.level8Completed,campaign.level9Completed,false,campaign.level11Completed];
     const open=[false,true,campaign.unlocked];
     campaign.route.forEach((id,index)=>{
       open[id]=!!(complete[id]||index===0||complete[campaign.route[index-1]]||
@@ -436,7 +436,7 @@
   }
   function menuStatus(){
     const {complete,open,preview}=campaignState();
-    for(let id=1;id<=9;id++){
+    for(const id of [1,2,3,4,5,6,7,8,9,11]){
       const key=id===1?'startBtn':`level${id}Btn`;
       setMapStatus(key,open[id]||preview[id],complete[id]);
       const button=$(key);
@@ -456,8 +456,6 @@
     setMapStatus('endlessBtn',lootModel.profile.level3);
     setMapStatus('endless3Btn',lootModel.profile.kirchendeCompleted);
     setMapStatus('endless4Btn',campaign.level4Completed);
-    const protoBtn=$('level11Btn');
-    if(protoBtn){protoBtn.hidden=!developerMode;protoBtn.disabled=!developerMode;if(developerMode)setMapStatus('level11Btn',true,false);}
     const cleared=campaign.route.filter(id=>complete[id]).length;
     const chapter=cleared===campaign.route.length?'Kampagne abgeschlossen':`Ruhrgebiet · ${cleared} von ${campaign.route.length} Denkmälern verteidigt`;
     $('menuCompactStatus').textContent=`${chapter} · Rucksack: ${lootModel.view(selectedCharacter).bag.length}/30${lootModel.view(selectedCharacter).overflow.length?' · '+lootModel.view(selectedCharacter).overflow.length+' weitere Gegenstände':''}`;
@@ -696,7 +694,7 @@
   }
   function startGame(level=1,mode='campaign'){
     if(mode==='portal')return startPortalRun({resume:false});
-    level=[1,2,3,4,5,6,7,8,9].includes(level)||(level===11&&developerMode)?level:1;
+    level=[1,2,3,4,5,6,7,8,9,11].includes(level)?level:1;
     if(level===11&&mode!=='campaign')return;
     // Developer access never writes real unlock flags.
     if(!developerMode&&!pixelpunkDemo){
@@ -875,6 +873,7 @@
       else if(game.level===7&&!style2Preview)campaign.completeLevel7();
       else if(game.level===8)campaign.completeLevel8();
       else if(game.level===9)campaign.completeLevel9();
+      else if(game.level===11)campaign.completeLevel11();
     }
     saga.stopVoice();state='levelcomplete';globalThis.TD2CrazyGames?.gameplayStop();clearInput();game.enemies=[];game.bullets=[];game.loot=[];
     $('levelCompleteTitle').textContent=game.level===11?'BURG BLANKENSTEIN IST SICHER':game.level===9?'HARKORTTURM IST SICHER':game.level===8?'HEVEN IST SICHER':game.level===7?'WESTHOFEN IST SICHER':game.level===6?'DIE GOETHESTRASSE IST SICHER':game.level===5?'HOHENSYBURG IST SICHER':game.level===1?'DAS LABYRINTH IST OFFEN':game.level===2?'KIRCHENDE IST OFFEN':game.level===3?'DIE DORFKIRCHE IST OFFEN':'DER SCHLAFENDE LÖWE IST SICHER';
@@ -2379,8 +2378,6 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     button.textContent=`DEVELOPER-MODUS: ${developerMode?'AN':'AUS'}`;
     button.setAttribute('aria-pressed',String(developerMode));
     $('menuDeveloperInfo').textContent=developerMode?'Alle zehn Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Testwerkzeuge im Pausenmenü · Optionale Itemdrops nur als flüchtige Testbeute · Keine regulären Fortschritte oder Endlosrekorde.':'Aus · Normale Freischaltungen und reguläres 1× / 2×-Tempo.';
-    const protoBtn=$('level11Btn');
-    if(protoBtn){protoBtn.hidden=!developerMode;protoBtn.disabled=!developerMode;}
   }
   function toggleDeveloperMode(){
     if(state!=='start')return false;
