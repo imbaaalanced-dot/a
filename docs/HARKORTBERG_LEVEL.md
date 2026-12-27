@@ -8,6 +8,8 @@ Die beiden Waldwege erreichen die Terrasse von Westen und Osten. Der Wiesenweg m
 
 Nach Heven startet Welle 33. Ab Welle 34 kommen Fluggegner aus dem Norden. In Welle 35 pausiert der südliche Zugang. Welle 36 hat einen Boss, die Fortsetzung beginnt mit 37. Spielstände, Freischaltung und Wellenzählung bleiben erhalten.
 
+Das kompakte HUD zeigt die lokalen Wellen 1 bis 4. In der Bauphase nennt es die aktiven Bodenwege, den Zugang des Bosses und die Luftangriffe. Die Siegtafel verwendet das Kapitelbild aus der Reise und zählt die verteidigten Denkmäler anhand des Spielstands.
+
 ## Ladeverhalten
 
 - `DenkmalAssets.levelAssets[9]` enthält die sechs Ortsgrafiken. Turm, Landschaft und Terrasse stammen aus V3, Baum, Busch und Bank aus dem dazugehörigen V2-Satz. Die Versionsnummern bezeichnen Einzeldateien.

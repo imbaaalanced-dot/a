@@ -3,6 +3,7 @@
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
 ## v1.06 · 27.12.2026
+- Harkortturm: dunklere Landschaft, Hinweise auf Bodenwege und Fluggegner vor der Welle und eigener Kampagnenabschluss mit Reise- und Endlosaktion.
 - In der Baupause führt „Weiter“ auch per Touch zurück zum Kampf. Dieselbe Aktion ist im HUD-Menü erreichbar.
 - Upgrade-UX aus den Kampagnen-Tests: Bauen/Aufwerten in der Pause möglich (Pause stoppt den Kampf, nicht die Verteidigung), Bauphase in der Kampagne startet Wellen nicht mehr automatisch (auch nicht nach Level-up/Vermächtnis-Wahl), Turm-Tap während laufender Welle öffnet das Panel ohne Auto-Walk des Helden in Gegnergruppen (Herholen ist ein eigener Panel-Eintrag), Panel zeigt Turmname und Stufe. Endlos behält den Baupausen-Countdown. Keine Balance-/Save-Änderung.
 

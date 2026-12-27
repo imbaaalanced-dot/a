@@ -128,6 +128,10 @@ for(const slot of sandbox.DenkmalLevels.levels[9].slots){
 for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
  assert.equal(t.game.wave,wave);
  assert.equal(t.game.waveTotal,total);
+ assert.equal(element('compactWave').textContent,(wave-32)+'/4');
+ assert.equal(element('compactObjective').textContent,
+  ({33:'3 Bodenwege',34:'3 Bodenwege · Luft aus Norden',35:'2 Bodenwege · Luft aus Norden',36:'Boss über WALDWEG WEST · Luft aus Norden'})[wave]);
+ assert.equal(element('mobileNextWaveBtn').textContent,wave===36?'BOSSWELLE STARTEN':`WELLE ${wave-32} STARTEN`);
  t.launchWave();
  for(let i=0;i<total;i++){
   if(i===0){
@@ -135,7 +139,8 @@ for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
    t.update(1/60);
    assert.equal(t.game.spawnTimer,[.56,.46,.40,.36][wave-33]);
    assert.equal(element('wave').textContent,String(wave-32));
-   assert.equal(element('compactWave').textContent,String(wave-32));
+   assert.equal(element('compactWave').textContent,(wave-32)+'/4');
+   assert.equal(element('compactObjective').classList.contains('hidden'),true);
    const prefix=(wave===36?'BOSSWELLE ':'WELLE ')+(wave-32)+'/4 · ';
    assert.ok(element('waveBanner').textContent.startsWith(prefix),element('waveBanner').textContent);
   }else t.spawnEnemy();
@@ -158,8 +163,14 @@ for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
 }
 assert.equal(t.state,'levelcomplete');
 assert.equal(sandbox.DenkmalLevels.level9Completed,true);
+assert.equal(element('levelComplete').classList.contains('harkort-finale'),true);
+assert.equal(element('levelCompleteKicker').textContent,'KAPITEL ABGESCHLOSSEN','an imported shortcut need not complete every chapter');
+assert.equal(element('harkortFinaleWaves').textContent,'4 / 4');
+assert.equal(element('continueEndlessBtn').classList.contains('hidden'),true,'show only one endless action');
+assert.equal(element('completeMenuBtn').textContent,'ZUR REISE');
 element('nextLevelBtn').onclick();assert.equal(t.game.mode,'endless');assert.equal(t.game.wave,37);
 assert.equal(element('wave').textContent,'37','endless retains global IDs');
+assert.equal(element('compactWave').textContent,'37');
 element('pauseMenuBtn').onclick();
 for(const url of assets.levelAssets[9])assert.equal(assets.status(url),'unrequested');
 assets.release('boot-test');

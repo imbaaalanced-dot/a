@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="portal-ui.css?v=expansion2" />
   <link rel="stylesheet" href="level-gallery.css?v=v095-genart-20261209" />
   <link rel="stylesheet" href="portrait-avatars-v5.css?v=duo-v5a1" />
-  <link rel="stylesheet" href="combat-hud-v2.css?v=tower-tier-093" />
+  <link rel="stylesheet" href="combat-hud-v2.css?v=harkort-finale-1" />
   <link rel="stylesheet" href="style2-v5-ui-refinement.css?v=20261109a" />
   <link rel="stylesheet" href="combat-hud-layout-v3.css?v=td2hud-layout-20261113a" />
   <link rel="stylesheet" href="level4-options-menu-compact.css?v=level4menu-20261114a" />
@@ -78,7 +78,7 @@
       </button>
     </div>
   </dialog>
-  <script src="i18n.js?v=journey-1"></script>
+  <script src="i18n.js?v=harkort-finale-1"></script>
   <script src="canonical-hero-art-v5.js?v=alpha101b"></script>
   <script src="cdn-asset-map.js?v=heven-cdn-20261129"></script>
   <script src="asset-manager.js?v=map-preload-1"></script>
@@ -408,7 +408,12 @@
       <small>Wellensprung entfernt aktuelle Gegner und Projektile. Nur Testlauf; keine regulären Rekorde.</small>
     </details><button id="pauseMenuBtn" class="icon-btn">HAUPTMENÜ · LAUF BEENDEN</button><small>Esc oder P zum Fortsetzen</small></section>
     <section id="levelComplete" class="modal hidden perk-screen" role="dialog" aria-modal="true" aria-labelledby="levelCompleteTitle">
-      <p class="eyebrow">KAPITEL ABGESCHLOSSEN</p><h2 id="levelCompleteTitle">DAS LABYRINTH IST OFFEN</h2>
+      <div class="harkort-finale-art"><span>Wetter (Ruhr)</span></div>
+      <p id="levelCompleteKicker" class="eyebrow">KAPITEL ABGESCHLOSSEN</p><h2 id="levelCompleteTitle">DAS LABYRINTH IST OFFEN</h2>
+      <div class="harkort-finale-stats">
+        <div><b id="harkortFinaleWaves"></b><span>Wellen geschafft</span></div>
+        <div><b id="harkortFinaleSites"></b><span>Denkmäler verteidigt</span></div>
+      </div>
       <p id="levelSaveNote"></p><p id="levelCompleteInfo">Das nächste Kapitel ist freigeschaltet. Baue deine Verteidigung auf den markierten Plätzen entlang des Weges aus.</p>
       <button id="nextLevelBtn" class="primary">LEVEL 2 STARTEN</button><button id="continueEndlessBtn" class="icon-btn hidden">DIESE KARTE ENDLOS SPIELEN</button><button id="completeMenuBtn" class="icon-btn">HAUPTMENÜ</button>
     </section>
@@ -470,8 +475,8 @@
   <script src="westhofen-art.js?v=westhofen-kampagne-1"></script>
   <script src="witten-heven.js?v=witten-heven-20261127"></script>
   <script src="witten-heven-art.js?v=alpha101b"></script>
-  <script src="harkortberg.js?v=harkortberg-20261215-see3"></script>
-  <script src="harkortberg-art.js?v=alpha101b"></script>
+  <script src="harkortberg.js?v=harkort-finale-1"></script>
+  <script src="harkortberg-art.js?v=harkort-finale-1"></script>
   <script src="blankenstein.js?v=blankenstein-proto1"></script>
   <script src="blankenstein-art.js?v=blankenstein-proto1"></script>
   <script src="hohensyburg.js?v=syburg-balance2"></script>
@@ -488,7 +493,7 @@
   <script src="frame-report.js?v=android-20261215"></script>
   <script src="element-towers.js?v=element-standard-1"></script>
   <script src="journey.js?v=journey-2"></script>
-  <script src="game.js?v=v106-pause-touch-1"></script>
+  <script src="game.js?v=harkort-finale-1"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
   <script src="menu-v095-art.js?v=menu-startup-20261211"></script>
   <script src="menu-portrait.js?v=menu-levels-accurate-20261226"></script>
