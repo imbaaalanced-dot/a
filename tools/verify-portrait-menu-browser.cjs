@@ -172,7 +172,8 @@ async function ready(page, returning=false) {
     const savedBook=saved.locator('#portraitChronicle');
     assert.equal(await savedBook.locator('.chronicle-entry[data-state="complete"]').count(),1);
     assert.deepEqual(await savedBook.locator('.chronicle-entry[data-state="open"] h3').allTextContents(),['Kirchende','Heven']);
-    assert.equal(await savedBook.locator('.chronicle-entry[data-state="locked"]').count(),4);
+    assert.equal(await savedBook.locator('.chronicle-entry[data-state="locked"]').count(),5);
+    assert.ok((await savedBook.locator('.chronicle-entry[data-state="locked"] h3').allTextContents()).includes('Burg Blankenstein'),'developer access must not unlock castle in a saved legacy profile');
     assert.equal(await savedBook.locator('progress').getAttribute('value'),'1');
     await saved.close();
     console.log('PASS saved campaign progress is separate from developer map access');

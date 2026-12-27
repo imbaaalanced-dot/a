@@ -194,6 +194,7 @@ async function check(browser,width,height,url) {
     await action('test-12');
     await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing'&&DenkmalTestHooks.getGame().level===12);
     assert.ok(await page.evaluate(()=>DenkmalAssets.levelAssets[12].every(url=>DenkmalAssets.status(url)==='ready')));
+    if(output)await page.screenshot({path:path.join(output,'gutschede-'+width+'.png')});
     await page.evaluate(()=>{DenkmalTestHooks.getGame().wave=20;DenkmalTestHooks.endWave();});
     assert.match(await text('#levelCompleteTitle'),/GUT SCHEDE/);
     await click('#completeMenuBtn');
