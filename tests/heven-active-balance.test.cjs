@@ -20,7 +20,7 @@ for(const variant of variants)for(let level=8;level<=8;level++)for(const strateg
  let reference;
  for(const speed of experiment||level===1?[1]:[1,2]){
   const context={require,process,console,__dirname,setTimeout,clearTimeout,level,strategy,seed,character,speed,variant,result:null};
-  vm.runInNewContext(setup+checks,context,{filename:__filename,timeout:180000});
+  try{vm.runInNewContext(setup+checks,context,{filename:__filename,timeout:180000});}catch(error){console.log('::error title=heven balance vm::'+strategy+'/'+seed+'/'+speed+' '+(error&&error.message));throw error;}
   const run=context.result;
   if(!experiment&&level===8){if(run.final.result!=='levelcomplete')console.log('::error title=heven balance::'+strategy+'/'+seed+'/'+speed+' result='+run.final.result+' wave='+run.final.wave+' essence='+run.final.essence+' monumentHp='+run.final.monumentHp+' heroHp='+run.final.heroHp);assert.equal(run.final.result,'levelcomplete','known Heven regression '+strategy+'/'+seed+'/'+speed);assert.equal(run.final.wave,20);}
   if(speed===1)reference=JSON.stringify({initial:run.initial,final:run.final});
