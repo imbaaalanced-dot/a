@@ -144,7 +144,7 @@ async function check(browser,width,height,url) {
   }
   await action('developer');await action('toggleDev');
   await see('[data-action=test-11]');
-  assert.equal(await page.locator('[data-action^="test-"]').count(),10);
+  assert.equal(await page.locator('[data-action^="test-"]').count(),11);
   await shot('developer');
   const beforeCastle=await storage(page);
   assert.equal(await page.evaluate(()=>DenkmalAssets.status(DenkmalAssets.levelAssets[11][0])),'unrequested');
@@ -188,6 +188,17 @@ async function check(browser,width,height,url) {
   await click('#completeMenuBtn');
   assert.equal(await page.evaluate(()=>DenkmalAssets.status(DenkmalAssets.levelAssets[11][0])),'unrequested');
   assert.deepEqual(await storage(page),beforeCastle,'test chapter leaves local storage untouched');
+  if(width===360){
+    await go('options');await action('developer');
+    const beforeGut=await storage(page);
+    await action('test-12');
+    await page.waitForFunction(()=>DenkmalTestHooks.getState()==='playing'&&DenkmalTestHooks.getGame().level===12);
+    assert.ok(await page.evaluate(()=>DenkmalAssets.levelAssets[12].every(url=>DenkmalAssets.status(url)==='ready')));
+    await page.evaluate(()=>{DenkmalTestHooks.getGame().wave=20;DenkmalTestHooks.endWave();});
+    assert.match(await text('#levelCompleteTitle'),/GUT SCHEDE/);
+    await click('#completeMenuBtn');
+    assert.deepEqual(await storage(page),beforeGut,'Gut Schede leaves local storage untouched');
+  }
   await go('options');
   await action('developer');
   await action('toggleDev');
