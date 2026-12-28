@@ -16,22 +16,27 @@ function context(offscreen=false){
     set(obj,key,value){obj[key]=value;return true;}
   });
 }
-const output=context(),sandbox={
-  Math,document:{createElement(tag){
-    assert.equal(tag,'canvas','only canvas scratch buffers may be allocated');
-    canvases++;const id=canvases;
-    return {width:0,height:0,getContext:()=> {
-      const c=context(true);
-      const oldRadial=c.createRadialGradient;
-      c.createRadialGradient=(...args)=>{if(id>1)rootRadials++;return oldRadial(...args);};
-      return c;
-    }};
-  }}
-};
-vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(path.join(root,'kirchende-art.js'),'utf8'),sandbox,{filename:'kirchende-art.js'});
+function makeSandbox(search=''){
+  const box={
+    Math,location:{search},document:{createElement(tag){
+      assert.equal(tag,'canvas','only canvas scratch buffers may be allocated');
+      canvases++;const id=canvases;
+      return {width:0,height:0,getContext:()=> {
+        const c=context(true);
+        const oldRadial=c.createRadialGradient;
+        c.createRadialGradient=(...args)=>{if(id>1)rootRadials++;return oldRadial(...args);};
+        return c;
+      }};
+    }}
+  };
+  vm.createContext(box);
+  vm.runInContext(fs.readFileSync(path.join(root,'kirchende-art.js'),'utf8'),box,{filename:'kirchende-art.js'});
+  return box;
+}
+const output=context(),sandbox=makeSandbox('?kirchende=classic');
 const art=sandbox.KirchendeArt,center={x:1536,y:1536};
 assert.ok(art,'Kirchende renderer must register');
+assert.equal(art.classic,true,'classic query restores the previous Kirchende look');
 assert.equal(canvases,0,'do not allocate graphics before opening a level');
 const before=drawn;
 art.drawSite(output,center);
@@ -60,8 +65,16 @@ art.drawScenery(output,center,null,{view:empty});
 art.drawScenery(output,center,[{get x(){throw Error('offscreen occlusion check');}}],{crowns:true,view:empty});
 assert.equal(drawn-previous,1,'offscreen scenery skipped');
 assert.equal(canvases,cached,'camera movement reuses the same caches');
+canvases=0;drawn=0;siteRadials=0;siteLinear=0;rootRadials=0;
+const overhaul=makeSandbox('').KirchendeArt,overhaulOut=context();
+assert.equal(overhaul.classic,false,'overhaul is the default Kirchende look');
+assert.equal(overhaul.monumentHeight,220,'default memorial is drawn at height 220');
+overhaul.drawSite(overhaulOut,center);
+assert.equal(canvases,0,'default overhaul does not bake the old octagonal plaza');
+overhaul.drawScenery(overhaulOut,center,[],{crowns:false,low:true});
+assert.equal(canvases,5,'overhaul still caches two houses and three root variants');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-assert.ok(html.includes('kirchende-art.js?v=level-overhaul-1'),'updated renderer must invalidate browser cache');
+assert.ok(html.includes('kirchende-art.js?v=kirchende-overhaul-1'),'updated renderer must invalidate browser cache');
 const game=fs.readFileSync(path.join(root,'game.js'),'utf8');
 // Current game.js cache key is audited centrally in cache-busting.test.cjs.
 assert.ok(game.includes("location?.pathname?.includes('/v4-style2/')"),'style2 branch has a dedicated test-only route');

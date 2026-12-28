@@ -14,7 +14,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const touchContext=fs.readFileSync(path.join(root,'touch-context-hud.js'),'utf8');
 assert.ok(html.includes('<meta name="application-version" content="v1.08"'),'v1.08 metadata');
 assert.match(html,/id="pauseBuildBtn"/,'pause screen offers build/upgrade mode');
-assert.match(html,/game\.js\?v=gutschede-ui-1/,'game.js cache key bumped');
+assert.match(html,/game\.js\?v=kirchende-overhaul-1/,'game.js cache key bumped');
 // 1. Pause build mode wiring.
 assert.match(gameSource,/function buildActionsAllowed\(\)\{return state==='playing'\|\|\(state==='paused'&&pauseBuildMode\);\}/,'build actions allowed while paused');
 assert.match(gameSource,/function enterPauseBuild\(\)/,'pause build entry exists');

@@ -80,8 +80,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const k=loadModule('dist/kirchende-art.js',{DenkmalLevels:{pathDistance,center,levels:{3:{street:{y:480,left:-820,right:820,width:98},paths:l3paths}}}});
  const kRec=recorder();
  k.KirchendeArt.drawSite(kRec.q,center);
- const aprons=kRec.rec.fills.filter(f=>f.style==='#83876f'&&f.w===76&&f.h===28);
- assert.equal(aprons.length,12,'L3 plates at the four non-axial street vertices (3 plates each)');
+ const overhaulAprons=kRec.rec.fills.filter(f=>f.style==='#83876f'&&f.w===76&&f.h===28);
+ assert.equal(overhaulAprons.length,0,'default Kirchende overhaul removes pale junction plates');
+ const classic=loadModule('dist/kirchende-art.js',{location:{search:'?kirchende=classic'},DenkmalLevels:{pathDistance,center,levels:{3:{street:{y:480,left:-820,right:820,width:98},paths:l3paths}}}});
+ const classicRec=recorder();
+ classic.KirchendeArt.drawSite(classicRec.q,center);
+ const aprons=classicRec.rec.fills.filter(f=>f.style==='#83876f'&&f.w===76&&f.h===28);
+ assert.equal(aprons.length,12,'classic L3 plates at the four non-axial street vertices (3 plates each)');
  for(const vx of [-700,-340,350,700])assert.ok(aprons.some(f=>f.x===1536+vx-38),'plate at lane vertex x='+vx);
  assert.ok(!aprons.some(f=>f.x>1536-50-39&&f.x<1536+90),'axial entrance stays free of plates');
  console.log('Street approach plates: ground-v3 helper, L7 crossing plates, L3 junction plates, axial gap open');

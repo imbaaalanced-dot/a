@@ -1,18 +1,29 @@
-/* Kirchende scenery and sprites. Nothing is loaded before selecting Level 3. */
+/* Kirchende scenery and sprites. Nothing is loaded before selecting Level 3.
+   Default uses the 28.12.2026 overhaul sprites. ?kirchende=classic restores the
+   previous plaza, monument and dressing. ?td2KirchendeMemorialLegacy=1 still
+   selects the photographic monument. */
 (() => {
   'use strict';
+  const search=globalThis.location?.search||'';
+  const classic=/(?:^|[?&])kirchende=classic(?:&|$)/.test(search);
   // Style-2 monument is the current integration candidate; photo remains selectable.
   // ?td2KirchendeMemorialLegacy=1 restores the previous photographic version.
-  const legacy=/(?:^|[?&])td2KirchendeMemorialLegacy=1(?:&|$)/.test(globalThis.location?.search||'');
+  const legacy=/(?:^|[?&])td2KirchendeMemorialLegacy=1(?:&|$)/.test(search);
   const pilot=!legacy;
-  const faceMatch=/(?:^|[?&])td2KirchendeMemorialFace=(-1|1)(?:&|$)/.exec(globalThis.location?.search||'');
+  const faceMatch=/(?:^|[?&])td2KirchendeMemorialFace=(-1|1)(?:&|$)/.exec(search);
   const monumentFace=faceMatch?Number(faceMatch[1]):1;
-  const assets={monument:pilot?'monument-style2-pilot.webp':'monument-photo-v2.webp',environment:'environment-atlas-style2-v1.webp'};
-  // The opt-in plaque WebP shows unverified candles and has fringe artifacts.
-  // Retain the file for later review but never request it in the game.
-  // The neutral, photo-positioned stone below is baked into the cached site.
+  const monumentFile=legacy?'monument-photo-v2.webp':classic?'monument-style2-pilot.webp':'kirchende-monument-style2-v1.webp';
+  const assets={monument:monumentFile,environment:'environment-atlas-style2-v1.webp'};
+  if(!classic){
+    assets.plaque='kirchende-opferplatte-style2-v1.webp';
+    assets.surround='kirchende-surround-decal-v1.webp';
+    assets.wall='kirchende-fieldstone-wall-v1.webp';
+    assets.steps='kirchende-steps-v1.webp';
+    assets.bench='kirchende-bench-v1.webp';
+  }
+  // The old candle-bearing plaque sprite stays unloaded.
   // Movement and poses now come from the shared enemy renderers.
-  const images={},pending={};let loading=null,environmentLoading=null;
+  const images={},pending={};let loading=null,environmentLoading=null,revision=0;
   function ready(key){return !!(images[key]?.complete&&images[key].naturalWidth);}
   function loadOne(key){
     if(!assets[key])return Promise.resolve(false);
@@ -25,7 +36,7 @@
       img.onload=async()=>{
         try{if(img.decode)await img.decode();finish(true);}catch{finish(false);}
       };img.onerror=()=>finish(false);img.decoding='async';
-      const version=key==='monument'?(assets.monument==='monument-photo-v2.webp'?'v400a5photo2':'kirchende-sockel-20261213'):key==='environment'?'kirchende-pilot2':'v400a1';
+      const version=key==='monument'?(assets.monument==='monument-photo-v2.webp'?'v400a5photo2':assets.monument==='monument-style2-pilot.webp'?'kirchende-sockel-20261213':'kirchende-overhaul-1'):key==='environment'?'kirchende-pilot2':'kirchende-overhaul-1';
       img.src='assets/kirchende/'+assets[key]+'?v='+version;
       if(img.complete&&img.naturalWidth&&!img.decode)finish(true);
     });
@@ -47,11 +58,19 @@
       // The Style-2 sprite must never block Level 3 if its art is missing.
       // Fetch the original image only after a pilot failure: avoid double decode.
       if(pilot&&!ready('monument')&&assets.monument!=='monument-photo-v2.webp'){
-        assets.monument='monument-photo-v2.webp';
-        results[0]=await loadOne('monument');
+        if(!classic&&assets.monument==='kirchende-monument-style2-v1.webp'){
+          assets.monument='monument-style2-pilot.webp';
+          results[0]=await loadOne('monument');
+        }
+        if(!ready('monument')){
+          assets.monument='monument-photo-v2.webp';
+          results[0]=await loadOne('monument');
+        }
       }
       if(results.some(ok=>!ok))loading=null;
       await globalThis.DenkmalTerrain?.load?.();
+      if(!classic)await globalThis.DenkmalTerrain?.loadKirchendeGround?.();
+      revision++;
       return results;
     });
     return loading;
@@ -72,7 +91,9 @@
     return actors.some(a=>nearCrown(a,tree,tree.r+25))?.25:1;
   }
   // Photo-derived atmosphere, not a surveyed reconstruction. Gameplay coordinates stay separate.
-  const trees=[[-660,-760,115],[-320,-735,118],[40,-750,108],[510,-695,111],[-510,-490,108],[-160,-480,110],[150,-450,102],[380,-290,96],[-510,-160,98],[-210,35,88],[260,35,96],[-500,260,100],[450,235,106],[-480,350,92],[560,350,94]];
+  const treesClassic=[[-660,-760,115],[-320,-735,118],[40,-750,108],[510,-695,111],[-510,-490,108],[-160,-480,110],[150,-450,102],[380,-290,96],[-510,-160,98],[-210,35,88],[260,35,96],[-500,260,100],[450,235,106],[-480,350,92],[560,350,94]];
+  // Overhaul trees keep the atlas crowns, but four canopies that covered pads move clear.
+  const trees=classic?treesClassic:treesClassic.map((tree,i)=>i===8?[-640,-170,98]:i===10?[350,-10,96]:i===12?[560,170,106]:i===14?[680,360,94]:tree);
   const shrubs=[[-90,195,45],[-95,260,45],[-95,325,45],[95,195,32],[95,255,32],[95,315,32],[-555,-310,65],[-360,-505,72],[360,-200,60],[520,-385,80],[-580,75,75],[535,90,75]];
   let site;
   function drawAtlas(ctx,index,x,y,size){
@@ -188,9 +209,14 @@
       ctx.save();ctx.globalAlpha*=.48;ctx.fillStyle=asphalt;
       ctx.fillRect(street.left,top,street.right-street.left,street.width);ctx.restore();
     }
-    ctx.fillStyle='#555b53';ctx.fillRect(street.left,top-4,street.right-street.left,8);
-    ctx.fillStyle='#8e8c7a';ctx.fillRect(street.left,top-5,street.right-street.left,3);
-    ctx.fillStyle='#50574e';ctx.fillRect(street.left,bottom-6,street.right-street.left,6);
+    if(classic){
+      ctx.fillStyle='#555b53';ctx.fillRect(street.left,top-4,street.right-street.left,8);
+      ctx.fillStyle='#8e8c7a';ctx.fillRect(street.left,top-5,street.right-street.left,3);
+      ctx.fillStyle='#50574e';ctx.fillRect(street.left,bottom-6,street.right-street.left,6);
+    }else{
+      ctx.fillStyle='#2c332e';ctx.fillRect(street.left,top-3,street.right-street.left,5);
+      ctx.fillStyle='#2a312c';ctx.fillRect(street.left,bottom-4,street.right-street.left,4);
+    }
     // Worn centre dashes; the axial entrance stays open like the wall gap.
     ctx.fillStyle='#d8d3ba66';
     for(let x=street.left+20;x+30<street.right-10;x+=64){if(x<90&&x+30>-50)continue;ctx.fillRect(x,street.y-2,30,4);}
@@ -203,25 +229,47 @@
       const key=Math.round(rx)+':'+Math.round(ry);
       if(seen.has(key)||(rx>-50&&rx<90))continue;
       seen.add(key);
+      if(!classic)continue;
       for(const dy of [-38,0,38]){ctx.fillStyle='#3a3f3855';ctx.fillRect(rx-39,street.y+dy-15,78,30);ctx.fillStyle='#83876f';ctx.fillRect(rx-38,street.y+dy-14,76,28);ctx.fillStyle='#9b9f88';ctx.fillRect(rx-38,street.y+dy-14,76,5);}
     }
-    for(let i=0;i<30;i++){
-      const x=-820+i*56;
-      ctx.fillStyle=i%3===0?'#72786c':'#62695e';
-      // Leave the axial entrance open: no wall across the stairs/access.
-      if(x<90&&x+53>-50)continue;
-      ctx.fillRect(x,top-39,53,26);ctx.fillRect(x+((i%2)*7),top-13,49,11);
-      ctx.strokeStyle='#373f35';ctx.lineWidth=2;ctx.strokeRect(x,top-39,53,26);
+    if(classic||!ready('wall')){
+      for(let i=0;i<30;i++){
+        const x=-820+i*56;
+        ctx.fillStyle=classic?(i%3===0?'#72786c':'#62695e'):(i%3===0?'#4a5248':'#3e463e');
+        // Leave the axial entrance open: no wall across the stairs/access.
+        if(x<90&&x+53>-50)continue;
+        ctx.fillRect(x,top-39,53,26);ctx.fillRect(x+((i%2)*7),top-13,49,11);
+        ctx.strokeStyle='#373f35';ctx.lineWidth=2;ctx.strokeRect(x,top-39,53,26);
+      }
+    }else{
+      const img=images.wall,wallH=40,wallW=wallH*img.naturalWidth/img.naturalHeight,foot=top+4;
+      for(let x=street.left;x+wallW<=street.right+0.5;x+=wallW){
+        if(x<90&&x+wallW>-50)continue;
+        ctx.drawImage(img,x,foot-wallH,wallW,wallH);
+      }
     }
   }
   function drawApproach(ctx,center){
     // Paint after the lane textures, so earth does not overwrite the asphalt.
     ctx.save();ctx.translate(center.x,center.y);drawStreet(ctx);ctx.restore();
   }
+  function drawFlat(ctx,key,x,bottom,width){
+    const img=images[key];if(!img?.complete||!img.naturalWidth)return false;
+    const height=width*img.naturalHeight/img.naturalWidth;
+    ctx.drawImage(img,x-width/2,bottom-height,width,height);return true;
+  }
   function drawPlaza(ctx,center){
-    if(!site)site=createSite();
-    ctx.drawImage(site,center.x-192,center.y-144);
-    // The centered plaque is already baked into the site canvas. No second layer.
+    if(classic){
+      if(!site)site=createSite();
+      ctx.drawImage(site,center.x-192,center.y-144);
+      // The centered plaque is already baked into the site canvas. No second layer.
+      return;
+    }
+    // Flat entrance steps sit on the path axis, then the soft surround and
+    // Opferplatte. Actors are drawn later, so they walk over these ground sprites.
+    drawFlat(ctx,'steps',center.x+20,center.y+430,120);
+    if(ready('surround'))ctx.drawImage(images.surround,center.x-235,center.y-170,470,400);
+    drawFlat(ctx,'plaque',center.x,center.y+74,118);
   }
   function drawSite(ctx,center){
     drawApproach(ctx,center);
@@ -367,7 +415,11 @@
     if(!crowns){
       // Village-edge hints remain outside the clearing, partly screened by vegetation.
       for(const b of buildings)if(!outside(b.x-30,b.y-30,b.width+80,b.height+80))building(ctx,b.x,b.y,b.width,b.height,b.halfTimber);
-      bench(ctx,-155,350,-.05);bench(ctx,180,350,.05);
+      if(classic||!ready('bench')){
+        bench(ctx,classic?-155:-285,classic?350:378,-.05);bench(ctx,180,classic?350:378,.05);
+      }else{
+        drawFlat(ctx,'bench',-285,378,92);drawFlat(ctx,'bench',180,378,92);
+      }
       // Root decals sit below the tree trunks and below subsequently rendered routes.
       for(let i=0;i<trees.length;i++){
         const [x,y]=trees[i];if(outside(x-96,y-48,192,112))continue;ctx.drawImage(rootPatch(i%3),x-96,y-48);
@@ -398,6 +450,6 @@
     }
     drawApproach(ctx,layout.center);
   }
-  function drawCracks(ctx,m){if(m.hp/m.maxHp>.66)return;ctx.save();ctx.translate(m.x,m.y);ctx.strokeStyle=m.hp/m.maxHp<=.33?'#db8b5555':'#34261b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-130);ctx.lineTo(8,-105);ctx.lineTo(-3,-82);ctx.lineTo(16,-55);if(m.hp/m.maxHp<=.33){ctx.moveTo(28,-110);ctx.lineTo(10,-75);ctx.lineTo(22,-40);}ctx.stroke();ctx.restore();}
-  globalThis.KirchendeArt={load,loadEnvironment,ready,monumentFace,image(key){return ready(key)?images[key]:null;},draw,drawScenery,drawSite,drawPlaza,paintScenery,drawCracks,crownOpacity,buildingFootprints,groundDecorationClear};
+  function drawCracks(ctx,m){if(m.hp/m.maxHp>.66)return;ctx.save();ctx.translate(m.x,m.y);if(!classic)ctx.scale(220/192,220/192);ctx.strokeStyle=m.hp/m.maxHp<=.33?'#db8b5555':'#34261b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-130);ctx.lineTo(8,-105);ctx.lineTo(-3,-82);ctx.lineTo(16,-55);if(m.hp/m.maxHp<=.33){ctx.moveTo(28,-110);ctx.lineTo(10,-75);ctx.lineTo(22,-40);}ctx.stroke();ctx.restore();}
+  globalThis.KirchendeArt={load,loadEnvironment,ready,monumentFace,classic,monumentHeight:classic?192:220,get revision(){return revision;},image(key){return ready(key)?images[key]:null;},draw,drawScenery,drawSite,drawPlaza,paintScenery,drawCracks,crownOpacity,buildingFootprints,groundDecorationClear};
 })();

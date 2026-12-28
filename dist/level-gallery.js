@@ -10,7 +10,7 @@
   const levelMeta = [
     {id:1, city:'Denkmal TD2', name:'Einleitung', image:'level-01-einleitung.webp'},
     {id:2, city:'Denkmal TD2', name:'Labyrinth', image:'level-02-labyrinth.webp'},
-    {id:3, city:'Herdecke', name:'Kirchende', image:'level-03-kirchende.webp'},
+    {id:3, city:'Herdecke', name:'Kirchende', image:'level-03-kirchende-v2.webp'},
     {id:4, city:'Herdecke', name:'Ender Dorfkirche', image:'level-04-ender-dorfkirche.webp'},
     {id:5, city:'Dortmund', name:'Hohensyburg', image:'level-05-hohensyburg.webp'},
     {id:6, city:'Herdecke', name:'Goethestraße', image:'level-06-goethestrasse.webp'},
@@ -40,7 +40,7 @@
     return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')!=='0';
   }
   function imageUrl(image) {
-    return prefix+image+'?v=menu-levels-accurate-20261226';
+    return prefix+image+'?v=kirchende-overhaul-1';
   }
   function visibleLevel(id, unlocked) {
     const level = levelMeta.find(entry => entry.id === id);

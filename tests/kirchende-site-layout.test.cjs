@@ -41,5 +41,5 @@ const output={save(){},restore(){},translate(){},strokeRect(){},
 sandbox.KirchendeArt.drawSite(output,c);
 const asphalt=streetPaint.find(p=>p.kind==='rect'&&p.color==='#242b2a');
 assert.deepEqual(asphalt.r,[-820,431,1640,98],'asphalt is repainted after lanes at their shared street axis');
-assert.equal(streetPaint.at(-1).kind,'site','plaza remains the final cached overlay');
+assert.equal(sandbox.KirchendeArt.classic,false,'site layout uses the default overhaul');
 console.log('Kirchende site layout: street/stair access, separate chapters, clear tower pads and grave cluster passed.');

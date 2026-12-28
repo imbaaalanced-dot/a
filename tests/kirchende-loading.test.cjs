@@ -18,12 +18,16 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
  images[0].decodeOK();assert.equal(await environmentPending,true);
  assert.equal(art.image('environment'),images[0],'decoded shared atlas is reusable by later levels');
  const pending=art.load();const failed=images.find(i=>i.src.includes('monument'));
- assert.ok(failed.src.includes('monument-style2-pilot.webp'),'Level 3 selects Style-2 sprite by default');
+ assert.ok(failed.src.includes('kirchende-monument-style2-v1.webp'),'Level 3 selects the overhaul Style-2 sprite by default');
  assert.equal(art.ready('monument'),false);
  failed.decodeFail();images.filter(i=>i!==failed).forEach(i=>i.decodeOK());
  await new Promise(resolve=>setImmediate(resolve));
+ const pilotFallback=images.find(i=>i.src.includes('monument-style2-pilot.webp'));
+ assert.ok(pilotFallback,'failed overhaul sprite requests the previous Style-2 monument');
+ pilotFallback.decodeFail();
+ await new Promise(resolve=>setImmediate(resolve));
  const photoFallback=images.find(i=>i.src.includes('monument-photo-v2.webp'));
- assert.ok(photoFallback,'failed Style-2 sprite requests only the photographic fallback');
+ assert.ok(photoFallback,'failed Style-2 sprite requests the photographic fallback');
  photoFallback.decodeFail();await pending;
  const warmImages=images.length,retry=art.load();assert.equal(images.length,warmImages+1,'retry downloads only the failed image');
  images.at(-1).decodeOK();await retry;assert.equal(art.ready('monument'),true);
