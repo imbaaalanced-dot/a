@@ -10,7 +10,7 @@
 
 Verteidigungsziel ist der **schlafende Löwe von 1879** auf hohem Steinsockel mit Bronzetafel. Die Kirche ist ein eigenes Objekt: Bruchstein, Westturm, dunkles Schieferdach, Rundbogenfenster. Relative Lage: Kirche nördlich, Löwe im Hof, Innenhof zwischen Kirchenwand und Sockel.
 
-Runtime: Kirche `assets/church-ende-reference-20261114.webp` (960 × 640), Löwe `assets/level4/lion-1879-style2-2x.webp` (512 × 608 RGBA), Gräber `assets/level4/graves-style2-20261114.png`. `lion-ende-style2.webp` bleibt ungenutzter Platzhalter.
+Runtime: Kirche `assets/church-ende-reference-20261114.webp` (960 × 640), Löwe `assets/level4/lion-1879-south-v1.webp` (512 × 608 RGBA, südgerichtet). `?dorfkirche=classic` behält `lion-1879-style2-2x.webp`. Gräber `assets/level4/graves-style2-20261114.png`. `lion-ende-style2.webp` bleibt ungenutzter Platzhalter.
 
 Das Kriegerdenkmal von 1927 gehört zu Level 3, nicht hierher.
 
@@ -18,7 +18,7 @@ Das Kriegerdenkmal von 1927 gehört zu Level 3, nicht hierher.
 
 Kopfsteinpflaster, Steinplatten, Rasen und Moos, alte Eichen. Grabsteine als Gruppe auf der östlichen Rasenfläche. Wege und Bauplätze frei. Keine Rekonstruktion ursprünglicher Grabstellen, kein neues Becken, keine erfundenen Inschriften.
 
-Material: `level4-cobblestone-512-seamfix.webp`, `level4-flagstone-512-seamfix.webp`. Optionale Pflastervorschau ersetzt nur Materialdateien.
+Boden: `assets/level4/dorfkirche-churchyard-grass-v1.webp` und Wege `dorfkirche-cobble-v1.webp`. Classic behält `meadow_patchy` und `churchyard_cobble`. Optionale Pflastervorschau `?td2Level4Seamfix=1` nutzt weiter `level4-cobblestone-512-seamfix.webp` und `level4-flagstone-512-seamfix.webp`.
 
 ## Geometrie
 

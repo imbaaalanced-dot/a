@@ -20,7 +20,7 @@ assert.match(kirchende,/kirchende-opferplatte-style2-v1\.webp/,'approved Opferpl
 assert.doesNotMatch(kirchende,/opferplatte-style2-pilot\.webp/,'unapproved candle plaque cannot be loaded');
 const landmarks=[
   [3,'kirchende-art.js','assets/kirchende/kirchende-monument-style2-v1.webp'],
-  [4,'church-art.js','assets/level4/lion-1879-style2-2x.webp'],
+  [4,'church-art.js','assets/level4/lion-1879-south-v1.webp'],
   [5,'hohensyburg-art.js','assets/hohensyburg/kaiser-wilhelm-links.webp'],
   [6,'goethestrasse-art.js','assets/elemental/goethestrasse-memorial-style2.webp'],
   [7,'westhofen-art.js','assets/westhofen/westhofen-memorial-style2-v5.webp']

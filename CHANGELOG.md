@@ -2,6 +2,9 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
+## Dorfkirche-Grafik · 28.12.2026
+- Kapitel III zeigt den schlafenden Löwen südgerichtet auf dem hohen Sockel, dunkleren Kirchhofrasen und unregelmäßigeres Kopfsteinpflaster. Kirche, Wege, Bauplätze, Kamera und Saves bleiben unverändert. `?dorfkirche=classic` behält den bisherigen Seitenlöwen und die bisherigen Böden. `?td2Level4Seamfix=1` bleibt die bisherige Pflastervorschau.
+
 ## Kirchende-Grafik · 28.12.2026
 - Kapitel II zeigt das freigegebene Denkmal, die Opferplatte, das weiche Umfeld, den Waldboden, Erd- und Plattenwege, Feldsteinmauer, Stufen und Bänke. Wege, Bauplätze, Kamera und Saves bleiben unverändert. `?kirchende=classic` behält den bisherigen Look, `?td2KirchendeMemorialLegacy=1` weiter das Fotodenkmal. Galeriebild `level-03-kirchende-v2.webp`. Quellen: [`docs/graphics/kirchende-runtime-assets-20261228.md`](docs/graphics/kirchende-runtime-assets-20261228.md).
 

@@ -121,6 +121,25 @@ with Image.open(westhofen) as image:
 classic_westhofen = root.parent / 'westhofen' / 'westhofen-memorial-style2-v4.webp'
 assert classic_westhofen.is_file(), 'classic Westhofen fallback still needs the v4 memorial'
 
+lion = root.parent / 'level4' / 'lion-1879-south-v1.webp'
+with Image.open(lion) as image:
+    image.load()
+    assert image.format == 'WEBP' and image.mode == 'RGBA' and image.size == (512, 608)
+    alpha = image.getchannel('A')
+    for corner in ((0, 0), (511, 0), (0, 607), (511, 607)):
+        assert alpha.getpixel(corner) == 0, 'south-facing lion corners must show the map'
+    assert alpha.getpixel((256, 300)) > 200, 'lion pedestal must remain opaque'
+    assert lion.stat().st_size <= 160000, 'Dorfkirche lion WebP exceeds the mobile download budget'
+    print(f'south-facing lion: {image.width}x{image.height} RGBA WebP, under 160 KiB')
+assert (root.parent / 'level4' / 'lion-1879-style2-2x.webp').is_file(), 'classic lion fallback remains'
+for name in ('dorfkirche-churchyard-grass-v1.webp', 'dorfkirche-cobble-v1.webp'):
+    tile = root.parent / 'level4' / name
+    with Image.open(tile) as image:
+        image.load()
+        assert image.format == 'WEBP' and image.size == (512, 512), name
+        assert tile.stat().st_size < 120000, name
+    print(f'{name}: decoded 512x512')
+
 # The complete Heven courtyard is the primary sprite, ahead of the pillar-only fallback.
 heven = root.parent / 'witten-heven' / 'denkmal-anlage-v3.webp'
 with Image.open(heven) as image:

@@ -17,6 +17,8 @@
   const benches=[[-500,125],[320,380]];
   let church=null,site=null,lionArt=null;
   const sources=[];
+  const search=globalThis.location?.search||'';
+  const classic=/(?:^|[?&])dorfkirche=classic(?:&|$)/.test(search);
   // Fixed-camera photographic Style-2 church asset. Keep procedural art for offline/missing files.
   // The painted building stays on the same southern footprint as Alpha 7.
   // The approved reference is 3:2; retain its proportions and the old ground anchor.
@@ -53,27 +55,35 @@
     candidate.src='assets/level4/graves-style2-20261114.png?v=1';
   }
   // The original lion-ende-style2.webp is an opaque placeholder and remains unused.
-  // Level 4 lazily requests a separate transparent, photo-derived 1879 WebP.
+  // Default is the south-facing 1879 sprite. ?dorfkirche=classic keeps the side view.
   // The cached Canvas lion remains the fallback during loading and after failures.
   let lionSprite=null,lionSpriteRequested=false,lionSpriteFailed=false;
-  function requestPhotoLion(){
-    if(lionSpriteRequested||lionSpriteFailed||typeof Image!=='function')return;
-    lionSpriteRequested=true;
+  const lionClassicFile='assets/level4/lion-1879-style2-2x.webp?v=lion1879-20261213';
+  const lionDefaultFile='assets/level4/lion-1879-south-v1.webp?v=dorfkirche-overhaul-1';
+  function requestLionFile(url,onFail){
     const candidate=new Image();
     candidate.onload=()=>{
       if(candidate.naturalWidth===512&&candidate.naturalHeight===608){
-        lionSprite=candidate;
-      }else{
-        lionSpriteFailed=true;
-      }
+        lionSprite=candidate;lionSpriteFailed=false;
+      }else onFail();
     };
-    candidate.onerror=()=>{lionSpriteFailed=true;};
+    candidate.onerror=onFail;
     try{
       sources.push(candidate);
-      candidate.src='assets/level4/lion-1879-style2-2x.webp?v=lion1879-20261213';
+      candidate.src=url;
     }catch(error){
-      lionSpriteFailed=true;
+      onFail();
     }
+  }
+  function requestPhotoLion(){
+    if(lionSpriteRequested||lionSpriteFailed||typeof Image!=='function')return;
+    lionSpriteRequested=true;
+    const failClassic=()=>{lionSpriteFailed=true;};
+    if(classic){
+      requestLionFile(lionClassicFile,failClassic);
+      return;
+    }
+    requestLionFile(lionDefaultFile,()=>requestLionFile(lionClassicFile,failClassic));
   }
   function seeded(seed){return () => ((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);}
   function polygon(c,points,fill,stroke){
@@ -578,12 +588,15 @@
     requestChurch();
     requestPhotoLion();
     requestGraveAtlas();
-    await Promise.allSettled(sources.map(image=>image.decode?.()));
+    await Promise.allSettled([
+      ...sources.map(image=>image.decode?.()),
+      globalThis.DenkmalTerrain?.loadDorfkircheGround?.()
+    ]);
   }
   function pendingMemorial(){
     requestChurch();
     requestPhotoLion();
     return (!churchSpriteReady&&!churchSpriteFailed)||(!lionSprite&&!lionSpriteFailed);
   }
-  globalThis.DenkmalChurch={preload,pendingMemorial,requestChurch,drawGround,drawBackdrop,drawRoad,drawSite,drawCanopies,drawLion,churchFrame,churchSpriteFrame,graveAtlasFrame,trees,graves,get churchSpriteReady(){return churchSpriteReady;},get graveAtlasReady(){return graveAtlasReady;},get graveAtlasFailed(){return graveAtlasFailed;},get lionSpriteReady(){return !!lionSprite;},get lionSpriteFailed(){return lionSpriteFailed;},get churchSpriteFailed(){return churchSpriteFailed;}};
+  globalThis.DenkmalChurch={preload,pendingMemorial,requestChurch,drawGround,drawBackdrop,drawRoad,drawSite,drawCanopies,drawLion,churchFrame,churchSpriteFrame,graveAtlasFrame,trees,graves,classic,get churchSpriteReady(){return churchSpriteReady;},get graveAtlasReady(){return graveAtlasReady;},get graveAtlasFailed(){return graveAtlasFailed;},get lionSpriteReady(){return !!lionSprite;},get lionSpriteFailed(){return lionSpriteFailed;},get churchSpriteFailed(){return churchSpriteFailed;}};
 })();
