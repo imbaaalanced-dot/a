@@ -26,6 +26,8 @@ Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versi
 - Die Tests für CrazyGames, GameMonetize und Playgama laufen in der Pflicht-CI. Versionskennung und Cache-Schlüssel der geänderten SDK-Dateien wurden angehoben.
 
 ## Unveröffentlicht
+- Balance: Kampagnendruck folgt der Reise (Westhofen zuerst), nicht der Level-ID. Kapitel 1 startet mit 9 Gegnern und 180 Essenz, ein Schattenflügler kommt ab lokaler Welle 6. Bumerangturm ist spielbar (16 Schaden / 0,72 s). Wellenanzeige immer n/20. Cache-Schlüssel `reise-balance-1`.
+
 - Playgama Bridge SDK (v2) eingebaut: Auf Playgama/Partner-Hosts speichern Fortschritt und Sprache über bridge.storage, game_ready/Level-Events werden gemeldet, Interstitials nur in Pause, bei Levelende und Niederlage (Pause/Mute bei Werbung). Auf GitHub Pages, itch.io, CrazyGames, GameMonetize und localhost bleibt alles unverändert und werbefrei.
 - v1.02 Releasekandidat: eigene Versionskennung für den stabilisierten Stand nach #671. Der Schwerpunkt liegt auf einem zuverlässigen Kaltstart; Gameplay, Balancing, Spielstände und Kampagnenumfang bleiben unverändert. Android-Praxistest vom Nutzer bestanden; Langzeitverhalten bleibt gesondert zu prüfen.
 - Kirchende und die Ender Dorfkirche zeichnen Wege und statische Umgebung einmal in den Kartenboden. Bei Kamerabewegungen wird nur der sichtbare Ausschnitt kopiert. Auch die Kapitel 1, 2 und 5 bis 7 nutzen ihren Kartenboden für die Geländedetails.
