@@ -255,6 +255,11 @@ h1,h2,h3,.brand strong,.menu-wordmark,.objective>span,.wave-seal strong,
   .left-hud .meter{height:10px!important}
   .objective{width:min(420px,42vw)!important;padding:10px 14px!important}
   .wave-meter{height:8px!important}
+  /* Keep the chapter toast below the taller build-phase panel and start button. */
+  #app .toast,
+  #app[data-westhofen="playing"] .toast{
+    top:calc(var(--td2-safe-top) + 176px)!important;
+  }
 }
 @media (orientation:portrait) and (max-width:700px){
   .compact-hud{padding:8px 10px 7px!important}
