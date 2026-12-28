@@ -145,7 +145,7 @@ Die abgelöste Marcel-Referenz mit Schwert und Schild bleibt nur als Historie li
 - Stehende Sprites, Figuren, Türme, Effekte, Icons mit Freistellung: WebP mit Alpha (RGBA).
 - Vollflächige Böden, Menühintergründe, Ladebilder, Galeriebilder: WebP ohne Alpha (RGB), sofern keine Freistellung nötig ist.
 - PNG nur, wenn ein bestehender Loader oder Test genau diese Datei verlangt. Neue PNG-Runtime-Dateien sind die Ausnahme.
-- SVG nur als dokumentierte Konzeptquelle, nicht als neuer Gameplay-Default. Westhofen lädt derzeit `westhofen-memorial-style2-v5.webp`; `?westhofen=classic` behält `westhofen-memorial-style2-v4.webp`.
+- SVG nur als dokumentierte Konzeptquelle, nicht als neuer Gameplay-Default. Westhofen lädt derzeit `westhofen-memorial-style2-v5.webp`; `?westhofen=classic` behält `westhofen-memorial-style2-v4.webp`. Kirchende lädt derzeit `kirchende-monument-style2-v1.webp`; `?kirchende=classic` behält `monument-style2-pilot.webp`.
 
 **Transparenz:** echte Freistellung. Kein eingebrannter Hintergrund, kein Magenta-Saum, keine schwarze Matte. Prüfungen auf hellem und dunklem Grund.
 
@@ -226,7 +226,7 @@ Aktuelle Reise-Reihenfolge: siehe Abschnitt 3.
 | Level-ID | Datei | Maß | Modus |
 | --- | --- | --- | --- |
 | 1 | `assets/monument-level1-style2.webp` | 288 × 324 | RGBA |
-| 3 | `assets/kirchende/monument-style2-pilot.webp` | 261 × 425 | RGBA |
+| 3 | `assets/kirchende/kirchende-monument-style2-v1.webp` | 436 × 640 | RGBA |
 | 4 | `assets/level4/lion-1879-style2-2x.webp` | 512 × 608 | RGBA |
 | 5 | `assets/hohensyburg/kaiser-wilhelm-links.webp` | 512 × 608 | RGBA |
 | 6 | `assets/elemental/goethestrasse-memorial-style2.webp` | 768 × 768 | RGBA |
@@ -240,7 +240,7 @@ Aktuelle Reise-Reihenfolge: siehe Abschnitt 3.
 - **Pivot:** Fuß des Denkmals auf dem Levelanker.
 - **Layer:** aufrecht, y-sortiert mit den Figuren.
 - **Animation:** Denkmäler statisch.
-- **Budget:** Westhofen höchstens 122880 Byte. Kirchende-Foto-Fallback `monument-photo-v2.webp` unter 160000 Byte. **NEUER VORSCHLAG:** neues Denkmal-WebP höchstens 160 KiB, außer der Renderer ein größeres Maß verlangt.
+- **Budget:** Westhofen höchstens 122880 Byte. Kirchende-Foto-Fallback `monument-photo-v2.webp` unter 160000 Byte. Kirchende-Default `kirchende-monument-style2-v1.webp` 71004 Byte. **NEUER VORSCHLAG:** neues Denkmal-WebP höchstens 160 KiB, außer der Renderer ein größeres Maß verlangt.
 - **Naming:** bestehender Loader-Name bleibt; neue Fassung mit neuem Suffix.
 - **Abnahme:** Silhouette gegen Referenz, Alpha, Fußpunkt, Lesbarkeit im Hochformat, Fallback wenn das Bild fehlt.
 
@@ -251,13 +251,13 @@ Kirche und Löwe in Level 4 sind getrennte Objekte. Die Kirche nutzt `assets/chu
 - **Stil:** ruhiges Material ohne eingebrannte Fantasiewege. Die Route kommt aus den Leveldaten.
 - **Perspektive:** Bodenprojektion 0,82.
 - **Licht:** gleiche Lichtrichtung wie die Umgebung, geringe Kontrastflecken, damit Figuren lesbar bleiben.
-- **Auflösung:** Referenzkacheln `dist/assets/reference-ground-v3/` und `style2-pilot-v1/environment/ground/`: **256 × 256 RGB WebP**. Ausnahme: `churchyard_pavement_v4.webp` ist 512 × 512 und wird auf die bestehende 256er-Weltkachel skaliert. Ortsböden wie Kirchende `ground-style2-v2.webp` und Harkort `see-wiese-v3.webp` sind 1254 × 1254 RGB.
+- **Auflösung:** Referenzkacheln `dist/assets/reference-ground-v3/` und `style2-pilot-v1/environment/ground/`: **256 × 256 RGB WebP**. Ausnahme: `churchyard_pavement_v4.webp` ist 512 × 512 und wird auf die bestehende 256er-Weltkachel skaliert. Kirchende-Defaultboden `kirchende-forest-floor-v1.webp` ist 256 × 256; der Classic-Boden `ground-style2-v2.webp` und Harkort `see-wiese-v3.webp` sind 1254 × 1254 RGB.
 - **Format:** RGB WebP. Pflaster-V4-Export historisch Qualität 86.
 - **Transparenz:** Boden opak. Wegsäume dürfen weich auslaufen.
 - **Pivot:** Kacheln kacheln über die Welt, kein Figurenpivot.
 - **Layer:** unter Wegen, Props und Figuren.
 - **Animation:** keine.
-- **Budget:** vorhandene 256er-Kacheln liegen etwa zwischen 20 und 32 KiB. Kirchende-Boden `ground-photo-v2.webp` unter 350000 Byte. Harkort-Wiese ist mit 611262 Byte ein Ist-Stand, kein neues Vorbild. **NEUER VORSCHLAG:** neue 256er-Kachel höchstens 40 KiB; neues großes Ortsbodenbild höchstens 350 KiB.
+- **Budget:** vorhandene 256er-Kacheln liegen etwa zwischen 20 und 32 KiB. Kirchende-Boden `ground-photo-v2.webp` unter 350000 Byte. Kirchende-Defaultkachel `kirchende-forest-floor-v1.webp` 18178 Byte. Harkort-Wiese ist mit 611262 Byte ein Ist-Stand, kein neues Vorbild. **NEUER VORSCHLAG:** neue 256er-Kachel höchstens 40 KiB; neues großes Ortsbodenbild höchstens 350 KiB.
 - **Abnahme:** Naht, Lesbarkeit bei 64/128 px, Wege nur auf echten Routen, Cache-Wiederverwendung.
 
 Materialzuordnung bleibt ortsbezogen: Einleitung/Labyrinth eigene Kartenbasis; Kirchende feuchte Erde und Platten; Dorfkirche Kopfstein und Rasen; Hohensyburg Sandstein und Fels; Goethestraße Ziegel, Platten und Asphalt; Westhofen Straße, Kies, Grün; Heven Lichtung und Kies; Harkort Wiese und Terrasse; Blankenstein Pflaster und Burghof.

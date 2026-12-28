@@ -51,6 +51,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  p=env.art.load();env.loaded.forEach(i=>i.ok());await p;
  assert.ok(env.loaded.some(i=>i.src.includes('monument-photo-v2.webp')),'legacy photo still selected');
  assert.ok(!env.loaded.some(i=>i.src.includes('monument-style2-pilot.webp')),'pilot art not requested in legacy mode');
+ assert.ok(!env.loaded.some(i=>i.src.includes('kirchende-monument-style2-v1.webp')),'overhaul art not requested in legacy mode');
  env.art.draw(env.ctx,'monument',100,200,235);
  assert.deepEqual(env.scales,[-1],'photo monument composes with the variant');
  env=load('?td2KirchendeMemorialFace=0');

@@ -12,13 +12,13 @@ Hoher rustizierter Natursteinpfeiler, gestufter verwitterter Sockel, helmförmig
 
 Nicht mit dem schlafenden Löwen von Level 4 verwechseln. Das Denkmal steht auf der gegenüberliegenden Straßenseite des Kirchhofs.
 
-Runtime-Default: `assets/kirchende/monument-style2-pilot.webp` (261 × 425 RGBA). `monument-photo-v2.webp` nur als Legacy mit `?td2KirchendeMemorialLegacy=1`.
+Runtime-Default: `assets/kirchende/kirchende-monument-style2-v1.webp` (436 × 640 RGBA), Zeichenhöhe 220. Die Opferplatte ist das eigene Sprite `kirchende-opferplatte-style2-v1.webp`. `?kirchende=classic` behält `monument-style2-pilot.webp` (261 × 425) und die unbeschriftete Code-Platte. `monument-photo-v2.webp` nur als Legacy mit `?td2KirchendeMemorialLegacy=1`.
 
 ## Umgebung
 
-Feuchte Erde, Moos, Laub, dunkle Steinplatten, flache Stufen, große Laubbäume, dichtes Gebüsch, Bänke neben der Eingangsachse. Straße und Stufen folgen derselben Achse wie die Spielwege. Kein großflächiger Kirchhofplatz unmittelbar am Pfeiler.
+Ruhiger grasig-moosiger Waldboden, Erd- und Plattenwege mit weichen dunklen Rändern, schmales weiches Denkmalumfeld statt Achteckplatz, flache Stufen, große Laubbäume, dichtes Gebüsch, Bänke neben der Eingangsachse, durchgehende Feldsteinmauer mit offener Eingangslücke. Straße und Stufen folgen derselben Achse wie die Spielwege. Kein großflächiger Kirchhofplatz unmittelbar am Pfeiler.
 
-Boden: `assets/kirchende/ground-style2-v2.webp` (1254 × 1254). Atlas: `environment-atlas-style2-v1.webp`.
+Boden: `assets/kirchende/kirchende-forest-floor-v1.webp` (256 × 256) nur für Level 3. Atlas: `environment-atlas-style2-v1.webp`. Classic behält `ground-style2-v2.webp` bzw. `forest_moss_roots`. Galerie: `assets/menu/level-gallery/level-03-kirchende-v2.webp`. Quellenprotokoll: [`docs/graphics/kirchende-runtime-assets-20261228.md`](../kirchende-runtime-assets-20261228.md).
 
 ## Geometrie
 

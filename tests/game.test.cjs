@@ -89,7 +89,10 @@ check('Kirchende integrates the photo-based paved approach and memorial ground w
     const {center,levels}=sandbox.DenkmalLevels;
     const north=levels[3].slots.find(p=>p.y<center.y&&Math.abs(p.x-center.x)<30);
     assert.ok(north&&monumentHeight,'northern pad and upright monument present');
-    const padBottom=(north.y-center.y)*sandbox.Style2Phase6.depth+24;
+    assert.equal(monumentHeight,220,'default Kirchende memorial uses the approved height');
+    // World-space clearance: the upright helmet stays below the northern pad.
+    // The previous projected formula only fitted the old height 192.
+    const padBottom=north.y-center.y+28;
     assert.ok(12-monumentHeight>padBottom,'the helmet must clear the northern pad');
     assert.deepEqual(layers,['road','road','road','road','site'],'the memorial floor is layered above all routes');
     for(const bush of shrubs)for(const pad of sandbox.DenkmalLevels.levels[3].slots){

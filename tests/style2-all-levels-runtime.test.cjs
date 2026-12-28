@@ -14,10 +14,12 @@ assert.match(levelCode,/1:\s*\{/,'Level 1 registered');
 assert.match(levelCode,/2:\s*\{/,'Level 2 registered');
 assert.match(kirchende,/const pilot=!legacy/,'Style-2 monument is default for Level 3');
 assert.match(kirchende,/td2KirchendeMemorialLegacy=1/,'photo mode is reversible');
+assert.match(kirchende,/kirchende=classic/,'classic Kirchende look remains selectable');
 assert.match(kirchende,/assets.monument='monument-photo-v2.webp'/,'failed Style-2 load can fall back');
-assert.doesNotMatch(kirchende,/assets\[.?plaque.?\]/,'unapproved candle plaque cannot be loaded');
+assert.match(kirchende,/kirchende-opferplatte-style2-v1\.webp/,'approved Opferplatte sprite is loaded');
+assert.doesNotMatch(kirchende,/opferplatte-style2-pilot\.webp/,'unapproved candle plaque cannot be loaded');
 const landmarks=[
-  [3,'kirchende-art.js','assets/kirchende/monument-style2-pilot.webp'],
+  [3,'kirchende-art.js','assets/kirchende/kirchende-monument-style2-v1.webp'],
   [4,'church-art.js','assets/level4/lion-1879-style2-2x.webp'],
   [5,'hohensyburg-art.js','assets/hohensyburg/kaiser-wilhelm-links.webp'],
   [6,'goethestrasse-art.js','assets/elemental/goethestrasse-memorial-style2.webp'],
@@ -25,7 +27,7 @@ const landmarks=[
 ];
 for(const [level,loader,asset] of landmarks){
   assert.match(levelCode,new RegExp('(?:^|\\n)\\s*'+level+':\\s*\\{'),'level '+level+' registered');
-  assert.ok(read(loader).includes(asset) || (level===3 && read(loader).includes('monument-style2-pilot.webp') && read(loader).includes("'assets/kirchende/'")), 'level '+level+' references runtime landmark '+asset);
+  assert.ok(read(loader).includes(asset) || (level===3 && read(loader).includes('kirchende-monument-style2-v1.webp') && read(loader).includes("'assets/kirchende/'")), 'level '+level+' references runtime landmark '+asset);
   const filename=path.join(root,asset);
   assert.ok(fs.existsSync(filename),'level '+level+' runtime file missing: '+asset);
   const binary=fs.readFileSync(filename);

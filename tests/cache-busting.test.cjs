@@ -37,7 +37,7 @@ const expectedVersions = new Map([
   ['combat-hud-layout-v3.css','td2hud-layout-20261113a'],
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
-  ['level-gallery.js', 'westhofen-overhaul-1']
+  ['level-gallery.js', 'kirchende-overhaul-1']
   ,['city-campaign.js', 'burg-campaign-2']
   ,['city-campaign.css', 'alpha101b'],
   ['menu-portrait.js', 'burg-campaign-1'],
@@ -90,7 +90,7 @@ const expectedVersions = new Map([
   ['tower-art-v5.js','alpha101b'],
   ['frame-report.js','android-20261215'],
   ['element-towers.js', 'element-standard-1'],
-  ['game.js', 'gutschede-ui-1'],
+  ['game.js', 'kirchende-overhaul-1'],
   ['v105-ui.css', 'v105-ui-2'],
   ['ui-overhaul.css', 'ui-overhaul-2'],
   ['boss-fx-v5.js', 'alpha101b'],
@@ -112,9 +112,9 @@ const expectedVersions = new Map([
   ['style2-ui-polish.css', 'ui-gold2'],
   ['style2-phase6.js', 'save-restore-20261117'],
   ['kirchende-combat.js', 'v400a5combined1'],
-  ['kirchende-art.js', 'level-overhaul-1'],
+  ['kirchende-art.js', 'kirchende-overhaul-1'],
   ['style2-environment-palette.js','v5-style2a1'],
-  ['terrain-polish.js','level-overhaul-1'],
+  ['terrain-polish.js','kirchende-overhaul-1'],
   ['forest-crowns.js', 'style2-forest6b'],
   ['church-art.js','level-overhaul-1'],
   ['style2-level4-reference.js', 'kirchende-cache-1'],
