@@ -1,5 +1,20 @@
 # Denkmal TD2 – Release-Status
 
+## v1.08 · Grafik, UI und Release-Stand
+
+**Status:** Patch für Veröffentlichung vorbereitet; keine Beta- oder Finalfreigabe.
+**Datum:** 28.12.2026
+
+### Umfang
+- Versionskennung `v1.08` in Metadaten und Menübadge.
+- UI-Überholung aus #710: Cinzel/Inter, Schiefer- und Ledertexturen, dickere bronzegerahmte Balken.
+- Grafik seit v1.06: Westhofen v5 und Straßenraum (#708), dunklere Böden der übrigen Reise (#709). Harkort-Finale bereits auf `main`.
+- Gut Schede #698 als Vorproduktion übernommen: Entwürfe und Kandidaten, kein spielbares Level.
+
+### Abnahme-Grenzen
+- Pflicht-CI am Release-PR; veröffentlichter HTTPS-Build erst nach Merge verifizierbar.
+- Physisches Android (Redmi 15C / 4 GB) bleibt offen. Keine Geräte-FPS behauptet.
+
 ## v1.05 · UI, Portrait, Performance
 
 **Status:** Patch implementiert; keine Beta- oder Finalfreigabe.

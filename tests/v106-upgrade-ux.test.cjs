@@ -12,7 +12,7 @@ const root=path.resolve(__dirname,'../dist');
 const gameSource=fs.readFileSync(path.join(root,'game.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const touchContext=fs.readFileSync(path.join(root,'touch-context-hud.js'),'utf8');
-assert.ok(html.includes('<meta name="application-version" content="v1.06"'),'v1.06 metadata');
+assert.ok(html.includes('<meta name="application-version" content="v1.08"'),'v1.08 metadata');
 assert.match(html,/id="pauseBuildBtn"/,'pause screen offers build/upgrade mode');
 assert.match(html,/game\.js\?v=gutschede-ui-1/,'game.js cache key bumped');
 // 1. Pause build mode wiring.

@@ -2,6 +2,12 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
+## v1.08 · 28.12.2026
+- Versionskennung auf v1.08. Enthalten sind die Grafikstände seit v1.06, die UI-Überholung aus #710 und die Gut-Schede-Vorproduktion aus #698. Das Harkort-Finale aus #696 liegt bereits auf `main`; der alte Branch wurde nicht erneut gemergt, weil er Burg Blankenstein und spätere Kampagnenstände zurückdrehen würde. Historische Branches (v0.94–v0.96, SDK-Vorläufer, gh-pages-Archive, Level-5-Teststände) bleiben ungemergt.
+- Menüs, HUD, Ladebildschirm, Pause, Inventar und Sprachwahl nutzen Cinzel und Inter. Panels und Tasten liegen auf den vorhandenen Schiefer- und Ledertexturen. Lebens-, Denkmal-, Seelenruf-, Wellen-, Boss-, Lade- und Kapitelbalken sind dicker und bronzegerahmt.
+- Westhofen zeigt Denkmal v5, Platzpflaster, Gehwegplatten, Treppe, Feldsteinmauer, Haltestelle, Bänke und gemischte Bäume. Kirchende, Dorfkirche, Hohensyburg, Goethestraße, Heven, Burg Blankenstein sowie Einleitung und Labyrinth haben dunklere, besser lesbare Böden und Wege. Wege, Bauplätze, Kamera und Saves bleiben unverändert.
+- Gut Schede bleibt Vorproduktion: Geländeentwurf, Wellenplan und Grafikkandidaten, kein spielbares Kapitel und keine Kampagnenaufnahme. Physisches Android bleibt offen. Keine Beta- oder Finalfreigabe.
+
 ## UI-Überholung · 28.12.2026
 - Menüs, HUD, Ladebildschirm, Pause, Inventar und Sprachwahl nutzen Cinzel und Inter durchgängig. Panels und Tasten liegen auf den vorhandenen Schiefer- und Ledertexturen. Lebens-, Denkmal-, Seelenruf-, Wellen-, Boss-, Lade- und Kapitelbalken sind dicker und bronzegerahmt. Spielstände, Freischaltungen, Touch-Ziele und Safe Areas bleiben unverändert.
 

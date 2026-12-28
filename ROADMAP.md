@@ -19,6 +19,10 @@ Für Level 3 und 4 gilt die [dokumentierte räumliche Trennung](docs/graphics/ki
 
 ## Patchfolge
 
+### v1.08 · Grafik, UI und Release-Stand
+
+**Patchstand 28.12.2026.** Kennung v1.08. Westhofen-Grafiküberholung, dunklere Levelböden der übrigen Reise, UI-Überholung (Cinzel/Inter, Texturen, dickere Balken) und Gut-Schede-Vorproduktion ohne spielbares Kapitel. Harkort-Finale war bereits auf `main`. Wege, Bauplätze, Kamera und Saves unverändert. Physisches Android bleibt separate Abnahme. Keine Beta- oder Finalfreigabe.
+
 ### v1.05 · UI, Portrait, Performance
 
 **Patchstand 24.12.2026.** Spielmenü pausiert die Simulation (Kampagne, Endlos und Portal) bei lesbarem HUD; Toast-Queue mit Ablaufzeit statt Dauer-Überlagerung, Auto-Walk-Hinweis endet bei Ankunft/Bau/Abbruch; Safe Areas für Portrait und Querformat, Turm-Tooltip nur noch 6 s und oberhalb der Aktionsleiste, größere Touch-Ziele und kontraststarker ERNEUT-Button. Mindest-Renderbreite auf Touchgeräten: STANDARD 360 px Portrait / 640 px Querformat, SPARMODUS 300 px, HOCH unverändert; dafür kleinere Partikelbudgets. Keine Balance-, Level- oder Save-Änderung. Physisches Android/Portrait und echte Geräte-FPS bleiben separate Abnahme. Keine Beta- oder Finalfreigabe.
