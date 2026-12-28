@@ -34,8 +34,8 @@ const server=http.createServer((req,res)=>{
         if(!environmentReady||!KirchendeArt.ready('environment'))throw Error('shared environment atlas failed to load');
         if(!groundReady||!DenkmalTerrain.groundImage?.naturalWidth)throw Error('shared Style-2 ground texture failed to load');
         // Validate the actual V4 painted WebP decoder, not merely that a network request was sent.
-        const memorialUrl='assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-tafeln-20261214';
-        if(!DenkmalAssets.levelAssets[7].includes(memorialUrl))throw Error('level 7 preload manifest did not select V4 sprite');
+        const memorialUrl='assets/westhofen/westhofen-memorial-style2-v5.webp?v=westhofen-overhaul-20261228';
+        if(!DenkmalAssets.levelAssets[7].includes(memorialUrl))throw Error('level 7 preload manifest did not select V5 sprite');
         const memorial=await DenkmalAssets.load(memorialUrl);
         if(!memorial||memorial.naturalWidth!==900||memorial.naturalHeight!==600)throw Error('V4 painted WebP did not decode to 900x600');
         const createPreview=(width,background)=>{
@@ -88,7 +88,7 @@ const server=http.createServer((req,res)=>{
       await page.screenshot({path:path.join(output,`${mobile?'mobile':'desktop'}-westhofen-gameplay.png`)});
       assert(requests.some(url=>url.includes('ground-style2-v2.webp')),'shared Style-2 ground texture was not fetched');
       assert(requests.some(url=>url.includes('environment-atlas-style2-v1.webp')),'shared transparent environment atlas was not fetched');
-      assert(requests.some(url=>url.includes('westhofen-memorial-style2-v4.webp')),'reference-derived Westhofen memorial was not fetched');
+      assert(requests.some(url=>url.includes('westhofen-memorial-style2-v5.webp')),'reference-derived Westhofen memorial was not fetched');
       assert.deepEqual(errors,[],'no JavaScript exceptions');
       assert.deepEqual(failed,[],'no failed asset or script requests');
       results.push({mobileTouchEmulation:mobile,...verifiedState,errors,failedRequests:failed,assetVersion:'westhofen-v4-painted-webp',historicalApproval:false});

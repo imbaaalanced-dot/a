@@ -102,7 +102,7 @@ test('Heven artwork is uniformly versioned and reuses the gallery frame',()=>{
   const {imageUrl,levelMeta}=require(path.join(root,'level-gallery.js'));
   assert.equal(imageUrl(levelMeta[7].image),'assets/menu/level-gallery/level-08-witten-heven.webp?v=menu-levels-accurate-20261226');
   assert.equal(imageUrl(levelMeta[8].image),'assets/menu/level-gallery/level-09-harkortturm-v3.webp?v=menu-levels-accurate-20261226');
-  assert.equal(imageUrl(levelMeta[6].image),'assets/menu/level-gallery/level-07-westhofen.webp?v=menu-levels-accurate-20261226');
+  assert.equal(imageUrl(levelMeta[6].image),'assets/menu/level-gallery/level-07-westhofen-v2.webp?v=menu-levels-accurate-20261226');
   const art=fs.readFileSync(path.join(root,'assets/menu/level-gallery/level-08-witten-heven.webp'));
   assert.equal(art.toString('ascii',0,4),'RIFF');assert.equal(art.toString('ascii',8,12),'WEBP');
   assert.ok(art.length<150000,'menu art stays within mobile size budget');

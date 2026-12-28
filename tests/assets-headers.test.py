@@ -107,7 +107,7 @@ check(ELEMENTAL / 'goethestrasse-memorial-v1.webp', size=(768, 768), alpha=True)
 check(HERO / 'marcel-walk-reference-v1.webp', size=(384, 512), alpha=True, budget=250000)
 
 check(
-    DIST_ASSETS / 'westhofen' / 'westhofen-memorial-style2-v4.webp',
+    DIST_ASSETS / 'westhofen' / 'westhofen-memorial-style2-v5.webp',
     size=(900, 600),
     alpha=True,
     budget=122880,

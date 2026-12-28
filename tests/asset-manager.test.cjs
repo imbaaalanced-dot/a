@@ -48,7 +48,7 @@ async function run(){
   // A chapter owns only its own art.
   await assets.level(6);
   const beforeWesthofen=created.length;
-  const westhofenUrl='assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-tafeln-20261214';
+  const westhofenUrl='assets/westhofen/westhofen-memorial-style2-v5.webp?v=westhofen-overhaul-20261228';
   assert.equal(assets.status(westhofenUrl),'unrequested');
   await assets.level(7);
   assert.equal(assets.status(westhofenUrl),'ready');

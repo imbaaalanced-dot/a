@@ -12,7 +12,7 @@ Kriegerdenkmal von 1928. Erkennungszeichen: gestufter Steinsockel, geflügelter 
 
 Spielzustand November 2026: zentrale Bronzetafel und beide Feuerschalen fehlen nach dem Diebstahl vom 20.07.2026. Der Helm bleibt. Undatierte Nutzerfotos mit vorhandener Tafel sind ein anderer Zustand und nicht stillschweigend der Spielstand.
 
-Heutiger Runtime-Sprite: `assets/westhofen/westhofen-memorial-style2-v4.webp`, 900 × 600 RGBA, höchstens 122880 Byte. Der Renderer zeichnet 450 × 300. Fallback bleibt die Canvas-Darstellung. Die ältere Angabe, das Denkmal sei rein prozedural, ist überholt.
+Heutiger Runtime-Sprite: `assets/westhofen/westhofen-memorial-style2-v5.webp`, 900 × 600 RGBA, höchstens 122880 Byte. Der Renderer zeichnet 300 × 200. `?westhofen=classic` behält `westhofen-memorial-style2-v4.webp`. Fallback bleibt die Canvas-Darstellung. Die ältere Angabe, das Denkmal sei rein prozedural, ist überholt.
 
 ## Umgebung
 
@@ -27,7 +27,8 @@ Drei Bodenzugänge: Reichshofstraße West, Reichshofstraße Ost, Grünzug Nord. 
 - [`docs/WESTHOFEN_LEVEL.md`](../../WESTHOFEN_LEVEL.md)
 - [`docs/graphics/westhofen-user-photo-references-20261112.md`](../westhofen-user-photo-references-20261112.md)
 - [`docs/graphics/westhofen-video-reference-pass-20261112.md`](../westhofen-video-reference-pass-20261112.md)
-- Galerie: `assets/menu/level-gallery/level-07-westhofen.webp`
+- Galerie: `assets/menu/level-gallery/level-07-westhofen-v2.webp`
+- Quellenprotokoll der Überholung: [`docs/graphics/westhofen-runtime-assets-20261228.md`](../westhofen-runtime-assets-20261228.md)
 - Konzept-SVG unter `docs/graphics/westhofen-v2/` und `westhofen-v3/` bleiben Quellen; Tests lesen diese Pfade.
 
 ## Offene Belege
