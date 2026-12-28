@@ -8,7 +8,7 @@ const game=fs.readFileSync(path.join(root,'game.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const css=fs.readFileSync(path.join(root,'v105-ui.css'),'utf8');
 assert.ok(html.includes('<meta name="application-version" content="v1.06"'),'v1.06 metadata');
-assert.match(html,/v105-ui\.css\?v=v105-ui-1/,'v1.05 css cache key');
+assert.match(html,/v105-ui\.css\?v=v105-ui-2/,'v1.05 css cache key');
 assert.match(html,/game\.js\?v=gutschede-preview-3/,'game.js cache key bumped');
 assert.match(html,/<title>Denkmal TD2/,'browser title names TD2');
 assert.match(game,/addEventListener\('toggle',e=>setHudMenuPaused\(e\.target\.open\)\)/,'hud menu toggle pauses');
@@ -31,6 +31,11 @@ for(const needle of ['env(safe-area-inset-bottom','#buildBtn.build-ready','#rest
   assert.ok(css.includes(needle),'css contract: '+needle);
 assert.match(css,/#towerTooltip\{bottom:calc\(var\(--td2-safe-bottom\) \+ 252px\)/,'portrait tooltip clears action bar');
 assert.match(css,/color:#fff8e2!important/,'restart button high contrast text');
+// Landscape phones: keep the combat overlay narrow without shrinking the wave action.
+const landscape=css.match(/@media\s*\(orientation:landscape\)\s*and\s*\(max-height:500px\)\s*\{([\s\S]*?)\n\}/);
+assert.ok(landscape,'short landscape HUD rules stay scoped to landscape');
+assert.match(landscape[1],/#app #compactHud\.compact-hud:not\(\.hidden\)\s*\{[^}]*max-width:\s*232px/,'landscape combat HUD stays narrow');
+assert.match(landscape[1],/#app #compactHud #mobileNextWaveBtn\s*\{[^}]*min-height:\s*44px/,'landscape next-wave action remains touch-sized');
 const original=fs.readFileSync(path.join(__dirname,'game.test.cjs'),'utf8');
 const cut=original.indexOf("if(process.env.TEST_MOBILE==='1'){");
 assert.ok(cut>0,'game VM bootstrap available');
