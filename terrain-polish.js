@@ -5,6 +5,9 @@
 const textures=new Map();let patterns=new WeakMap();
 let groundLoading=null,style2Ground=null;
 const pilot=/(?:^|[?&])td2Style2Pilot=1(?:&|$)/.test(globalThis.location?.search||'');
+const kirchendeClassic=/(?:^|[?&])kirchende=classic(?:&|$)/.test(globalThis.location?.search||'');
+const kirchendeGround={floor:null,earth:null,slabs:null,earthBright:null};
+let kirchendeGroundTask=null,kirchendeGroundRevision=0;
 const baseGroundUrl='assets/kirchende/ground-style2-v2.webp?v=kirchende-ground-v2-20261122';
 const pilotGroundUrl='assets/style2-pilot-v1/environment/ground/forest_floor.webp?v=pilot1';
 const pilotRoad={earth:null,slabs:null};
@@ -47,6 +50,47 @@ async function loadPilotRoads(){
     image.onerror=()=>resolve(false);
     image.src=url;
   })));
+}
+function loadKirchendeImage(url){
+  return new Promise(resolve=>{
+    const image=new Image();image.decoding='async';
+    image.onload=async()=>{
+      try{if(image.decode)await image.decode();}catch{resolve(null);return;}
+      resolve(image.naturalWidth===256&&image.naturalHeight===256?image:null);
+    };
+    image.onerror=()=>resolve(null);
+    image.src=url;
+  });
+}
+function brightenEarth(img){
+  if(typeof document==='undefined'||!img)return img;
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+  const q=canvas.getContext('2d');
+  try{q.filter='brightness(1.24) saturate(1.1) contrast(1.08)';}catch{}
+  q.drawImage(img,0,0,256,256);
+  try{q.filter='none';}catch{}
+  return canvas;
+}
+function loadKirchendeGround(){
+  if(kirchendeClassic||typeof Image!=='function')return Promise.resolve(false);
+  if(kirchendeGround.floor&&kirchendeGround.earth&&kirchendeGround.slabs)return Promise.resolve(true);
+  if(kirchendeGroundTask)return kirchendeGroundTask;
+  kirchendeGroundTask=Promise.all([
+    loadKirchendeImage('assets/kirchende/kirchende-forest-floor-v1.webp?v=kirchende-overhaul-1'),
+    loadKirchendeImage('assets/kirchende/kirchende-path-earth-v1.webp?v=kirchende-overhaul-1'),
+    loadKirchendeImage('assets/kirchende/kirchende-path-slabs-v1.webp?v=kirchende-overhaul-1')
+  ]).then(([floor,earth,slabs])=>{
+    kirchendeGround.floor=floor;kirchendeGround.earth=earth;kirchendeGround.slabs=slabs;
+    if(earth)kirchendeGround.earthBright=brightenEarth(earth);
+    if(floor||earth||slabs){
+      illustratedGround=null;
+      kirchendeGroundRevision++;
+      patterns=new WeakMap();
+    }
+    if(!(floor&&earth&&slabs))kirchendeGroundTask=null;
+    return !!(floor&&earth&&slabs);
+  });
+  return kirchendeGroundTask;
 }
 function load(){
   if(groundLoading)return groundLoading;
@@ -146,6 +190,15 @@ function pattern(ctx,kind,groundLevel=3){
     return cache.get(key);
   }
   // Existing reference-ground material is the first fallback; no new paths.
+  if(groundLevel===3&&!kirchendeClassic){
+    const sample=kind==='earth'?(kirchendeGround.earthBright||kirchendeGround.earth):kirchendeGround.slabs;
+    if(sample){
+      let cache=patterns.get(ctx);if(!cache){cache=new Map();patterns.set(ctx,cache);}
+      const key='kirchende-overhaul-'+kind;
+      if(!cache.has(key))cache.set(key,ctx.createPattern(sample,'repeat'));
+      return cache.get(key);
+    }
+  }
   const material=kind==='flagstone'?'dark_slab_lichen'
     :globalThis.TD2GroundV3?.material?.(groundLevel,kind==='slabs'?'road':'earth');
   const reference=globalThis.TD2GroundV3?.pattern?.(ctx,material);
@@ -175,21 +228,23 @@ function releaseGround(level){
   else illustratedMeadow=null;
 }
 function groundPainting(groundLevel=3){
-  const revision=globalThis.TD2GroundV3?.revision||0;
+  const revision=(globalThis.TD2GroundV3?.revision||0)+kirchendeGroundRevision;
   if(materialRevision!==revision){illustratedGround=illustratedMeadow=null;materialRevision=revision;}
   if(groundLevel===4&&illustratedMeadow)return illustratedMeadow;
   if(groundLevel!==4&&illustratedGround)return illustratedGround;
   const c=document.createElement('canvas');c.width=c.height=1536;
   const q=c.getContext('2d'),r=rng(671629);
-  const reference=globalThis.TD2GroundV3?.imageFor?.(groundLevel,'base');
+  const kirchendeFloor=groundLevel===3&&!kirchendeClassic?kirchendeGround.floor:null;
+  const reference=kirchendeFloor||globalThis.TD2GroundV3?.imageFor?.(groundLevel,'base');
   const baseImg=reference||style2Ground;
   if(baseImg&&globalThis.TD2GroundV3?.stampTiles){
     // Stamped per tile with seeded rotation/mirror (no visible 256px grid) and a
     // desaturating bake filter so actors stay the most saturated layer. The
     // cached painting is enlarged 2x in world space; churchyard grass keeps its
     // source scale via a 512px tile instead of the old pattern transform.
-    globalThis.TD2GroundV3.stampTiles(q,baseImg,groundLevel===4?512:256,1536,groundLevel);
-    q.fillStyle=groundLevel===4?'#27382c55':'#17231c22';q.fillRect(0,0,1536,1536);
+    const filter=kirchendeFloor?'saturate(.78) brightness(.98)':undefined;
+    globalThis.TD2GroundV3.stampTiles(q,baseImg,groundLevel===4?512:256,1536,groundLevel,filter);
+    q.fillStyle=groundLevel===4?'#27382c55':kirchendeFloor?'#17231c14':'#17231c22';q.fillRect(0,0,1536,1536);
   }else if(baseImg){
     const pattern=q.createPattern(baseImg,'repeat');
     if(pattern){
@@ -203,7 +258,7 @@ function groundPainting(groundLevel=3){
   // No tiled photograph and no repeated leaf/stone landmarks.
   for(let i=0;i<210;i++){
     const x=r()*1536,y=r()*1536,radius=35+r()*190;
-    const color=(groundLevel===3?['#4a564038','#5c534028','#1a2c2648','#6a684418']:['#63704b38','#82705225','#1e342c42','#92906320'])[i%4];
+    const color=(groundLevel===3?(kirchendeClassic?['#4a564038','#5c534028','#1a2c2648','#6a684418']:['#4a564012','#5c53400c','#1a2c2618','#6a684408']):['#63704b38','#82705225','#1e342c42','#92906320'])[i%4];
     const fade=q.createRadialGradient(x,y,0,x,y,radius);
     fade.addColorStop(0,color);fade.addColorStop(1,color.slice(0,7)+'00');
     q.fillStyle=fade;q.fillRect(x-radius,y-radius,radius*2,radius*2);
@@ -231,10 +286,11 @@ function drawComposite(ctx,level,layout,view,low,art,atlas){
   const materials=globalThis.TD2GroundV3;
   // The legacy previews can stream their individual road textures separately.
   if(!materials?.enabled||!polish?.bakeInto||!art?.paintScenery||(level===4&&level4Seamfix))return false;
-  const revision=materials.revision;
+  const revision=(materials.revision||0)+kirchendeGroundRevision;
+  const scenery=level===3?(art?.revision||0):0;
   const size=3072,scale=.5;
   if(!composite||composite.layout!==layout||composite.level!==level||composite.low!==low||
-     composite.revision!==revision||composite.atlas!==atlas){
+     composite.revision!==revision||composite.atlas!==atlas||composite.scenery!==scenery){
     if(composite)releaseGround(composite.level);
     const canvas=groundPainting(level);
     const paint=canvas.getContext('2d');
@@ -246,7 +302,7 @@ function drawComposite(ctx,level,layout,view,low,art,atlas){
     }finally{paint.restore();}
     if(level===3)illustratedGround=null;
     else illustratedMeadow=null;
-    composite={canvas,layout,level,low,revision,atlas};
+    composite={canvas,layout,level,low,revision,atlas,scenery};
   }
   const x=Math.max(0,view.left),y=Math.max(0,view.top);
   const width=Math.min(size,view.right)-x,height=Math.min(size,view.bottom)-y;
@@ -269,6 +325,13 @@ const ROAD_SHOULDERS={
   slabs:[[148,'#192b2812'],[138,'#33403720'],[126,'#424c4236'],[114,'#535b5055'],
     [104,'#65696075'],[94,'#787e7199'],[86,'#86877c'],[80,'#77796f']]
 };
+// Soft dark Kirchende margins: readable paths without pale sidewalk bands.
+const KIRCHENDE_SHOULDERS={
+  earth:[[118,'#17241c10'],[110,'#1d2b2118'],[102,'#24332820'],[94,'#2b3a2c28'],
+    [88,'#31403230'],[82,'#36463638'],[78,'#3b4a3a40'],[74,'#41504048']],
+  slabs:[[118,'#1a242018'],[110,'#222c2620'],[102,'#2a342e28'],[94,'#323c3430'],
+    [88,'#38423a38'],[82,'#3e484040'],[78,'#444e4648'],[74,'#4a544c50']]
+};
 // Narrow, muted moss margins for the churchyard: the opaque pale bands
 // previously read as continuous concrete kerbs around every footpath.
 const CHURCH_SHOULDERS=[[116,'#192b2810'],[110,'#293d3020'],[104,'#35433330'],[98,'#414c3e40'],
@@ -279,7 +342,9 @@ function drawRoad(ctx,path,{surface='earth',groundLevel=3}={}){
   ctx.save();ctx.setLineDash([]);ctx.lineCap='round';ctx.lineJoin='round';
   ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
   // Soft mossy earth shoulders versus cooler stone margins. No traffic markings.
-  const shoulders=groundLevel===4&&material!=='earth'?CHURCH_SHOULDERS:ROAD_SHOULDERS[material==='flagstone'?'slabs':material];
+  const shoulders=groundLevel===4&&material!=='earth'?CHURCH_SHOULDERS
+    :groundLevel===3&&!kirchendeClassic?KIRCHENDE_SHOULDERS[material==='flagstone'?'slabs':material]
+    :ROAD_SHOULDERS[material==='flagstone'?'slabs':material];
   for(const [width,color] of shoulders){
     ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
   }
@@ -302,7 +367,7 @@ function finishGround(q,id,layout){
   for(let n=0;n<65;n++){
     const x=520+rand()*2020,y=520+rand()*2020,r=70+rand()*175;
     const shade=q.createRadialGradient(x,y,0,x,y,r);
-    shade.addColorStop(0,n%3?'#071e2642':id===3?'#cbb57a18':'#ffe19b33');shade.addColorStop(1,'#22342700');
+    shade.addColorStop(0,n%3?'#071e2642':id===3?(kirchendeClassic?'#cbb57a18':'#cbb57a08'):'#ffe19b33');shade.addColorStop(1,'#22342700');
     q.fillStyle=shade;q.fillRect(x-r,y-r,2*r,2*r);
   }
   for(const path of layout?.paths||[]){
@@ -319,5 +384,5 @@ function finishGround(q,id,layout){
     globalThis.DenkmalMapPolish?.bakeInto?.(q,id,{...layout,center});
   }
 }
-globalThis.DenkmalTerrain={drawComposite,finishGround,drawGround,releaseGround,drawRoad,drawStars,get groundImage(){return style2Ground;},load,level4SeamfixEnabled:level4Seamfix,get level4SeamfixLoaded(){return Number(!!level4Images.cobble)+Number(!!level4Images.flagstone);}};
+globalThis.DenkmalTerrain={drawComposite,finishGround,drawGround,releaseGround,drawRoad,drawStars,get groundImage(){return style2Ground;},load,loadKirchendeGround,level4SeamfixEnabled:level4Seamfix,get level4SeamfixLoaded(){return Number(!!level4Images.cobble)+Number(!!level4Images.flagstone);}};
 })();
