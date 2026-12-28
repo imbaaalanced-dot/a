@@ -92,7 +92,7 @@ const expectedVersions = new Map([
   ['element-towers.js', 'element-standard-1'],
   ['game.js', 'gutschede-ui-1'],
   ['v105-ui.css', 'v105-ui-2'],
-  ['ui-overhaul.css', 'ui-overhaul-1'],
+  ['ui-overhaul.css', 'ui-overhaul-2'],
   ['boss-fx-v5.js', 'alpha101b'],
   ['level-intro.js', 'ruhrreise-20261218'],
   ['level-intro.css', 'levelintro1'],
