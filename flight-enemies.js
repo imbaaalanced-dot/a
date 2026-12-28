@@ -1,4 +1,4 @@
-/* Goethestraße enemy foundation. Existing campaign waves do not spawn these yet. */
+/* Flying enemies. Campaign waves spawn them from Hohensyburg, Goethestraße, Heven and, as a single teaching unit, from Westhofen wave 6. */
 (()=>{'use strict';
 const specs={
  shadowwing:{hp:44,speed:94,damage:11,r:13,bounty:3,flying:true,focusMonument:true},
