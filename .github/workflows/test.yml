@@ -54,6 +54,7 @@ jobs:
           node tests/developer-panel.test.cjs
           node tests/blankenstein-campaign.test.cjs
           node tests/gutschede-preview.test.cjs
+          node tests/gutschede-ui.test.cjs
       - name: Heven balance baseline
         run: node tests/heven-active-balance.test.cjs
       - name: Tower progression contract
