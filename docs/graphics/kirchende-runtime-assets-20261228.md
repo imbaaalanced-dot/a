@@ -1,7 +1,7 @@
 # Kirchende Runtime-Assets · Quellenprotokoll 28.12.2026
 
 Stand: 28.12.2026  
-Status: Integriert. Im Spiel geprüft in Chromium (Desktop 1366×800 und Portrait 412×915). Physisches Android bleibt offen.  
+Status: Integriert und veröffentlicht mit [PR #712](https://github.com/imbaaalanced-dot/a/pull/712). Im Spiel geprüft in Chromium (Desktop 1366×800 und Portrait 412×915). Der Projektinhaber hat die Android-Abnahme am 28.12.2026 als bestanden bestätigt; Gerätewerte liegen nicht vor. Siehe [`docs/qa/kirchende-grafik-android-20261228.md`](../qa/kirchende-grafik-android-20261228.md).  
 Regelwerk: [`docs/GRAFIK-REGELWERK.md`](../GRAFIK-REGELWERK.md)
 
 Die Dateien stammen aus dem freigegebenen Runtime-Paket vom 28.12.2026. Kontaktbogen, Kachelproben und PNG-Master wurden nicht ins Repository übernommen. Alte Runtime-Dateien bleiben liegen. `?kirchende=classic` lädt weiter das vorherige Denkmal, den Achteckplatz und die bisherige Bodengestaltung. `?td2KirchendeMemorialLegacy=1` wählt weiter `monument-photo-v2.webp`.
