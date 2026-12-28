@@ -5,7 +5,7 @@ const c=box.DenkmalLevels,l=c.levels[7];assert.ok(l,'Westhofen level exists');
 assert.match(l.name,/WESTHOFEN/);assert.ok(l.approximate,'layout is explicitly illustrative, not surveyed');
 assert.equal(l.paths.length,3);assert.equal(l.gates.length,3);
 assert.equal(l.firstWave,25);assert.equal(l.lastWave,28);
-assert.equal(l.startEssence,340);assert.equal(l.maxTowers,12);
+assert.equal(l.startEssence,180);assert.equal(l.maxTowers,12);
 assert.equal(l.gateLabels.join('|'),'REICHSHOFSTRASSE WEST|REICHSHOFSTRASSE OST|GRÜNZUG NORD');
 assert.ok(l.airGate&&Number.isFinite(l.airGate.x)&&Number.isFinite(l.airGate.y),'air corridor enters from the street side');
 for(const [i,route] of l.paths.entries()){
@@ -86,7 +86,7 @@ assert.equal(reloaded.DenkmalLevels.level7Completed,true,'completion survives a 
 const html=fs.readFileSync('dist/index.html','utf8'),game=fs.readFileSync('dist/game.js','utf8');
 assert.ok(html.includes('westhofen.js?v=westhofen2'));
 assert.ok(html.includes('westhofen-art.js?v=westhofen-kampagne-1'));
-assert.ok(html.includes('levels.js?v=gutschede-preview-3'));
+assert.ok(html.includes('levels.js?v=reise-balance-1'));
 // Current game.js cache key is audited centrally in cache-busting.test.cjs.
 for(const id of ['level7Btn','endless7Btn'])assert.ok(html.includes('id="'+id+'"'),id+' exists in the menu');
 assert.match(html,/KRIEGERDENKMAL WESTHOFEN/);
