@@ -202,7 +202,7 @@ check('Mobile combat strip reflects current hero, monument, essence and wave',()
   assert.equal(element('compactHp').textContent,`66 / ${t.game.hero.maxHp}`);
   assert.equal(element('compactMonument').textContent,'420 / 500');
   assert.equal(element('compactEssence').textContent,'77');
-  assert.equal(element('compactWave').textContent,'3');
+  assert.equal(element('compactWave').textContent,'3/5');
   assert.equal(element('compactSoul').textContent,`${Math.ceil(t.game.hero.soul)}%`);
   assert.equal(element('compactHud').classList.contains('hidden'),false);
 });
@@ -749,7 +749,7 @@ check('Goethestraße gates, mixed waves, air origin, completion and endless unlo
   t.mainMenu();t.startGame(6,'endless');assert.equal(t.game.level,6);assert.equal(t.game.mode,'endless');
 });
 check('Westhofen gates progress, chapter opening, air pressure, completion and endless unlock',()=>{
-  t.mainMenu();t.startGame(7);assert.equal(t.game.level,7,'Westhofen remains replayable');assert.ok(t.wavePreview(25).includes('GEIST'));assert.ok(!t.wavePreview(25).includes('STURMGEIST'));assert.equal(t.game.wave,25);assert.equal(t.game.essence,340);assert.equal(t.game.maxTowers,12);
+  t.mainMenu();t.startGame(7);assert.equal(t.game.level,7,'Westhofen remains replayable');assert.ok(t.wavePreview(25).includes('GEIST'));assert.ok(!t.wavePreview(25).includes('STURMGEIST'));assert.equal(t.game.wave,25);assert.equal(t.game.essence,180);assert.equal(t.game.maxTowers,12);
   assert.equal(sandbox.DenkmalLevels.getWaveGates(7,25).join(','),'0,1');
   t.launchWave();t.game.waveSpawned=0;for(let i=0;i<16;i++)t.spawnEnemy();
   const definition=sandbox.DenkmalLevels.levels[7];

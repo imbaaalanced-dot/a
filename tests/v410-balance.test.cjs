@@ -12,7 +12,7 @@ test('legacy introduction retains its opening and loot bounds',async()=>{
 });
 test('campaign opens in Westhofen using its own budget and first five waves',async()=>{
  const {campaignOpening}=await load();const c=campaignOpening();
- assert.equal(c.level,7);assert.equal(c.startEssence,340);
+ assert.equal(c.level,7);assert.equal(c.startEssence,180);
  assert.equal(c.openings.twoBow.remaining,290);
  assert.equal(c.waves[0].count,12); // v1.04 learning curve
  assert.equal(c.waves[0].bounty,24);
