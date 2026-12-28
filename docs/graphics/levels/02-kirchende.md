@@ -18,7 +18,7 @@ Runtime-Default: `assets/kirchende/kirchende-monument-style2-v1.webp` (436 × 64
 
 Ruhiger grasig-moosiger Waldboden, Erd- und Plattenwege mit weichen dunklen Rändern, schmales weiches Denkmalumfeld statt Achteckplatz, flache Stufen, große Laubbäume, dichtes Gebüsch, Bänke neben der Eingangsachse, durchgehende Feldsteinmauer mit offener Eingangslücke. Straße und Stufen folgen derselben Achse wie die Spielwege. Kein großflächiger Kirchhofplatz unmittelbar am Pfeiler.
 
-Boden: `assets/kirchende/kirchende-forest-floor-v1.webp` (256 × 256) nur für Level 3. Atlas: `environment-atlas-style2-v1.webp`. Classic behält `ground-style2-v2.webp` bzw. `forest_moss_roots`. Galerie: `assets/menu/level-gallery/level-03-kirchende-v2.webp`. Quellenprotokoll: [`docs/graphics/kirchende-runtime-assets-20261228.md`](../kirchende-runtime-assets-20261228.md).
+Boden: `assets/kirchende/kirchende-forest-floor-v1.webp` (256 × 256) nur für Level 3. Atlas: `environment-atlas-style2-v1.webp`. Classic behält `ground-style2-v2.webp` bzw. `forest_moss_roots`. Galerie: `assets/menu/level-gallery/level-03-kirchende-v2.webp`. Quellenprotokoll: [`docs/graphics/kirchende-runtime-assets-20261228.md`](../kirchende-runtime-assets-20261228.md). Android-Abnahme: [`docs/qa/kirchende-grafik-android-20261228.md`](../../qa/kirchende-grafik-android-20261228.md).
 
 ## Geometrie
 
