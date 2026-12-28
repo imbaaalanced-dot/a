@@ -125,6 +125,9 @@ for(const slot of sandbox.DenkmalLevels.levels[9].slots){
 }
 // Exercise chapter IX through the live spawn dispatch without exceeding
 // the simultaneous enemy cap or changing combat progression in the fixture.
+// Chapter IX is seventh in the journey; its pressure is 1 + 6 × 0.12.
+assert.equal(sandbox.DenkmalLevels.route.indexOf(9),6,'Harkortberg journey position');
+const chapterIxPressure=1.72;
 for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
  assert.equal(t.game.wave,wave);
  assert.equal(t.game.waveTotal,total);
@@ -146,8 +149,8 @@ for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
   const enemy=t.game.enemies.pop();
   if(i===0){
    const hp={wraith:54,runner:38,guardian:165,archer:64,brute:125,boss:1040}[enemy.type];
-   assert.ok(Math.abs(enemy.maxHp-hp*1.8*(1+.17*(wave-33)))<1e-6,'local HP and chapter IX pressure');
-   if(wave===36)assert.ok(Math.abs(enemy.damage-52*1.8*1.21*1.08)<1e-6,'boss damage modifier applies once');
+   assert.ok(Math.abs(enemy.maxHp-hp*chapterIxPressure*(1+.17*(wave-33)))<1e-6,'local HP and chapter IX pressure');
+   if(wave===36)assert.ok(Math.abs(enemy.damage-52*chapterIxPressure*1.21*1.08)<1e-6,'boss damage modifier applies once');
   }
   assert.ok(enemy&&Number.isFinite(enemy.x)&&Number.isFinite(enemy.y)&&enemy.hp>0);
   assert.equal(enemy.type,sandbox.DenkmalHarkortberg.enemyType(wave,i));
