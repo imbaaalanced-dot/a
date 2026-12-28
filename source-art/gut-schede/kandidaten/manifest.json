@@ -1,0 +1,11 @@
+{
+  "status": "QA-Kandidaten; nicht im Spiel integriert und nicht visuell freigegeben",
+  "source": "Bildgenerierung auf Grundlage des bereitgestellten Grottenfotos bzw. der ursprünglichen Gegnerstreifen; Originale unverändert",
+  "assets": [
+    {"file":"grotte-v2.webp","size":[1536,1024],"frames":1,"sha256":"ab9e55f84bc2757f57c21daedc66ccb38ac4664cc7910151d3b6913ca92987f6","source_png_sha256":"80659e42969d76ad453742ee727aae541fc6848eed53e64f5c1da1c3ea268433","status":"Fotoähnlicher Kandidat; Perspektive, Anker und Darstellung im Spiel offen"},
+    {"file":"kettling-attack-strip.webp","size":[640,160],"frames":4,"pivot":[80,149],"sha256":"49b27759caa1b1a57be8a6dd516cd106fd1d2e7e1def3d2d43faf2913724b863","source_png_sha256":"032206ba35bd4a1fe975258c96390f7520f1e8898785fc016e57c3f493b693cc","status":"Neuer Kettenangriff; Anschluss an Lauf-/Trefferanimation und Ingame-Prüfung offen"},
+    {"file":"waldwyrm-attack-strip.webp","size":[1024,256],"frames":4,"pivot":[128,238],"sha256":"0666e3ce1851ee4630bde7015e7e04ff2c250b6c640d5c5fe8ac0c40e5cd8655","source_png_sha256":"f8f1aaf1ed35d7ebd1cb3e2373593ae37297e7587ccc4dc31e450eca39c36083","status":"Neuer Angriff ohne eingezeichneten Slash; Anschluss und Ingame-Prüfung offen"},
+    {"file":"waldwyrm-death-strip.webp","size":[1024,256],"frames":4,"pivot":[128,238],"sha256":"c35ea4176c35d92a56d514d460e0774868f2731a7c20b0782cb481f1bd082ece","source_png_sha256":"0c2a34de8b24ef0f21c68b61b4133f4d8e06c329cc066ee91075e517eca29fe9","status":"Neuer Todesstreifen; Anschluss und Ingame-Prüfung offen"}
+  ],
+  "notes": ["Alpha-Kanten und technische Zellgrößen geprüft; visuelle Kontinuität und zwei Blickrichtungen noch offen.","Vier unterschiedliche Frames belegen keine flüssige Animation.","Die Grotte ist eine künstlerische Interpretation, keine bauliche Vermessung."]
+}
