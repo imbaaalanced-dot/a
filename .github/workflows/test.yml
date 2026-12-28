@@ -40,6 +40,7 @@ jobs:
       - name: Current UI, portrait and upgrade UX regressions
         run: |
           node tests/v105-ui-portrait.test.cjs
+          node tests/ui-overhaul.test.cjs
           node tests/v106-upgrade-ux.test.cjs
           TEST_MOBILE=1 node tests/v105-ui-portrait.test.cjs
           TEST_MOBILE=1 node tests/v106-upgrade-ux.test.cjs

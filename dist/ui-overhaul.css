@@ -1,0 +1,265 @@
+/* Denkmal TD2 — general UI overhaul.
+   Last active stylesheet: fonts, bars, menu chrome and existing material
+   textures. Layout, saves, touch sizes and safe areas stay with earlier sheets. */
+:root{
+  --td2-ui-slate:url("assets/menu/portrait-v095/slate.webp");
+  --td2-ui-leather:url("assets/menu/portrait-v095/green-leather.webp");
+  --td2-ui-panel:url("assets/style2-pilot-v1/ui/panel.webp");
+  --td2-ui-bar:url("assets/style2-pilot-v1/ui/hud_bar.webp");
+  --td2-ui-button:url("assets/style2-pilot-v1/ui/button_normal.webp");
+  --td2-ui-button-pressed:url("assets/style2-pilot-v1/ui/button_pressed.webp");
+  --td2-ui-ink:#0b141a;
+  --td2-ui-slate-fill:#0e171c;
+  --td2-ui-amber:#d9a45b;
+  --td2-ui-gold:#f0ce8f;
+  --td2-ui-bronze:#8a6a3b;
+  --td2-ui-paper:#f6e9d4;
+  --td2-ui-muted:#c3bda9;
+  --td2-ui-life:#d36c49;
+  --td2-ui-ally:#7cc3b8;
+  --td2-ui-soul:#8ecac4;
+}
+
+html,body,#app,button,input,select,textarea,kbd{
+  font-family:Inter,system-ui,sans-serif;
+}
+h1,h2,h3,.brand strong,.menu-wordmark,.objective>span,.wave-seal strong,
+.modal h1,.modal h2,.pause-screen h2,.primary,#td2Loading h2,
+#languageChoice h1,#languageChoice h2,.loot-header h2{
+  font-family:Cinzel,Georgia,serif;
+}
+
+/* Shared framed surfaces: slate grain under the existing dark-fantasy palette. */
+.resource,.objective,.boss-hud,.hud-menu-panel,.compact-hud,.touch-context,
+.loot-panel,.menu-section,.menu-command,.hud-menu summary,.icon-btn,.action-btn,
+.arsenal button,#languageChoice .languages button,#td2Loading .td2-load-panel{
+  background-color:var(--td2-ui-slate-fill);
+}
+
+.resource,.objective,.boss-hud,.hud-menu-panel,.compact-hud,.touch-context,.loot-panel,
+.left-hud,.right-hud{
+  background-image:
+    linear-gradient(180deg,#152226e8,#0b1418f0),
+    var(--td2-ui-slate)!important;
+  background-size:auto,220px auto!important;
+  border:1px solid #c4a15d88!important;
+  box-shadow:inset 0 0 0 1px #f0ce8f1f,0 8px 22px #0007;
+}
+
+/* Combat bars: thicker, framed, colour-coded. */
+.meter,.wave-meter,.boss-meter,.compact-hud-bars>span,#td2Loading .td2-load-track{
+  position:relative;
+  overflow:hidden;
+  border:1px solid #8a6a3bcc!important;
+  background:
+    linear-gradient(#1a1410,#0d1011),
+    var(--td2-ui-bar) center/100% 100% no-repeat!important;
+  box-shadow:inset 0 1px 3px #000c,0 0 0 1px #f0ce8f22;
+  border-radius:2px!important;
+  transform:none!important;
+  padding:1px!important;
+}
+.meter{height:12px!important;margin-top:6px}
+.wave-meter{height:8px!important}
+.boss-meter{height:10px!important}
+.compact-hud-bars{gap:8px!important;margin-top:7px!important}
+.compact-hud-bars>span{height:8px!important;border-radius:2px!important}
+.meter i,.wave-meter i,.boss-meter i,.compact-hud-bars i,#td2LoadBar{
+  border-radius:1px;
+  box-shadow:inset 0 1px #fff3,0 0 10px #d9a45b33;
+}
+.meter i{background:linear-gradient(90deg,#8d2f26,#d36c49)!important}
+.meter.monument i{background:linear-gradient(90deg,#2f7d78,#7cc3b8)!important}
+.soul-meter i{background:linear-gradient(90deg,#2f7a74,#8ecac4)!important}
+.compact-hud-bars i{background:linear-gradient(90deg,#a37c33,#f0ce8f)!important}
+.compact-hud-bars>span:nth-child(2) i{background:linear-gradient(90deg,#2f7d78,#9ce9ee)!important}
+.wave-meter i{background:linear-gradient(90deg,#8a6a3b,#f0ce8f)!important}
+.boss-meter i{background:linear-gradient(90deg,#8d2f26,#e08962)!important}
+#td2LoadBar{background:linear-gradient(90deg,#8a6a3b,#f0ce8f)!important}
+
+.hud-label,.hud-label b,.compact-hud small,.compact-hud b,.resource small,.resource b,
+.compact-hud-detail,.objective small{
+  font-family:Inter,system-ui,sans-serif;
+  letter-spacing:.04em;
+}
+.compact-hud small{font-size:10px!important;color:#d9a45b!important;font-weight:700}
+.compact-hud b{font-variant-numeric:tabular-nums;color:#f6e9d4!important}
+.compact-hud-detail{color:#c8d4ce!important}
+.resource b,.wave-seal strong,.objective>span{font-family:Cinzel,Georgia,serif}
+
+/* HUD chrome and menus. */
+.topbar{
+  background:
+    linear-gradient(#070c0ef2,#070c0e88 70%,transparent),
+    var(--td2-ui-slate) center/240px auto;
+}
+.icon-btn,.action-btn,.arsenal button,.hud-menu-panel button,#nextWaveBtn,
+#mobileNextWaveBtn,.compact-next-wave,.pause-screen button:not(.primary){
+  background-image:
+    linear-gradient(180deg,#1a2428f2,#0d1518f4),
+    var(--td2-ui-slate)!important;
+  background-size:auto,200px auto!important;
+  border:1px solid #8a6a3baa!important;
+  color:#f0e2c4!important;
+  font-family:Inter,system-ui,sans-serif;
+  letter-spacing:.04em;
+}
+.arsenal button.selected,.action-btn:hover:enabled,.icon-btn:hover:enabled{
+  border-color:#f0ce8f!important;
+  box-shadow:inset 0 0 0 1px #f0ce8f44,0 0 14px #d9a45b2e;
+}
+.arsenal button span,.arsenal button b{font-family:Inter,system-ui,sans-serif}
+.arsenal button b{color:var(--td2-ui-gold)!important;font-variant-numeric:tabular-nums}
+#mobileNextWaveBtn,.compact-next-wave,#nextWaveBtn{
+  background-image:linear-gradient(180deg,#e8c57a,#b8893d)!important;
+  color:#1a140c!important;
+  border:1px solid #f0d48a!important;
+  font-family:Cinzel,Georgia,serif!important;
+  font-weight:700;
+  letter-spacing:.06em;
+}
+.hud-menu summary{
+  background-image:
+    linear-gradient(180deg,#1a2428f2,#0d1518f4),
+    var(--td2-ui-slate)!important;
+  background-size:auto,180px auto!important;
+  border:1px solid #c4a15d99!important;
+  color:#f0ce8f!important;
+}
+.hud-menu-panel{
+  background-image:
+    linear-gradient(180deg,#132024f2,#0b1418f5),
+    var(--td2-ui-slate)!important;
+}
+.hud-menu-panel button{min-height:44px}
+
+.joystick{
+  background:
+    radial-gradient(circle at 50% 45%,#1b2a2ccc,#0b1418e6),
+    var(--td2-ui-slate)!important;
+  background-size:auto,180px auto!important;
+  border-color:#c4a15d99!important;
+}
+.controls #soulBtn,.controls #dodgeBtn{
+  background-image:
+    linear-gradient(180deg,#1a2a2cf0,#0e181af2),
+    var(--td2-ui-slate)!important;
+  background-size:auto,160px auto!important;
+}
+
+#towerTooltip{
+  font-family:Inter,system-ui,sans-serif!important;
+  background:
+    linear-gradient(#132024f2,#0b1418f5),
+    var(--td2-ui-slate) center/200px auto!important;
+  border:1px solid #c4a15d99!important;
+  color:#f6e9d4!important;
+  border-radius:4px!important;
+}
+
+/* Pause, language, loading, inventory, classic menu. */
+.pause-screen{
+  background:
+    radial-gradient(ellipse at 50% 30%,#1a2420cc,#080e11f2 70%),
+    var(--td2-ui-slate) center/260px auto!important;
+}
+.pause-screen .primary,.primary,#restartBtn{
+  font-family:Cinzel,Georgia,serif!important;
+  letter-spacing:.08em;
+  background-image:linear-gradient(180deg,#e8c57a,#b8893d)!important;
+  color:#1a140c!important;
+  border:1px solid #f0d48a!important;
+}
+.pause-screen button:not(.primary){
+  min-height:48px;
+  min-width:min(280px,86vw);
+  padding:10px 16px;
+}
+
+#languageChoice{
+  font-family:Inter,system-ui,sans-serif;
+}
+#languageChoice .languages button{
+  background-image:
+    linear-gradient(180deg,#1a2428ee,#0d1518f2),
+    var(--td2-ui-slate)!important;
+  background-size:auto,220px auto!important;
+  border:1px solid #c4a15dcc!important;
+  font-family:Cinzel,Georgia,serif;
+  color:#f6e9d4!important;
+}
+
+#td2Loading{
+  font-family:Cinzel,Georgia,serif;
+}
+#td2Loading .td2-load-panel{
+  padding:14px 16px 12px;
+  border:1px solid #8a6a3b99;
+  background:
+    linear-gradient(#0d1518e8,#0b141af0),
+    var(--td2-ui-slate) center/220px auto;
+  box-shadow:0 10px 28px #000a;
+}
+#td2Loading .td2-load-caption,#td2Loading .td2-load-version{
+  font-family:Inter,system-ui,sans-serif!important;
+}
+#td2Loading .td2-load-track{height:12px!important;border-radius:2px!important}
+
+#inventoryScreen{
+  background-image:
+    linear-gradient(#080e1466,#080e14cc),
+    var(--td2-inventory-bg,none),
+    var(--td2-ui-slate)!important;
+  background-size:auto,cover,240px auto!important;
+}
+.loot-header h2,.loot-panel h3{font-family:Cinzel,Georgia,serif}
+.loot-action,.loot-item{
+  background-image:
+    linear-gradient(180deg,#1a2428ee,#10181bf2),
+    var(--td2-ui-slate);
+  background-size:auto,200px auto;
+}
+
+#startScreen .menu-command,#startScreen .menu-section,#startScreen .v095-bottom-nav,
+#startScreen .v095-bottom-nav button{
+  background-image:
+    linear-gradient(180deg,#131b21f0,#0d1418f2),
+    var(--td2-ui-slate)!important;
+  background-size:auto,220px auto!important;
+}
+#startScreen .menu-command-primary{
+  box-shadow:inset 3px 0 #f0ce8f,0 12px 26px #0009;
+}
+#startScreen h1,#startScreen .menu-section-heading h2,#startScreen .menu-wordmark{
+  font-family:Cinzel,Georgia,serif;
+}
+
+.toast{
+  font-family:Cinzel,Georgia,serif;
+  background:
+    linear-gradient(#0c1515f0,#0b1418f2),
+    var(--td2-ui-slate) center/200px auto!important;
+  border:1px solid #c4a15d88!important;
+}
+
+@media (hover:hover) and (pointer:fine) and (min-width:701px){
+  .left-hud{
+    width:min(360px,34vw)!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    column-gap:10px!important;
+    padding:8px 10px 9px!important;
+  }
+  .left-hud .hud-label,.left-hud .hud-label b{white-space:nowrap}
+  .left-hud .soul-label{display:block!important;grid-column:3;grid-row:1;margin:0}
+  .left-hud .soul-meter{display:block!important;grid-column:3;grid-row:2;height:10px!important}
+  .left-hud .meter{height:10px!important}
+  .objective{width:min(420px,42vw)!important;padding:10px 14px!important}
+  .wave-meter{height:8px!important}
+}
+@media (orientation:portrait) and (max-width:700px){
+  .compact-hud{padding:8px 10px 7px!important}
+  .compact-hud-bars>span{height:8px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .meter i,.wave-meter i,.boss-meter i,.compact-hud-bars i,#td2LoadBar{transition:none}
+}

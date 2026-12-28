@@ -2,6 +2,9 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
+## UI-Überholung · 28.12.2026
+- Menüs, HUD, Ladebildschirm, Pause, Inventar und Sprachwahl nutzen Cinzel und Inter durchgängig. Panels und Tasten liegen auf den vorhandenen Schiefer- und Ledertexturen. Lebens-, Denkmal-, Seelenruf-, Wellen-, Boss-, Lade- und Kapitelbalken sind dicker und bronzegerahmt. Spielstände, Freischaltungen, Touch-Ziele und Safe Areas bleiben unverändert.
+
 ## Westhofen-Grafik · 28.12.2026
 - Kapitel I zeigt das freigegebene Denkmal v5, Platzpflaster, Gehwegplatten, Treppe, Feldsteinmauer, Haltestelle, Bänke und gemischte Bäume. Wege, Bauplätze, Kamera und Saves bleiben unverändert. `?westhofen=classic` behält den bisherigen Look. Galeriebild `level-07-westhofen-v2.webp`. Quellen: [`docs/graphics/westhofen-runtime-assets-20261228.md`](docs/graphics/westhofen-runtime-assets-20261228.md).
 
