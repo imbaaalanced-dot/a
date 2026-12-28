@@ -190,7 +190,7 @@
   const bank=q.createRadialGradient(0,-35,20,0,0,245);
   bank.addColorStop(0,'#67774e88');bank.addColorStop(.56,'#586b4866');bank.addColorStop(1,'#34452c00');
   q.fillStyle=bank;q.beginPath();q.arc(0,0,245,0,Math.PI*2);q.fill();q.restore();
-  for(const [color,width] of [['#222b2120',86],['#453f3348',62],['#5f5745',38]]){
+  for(const [color,width] of [['#1a221ccc',92],['#3d382ccc',68],['#6a604c',44]]){
     q.strokeStyle=color;q.lineWidth=width;q.lineJoin='round';q.lineCap='round';
     for(const lane of level.paths){traceFootpath(q,lane);q.stroke();}
   }
