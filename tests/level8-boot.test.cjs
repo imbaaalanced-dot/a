@@ -63,7 +63,18 @@ for(let w=141;w<=160;w++){
   while(t.state==='playing'&&t.game.wave===w&&guard++<200){
     t.game.hero.hp=t.game.hero.maxHp=1e9;t.game.monument.hp=t.game.monument.maxHp=1e9;
     t.game.enemies.forEach(e=>{e.dead=true;});
-    if(t.game.waveSpawned<t.game.waveTotal){t.spawnEnemy();if(guard%10===0)t.update(1/60),t.draw();}
+    if(t.game.waveSpawned<t.game.waveTotal){
+      t.spawnEnemy();
+      if(w===141&&t.game.waveSpawned===1){
+        const enemy=t.game.enemies[t.game.enemies.length-1];
+        assert.equal(sandbox.DenkmalLevels.route.indexOf(8),5);
+        assert.equal(enemy.type,'wraith');
+        const pressure=1+5*.12;
+        assert.ok(Math.abs(enemy.maxHp-54*pressure)<1e-6,'first Heven spawn receives journey HP pressure only once');
+        assert.ok(Math.abs(enemy.damage-13*pressure)<1e-6,'first Heven spawn receives journey damage pressure only once');
+      }
+      if(guard%10===0)t.update(1/60),t.draw();
+    }
     else{t.game.waveKilled=t.game.waveTotal;t.endWave();}
   }
   assert.ok(guard<200,'wave '+w+' spawn drive terminates');
@@ -123,6 +134,9 @@ for(const slot of sandbox.DenkmalLevels.levels[9].slots){
  assert.equal(sandbox.DenkmalTestHooks.placementError(slot),'');
  for(const path of sandbox.DenkmalLevels.levels[9].paths)assert.ok(sandbox.DenkmalLevels.pathDistance(slot,path)>=90);
 }
+// Harkort is seventh in the journey; chapter pressure follows travel order.
+assert.equal(sandbox.DenkmalLevels.route.indexOf(9),6);
+const chapterPressure=1+6*.12;
 // Exercise chapter IX through the live spawn dispatch without exceeding
 // the simultaneous enemy cap or changing combat progression in the fixture.
 for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
@@ -146,8 +160,8 @@ for(const [wave,total] of [[33,44],[34,52],[35,58],[36,64]]){
   const enemy=t.game.enemies.pop();
   if(i===0){
    const hp={wraith:54,runner:38,guardian:165,archer:64,brute:125,boss:1040}[enemy.type];
-   assert.ok(Math.abs(enemy.maxHp-hp*1.8*(1+.17*(wave-33)))<1e-6,'local HP and chapter IX pressure');
-   if(wave===36)assert.ok(Math.abs(enemy.damage-52*1.8*1.21*1.08)<1e-6,'boss damage modifier applies once');
+   assert.ok(Math.abs(enemy.maxHp-hp*chapterPressure*(1+.17*(wave-33)))<1e-6,'local HP and chapter IX pressure');
+   if(wave===36)assert.ok(Math.abs(enemy.damage-52*chapterPressure*1.21*1.08)<1e-6,'boss damage modifier applies once');
   }
   assert.ok(enemy&&Number.isFinite(enemy.x)&&Number.isFinite(enemy.y)&&enemy.hp>0);
   assert.equal(enemy.type,sandbox.DenkmalHarkortberg.enemyType(wave,i));
