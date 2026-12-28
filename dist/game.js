@@ -231,7 +231,7 @@
   ];
   function wavePlan(wave){
     if(inPortal())return {name:'PORTALREISE · ABSCHNITT '+portalRun.section};
-    const p=campaign20Plan(wave);if(p){const pressure=Math.max(0,(campaign.route||[]).indexOf(game.level));return {name:p.boss?(game.level===8?'DENKMAL-BOSS · DER PFEILERWÄCHTER':'DENKMAL-BOSS · KAPITEL '+chapterNumber()):'KAPITEL '+chapterNumber()+' · ANGRIFF '+p.localWave+'/20',speedAll:1,hpAll:1+pressure*.08,damageAll:1+pressure*.05};}
+    const p=campaign20Plan(wave);if(p){return {name:p.boss?(game.level===8?'DENKMAL-BOSS · DER PFEILERWÄCHTER':'DENKMAL-BOSS · KAPITEL '+chapterNumber()):'KAPITEL '+chapterNumber()+' · ANGRIFF '+p.localWave+'/20',speedAll:1};}
     if(game?.mode==='campaign-pilot')return {name:wave<=2?'DIE SÜDFLANKE':wave<=5?'ZWEI FRONTEN':'VIER TORE',speedAll:1};
     if(game?.level===6)return {name:globalThis.DenkmalGoethe.waveName(wave)};
     if(game?.level===7)return {name:globalThis.DenkmalWesthofen.waveName(wave)};
@@ -957,6 +957,7 @@
     const spawn=base.flying&&level.airGate?level.airGate:level.gates[gateIndex],{x,y}=spawn;
     // Later chapters use global wave IDs, but enemy scaling must remain relative to the chapter.
     const chapterWave=campaign20Plan(game.wave),combatWave=campaignWaveLabel(game.wave);
+    // Apply journey pressure once, here; campaign wave plans only control composition and pacing.
     const journey=Math.max(0,(campaign.route||[]).indexOf(game.level));const learningCurve=journey===0&&chapterWave&&chapterWave.localWave<=3?.85:1;const chapterPressure=(chapterWave||harkortCampaign()?1+journey*.12:1)*learningCurve;
     const hpScale=(1+Math.max(0,combatWave-1)*.17)*plan.hp*chapterPressure,damageScale=(1+Math.max(0,combatWave-1)*.07)*plan.damage*chapterPressure,speedScale=(game.level===2?1.16:1)*plan.speed;
     const maxHp=base.hp*(inPortal()?1+.08*(portalRun.section-1):hpScale);
