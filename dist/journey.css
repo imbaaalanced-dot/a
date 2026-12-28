@@ -249,3 +249,50 @@ label.row input {min-height:44px;width:42%;accent-color:var(--gold)}
 label.row output {min-width:42px}
 
 .vista .warning {position:absolute;inset:0 0 auto;z-index:1;background:#151713df}
+
+/* General UI overhaul: Cinzel/Inter, slate and leather, thicker chapter bars. */
+:host {
+  --slate:url("assets/menu/portrait-v095/slate.webp");
+  --leather:url("assets/menu/portrait-v095/green-leather.webp");
+  font-family:Inter,system-ui,sans-serif;
+}
+h1,h2,h3,.brand,.gold,strong,.caption h1,.hero-choices strong {font-family:Cinzel,Georgia,serif}
+header,nav {
+  background-image:linear-gradient(120deg,#17211ff2,#0c1314f4),var(--slate);
+  background-size:auto,240px auto;
+}
+.row,.item,.hero-switch,.modes button,.segments button,.chapter,.notice,article,.hero-choices button {
+  background-image:linear-gradient(115deg,#20302ef0,#111a1bf2),var(--slate);
+  background-size:auto,220px auto;
+  border-color:#c4a15d88;
+}
+.hero-switch {
+  background-image:linear-gradient(90deg,#192523d9,#12211ff0),var(--slate),var(--woods);
+  background-size:auto,220px auto,cover;
+  background-position:center,center,center 65%;
+}
+.armory {
+  background-image:linear-gradient(#0b121460,#0a1112 85%),var(--slate),var(--forge);
+  background-size:auto,240px auto,cover;
+}
+.meter {height:8px;gap:5px}
+.meter i {
+  border:1px solid #8a6a3b99;
+  background:#1a1410;
+  box-shadow:inset 0 1px 2px #000a;
+}
+.meter .complete {background:linear-gradient(#ffe49e,#bc8738);border-color:#f0ce8f}
+.meter .open {border-color:#d9a45b;background:linear-gradient(#6a5430,#3a2d1c)}
+.gold {
+  background-image:linear-gradient(110deg,transparent,#fff8c137,transparent),linear-gradient(#ffdf94,#e5af53 60%,#c88a37),var(--leather);
+  background-size:auto,auto,230px auto;
+  font-family:Cinzel,Georgia,serif;
+}
+.modes button {font-family:Inter,system-ui,sans-serif}
+nav button {font-family:Inter,system-ui,sans-serif;letter-spacing:.02em}
+.options .row,.segments button[aria-pressed=true] {
+  background-image:linear-gradient(180deg,#3a2d1ccc,#1a1810ee),var(--leather);
+  background-size:auto,230px auto;
+}
+.map text {font-family:Georgia,serif}
+.map g text {font-family:Cinzel,Georgia,serif}
