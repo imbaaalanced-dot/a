@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(dist, 'ui-overhaul.css'), 'utf8');
 const journey = fs.readFileSync(path.join(dist, 'journey.css'), 'utf8');
 
-assert.match(html, /ui-overhaul\.css\?v=ui-overhaul-1/, 'overhaul stylesheet is cache-busted');
+assert.match(html, /ui-overhaul\.css\?v=ui-overhaul-2/, 'overhaul stylesheet is cache-busted');
 assert.match(html, /journey\.css\?v=ui-overhaul-1/, 'journey menu stylesheet is cache-busted');
 assert.ok(html.indexOf('ui-overhaul.css') > html.indexOf('v105-ui.css'), 'overhaul loads after the v1.05 UI layer');
 assert.ok(html.indexOf('ui-overhaul.css') > html.indexOf('westhofen-pilot.css'), 'overhaul is the last active stylesheet');
@@ -22,6 +22,7 @@ for (const needle of [
   '.compact-hud-bars>span{height:8px',
   '.left-hud .soul-meter{display:block!important',
   '.meter{height:12px',
+  'top:calc(var(--td2-safe-top) + 176px)!important',
   '#td2LoadBar',
   '#languageChoice .languages button',
   '.pause-screen',
