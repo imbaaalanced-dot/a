@@ -120,7 +120,6 @@ jobs:
   browser:
     name: Browser startup
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -142,7 +141,7 @@ jobs:
         run: node tools/verify-journey-browser.cjs
       - name: Check regular Westhofen, classic view and isolated preview
         run: node tools/verify-westhofen-pilot-browser.cjs
-      - name: Check classic Android portrait menu in Chromium
+      - name: Check portrait menu in Chromium
         run: node tools/verify-portrait-menu-browser.cjs
 
   full-regression:
@@ -157,6 +156,11 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "22"
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-v1
       - name: Witten transition and art lifecycle in Chromium
         run: |
           npx playwright install --with-deps chromium
@@ -364,7 +368,6 @@ jobs:
   image-baseline:
     name: Portrait image baseline
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
