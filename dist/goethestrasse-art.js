@@ -42,8 +42,8 @@ function createGround(layout){
  for(const lane of layout.paths){globalThis.TD2GroundV3?.approachPlates?.(q,[lane],streetRoute,84);globalThis.TD2GroundV3?.approachPlates?.(q,[lane],frontRoute,84);}
  // Flagstone forecourt and rose borders leave the endpoint and build pads free.
  const paving=globalThis.TD2GroundV3?.patternFor?.(q,6,'forecourt');
- q.fillStyle='#384337';q.fillRect(C.x-241,C.y-117,482,228);
- q.fillStyle=paving||'#878476';q.fillRect(C.x-237,C.y-113,474,220);
+ q.fillStyle='#2c342c';q.fillRect(C.x-241,C.y-117,482,228);
+ q.fillStyle=paving||'#6f6c5e';q.fillRect(C.x-237,C.y-113,474,220);
  // Patchy shade against the rear edge, narrow joints and a worn front lip.
  for(let row=0;row<5;row++)for(let col=0;col<8;col++){
   const x=C.x-237+col*59,y=C.y-113+row*44;
@@ -54,6 +54,18 @@ function createGround(layout){
  const shade=q.createLinearGradient(0,C.y-116,0,C.y+110);
  shade.addColorStop(0,'#1b281ea1');shade.addColorStop(1,'#21352600');
  q.fillStyle=shade;q.fillRect(C.x-240,C.y-115,480,225);
+ // Feather the hard forecourt rectangle into the park grass.
+ const edges=[
+  [C.x-290,C.y-168,580,58,0,C.y-168,0,C.y-110],
+  [C.x-290,C.y+96,580,58,0,C.y+154,0,C.y+96],
+  [C.x-292,C.y-160,58,310,C.x-292,0,C.x-234,0],
+  [C.x+234,C.y-160,58,310,C.x+292,0,C.x+234,0]
+ ];
+ for(const [x,y,w,h,gx0,gy0,gx1,gy1] of edges){
+  const fade=q.createLinearGradient(gx0,gy0,gx1,gy1);
+  fade.addColorStop(0,'#2f3d2e00');fade.addColorStop(.45,'#354433b8');fade.addColorStop(1,'#3a463400');
+  q.fillStyle=fade;q.fillRect(x,y,w,h);
+ }
  for(const side of [-1,1]){
   const x=C.x+side*340,y=C.y-145;
   const soil=q.createRadialGradient(x,y,10,x,y,115);

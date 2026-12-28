@@ -5,6 +5,9 @@ Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versi
 ## UI-Überholung · 28.12.2026
 - Menüs, HUD, Ladebildschirm, Pause, Inventar und Sprachwahl nutzen Cinzel und Inter durchgängig. Panels und Tasten liegen auf den vorhandenen Schiefer- und Ledertexturen. Lebens-, Denkmal-, Seelenruf-, Wellen-, Boss-, Lade- und Kapitelbalken sind dicker und bronzegerahmt. Spielstände, Freischaltungen, Touch-Ziele und Safe Areas bleiben unverändert.
 
+## Levelgrafik · 28.12.2026
+- Kirchende, Dorfkirche, Hohensyburg, Goethestraße, Heven, Burg Blankenstein sowie die Prologe Einleitung und Labyrinth erhalten dunklere, besser lesbare Böden und Wege. Die Hohensyburg zeigt die Bodenwege wieder auf Terrasse und Vorplatz. Wege, Bauplätze, Kamera und Saves bleiben unverändert. Westhofen ist mit der Grafiküberholung aus #708 bereits auf `main`. Harkortturm bleibt bei einem eigenen Grafikstand.
+
 ## Westhofen-Grafik · 28.12.2026
 - Kapitel I zeigt das freigegebene Denkmal v5, Platzpflaster, Gehwegplatten, Treppe, Feldsteinmauer, Haltestelle, Bänke und gemischte Bäume. Wege, Bauplätze, Kamera und Saves bleiben unverändert. `?westhofen=classic` behält den bisherigen Look. Galeriebild `level-07-westhofen-v2.webp`. Quellen: [`docs/graphics/westhofen-runtime-assets-20261228.md`](docs/graphics/westhofen-runtime-assets-20261228.md).
 

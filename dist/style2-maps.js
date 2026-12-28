@@ -90,10 +90,10 @@ function forecourt(g,layout,level){
     // Four paved courts, visually joined under the original crossing.
     const R=510;
     g.fillStyle='#131b1caa';g.fillRect(center.x-R-12,center.y-R-12,2*R+24,2*R+24);
-    g.fillStyle='#555a51';g.fillRect(center.x-R,center.y-R,2*R,2*R);
+    g.fillStyle='#3c433c';g.fillRect(center.x-R,center.y-R,2*R,2*R);
     for(let j=-10;j<=10;j++)for(let i=-10;i<=10;i++){
       const x=center.x+i*48,y=center.y+j*48;
-      slab(g,x,y,46,46,['#64685c','#575e57','#6d6c5e','#5e645b'][Math.floor(rand()*4)]);
+      slab(g,x,y,46,46,['#4c5248','#454c46','#555448','#4a5048'][Math.floor(rand()*4)]);
       if((Math.abs(i)===10||Math.abs(j)===10)&&rand()>.55)circle(g,x+8,y-7,5,'#88945b70');
     }
     for(const side of [-1,1]){
@@ -108,7 +108,7 @@ function forecourt(g,layout,level){
       const x=center.x+i*48,y=center.y+j*48,p={x,y};
       if(rand()<.38||paths.some(path=>distToPath(p,path)<82)||!padClear(p,slots,61))continue;
       if(Math.hypot(x-center.x,y-center.y)<160)continue;
-      slab(g,x+rand()*5,y+rand()*5,42,37,['#555d4e','#626659','#4e594d','#6d6b58'][Math.floor(rand()*4)]);
+      slab(g,x+rand()*5,y+rand()*5,42,37,['#434a3e','#4c5046','#3e483e','#555446'][Math.floor(rand()*4)]);
       if(rand()>.74)circle(g,x-9,y+7,7,'#71834899');
     }
   }
