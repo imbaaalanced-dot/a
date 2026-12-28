@@ -66,5 +66,5 @@ Weder Nordrichtung, exakte Gebäudemaße, Höhen noch Lage aller Grabsteine lass
 
 - `docs/STYLE2_LEVEL4_REFERENCE.md` (Level 4: Ender Dorfkirche, Löwenanker)
 - `docs/KIRCHENDE_PHOTO_TERRAIN.md` (separates Level 3)
-- `ART-DIRECTION.md` (historischer Grafiksystemstand)
+- [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md) (verbindliche Grafikregeln; `ART-DIRECTION.md` ist nur noch Wegweiser)
 - Companion: `docs/KIRCHENDE_STYLE2_ASSET_PROMPTS_20261112.md` (Prompts, QA-Ablauf).

@@ -10,8 +10,8 @@ unangetastet (RESOURCE LOCK).
 
 Handgemalter Herbstabend: tiefblaugrauer Abendhimmel, warmes Gold-Seitenlicht von
 links, Bodennebel, nass-dunkler Schieferboden mit Bernsteinlaub, türkises Runenlicht
-als Verbündeten-Akzent. Palette und Regeln siehe `ART-DIRECTION.md`, Abschnitt
-„Hauptmenü v4 ‚Herbstwacht’“.
+als Verbündeten-Akzent. Palette und Regeln siehe [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md).
+Der historische Menütext bleibt unter [`docs/archive/graphics/ART-DIRECTION.md`](archive/graphics/ART-DIRECTION.md).
 
 ## Neue bzw. ersetzte Assets (alle in `dist/assets/menu/` bzw. `.../level-gallery/`)
 

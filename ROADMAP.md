@@ -2,21 +2,20 @@
 
 ## Releaseziel
 
-Die neun integrierten Level gemeinsam prüfen. Für die sieben realen Schauplätze haben wiedererkennbare Denkmäler, belegte Umgebung und glaubwürdige räumliche Beziehungen Vorrang. Einleitung und Labyrinth erhalten stimmige fiktive Umgebungen. Ansturm bleibt eigenständig.
+Die Kampagnenreise gemeinsam prüfen. Maßgeblich für die Reihenfolge ist `DenkmalLevels.route` in [dist/levels.js](dist/levels.js): `[7, 3, 4, 5, 6, 8, 9, 11]`. Level-IDs bleiben an Kampf, Saves und Assets gebunden. Für die realen Schauplätze haben wiedererkennbare Denkmäler, belegte Umgebung und glaubwürdige räumliche Beziehungen Vorrang. Einleitung und Labyrinth bleiben spielbare Prologe außerhalb der Reise und erhalten stimmige fiktive Umgebungen. Gut Schede bleibt ein isolierter Entwicklertest. Ansturm bleibt eigenständig. Verbindliche Grafikregeln: [Grafik-Regelwerk](docs/GRAFIK-REGELWERK.md). Briefs: [Level-Briefs](docs/graphics/levels/README.md).
 
-| Level | Aktiver Schauplatz | Visuelle Abnahme |
-| --- | --- | --- |
-| 1 | Einleitung | Fiktiver Monolith und klar erkennbare Zugänge |
-| 2 | Das Labyrinth | Fiktive Ruinen, Hecken und lesbarer tatsächlicher Laufweg |
-| 3 | Kriegerdenkmal Kirchende | Denkmal, Stufen und Straßenbezug auf der gegenüberliegenden Seite des Kirchhofs |
-| 4 | Ender Dorfkirche und Schlafender Löwe | Kirche, Löwensockel und relative Anordnung im Kirchhof |
-| 5 | Hohensyburg | Heutige Denkmalsilhouette, Reiterstandbild und Terrassen |
-| 6 | Goethestraße Herdecke | Sitzender Soldat, Pfeiler, Mauer und Parkzugänge |
-| 7 | Kriegerdenkmal Westhofen | Denkmalfigur, Sockel, Relief und Straßenfront |
-| 8 | Kriegerdenkmal Heven · Witten | Vier Pfeiler, Kreuz, Fronttafel, Gedenkwand, Hang und Stufen anhand der Projektreferenzen |
-| 9 | Harkortturm · Wetter (Ruhr) | Turmkrone, beide Seitentreppen, Wiese, Baumgürtel und Harkortsee. Praxistest für `573b1f6` bestätigt. |
+| Reise | Level-ID | Aktiver Schauplatz | Visuelle Abnahme |
+| --- | --- | --- | --- |
+| I | 7 | Kriegerdenkmal Westhofen | Denkmalfigur, Sockel, Relief und Straßenfront; dokumentierter Zustand nach Juli 2026 |
+| II | 3 | Kriegerdenkmal Kirchende | Denkmal, Stufen und Straßenbezug auf der gegenüberliegenden Seite des Kirchhofs |
+| III | 4 | Ender Dorfkirche und Schlafender Löwe | Kirche, Löwensockel und relative Anordnung im Kirchhof |
+| IV | 5 | Hohensyburg | Heutige Denkmalsilhouette, Reiterstandbild und Terrassen |
+| V | 6 | Goethestraße Herdecke | Sitzender Soldat, Pfeiler, Mauer und Parkzugänge |
+| VI | 8 | Kriegerdenkmal Heven · Witten | Vier Pfeiler, Kreuz, Fronttafel, Gedenkwand, Hang und Stufen anhand der Projektreferenzen |
+| VII | 9 | Harkortturm · Wetter (Ruhr) | Turmkrone, beide Seitentreppen, Wiese, Baumgürtel und Harkortsee. Praxistest für `573b1f6` bestätigt. |
+| VIII | 11 | Burg Blankenstein · Hattingen | Erhaltener Torturm, Hof und Ruhrtalbezug; keine erfundene Vollburg |
 
-Maßgeblich für die Reihenfolge ist [dist/levels.js](dist/levels.js). Für Level 3 und 4 gilt die [dokumentierte räumliche Trennung](docs/graphics/kirchende-site-layout-20261114.md). Bei Heven bezeichnen die [Projektfotos](docs/WITTEN_HEVEN_PHOTO_REFERENCE_20261126.md) das Ehrenmal mit vier Pfeilern. Die ähnlich benannte Adlersäule an der evangelischen Kirche ist ein anderer Standort. Die Aussage im historischen Fotoprotokoll, dass Level 8 noch fehle, beschreibt seinen damaligen Stand.
+Für Level 3 und 4 gilt die [dokumentierte räumliche Trennung](docs/graphics/kirchende-site-layout-20261114.md). Bei Heven bezeichnen die [Projektfotos](docs/WITTEN_HEVEN_PHOTO_REFERENCE_20261126.md) das Ehrenmal mit vier Pfeilern. Die ähnlich benannte Adlersäule an der evangelischen Kirche ist ein anderer Standort. Die Aussage im historischen Fotoprotokoll, dass Level 8 noch fehle, beschreibt seinen damaligen Stand.
 
 ## Patchfolge
 
@@ -138,4 +137,4 @@ Die öffentliche Beta wird erst als v1.00 Beta veröffentlicht. Technische Git-T
 
 ROADMAP.md ist die zentrale verbindliche Quelle. Änderungen an der Versionsreihenfolge oder am Schwerpunkt bedürfen der ausdrücklichen Entscheidung des Projektinhabers. Status und Prüfnachweise werden im Rahmen der normalen autonomen Arbeit aktualisiert.
 
-Siehe [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [Style-2-Qualitätsbericht](docs/STYLE2_V5_QUALITY_REVIEW_20261109.md).
+Siehe [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [Grafik-Regelwerk](docs/GRAFIK-REGELWERK.md).

@@ -13,7 +13,7 @@ Links ist der bisherige Export zu sehen, rechts der neue. Oben steht Westhofen, 
 
 Je ein KI-Entwurf auf Basis der bestehenden Grafik und der im [Ortsvergleich](../v096-orte/README.md) verlinkten Fotos. Die Fotos dienen als Referenz. Die Darstellungen bleiben stilisiert.
 
-- **Westhofen, 900 × 600 px.** Der [Projektvorgabe](../../graphics/LEVELDESIGN_REFERENCES_V5.md) und den zwei Pressebildern folgend stehen die Tafeln außen. Das breite Mittelfeld ist leer und hat sechs Befestigungsspuren. Die Flügel stehen steiler. Die Seitenöffnungen bleiben transparent. Der dargestellte Zustand entspricht der Fotoreferenz. Der heutige Zustand vor Ort ist nicht unabhängig bestätigt.
+- **Westhofen, 900 × 600 px.** Dem [Westhofen-Brief](../../graphics/levels/01-westhofen.md) und den zwei Pressebildern folgend stehen die Tafeln außen. Das breite Mittelfeld ist leer und hat sechs Befestigungsspuren. Die Flügel stehen steiler. Die Seitenöffnungen bleiben transparent. Der dargestellte Zustand entspricht der Fotoreferenz. Der heutige Zustand vor Ort ist nicht unabhängig bestätigt.
 - **Heven, 610 × 788 px.** Das tatsächlich geladene Bild enthält Pfeiler, Vorplatz und Treppe. Hellere Kanten betonen Kreuz und Querstreben. Die Tafel folgt der [Frontansicht 5](../../WITTEN_HEVEN_PHOTO_REFERENCE_20261126.md) mit „TREUE UM TREUE“, Herz und Anker. Im kleinen Spielbild bleibt die feine Schrift nur teilweise erkennbar.
 
 ## Bauplätze und Spielbetrieb

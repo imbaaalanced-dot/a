@@ -7,10 +7,7 @@ Public-IDs `kdwupper423048-0` bis `kdwupper423048-11`, Tags `td2-reference`,
 eingecheckt; diese Dokumentation speichert Zuordnung und Auswertung
 (Konvention siehe `docs/LEVEL3_KIRCHENDE_MONUMENT_PHOTO_REFERENCE_20261112.md`).
 
-Es existiert noch **kein Level „Witten-Heven“ im Code** (`dist/levels.js` endet
-bei Level 7 Westhofen). Die Fotos sind Referenzmaterial für ein geplantes neues
-Level, für eine künftige Galerie-Karte
-(`dist/assets/menu/level-gallery/level-08-*.webp`) und für Style-2-Assets.
+Historischer Stand 26.11.2026: damals fehlte Level 8 noch im Code. Aktuell ist Heven Level-ID 8 und Kapitel VI der Reise. Verbindliche Grafikregeln: [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md), Brief: [`docs/graphics/levels/06-heven.md`](graphics/levels/06-heven.md). Die Fotos bleiben Referenzmaterial.
 
 ## Gesicherte Foto-Beobachtungen
 
@@ -63,7 +60,7 @@ Level, für eine künftige Galerie-Karte
   `-2`, `-3`, `-4` (Winkel, Plattform, Kreuzbekrönung).
 - **Tafel-/Inschrift-Details:** `-7`, `-6`. **Namenstafeln:** `-8` bis `-11`.
 - **Umgebung/Layout:** `-0`, `-1` (Hügel, Bäume, Laub, Treppe).
-- Laut Workflow (`ART-DIRECTION.md`, `docs/MENU_V4_REDESIGN_20261121.md`) werden
+- Laut Workflow ([Grafik-Regelwerk](GRAFIK-REGELWERK.md), `docs/MENU_V4_REDESIGN_20261121.md`) werden
   die Fotos **nicht direkt zu Spielgrafiken bearbeitet**, sondern liefern die
   foto-basierte Strukturbeschreibung für Generierung und Style-2-Prompts. Im
   Spiel landen später generierte, optimierte Runtime-Assets (z. B. Galerie-Karte
@@ -72,8 +69,7 @@ Level, für eine künftige Galerie-Karte
 
 ## Nächste Arbeit
 
-- Level „Witten-Heven“ in `dist/levels.js` anlegen (derzeit nicht vorhanden); erst
-  danach Galerie-Karte und Monument-Sprite auf Basis dieser Referenz produzieren.
+- Historischer Arbeitsauftrag vom 26.11.2026. Level 8 ist inzwischen in `dist/levels.js` integriert. Weitere Grafikarbeit folgt dem [Regelwerk](GRAFIK-REGELWERK.md) und dem [Heven-Brief](graphics/levels/06-heven.md).
 - Vollständigen Style-2-Asset-Lock mit Generationsprompts analog zu
   `docs/LEVEL3_KIRCHENDE_MONUMENT_PHOTO_REFERENCE_20261112.md` erstellen, sobald
   das Level im Code steht. **Dokumentation allein ist keine Grafik- oder

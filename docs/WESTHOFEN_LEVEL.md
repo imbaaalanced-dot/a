@@ -1,4 +1,6 @@
-# Kriegerdenkmal Westhofen — Level 7
+# Kriegerdenkmal Westhofen — Level 7, Kapitel I der Reise
+
+Verbindliche Grafikregeln: [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md). Brief: [`docs/graphics/levels/01-westhofen.md`](graphics/levels/01-westhofen.md). Die Level-ID bleibt 7.
 
 Playable reference-based memorial map for the Kriegerdenkmal in Schwerte-Westhofen (Reichshofstraße, opposite no. 141, near no. 142; roughly 51.41874, 7.52271). Layout is illustrative, not surveyed: rectangles, lanes and the bus stop are gameplay approximations derived from public aerial views and press photos, not measurements.
 
@@ -18,7 +20,7 @@ Playable reference-based memorial map for the Kriegerdenkmal in Schwerte-Westhof
 - Wave names: NEBEL AN DER REICHSHOFSTRASSE, SCHATTEN DES GEFLÜGELTEN HELMS, STURM AUF DAS EHRENMAL, DIE LETZTE WACHT. Air warnings name the anti-air tower roles (bow, ice, rift lance).
 - Sixteen marked sites, up to twelve active towers, 340 starting essence, standard hero and monument rules. Cannon and boomerang stay ground-only.
 - Normal campaign access follows Goethestraße (Level 6). A victory persists `denkmal-level7-completed-v1` and enables Westhofen endless. Saves written before Westhofen lack the `level7` field and remain valid; it defaults to locked.
-- Ground (memorial green, street with centre lines, sidewalk, bus stop, gravel apron, hedges and trees) is baked once into a cached canvas that avoids all paths and build slots. The memorial renders fully procedurally — no image asset — so the map works without asset generation.
+- Ground (memorial green, street with centre lines, sidewalk, bus stop, gravel apron, hedges and trees) is baked once into a cached canvas that avoids all paths and build slots. Historischer Satz: das Denkmal sei rein prozedural. Aktuell lädt `dist/westhofen-art.js` `assets/westhofen/westhofen-memorial-style2-v4.webp`; die Canvas-Zeichnung bleibt Fallback. Verbindlich: [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md) und [`docs/graphics/levels/01-westhofen.md`](graphics/levels/01-westhofen.md).
 
 ## Verification
 

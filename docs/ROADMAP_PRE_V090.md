@@ -23,4 +23,4 @@ Ein erfolgreicher Node-Test bedeutet **keine** bestandene Browser- oder
 Android-Abnahme. Neue Grafik- oder Gameplay-Änderungen werden erst nach
 geeigneten Tests und Review freigegeben.
 
-Details: [CONTRIBUTING.md](CONTRIBUTING.md), [Style-2-Qualitätsbericht](docs/STYLE2_V5_QUALITY_REVIEW_20261109.md).
+Details: [CONTRIBUTING.md](../CONTRIBUTING.md), [Grafik-Regelwerk](GRAFIK-REGELWERK.md). Der historische [Style-2-Qualitätsbericht](STYLE2_V5_QUALITY_REVIEW_20261109.md) ist abgelöst.

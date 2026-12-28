@@ -11,7 +11,7 @@ Links steht jeweils das bisherige Bild, rechts die neue Fassung. Oben ist die Ho
 
 ## Motiv und Lesbarkeit
 
-Für jeden Ort entstand eine KI-Illustration auf Basis der bisherigen Spielgrafik und der im [Fotovergleich](../v096-orte/README.md) verlinkten Ortsansicht. Die [Grafikreferenzen](../../graphics/LEVELDESIGN_REFERENCES_V5.md) bleiben maßgeblich.
+Für jeden Ort entstand eine KI-Illustration auf Basis der bisherigen Spielgrafik und der im [Fotovergleich](../v096-orte/README.md) verlinkten Ortsansicht. Maßgeblich ist das [Grafik-Regelwerk](../../GRAFIK-REGELWERK.md). Die damaligen [Grafikreferenzen](../../graphics/LEVELDESIGN_REFERENCES_V5.md) bleiben als historischer Wegweiser erreichbar.
 
 - **Hohensyburg, 512 × 608 px.** Der seitlichere Blick trennt die Pferdebeine besser voneinander. Die Krone und „18 JANUAR 1871“ bleiben über dem Bogen. Die rechte Nische mit Bismarck liegt außerhalb dieser stilisierten Linksansicht. Die Schrift ist bei kleinem Zoom kaum lesbar. Die rechte Galerieansicht blieb unverändert.
 - **Goethestraße, 768 × 768 px.** Hellerer Stein hinter der sitzenden Figur hebt Helm und Mantel ab. Die beiden Pfeiler und die Giebelwand behalten ihre Anordnung. Die Figur ist eine freie Interpretation der Haltung.

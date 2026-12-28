@@ -32,7 +32,7 @@ Setze beauftragte Änderungen eigenständig um. Prüfe vor dem ersten Eingriff o
 
 Malle entscheidet über neue Spielsysteme, Änderungen am Kampagnenumfang und die öffentliche Beta- und Finalfreigabe. Routineentscheidungen zu Umsetzung, Tests und Grafikexport gehören zum Auftrag. Fehlen entscheidende Denkmalfotos, frage gezielt nach Motiv und Blickwinkel. Setze unabhängige Arbeiten fort.
 
-Bis v1.0 haben realitätsnahe Denkmäler und glaubwürdige Umgebungen der acht bestehenden Level Vorrang. Vergleiche für reale Schauplätze Silhouette, Materialien und Lagebeziehungen mit freigegebenen Referenzen. Halte gestalterische Abweichungen für Spielbarkeit fest. Map- und Assetänderungen müssen Laufwege, Bauplätze und Lesbarkeit im Hochformat berücksichtigen.
+Bis v1.0 haben realitätsnahe Denkmäler und glaubwürdige Umgebungen der Kampagnenreise Vorrang. Die Reise folgt `DenkmalLevels.route` in `dist/levels.js`: Westhofen, Kirchende, Dorfkirche/Löwe, Hohensyburg, Goethestraße, Heven, Harkortturm, Burg Blankenstein. Einleitung, Labyrinth und der Entwicklertest Gut Schede liegen außerhalb dieser Route. Vergleiche für reale Schauplätze Silhouette, Materialien und Lagebeziehungen mit freigegebenen Referenzen. Halte gestalterische Abweichungen für Spielbarkeit fest. Map- und Assetänderungen müssen Laufwege, Bauplätze und Lesbarkeit im Hochformat berücksichtigen. Verbindliche Grafikregeln: [Grafik-Regelwerk](docs/GRAFIK-REGELWERK.md).
 
 - Branch-Schutz und Pflicht-CI einhalten.
 - Spielstände und Freischaltungen erhalten. Entwicklerläufe von regulären Rekorden, Belohnungen und Fortschritt isolieren.
@@ -44,7 +44,7 @@ Bis v1.0 haben realitätsnahe Denkmäler und glaubwürdige Umgebungen der acht b
 1. **Nur Belegtes behaupten.** Keine erfundenen Test-, FPS-, RAM- oder Integrationsaussagen. Offen heißt offen.
 2. **Vorhandenes wiederverwenden.** Bestehende Tests, Assets, Dokumente und Ergebnisse zuerst nutzen, bevor Neues entsteht.
 3. **Pflicht-Tests grün.** `node tests/game.test.cjs`, `TEST_MOBILE=1 node tests/game.test.cjs`, `python3 tests/assets.test.py`; CI (test.yml) muss bestehen. Teststufen und Abnahme: Handbuch, Abschnitt „Testen“.
-4. **Grafik nur nach verbindlichen Referenzen.** Marcel: dunkler Fantasy-Zauberstab (blaue Runen, Kristallspitze), niemals Schwert, Löwenschild oder Laterne. Kim: Bogen. Originale unter `originals/` bleiben unangetastet. Asset-Statuskette: Generiert → Technisch geprüft → Integriert → Im Spiel geprüft.
+4. **Grafik nur nach dem [Grafik-Regelwerk](docs/GRAFIK-REGELWERK.md) und den verbindlichen Referenzen.** Marcel: dunkler Fantasy-Zauberstab (blaue Runen, Kristallspitze), niemals Schwert, Löwenschild oder Laterne. Kim: Bogen. Originale unter `originals/` bleiben unangetastet. Asset-Statuskette: Generiert → Technisch geprüft → Integriert → Im Spiel geprüft. Der Projektinhaber hat das letzte Wort zur Kunstrichtung.
 5. **Performance mitdenken.** FPS bei großen Gegnerwellen, RAM-Peaks, Grafikflackern, lange Sitzungen, Touch-Reaktivität. Messwerte statt Versprechen.
 6. **Datenintegrität.** Spielstände, Freischaltungen und Migrationsformate erhalten; irreversible Datenänderungen nie aus einer Routineaufgabe ableiten.
 7. **Kleinste wirksame Änderung.** Nur betroffene Dateien und direkte Abhängigkeiten anfassen. Keine Voll-Audits, kein Re-Launch von Refactorings ohne Auftrag.
