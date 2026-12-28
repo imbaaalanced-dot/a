@@ -6,7 +6,10 @@ const textures=new Map();let patterns=new WeakMap();
 let groundLoading=null,style2Ground=null;
 const pilot=/(?:^|[?&])td2Style2Pilot=1(?:&|$)/.test(globalThis.location?.search||'');
 const kirchendeClassic=/(?:^|[?&])kirchende=classic(?:&|$)/.test(globalThis.location?.search||'');
+const dorfkircheClassic=/(?:^|[?&])dorfkirche=classic(?:&|$)/.test(globalThis.location?.search||'');
 const kirchendeGround={floor:null,earth:null,slabs:null,earthBright:null};
+const dorfkircheGround={floor:null,cobble:null};
+let dorfkircheGroundTask=null;
 let kirchendeGroundTask=null,kirchendeGroundRevision=0;
 const baseGroundUrl='assets/kirchende/ground-style2-v2.webp?v=kirchende-ground-v2-20261122';
 const pilotGroundUrl='assets/style2-pilot-v1/environment/ground/forest_floor.webp?v=pilot1';
@@ -91,6 +94,35 @@ function loadKirchendeGround(){
     return !!(floor&&earth&&slabs);
   });
   return kirchendeGroundTask;
+}
+function loadDorfkircheImage(url){
+  return new Promise(resolve=>{
+    const image=new Image();image.decoding='async';
+    image.onload=async()=>{
+      try{if(image.decode)await image.decode();}catch{resolve(null);return;}
+      resolve(image.naturalWidth===512&&image.naturalHeight===512?image:null);
+    };
+    image.onerror=()=>resolve(null);
+    image.src=url;
+  });
+}
+function loadDorfkircheGround(){
+  if(dorfkircheClassic||typeof Image!=='function')return Promise.resolve(false);
+  if(dorfkircheGround.floor&&dorfkircheGround.cobble)return Promise.resolve(true);
+  if(dorfkircheGroundTask)return dorfkircheGroundTask;
+  dorfkircheGroundTask=Promise.all([
+    loadDorfkircheImage('assets/level4/dorfkirche-churchyard-grass-v1.webp?v=dorfkirche-overhaul-1'),
+    loadDorfkircheImage('assets/level4/dorfkirche-cobble-v1.webp?v=dorfkirche-overhaul-1')
+  ]).then(([floor,cobble])=>{
+    dorfkircheGround.floor=floor;dorfkircheGround.cobble=cobble;
+    if(floor||cobble){
+      illustratedMeadow=null;
+      patterns=new WeakMap();
+    }
+    if(!(floor&&cobble))dorfkircheGroundTask=null;
+    return !!(floor&&cobble);
+  });
+  return dorfkircheGroundTask;
 }
 function load(){
   if(groundLoading)return groundLoading;
@@ -189,6 +221,12 @@ function pattern(ctx,kind,groundLevel=3){
     if(!cache.has(key))cache.set(key,ctx.createPattern(sample,'repeat'));
     return cache.get(key);
   }
+  if(groundLevel===4&&!dorfkircheClassic&&!level4Seamfix&&kind==='slabs'&&dorfkircheGround.cobble){
+    let cache=patterns.get(ctx);if(!cache){cache=new Map();patterns.set(ctx,cache);}
+    const key='dorfkirche-overhaul-cobble';
+    if(!cache.has(key))cache.set(key,ctx.createPattern(dorfkircheGround.cobble,'repeat'));
+    return cache.get(key);
+  }
   // Existing reference-ground material is the first fallback; no new paths.
   if(groundLevel===3&&!kirchendeClassic){
     const sample=kind==='earth'?(kirchendeGround.earthBright||kirchendeGround.earth):kirchendeGround.slabs;
@@ -235,16 +273,17 @@ function groundPainting(groundLevel=3){
   const c=document.createElement('canvas');c.width=c.height=1536;
   const q=c.getContext('2d'),r=rng(671629);
   const kirchendeFloor=groundLevel===3&&!kirchendeClassic?kirchendeGround.floor:null;
-  const reference=kirchendeFloor||globalThis.TD2GroundV3?.imageFor?.(groundLevel,'base');
+  const dorfkircheFloor=groundLevel===4&&!dorfkircheClassic?dorfkircheGround.floor:null;
+  const reference=kirchendeFloor||dorfkircheFloor||globalThis.TD2GroundV3?.imageFor?.(groundLevel,'base');
   const baseImg=reference||style2Ground;
   if(baseImg&&globalThis.TD2GroundV3?.stampTiles){
     // Stamped per tile with seeded rotation/mirror (no visible 256px grid) and a
     // desaturating bake filter so actors stay the most saturated layer. The
     // cached painting is enlarged 2x in world space; churchyard grass keeps its
     // source scale via a 512px tile instead of the old pattern transform.
-    const filter=kirchendeFloor?'saturate(.78) brightness(.98)':undefined;
+    const filter=kirchendeFloor?'saturate(.78) brightness(.98)':dorfkircheFloor?'saturate(.86) brightness(.94)':undefined;
     globalThis.TD2GroundV3.stampTiles(q,baseImg,groundLevel===4?512:256,1536,groundLevel,filter);
-    q.fillStyle=groundLevel===4?'#27382c55':kirchendeFloor?'#17231c14':'#17231c22';q.fillRect(0,0,1536,1536);
+    q.fillStyle=dorfkircheFloor?'#17231c22':groundLevel===4?'#27382c55':kirchendeFloor?'#17231c14':'#17231c22';q.fillRect(0,0,1536,1536);
   }else if(baseImg){
     const pattern=q.createPattern(baseImg,'repeat');
     if(pattern){
@@ -384,5 +423,5 @@ function finishGround(q,id,layout){
     globalThis.DenkmalMapPolish?.bakeInto?.(q,id,{...layout,center});
   }
 }
-globalThis.DenkmalTerrain={drawComposite,finishGround,drawGround,releaseGround,drawRoad,drawStars,get groundImage(){return style2Ground;},load,loadKirchendeGround,level4SeamfixEnabled:level4Seamfix,get level4SeamfixLoaded(){return Number(!!level4Images.cobble)+Number(!!level4Images.flagstone);}};
+globalThis.DenkmalTerrain={drawComposite,finishGround,drawGround,releaseGround,drawRoad,drawStars,get groundImage(){return style2Ground;},load,loadKirchendeGround,loadDorfkircheGround,dorfkircheClassic,level4SeamfixEnabled:level4Seamfix,get level4SeamfixLoaded(){return Number(!!level4Images.cobble)+Number(!!level4Images.flagstone);},get dorfkircheGroundLoaded(){return Number(!!dorfkircheGround.floor)+Number(!!dorfkircheGround.cobble);}};
 })();
