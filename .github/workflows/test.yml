@@ -37,6 +37,12 @@ jobs:
           node tests/cache-busting.test.cjs
           node tests/version-menu.test.cjs
           node tests/campaign-20-integration.test.cjs
+      - name: Current UI, portrait and upgrade UX regressions
+        run: |
+          node tests/v105-ui-portrait.test.cjs
+          node tests/v106-upgrade-ux.test.cjs
+          TEST_MOBILE=1 node tests/v105-ui-portrait.test.cjs
+          TEST_MOBILE=1 node tests/v106-upgrade-ux.test.cjs
       - name: Portal SDK storage and host-gate regressions
         run: |
           node tests/crazygames-sdk.test.cjs

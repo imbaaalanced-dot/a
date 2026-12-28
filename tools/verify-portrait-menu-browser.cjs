@@ -122,7 +122,7 @@ async function ready(page, returning=false) {
         assert.deepEqual(await page.evaluate(()=>{
           const g=DenkmalTestHooks.getGame();
           return [g.essence,g.waveTotal,g.developerRun];
-        }),[340,12,false]); // v1.04 learning curve: wave 1 has 12 enemies
+        }),[180,9,false]); // journey opening: 180 essence and 9 enemies in wave 1
         const [x,y]=await page.evaluate(()=>{
           const h=DenkmalTestHooks,g=h.getGame(),{camera,zoom,viewDepth}=h.getView();
           return DenkmalLevels.levels[g.level].slots.filter(s=>!h.placementError(s))
