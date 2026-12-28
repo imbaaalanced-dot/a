@@ -324,6 +324,7 @@
   function drawGround(ctx,cam,width,height){
     const pad=70,x=Math.max(0,cam.x-pad),y=Math.max(0,cam.y-pad);
     const w=Math.min(3072-x,width+2*pad),h=Math.min(3072-y,height+2*pad);
+    if(!classic)globalThis.DenkmalTerrain?.loadDorfkircheGround?.();
     if(globalThis.DenkmalTerrain?.drawGround)globalThis.DenkmalTerrain.drawGround(ctx,x,y,w,h,4);
     else{ctx.fillStyle=globalThis.TD2Style2Materials?.terrain||'#3c4b37';ctx.fillRect(x,y,w,h);}
   }

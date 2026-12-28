@@ -129,7 +129,7 @@ function load(){
   const reference=globalThis.TD2GroundV3;
   if(reference?.enabled){
     // V3 owns the active materials. Never download the superseded moss tile first.
-    groundLoading=Promise.all([reference.load(),loadLevel4Seamfix(),loadDorfkircheGround()]).then(([loaded])=>loaded);
+    groundLoading=Promise.all([reference.load(),loadLevel4Seamfix()]).then(([loaded])=>loaded);
     return groundLoading;
   }
   if(style2Ground)return Promise.resolve(true);
@@ -140,7 +140,7 @@ function load(){
     image.onload=()=>{
       style2Ground=image;illustratedGround=null;illustratedMeadow=null;
       // This opt-in preview never blocks gameplay when a pilot texture is missing.
-      Promise.all([loadPilotRoads(),loadLevel4Seamfix(),loadDorfkircheGround(),globalThis.TD2GroundV3?.load?.()||Promise.resolve(false)]).then(()=>resolve(true),()=>resolve(true));
+      Promise.all([loadPilotRoads(),loadLevel4Seamfix(),globalThis.TD2GroundV3?.load?.()||Promise.resolve(false)]).then(()=>resolve(true),()=>resolve(true));
     };
     image.onerror=()=>{
       if(pilot&&!triedFallback){triedFallback=true;image.src=baseGroundUrl;return;}
