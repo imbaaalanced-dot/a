@@ -203,7 +203,7 @@ function groundPainting(groundLevel=3){
   // No tiled photograph and no repeated leaf/stone landmarks.
   for(let i=0;i<210;i++){
     const x=r()*1536,y=r()*1536,radius=35+r()*190;
-    const color=['#63704b38','#82705225','#1e342c42','#92906320'][i%4];
+    const color=(groundLevel===3?['#4a564038','#5c534028','#1a2c2648','#6a684418']:['#63704b38','#82705225','#1e342c42','#92906320'])[i%4];
     const fade=q.createRadialGradient(x,y,0,x,y,radius);
     fade.addColorStop(0,color);fade.addColorStop(1,color.slice(0,7)+'00');
     q.fillStyle=fade;q.fillRect(x-radius,y-radius,radius*2,radius*2);
@@ -302,7 +302,7 @@ function finishGround(q,id,layout){
   for(let n=0;n<65;n++){
     const x=520+rand()*2020,y=520+rand()*2020,r=70+rand()*175;
     const shade=q.createRadialGradient(x,y,0,x,y,r);
-    shade.addColorStop(0,n%3?'#071e2642':'#ffe19b33');shade.addColorStop(1,'#22342700');
+    shade.addColorStop(0,n%3?'#071e2642':id===3?'#cbb57a18':'#ffe19b33');shade.addColorStop(1,'#22342700');
     q.fillStyle=shade;q.fillRect(x-r,y-r,2*r,2*r);
   }
   for(const path of layout?.paths||[]){

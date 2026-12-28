@@ -562,8 +562,8 @@
     requestPhotoLion();
     if(!lionSprite&&!lionArt)lionArt=createLionArt();
     // Contact shadow belongs to the collision point. Everything else is cached.
-    ctx.save();ctx.fillStyle='#17251b66';ctx.beginPath();
-    ctx.ellipse(m.x,m.y+6,119,25,0,0,Math.PI*2);ctx.fill();
+    ctx.save();ctx.fillStyle='#0d1612aa';ctx.beginPath();
+    ctx.ellipse(m.x,m.y+6,128,28,0,0,Math.PI*2);ctx.fill();
     // Photo comparison: the high memorial is prominent, but markedly narrower
     // than the long church. Keep the lion's ground anchor and collision point.
     ctx.drawImage(lionSprite||lionArt,m.x-106,m.y-239,212,250);

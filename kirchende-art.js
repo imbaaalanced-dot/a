@@ -98,28 +98,33 @@
     const c=document.createElement('canvas');c.width=c.height=384;const q=c.getContext('2d');q.translate(192,144);
     // Irregular, subdued stone enclosure. The former opaque 6x5 grid produced
     // a pale checkerboard visible beneath the 2.5D memorial artwork.
+    // Soft earth rim so the paved court sits in the forest instead of reading as a glass plate.
+    const rim=q.createRadialGradient(0,8,70,0,8,210);
+    rim.addColorStop(0,'#1a241c00');rim.addColorStop(.72,'#1c281ecc');rim.addColorStop(1,'#1c281e00');
+    q.fillStyle=rim;q.beginPath();q.ellipse(0,10,176,148,0,0,Math.PI*2);q.fill();
     q.save();q.beginPath();q.moveTo(-138,-81);
     q.lineTo(-121,-104);q.lineTo(110,-101);q.lineTo(139,-83);
     q.lineTo(143,90);q.lineTo(113,132);q.lineTo(-115,130);
     q.lineTo(-144,96);q.closePath();q.clip();
     const soil=q.createRadialGradient(0,0,20,0,0,198);
-    soil.addColorStop(0,'#58604bba');soil.addColorStop(.7,'#42513e9c');soil.addColorStop(1,'#32413022');
+    soil.addColorStop(0,'#3d4638e6');soil.addColorStop(.7,'#2f3a2ed4');soil.addColorStop(1,'#243028aa');
     q.fillStyle=soil;q.fillRect(-150,-112,300,250);
     let flagSeed=1927;
     const flagRnd=()=>((flagSeed=(Math.imul(1664525,flagSeed)+1013904223)>>>0)/4294967296);
-    const palette=['#777969','#818372','#696e62','#888575','#656f62'];
+    const palette=['#4e5448','#565c4e','#454c42','#5a584c','#434a40'];
     for(let row=0;row<6;row++)for(let col=0;col<7;col++){
       const x=-141+col*42+(row%2)*16+(flagRnd()-.5)*10;
       const y=-103+row*40+(flagRnd()-.5)*8;
       const w=30+flagRnd()*9,h=28+flagRnd()*8;
-      q.fillStyle=palette[(row*3+col)%palette.length];q.globalAlpha=.48+flagRnd()*.22;
+      q.fillStyle=palette[(row*3+col)%palette.length];q.globalAlpha=.78+flagRnd()*.16;
       q.beginPath();q.moveTo(x+4,y);q.lineTo(x+w-5,y+2);
       q.lineTo(x+w,y+h-5);q.lineTo(x+w-4,y+h);
       q.lineTo(x+2,y+h-2);q.lineTo(x,y+5);q.closePath();q.fill();
     }
     q.globalAlpha=1;q.restore();
     // Low stone edging, worn joints and three shallow treads at the paved approach.
-    q.strokeStyle=globalThis.TD2Style2Materials?.stone||'#999b7f';q.lineWidth=3;q.beginPath();q.moveTo(-138,-81);q.lineTo(-121,-104);q.lineTo(110,-101);q.lineTo(139,-83);q.lineTo(143,90);q.lineTo(113,132);q.lineTo(-115,130);q.lineTo(-144,96);q.closePath();q.stroke();
+    q.strokeStyle='#3a4338';q.lineWidth=5;q.beginPath();q.moveTo(-138,-81);q.lineTo(-121,-104);q.lineTo(110,-101);q.lineTo(139,-83);q.lineTo(143,90);q.lineTo(113,132);q.lineTo(-115,130);q.lineTo(-144,96);q.closePath();q.stroke();
+    q.strokeStyle='#6d7264aa';q.lineWidth=2;q.stroke();
     for(let i=0;i<3;i++){
       q.fillStyle='#383e3388';q.fillRect(-44,138+i*11,128,11);
       q.fillStyle=['#929480','#868b75','#7b826d'][i];q.fillRect(-44,134+i*11,128,8);

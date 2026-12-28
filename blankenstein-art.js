@@ -60,8 +60,10 @@
   const courtyard=[[-342,-165],[-212,-241],[166,-237],[307,-140],[391,18],
    [349,176],[207,248],[-175,255],[-345,195],[-393,68]];
   polygon(courtyard);
-  q.lineWidth=26;q.strokeStyle='#2e342a';q.stroke();
-  q.lineWidth=14;q.strokeStyle='#9c907280';q.stroke();
+  q.lineJoin='round';q.lineCap='round';
+  q.lineWidth=88;q.strokeStyle='#46543ccc';q.stroke();
+  q.lineWidth=48;q.strokeStyle='#2c3628ee';q.stroke();
+  q.lineWidth=18;q.strokeStyle='#8a8066';q.stroke();
   q.fillStyle=q.createPattern(courtyardStone||roadStone,'repeat');q.fill();
 
   // Draw each shared stretch once so the approach lanes merge cleanly.
