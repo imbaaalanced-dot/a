@@ -266,6 +266,19 @@
       q.fillStyle='#797365';q.fillRect(left-17,c.y+stair.top-7,14,stair.bottom-stair.top+26);
       q.fillRect(left+w+3,c.y+stair.top-7,14,stair.bottom-stair.top+26);
     }
+    // Terrace stone covers the authored lanes. Repaint only the stretches that
+    // cross the raised deck and forecourt so the ground route stays readable.
+    q.save();
+    q.beginPath();
+    q.rect(c.x+f.left-24,c.y+f.top-10,f.right-f.left+48,f.bottom-f.top+28);
+    q.rect(c.x+r.left-12,c.y+r.top-12,r.right-r.left+24,r.bottom-r.top+24);
+    q.clip();
+    for(const lane of level.paths){
+      stroke(q,lane,'#2a3128cc',58);
+      stroke(q,lane,'#6a6252',42);
+      stroke(q,lane,'#8a806c',28);
+    }
+    q.restore();
     // Keep the memorial anchor and visual contact on the upper deck.
     q.fillStyle='#2c332e99';q.beginPath();q.ellipse(c.x,c.y+38,208*monumentScale,79*monumentScale,0,0,Math.PI*2);q.fill();
     const atlas=globalThis.KirchendeArt?.image?.('environment');

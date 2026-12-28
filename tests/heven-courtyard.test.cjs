@@ -35,7 +35,7 @@ function run(){
  check(ops.filter(o=>o.type==='rect'&&o.color==='#41483d').length===0,'duplicated painted wall layer removed');
  check(ops.filter(o=>o.type==='rect'&&o.color==='#586052').length===0,'second wall stone course removed');
  // Muted, narrower trodden earth paths on unchanged lane coordinates.
- const roads=ops.filter(o=>o.type==='stroke'&&o.color==='#5f5745');
+ const roads=ops.filter(o=>o.type==='stroke'&&o.color==='#6a604c');
  check(roads.length===level.paths.length,'each enemy lane is painted as a narrow earthy track');
  for(let i=0;i<roads.length;i++){
   const path=level.paths[i],shape=roads[i].shape;
@@ -49,7 +49,7 @@ function run(){
   }
  }
  check(roads.every(r=>r.width<=60),'tracks read as narrow trodden paths, not streets');
- for(const under of ['#222b2120','#453f3348'])check(ops.filter(o=>o.type==='stroke'&&o.color===under).length===level.paths.length,'soft track underlayers painted');
+ for(const under of ['#1a221ccc','#3d382ccc'])check(ops.filter(o=>o.type==='stroke'&&o.color===under).length===level.paths.length,'soft track underlayers painted');
  // Deciduous forest pulled closer around the clearing.
  const forest=ops.filter(o=>o.type==='fill'&&(o.color==='#16241cdd'||o.color==='#1c2f24d8')&&o.shape[0]?.[0]==='E');
  const dist=(o)=>Math.hypot(o.shape[0][1]-c.x,o.shape[0][2]-c.y);

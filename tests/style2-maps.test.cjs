@@ -25,7 +25,7 @@ const ctx=new Proxy({
   createPattern(){patterns++;return {tile:true};},
   createRadialGradient(){radials++;return {addColorStop(){}};},
   createLinearGradient(){return {addColorStop(){}};},
-  fill(){shapes++;if(['#64685c','#575e57','#6d6c5e','#5e645b'].includes(this.fillStyle))courtSlabs++;if(['#555d4e','#626659','#4e594d','#6d6b58'].includes(this.fillStyle))ruinSlabs++;if(this.fillStyle==='#3c4741')masonryFaces++;},
+  fill(){shapes++;if(['#4c5248','#454c46','#555448','#4a5048'].includes(this.fillStyle))courtSlabs++;if(['#434a3e','#4c5046','#3e483e','#555446'].includes(this.fillStyle))ruinSlabs++;if(this.fillStyle==='#3c4741')masonryFaces++;},
   fillRect(x,y,w,h){if(w===30&&h===32)pillars.push({x:x+15,y:y+9});},
   moveTo(x,y){start={x,y};},
   lineTo(x,y){
@@ -83,7 +83,7 @@ assert.equal(maps.draw(ctx,1,{x:900,y:900},1100,1100,layoutLevel(1)),true);
 assert.equal(maps.stats().builds,built+2,'switching back recreates one scene, not a second retained large atlas');
 assert.ok(draws>=28,'cached scenes are drawn as single source rectangles');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-assert.match(html,/style2-maps\.js\?v=kirchende-cache-1/);
+assert.match(html,/style2-maps\.js\?v=level-overhaul-1/);
 assert.ok(html.indexOf('style2-maps.js')<html.indexOf('game.js?v='),'map renderer loads before game');
 const gameplay=fs.readFileSync(path.join(root,'game.js'),'utf8');
 assert.match(gameplay,/Style2Maps\?\.draw/);
