@@ -1,29 +1,54 @@
 /* Reference-derived Westhofen composition: street frontage with bus stop,
-   green strip, cached ground. Memorial sprite v4: transparent WebP derived
-   from the photo-guided artwork of 23.11.2026. Fixed 300x200 world footprint.
-   Low-tier touch uses a smaller copy of the same decoded image. */
+   green strip, cached ground. Campaign uses memorial sprite v5 and the
+   approved plaza, sidewalk, steps, wall, shelter and bench WebPs.
+   ?westhofen=classic keeps the previous v4 memorial and dressing.
+   Fixed 300x200 world footprint. Low-tier touch uses a smaller copy of
+   the same decoded image. */
 (()=>{'use strict';
 let ground=null,materialRevision=-1,enhancedGround=false,environmentRequested=false,groundLamps=false,bakedLayout=null;
 let memorialSprite=null,memorialRequested=false,memorialBitmap=null;
-let hedgeSprite=null,pilotTree=null;
+let hedgeSprite=null,pilotTree=null,greenTree=null,overhaulRequested=false;
+const overhaul={};
+const classic=/(?:^|[?&])westhofen=classic(?:&|$)/.test(globalThis.location?.search||'');
+const overhaulKey='westhofen-overhaul-20261228';
 const pilotHedgeUrl='assets/westhofen/pilot/hornbeam.webp?v=westhofen-pilot-1';
+function readyImage(image){return !!(image?.complete&&image.naturalWidth&&image.naturalHeight);}
+function loadProp(url){
+ const image=new Image();
+ image.decoding='async';
+ image.onload=()=>{ground=null;};
+ image.src=url;
+ return image;
+}
 function requestPilotProps(){
  if(hedgeSprite||typeof Image!=='function')return;
- function prop(url){
-  const image=new Image();
-  image.decoding='async';
-  image.onload=()=>{ground=null;};
-  image.src=url;
-  return image;
- }
- hedgeSprite=prop(pilotHedgeUrl);
- pilotTree=prop('assets/harkortberg/baum-v2.webp?v=westhofen-pilot-1');
+ hedgeSprite=loadProp(pilotHedgeUrl);
+ pilotTree=loadProp('assets/harkortberg/baum-v2.webp?v=westhofen-pilot-1');
+ if(!classic)requestOverhaul();
+}
+function requestOverhaul(){
+ if(overhaulRequested||classic||typeof Image!=='function')return;
+ overhaulRequested=true;
+ const files={
+  plaza:'westhofen-plaza-flagstone-v1.webp',
+  sidewalk:'westhofen-sidewalk-slabs-v1.webp',
+  steps:'westhofen-steps-v1.webp',
+  wall:'westhofen-stone-wall-v1.webp',
+  shelter:'westhofen-bus-stop-v1.webp',
+  bench:'westhofen-bench-v1.webp',
+  sign:'westhofen-bus-stop-sign-v1.webp',
+  green:'westhofen-tree-green-reuse.webp'
+ };
+ for(const [key,file] of Object.entries(files))overhaul[key]=loadProp('assets/westhofen/'+file+'?v='+overhaulKey);
+ greenTree=overhaul.green;
 }
 const C={x:1536,y:1536};
 const streetRoute=[{x:C.x-1120,y:C.y+760},{x:C.x-560,y:C.y+700},{x:C.x+40,y:C.y+720},{x:C.x+640,y:C.y+660},{x:C.x+1120,y:C.y+700}];
 const walkRoute=[{x:C.x-1120,y:C.y+632},{x:C.x-560,y:C.y+574},{x:C.x+40,y:C.y+592},{x:C.x+640,y:C.y+536},{x:C.x+1120,y:C.y+574}];
 const lampOffsets=[[-900,-780],[900,-780],[-1080,-100]];
-const memorialUrl='assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-tafeln-20261214';
+const memorialUrl=classic
+ ?'assets/westhofen/westhofen-memorial-style2-v4.webp?v=westhofen-tafeln-20261214'
+ :'assets/westhofen/westhofen-memorial-style2-v5.webp?v=westhofen-overhaul-20261228';
 function readyMemorial(){
  // Level 7 preloads the same WebP through the shared asset manager.
  // Keep the standalone fallback for previews without the manager.
@@ -54,14 +79,16 @@ function environmentLamps(layout){
   return true;
  });
 }
-function paintGroundLamps(q,layout){
+function paintGroundLamps(q,layout,evening=false){
  const atlas=globalThis.KirchendeArt?.image?.('environment');
  if(!atlas?.naturalWidth)return false;
  const sw=atlas.naturalWidth/3,sh=atlas.naturalHeight/2;
  for(const p of environmentLamps(layout)){
-  const {x,y}=p,glow=q.createRadialGradient(x,y-52,3,x,y-52,190);
-  glow.addColorStop(0,'#efbd7050');glow.addColorStop(.44,'#c18c4a20');glow.addColorStop(1,'#70591a00');
-  q.fillStyle=glow;q.fillRect(x-190,y-242,380,380);
+  const {x,y}=p,glow=q.createRadialGradient(x,y-52,3,x,y-52,evening?250:190);
+  glow.addColorStop(0,evening?'#f6cc7ac4':'#efbd7050');
+  glow.addColorStop(.44,evening?'#d4a05a5c':'#c18c4a20');
+  glow.addColorStop(1,'#70591a00');
+  q.fillStyle=glow;q.fillRect(x-250,y-292,500,500);
   q.drawImage(atlas,sw*2,sh,sw,sh,x-64,y-132,128,128);
  }
  return true;
@@ -76,7 +103,7 @@ function requestSharedEnvironment(){
   // When the shared atlas settles after the level entry bake, paint the
   // lanterns incrementally onto the cached ground instead of discarding and
   // re-baking the full 1536px scenery canvas (one warm-cache device save).
-  if(ground&&!groundLamps)groundLamps=paintGroundLamps(ground.getContext('2d'),bakedLayout);
+  if(ground&&!groundLamps)groundLamps=paintGroundLamps(ground.getContext('2d'),bakedLayout,enhancedGround&&!classic);
  }).catch(()=>{environmentRequested=false;});
 }
 // Grade the clearing before painting the roads, so the active approaches keep
@@ -175,8 +202,10 @@ function paintPilotHedges(q,layout,rnd){
 
 function paintPilotTrees(q,layout){
  if(!pilotTree?.complete||!pilotTree.naturalWidth)return;
- const items=[[-437,-285,177],[458,-250,204],[680,-640,230],[-486,-855,205],[-855,198,237],[839,157,183]];
- for(const [dx,dy,size] of items){
+ const items=[[-437,-285,177,0],[458,-250,204,1],[680,-640,230,0],[-486,-855,205,1],[-855,198,237,0],[839,157,183,1]];
+ const useGreen=readyImage(greenTree);
+ for(const [dx,dy,size,green] of items){
+  const sprite=green&&useGreen?greenTree:pilotTree;
   const x=C.x+dx,y=C.y+dy;
   const radius=size*.49;
   // A tree's visible crown projects to the north of its foot.
@@ -190,8 +219,130 @@ function paintPilotTrees(q,layout){
   q.beginPath();
   q.ellipse(x+25,y+21,size*.55,size*.35,.27,0,Math.PI*2);
   q.fill();
-  q.drawImage(pilotTree,x-size/2,y-size*1.25,size,size*1.25);
+  q.drawImage(sprite,x-size/2,y-size*1.25,size,size*1.25);
  }
+}
+function tilePattern(q,image,scale=1){
+ if(!readyImage(image)||typeof q.createPattern!=='function')return null;
+ const tile=q.createPattern(image,'repeat');
+ if(tile&&scale!==1)tile.setTransform?.({a:scale,b:0,c:0,d:scale,e:0,f:0});
+ return tile;
+}
+function plazaOutline(q){
+ const cx=C.x,cy=C.y+16;
+ q.beginPath();
+ q.moveTo(cx-156,cy-112);
+ q.lineTo(cx+156,cy-112);
+ q.quadraticCurveTo(cx+196,cy-112,cx+196,cy-74);
+ q.lineTo(cx+196,cy+72);
+ q.quadraticCurveTo(cx+196,cy+118,cx+150,cy+128);
+ q.lineTo(cx+62,cy+146);
+ q.lineTo(cx-62,cy+146);
+ q.lineTo(cx-150,cy+128);
+ q.quadraticCurveTo(cx-196,cy+118,cx-196,cy+72);
+ q.lineTo(cx-196,cy-74);
+ q.quadraticCurveTo(cx-196,cy-112,cx-156,cy-112);
+ q.closePath();
+}
+function paintOverhaulPlaza(q){
+ const rim=q.createRadialGradient(C.x,C.y+18,150,C.x,C.y+18,330);
+ rim.addColorStop(0,'#4a4336aa');rim.addColorStop(1,'#4a433600');
+ q.fillStyle=rim;q.beginPath();q.ellipse(C.x,C.y+18,338,226,0,0,Math.PI*2);q.fill();
+ const tile=tilePattern(q,overhaul.plaza,.72);
+ q.save();
+ plazaOutline(q);
+ q.clip();
+ q.fillStyle=tile||'#6a675c';
+ q.fillRect(C.x-220,C.y-140,440,320);
+ q.restore();
+ plazaOutline(q);
+ q.strokeStyle='#3d3a3288';
+ q.lineWidth=5;
+ q.stroke();
+ const seam=q.createRadialGradient(C.x,C.y+70,36,C.x,C.y+70,220);
+ seam.addColorStop(0,'#1a2b2058');seam.addColorStop(.65,'#26392a20');seam.addColorStop(1,'#27392a00');
+ q.fillStyle=seam;q.beginPath();q.ellipse(C.x,C.y+62,230,118,0,0,Math.PI*2);q.fill();
+}
+function paintFootSprite(q,image,x,y,width){
+ if(!readyImage(image))return false;
+ const height=width*image.naturalHeight/image.naturalWidth;
+ const shade=q.createRadialGradient(x+8,y+6,2,x+8,y+6,width*.48);
+ shade.addColorStop(0,'#10181499');shade.addColorStop(1,'#10181400');
+ q.fillStyle=shade;q.beginPath();q.ellipse(x+8,y+6,width*.46,width*.16,0,0,Math.PI*2);q.fill();
+ q.drawImage(image,x-width/2,y-height,width,height);
+ return true;
+}
+function paintOverhaulShelter(q,x,y){
+ if(!paintFootSprite(q,overhaul.shelter,x,y+22,198))paintPilotShelter(q,x,y);
+ paintFootSprite(q,overhaul.sign,x+128,y+22,36);
+}
+function paintOverhaulBenches(q){
+ for(const side of [-1,1]){
+  const x=C.x+side*430,y=C.y-190;
+  if(!paintFootSprite(q,overhaul.bench,x,y+10,92)){
+   q.fillStyle='#3a3f38';q.fillRect(x-26,y-6,52,10);q.fillStyle='#5a4b3a';q.fillRect(x-26,y-22,52,6);q.fillStyle='#4a4a44';q.fillRect(x-22,y+4,6,16);q.fillRect(x+16,y+4,6,16);
+  }
+ }
+}
+function paintOverhaulSteps(q){
+ paintFootSprite(q,overhaul.steps,C.x,C.y+82,156);
+}
+function sidewalkBand(q,half=29){
+ const left=[],right=[];
+ for(let i=0;i<walkRoute.length;i++){
+  const prev=walkRoute[Math.max(0,i-1)],next=walkRoute[Math.min(walkRoute.length-1,i+1)];
+  const dx=next.x-prev.x,dy=next.y-prev.y,len=Math.hypot(dx,dy)||1;
+  const nx=-dy/len*half,ny=dx/len*half;
+  left.push({x:walkRoute[i].x+nx,y:walkRoute[i].y+ny});
+  right.push({x:walkRoute[i].x-nx,y:walkRoute[i].y-ny});
+ }
+ q.beginPath();
+ left.forEach((p,i)=>i?q.lineTo(p.x,p.y):q.moveTo(p.x,p.y));
+ for(let i=right.length-1;i>=0;i--)q.lineTo(right[i].x,right[i].y);
+ q.closePath();
+}
+function paintSidewalkSlabs(q){
+ path(q,walkRoute,'#4a4f4a',62);
+ if(!readyImage(overhaul.sidewalk)){
+  path(q,walkRoute,globalThis.TD2GroundV3?.patternFor?.(q,7,'sidewalk')||'#8f9482',56);
+  return;
+ }
+ q.save();
+ sidewalkBand(q,28);
+ q.clip();
+ const img=overhaul.sidewalk,tw=150,th=150;
+ for(let y=C.y+500;y<C.y+700;y+=th)for(let x=C.x-1200;x<C.x+1200;x+=tw)q.drawImage(img,x,y,tw,th);
+ q.restore();
+}
+function paintStoneWall(q,layout){
+ if(!readyImage(overhaul.wall))return;
+ const width=186;
+ const route=walkRoute.map(p=>({x:p.x,y:p.y-64}));
+ for(let i=1;i<route.length;i++){
+  const a=route[i-1],b=route[i],len=Math.hypot(b.x-a.x,b.y-a.y);
+  const count=Math.max(1,Math.round(len/158));
+  for(let k=0;k<count;k++){
+   const t=(k+.5)/count,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
+   const safe=[-.5,0,.5].every(offset=>{
+    const point={x:x+offset*width,y};
+    return layout.paths.every(lane=>globalThis.DenkmalLevels.pathDistance(point,lane)>=78)
+     &&layout.slots.every(slot=>Math.hypot(slot.x-point.x,slot.y-point.y)>=82)
+     &&Math.hypot(point.x-C.x,point.y-(C.y+596))>=176;
+   });
+   if(!safe)continue;
+   paintFootSprite(q,overhaul.wall,x,y,width);
+  }
+ }
+}
+function gradeEvening(q){
+ q.fillStyle='#14223256';
+ q.fillRect(0,0,3072,3072);
+ const dusk=q.createRadialGradient(C.x-260,C.y+40,160,C.x-40,C.y+20,1720);
+ dusk.addColorStop(0,'#6f8eaa20');
+ dusk.addColorStop(.55,'#101c2a3c');
+ dusk.addColorStop(1,'#08111bc4');
+ q.fillStyle=dusk;
+ q.fillRect(0,0,3072,3072);
 }
 
 function createGround(layout,pilot){
@@ -202,6 +353,8 @@ function createGround(layout,pilot){
  let seed=4127;const rnd=()=>((seed=(Math.imul(seed,1664525))+1013904223)>>>0)/4294967296;
  for(let i=0;i<2100;i++){const x=rnd()*3072,y=rnd()*3072;q.fillStyle=['#6a7c5224','#a89a642c','#1a2f2834'][i%3];q.beginPath();q.ellipse(x,y,4+rnd()*30,2+rnd()*12,0,0,7);q.fill();}
  if(pilot)gradePilotClearing(q);
+ const dressed=pilot&&!classic;
+ if(dressed)gradeEvening(q);
  // Reichshofstraße runs along the southern edge of the memorial green.
  const street=streetRoute;
  path(q,street,pilot?'#121e1aa0':'#3f443f66',165);path(q,street,pilot?'#8a8e7c':'#a5a28c',159);path(q,street,pilot?'#404c4d':'#676f6b',143);path(q,street,globalThis.TD2GroundV3?.patternFor?.(q,7,'street')||'#767d7444',118);
@@ -209,10 +362,11 @@ function createGround(layout,pilot){
  laneMarks(q,street);
  // Sidewalk between street and green strip; the air corridor crosses it.
  const walk=walkRoute;
- path(q,walk,'#4a4f4a',58);path(q,walk,globalThis.TD2GroundV3?.patternFor?.(q,7,'sidewalk')||'#8f9482',54);
+ if(dressed)paintSidewalkSlabs(q);else{path(q,walk,'#4a4f4a',58);path(q,walk,globalThis.TD2GroundV3?.patternFor?.(q,7,'sidewalk')||'#8f9482',54);}
+ if(dressed)paintStoneWall(q,layout);
  // Bus stop "Westhofen Denkmal" at the eastern roadside (Reichshofstr. 142).
  const bx=C.x+330,by=C.y+596;
- if(pilot)paintPilotShelter(q,bx,by);else {
+ if(dressed)paintOverhaulShelter(q,bx,by);else if(pilot)paintPilotShelter(q,bx,by);else {
  q.fillStyle='#15211e77';q.fillRect(bx-52,by-34,126,60);
  q.fillStyle='#324a45';q.fillRect(bx-58,by-40,116,46);
  q.fillStyle='#788e85';q.fillRect(bx-55,by-37,110,38);
@@ -234,6 +388,15 @@ function createGround(layout,pilot){
  }
  // Paved approach plates where the lanes meet street and sidewalk (Anschlüsse).
  for(const lane of layout.paths){globalThis.TD2GroundV3?.approachPlates?.(q,[lane],streetRoute,88);globalThis.TD2GroundV3?.approachPlates?.(q,[lane],walkRoute,42);}
+ if(dressed){
+  paintOverhaulPlaza(q);
+  // Keep the authored gravel approaches readable across the new plaza.
+  for(const lane of layout.paths){
+   path(q,lane,'#162b2251',104);path(q,lane,'#91805c44',84);
+   path(q,lane,gravel||'#816858',72);path(q,lane,'#dfba754d',62);
+  }
+  paintOverhaulSteps(q);
+ }else{
  // Gravel apron around the memorial stays oval and blends into the grass.
  // Previous 48x28 bright rectangles overlapped on a 37x20 grid, producing an
  // opaque rectangular mat behind the altar in mobile portrait. Keep deliberate
@@ -274,21 +437,24 @@ function createGround(layout,pilot){
  const seam=q.createRadialGradient(C.x,C.y+75,40,C.x,C.y+75,235);
  seam.addColorStop(0,'#1a2b2070');seam.addColorStop(.65,'#26392a28');seam.addColorStop(1,'#27392a00');
  q.fillStyle=seam;q.beginPath();q.ellipse(C.x,C.y+64,245,125,0,0,Math.PI*2);q.fill();
+ }
  if(pilot){paintPilotHedges(q,layout,rnd);paintPilotTrees(q,layout);}
  // Hedges with benches frame the green; both stay clear of lanes and pads.
  for(const side of [-1,1]){const hx=C.x+side*430,hy=C.y-260;q.fillStyle='#16211577';q.beginPath();q.ellipse(hx+5,hy+10,84,38,0,0,7);q.fill();
   for(let j=0;j<(pilot?10:26);j++){const px=hx+(rnd()-.5)*160,py=hy+(rnd()-.5)*76;globalThis.DenkmalForest?.drawShrub?.(q,px,py,19+rnd()*8,j);}
-  const px2=C.x+side*430,py2=C.y-190;q.fillStyle='#3a3f38';q.fillRect(px2-26,py2-6,52,10);q.fillStyle='#5a4b3a';q.fillRect(px2-26,py2-22,52,6);q.fillStyle='#4a4a44';q.fillRect(px2-22,py2+4,6,16);q.fillRect(px2+16,py2+4,6,16);}
+  if(!dressed){const px2=C.x+side*430,py2=C.y-190;q.fillStyle='#3a3f38';q.fillRect(px2-26,py2-6,52,10);q.fillStyle='#5a4b3a';q.fillRect(px2-26,py2-22,52,6);q.fillStyle='#4a4a44';q.fillRect(px2-22,py2+4,6,16);q.fillRect(px2+16,py2+4,6,16);}}
+ if(dressed)paintOverhaulBenches(q);
  // Trees: northern green corridor and the street side, off authored lanes/pads.
  for(let i=0;i<30;i++){const north=i<20,x=north?C.x-1000+rnd()*2000:C.x-1050+rnd()*730,y=north?C.y-980+rnd()*520:C.y+430+rnd()*180,r=70+rnd()*80;const p={x,y};if(layout.paths.some(l=>globalThis.DenkmalLevels.pathDistance(p,l)<r+75)||layout.slots.some(s=>Math.hypot(x-s.x,y-s.y)<r+60))continue;
   q.fillStyle='#12231c55';q.beginPath();q.ellipse(x+25,y+55,r,r*.5,0,0,7);q.fill();globalThis.DenkmalForest?.drawCrown?.(q,x,y,r,i);}
   globalThis.DenkmalTerrain?.finishGround?.(q,7,layout);
- bakedLayout=layout;groundLamps=paintGroundLamps(q,layout);
+ bakedLayout=layout;groundLamps=paintGroundLamps(q,layout,dressed);
  return canvas;
 }
 function drawGround(ctx,layout,pilot=false){
  requestSharedEnvironment();
  if(pilot)requestPilotProps();
+ if(pilot&&!classic)requestOverhaul();
  const revision=globalThis.TD2GroundV3?.revision||0;
  if(!ground||materialRevision!==revision||enhancedGround!==pilot){
   ground=createGround(layout,pilot);
@@ -354,4 +520,4 @@ function drawMonument(ctx,m,compact=false){
  ctx.restore();
 }
 function drawAirLane(ctx,layout,active){if(!active)return;const a=layout.airGate;ctx.save();try{ctx.setLineDash([13,20]);path(ctx,[a,C],'#7ac5d27a',3);ctx.setLineDash([]);ctx.fillStyle='#a6e7ec';ctx.font='700 16px sans-serif';ctx.textAlign='center';ctx.fillText('LUFTZULAUF',a.x,a.y-36);ctx.beginPath();ctx.moveTo(a.x-12,a.y-12);ctx.lineTo(a.x,a.y-25);ctx.lineTo(a.x+12,a.y-12);ctx.strokeStyle='#a6e7ec';ctx.lineWidth=3;ctx.stroke();}finally{ctx.restore();}}
-globalThis.DenkmalWesthofenArt={drawGround,drawMonument,drawAirLane,environmentLamps,streetRoutes(){return [{points:streetRoute,halfWidth:60}];},release(){ground=null;groundLamps=false;bakedLayout=null;memorialSprite=null;memorialBitmap=null;memorialRequested=false;environmentRequested=false;}};})();
+globalThis.DenkmalWesthofenArt={drawGround,drawMonument,drawAirLane,environmentLamps,streetRoutes(){return [{points:streetRoute,halfWidth:60}];},release(){ground=null;groundLamps=false;bakedLayout=null;memorialSprite=null;memorialBitmap=null;memorialRequested=false;environmentRequested=false;hedgeSprite=null;pilotTree=null;greenTree=null;overhaulRequested=false;for(const key of Object.keys(overhaul))delete overhaul[key];}};})();
