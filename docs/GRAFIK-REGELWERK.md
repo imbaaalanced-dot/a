@@ -227,7 +227,7 @@ Aktuelle Reise-Reihenfolge: siehe Abschnitt 3.
 | --- | --- | --- | --- |
 | 1 | `assets/monument-level1-style2.webp` | 288 × 324 | RGBA |
 | 3 | `assets/kirchende/kirchende-monument-style2-v1.webp` | 436 × 640 | RGBA |
-| 4 | `assets/level4/lion-1879-style2-2x.webp` | 512 × 608 | RGBA |
+| 4 | `assets/level4/lion-1879-south-v1.webp` | 512 × 608 | RGBA |
 | 5 | `assets/hohensyburg/kaiser-wilhelm-links.webp` | 512 × 608 | RGBA |
 | 6 | `assets/elemental/goethestrasse-memorial-style2.webp` | 768 × 768 | RGBA |
 | 7 | `assets/westhofen/westhofen-memorial-style2-v5.webp` | 900 × 600 | RGBA |
