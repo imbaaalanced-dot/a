@@ -145,7 +145,7 @@ Die abgelöste Marcel-Referenz mit Schwert und Schild bleibt nur als Historie li
 - Stehende Sprites, Figuren, Türme, Effekte, Icons mit Freistellung: WebP mit Alpha (RGBA).
 - Vollflächige Böden, Menühintergründe, Ladebilder, Galeriebilder: WebP ohne Alpha (RGB), sofern keine Freistellung nötig ist.
 - PNG nur, wenn ein bestehender Loader oder Test genau diese Datei verlangt. Neue PNG-Runtime-Dateien sind die Ausnahme.
-- SVG nur als dokumentierte Konzeptquelle, nicht als neuer Gameplay-Default. Westhofen lädt derzeit `westhofen-memorial-style2-v4.webp`.
+- SVG nur als dokumentierte Konzeptquelle, nicht als neuer Gameplay-Default. Westhofen lädt derzeit `westhofen-memorial-style2-v5.webp`; `?westhofen=classic` behält `westhofen-memorial-style2-v4.webp`.
 
 **Transparenz:** echte Freistellung. Kein eingebrannter Hintergrund, kein Magenta-Saum, keine schwarze Matte. Prüfungen auf hellem und dunklem Grund.
 
@@ -230,13 +230,13 @@ Aktuelle Reise-Reihenfolge: siehe Abschnitt 3.
 | 4 | `assets/level4/lion-1879-style2-2x.webp` | 512 × 608 | RGBA |
 | 5 | `assets/hohensyburg/kaiser-wilhelm-links.webp` | 512 × 608 | RGBA |
 | 6 | `assets/elemental/goethestrasse-memorial-style2.webp` | 768 × 768 | RGBA |
-| 7 | `assets/westhofen/westhofen-memorial-style2-v4.webp` | 900 × 600 | RGBA |
+| 7 | `assets/westhofen/westhofen-memorial-style2-v5.webp` | 900 × 600 | RGBA |
 | 8 | `assets/witten-heven/denkmal-anlage-v3.webp` | 610 × 788 | RGBA |
 | 9 | `assets/harkortberg/harkortturm-v3.webp` | 512 × 864 | RGBA |
 | 11 | `assets/blankenstein/burg-user-v3.webp` | 523 × 646 | RGBA |
 
-- **Format:** WebP RGBA. Westhofen behält das Seitenverhältnis 3:2, weil der Renderer 450 × 300 zeichnet.
-- **Transparenz:** Ecken und Durchblicke frei. Westhofen: beide Pfeileröffnungen durchsichtig, Stein opak. Heven: vier getrennte Pfeiler, Kreuz, Fronttafel, Treppenfuß.
+- **Format:** WebP RGBA. Westhofen behält das Seitenverhältnis 3:2, weil der Renderer 300 × 200 zeichnet.
+- **Transparenz:** Ecken und Durchblicke frei. Westhofen: beide Öffnungen unter dem Querbalken durchsichtig, Stein opak. Heven: vier getrennte Pfeiler, Kreuz, Fronttafel, Treppenfuß.
 - **Pivot:** Fuß des Denkmals auf dem Levelanker.
 - **Layer:** aufrecht, y-sortiert mit den Figuren.
 - **Animation:** Denkmäler statisch.

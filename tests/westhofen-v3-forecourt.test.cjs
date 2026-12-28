@@ -16,5 +16,7 @@ assert.match(floor,/const seam=q\.createRadialGradient/,'soft contact shade avoi
 assert.match(floor,/addColorStop\(1,'#27392a00'\)/,'contact shade fades into the level');
 assert.doesNotMatch(floor,/#93937c|#83856f|#bfc0a026/i,'old bright continuous tile colors must be removed');
 assert.match(art,/ctx\.drawImage\(memorialBitmap,m\.x-150,m\.y-165,300,200\)/,'preserve the stair foot at y +35');
-assert.match(art,/const memorialUrl='assets\/westhofen\/westhofen-memorial-style2-v4\.webp\?v=westhofen-tafeln-20261214'/);
+assert.match(art,/westhofen-memorial-style2-v5\.webp\?v=westhofen-overhaul-20261228/);
+assert.match(art,/westhofen-plaza-flagstone-v1\.webp/);
+assert.match(art,/westhofen-sidewalk-slabs-v1\.webp/);
 console.log('Westhofen V3 forecourt has clipped non-overlapping stones and a soft contact shadow; world anchor unchanged');

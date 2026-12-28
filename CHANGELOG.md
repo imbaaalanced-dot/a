@@ -2,6 +2,9 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
+## Westhofen-Grafik · 28.12.2026
+- Kapitel I zeigt das freigegebene Denkmal v5, Platzpflaster, Gehwegplatten, Treppe, Feldsteinmauer, Haltestelle, Bänke und gemischte Bäume. Wege, Bauplätze, Kamera und Saves bleiben unverändert. `?westhofen=classic` behält den bisherigen Look. Galeriebild `level-07-westhofen-v2.webp`. Quellen: [`docs/graphics/westhofen-runtime-assets-20261228.md`](docs/graphics/westhofen-runtime-assets-20261228.md).
+
 ## Dokumentation · 28.12.2026
 - Verbindliches [Grafik-Regelwerk](docs/GRAFIK-REGELWERK.md) für alle Grafikkategorien. Abgelöste Style-2-Pässe und das frühere `ART-DIRECTION.md` liegen unter `docs/archive/graphics/`. Level-Briefs folgen der Reise-Reihenfolge aus `DenkmalLevels.route`. Keine Code-, Asset- oder Geometrieänderung.
 

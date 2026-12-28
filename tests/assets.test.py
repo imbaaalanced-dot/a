@@ -103,20 +103,23 @@ print('marcel-walk-reference-v1.webp: decoded 3x4 RGBA atlas, within mobile budg
 
 
 # The Westhofen sprite must leave the map visible around the stonework.
-westhofen = root.parent / 'westhofen' / 'westhofen-memorial-style2-v4.webp'
+westhofen = root.parent / 'westhofen' / 'westhofen-memorial-style2-v5.webp'
 with Image.open(westhofen) as image:
     image.load()
     assert image.format == 'WEBP', 'Westhofen memorial must decode as WebP'
-    assert image.size == (900, 600), 'preserve the 3:2 source ratio expected by the 450x300 renderer'
+    assert image.size == (900, 600), 'preserve the 3:2 source ratio expected by the 300x200 renderer'
     assert image.mode == 'RGBA', 'Westhofen memorial needs a transparent background'
     alpha = image.getchannel('A')
     for corner in ((0, 0), (899, 0), (0, 599), (899, 599)):
         assert alpha.getpixel(corner) == 0, 'Westhofen sprite corners must show the map'
-    for opening in ((228, 390), (655, 345)):
-        assert alpha.getpixel(opening) == 0, 'The map must show through both openings between the pillars'
+    for opening in ((337, 182), (572, 182)):
+        assert alpha.getpixel(opening) == 0, 'The map must show through both openings under the lintel'
     assert alpha.getpixel((450, 340)) == 255, 'Westhofen stonework must remain opaque'
     assert westhofen.stat().st_size <= 122880, 'Westhofen memorial WebP exceeds the mobile download budget'
     print(f'Westhofen memorial: {image.width}x{image.height} RGBA WebP, under 120 KiB')
+
+classic_westhofen = root.parent / 'westhofen' / 'westhofen-memorial-style2-v4.webp'
+assert classic_westhofen.is_file(), 'classic Westhofen fallback still needs the v4 memorial'
 
 # The complete Heven courtyard is the primary sprite, ahead of the pillar-only fallback.
 heven = root.parent / 'witten-heven' / 'denkmal-anlage-v3.webp'

@@ -37,7 +37,7 @@ const expectedVersions = new Map([
   ['combat-hud-layout-v3.css','td2hud-layout-20261113a'],
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
-  ['level-gallery.js', 'burg-campaign-1']
+  ['level-gallery.js', 'westhofen-overhaul-1']
   ,['city-campaign.js', 'burg-campaign-2']
   ,['city-campaign.css', 'alpha101b'],
   ['menu-portrait.js', 'burg-campaign-1'],
@@ -46,7 +46,7 @@ const expectedVersions = new Map([
   ['menu-v095-art.js', 'menu-startup-20261211'],
   ['preloader.css', 'alpha101b'],
   ['portrait-patch.css', 'alpha101b'],
-  ['asset-manager.js', 'gutschede-preview-3'],
+  ['asset-manager.js', 'westhofen-overhaul-1'],
   ['preloader.js', 'alpha101b'],
   ['persisted-state.js', 'save1'],
   ['campaign-20-wave-plan.js', 'reise-balance-1'],
@@ -72,7 +72,7 @@ const expectedVersions = new Map([
   ['goethestrasse.js', 'goethe2'],
   ['goethestrasse-art.js','alpha101b'],
   ['westhofen.js', 'westhofen2'],
-  ['westhofen-art.js','westhofen-kampagne-1'],
+  ['westhofen-art.js','westhofen-overhaul-5'],
   ['witten-heven.js','witten-heven-20261127'],
   ['witten-heven-art.js','alpha101b'],
   ['harkortberg.js','harkort-burg-1'],

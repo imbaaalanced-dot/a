@@ -183,7 +183,8 @@ Zweck: Vollständige Bestandsaufnahme aller Grafiken zur Grafik- und Stabilität
 ### Level 7: Westhofen
 | Datei | Verwendung | Status |
 |-------|-----------|--------|
-| `dist/assets/westhofen/westhofen-memorial-style2-v4.webp` | Denkmal Style2 v4 | ✅ Aktiv |
+| `dist/assets/westhofen/westhofen-memorial-style2-v5.webp` | Denkmal Style2 v5 | ✅ Aktiv |
+| `dist/assets/westhofen/westhofen-memorial-style2-v4.webp` | Denkmal Style2 v4, Classic-Fallback | ✅ Fallback |
 
 ### Level 8: Witten-Heven
 | Datei | Verwendung | Status |
