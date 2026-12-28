@@ -2,7 +2,18 @@ name: Test Denkmal TD
 
 on:
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/pull_request_template.md'
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -11,9 +22,10 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Gameplay baseline
@@ -87,9 +99,10 @@ jobs:
   mobile:
     name: Mobile baseline
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Mobile gameplay baseline
@@ -98,20 +111,27 @@ jobs:
   assets:
     name: Static asset references
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check static local references
         run: python3 tests/static-404-gate.test.py
 
   browser:
     name: Browser startup
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-v1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Check game startup in Chromium
@@ -127,13 +147,14 @@ jobs:
 
   full-regression:
     name: Full regression suite
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Witten transition and art lifecycle in Chromium
@@ -343,18 +364,24 @@ jobs:
   image-baseline:
     name: Portrait image baseline
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-v1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Measure three fresh portrait profiles
         run: node tools/measure-image-startup.cjs > /tmp/td2-image-startup.json
       - name: Preserve image measurement
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: v096-image-startup
           path: /tmp/td2-image-startup.json
