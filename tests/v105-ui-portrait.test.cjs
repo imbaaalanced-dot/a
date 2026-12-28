@@ -9,7 +9,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const css=fs.readFileSync(path.join(root,'v105-ui.css'),'utf8');
 assert.ok(html.includes('<meta name="application-version" content="v1.06"'),'v1.06 metadata');
 assert.match(html,/v105-ui\.css\?v=v105-ui-2/,'v1.05 css cache key');
-assert.match(html,/game\.js\?v=reise-balance-2/,'game.js cache key bumped');
+assert.match(html,/game\.js\?v=gutschede-ui-1/,'game.js cache key bumped');
 assert.match(html,/<title>Denkmal TD2/,'browser title names TD2');
 assert.match(game,/addEventListener\('toggle',e=>setHudMenuPaused\(e\.target\.open\)\)/,'hud menu toggle pauses');
 assert.match(game,/state==='playing'&&!hudMenuPaused/,'simulation loop gated by menu pause');
