@@ -2,6 +2,9 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
+## Dokumentation · 28.12.2026
+- Verbindliches [Grafik-Regelwerk](docs/GRAFIK-REGELWERK.md) für alle Grafikkategorien. Abgelöste Style-2-Pässe und das frühere `ART-DIRECTION.md` liegen unter `docs/archive/graphics/`. Level-Briefs folgen der Reise-Reihenfolge aus `DenkmalLevels.route`. Keine Code-, Asset- oder Geometrieänderung.
+
 ## v1.06 · 27.12.2026
 - Harkortturm: dunklere Landschaft, Hinweise auf Bodenwege und Fluggegner vor der Welle und eigener Kapitelabschluss mit Weiterweg zur Burg, Reise- und Endlosaktion.
 - In der Baupause führt „Weiter“ auch per Touch zurück zum Kampf. Dieselbe Aktion ist im HUD-Menü erreichbar.

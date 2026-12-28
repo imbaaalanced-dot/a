@@ -1,4 +1,6 @@
-# Level 5 · Hohensyburg / Kaiser-Wilhelm-Denkmal
+# Level 5 · Hohensyburg / Kaiser-Wilhelm-Denkmal · Kapitel IV der Reise
+
+Verbindliche Grafikregeln: [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md). Brief: [`docs/graphics/levels/04-hohensyburg.md`](graphics/levels/04-hohensyburg.md). Die Level-ID bleibt 5.
 
 ## Referenz & Ziel
 Bildreferenzen: vom Nutzer bereitgestellte Google-Earth-3D-Ansichten, Luftperspektive und Video-Standbilder vom 18. Oktober 2026. Eine historische Einordnung erfolgt nach LWL, Dehio und der Stadt Dortmund. Das Denkmal wurde 1902 eingeweiht und 1935/36 stark umgebaut. **Der aktuelle Spiel-Look zeigt die heutige Ein-Turm-Anlage** mit dem Reiterstandbild Wilhelm I. und zwei flankierenden Bronzen (Bismarck, Moltke), nicht die ursprünglichen drei Türme.

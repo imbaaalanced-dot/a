@@ -54,6 +54,7 @@ Das CI-Kern-Set: [test.yml](.github/workflows/test.yml) (Pflicht-PR-CI), [codeql
 - [Fragen und Diskussionen](https://github.com/imbaaalanced-dot/a/discussions)
 - [Hinweise für gute Fehlermeldungen](CONTRIBUTING.md)
 - [Agent-Rollenprofil](AGENTS.md) und [Agent-Handbuch](docs/AGENT-HANDBUCH.md) – wie KI-Agenten am Repository arbeiten
+- [Grafik-Regelwerk](docs/GRAFIK-REGELWERK.md) – verbindliche Regeln für alle Spielgrafiken
 - [Roadmap](ROADMAP.md)
 - [Verhaltenskodex](CODE_OF_CONDUCT.md) und [Sicherheitsmeldungen](SECURITY.md)
 

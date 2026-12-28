@@ -1,4 +1,6 @@
-# Kapitel IX · Harkortturm in Wetter (Ruhr)
+# Kapitel VII · Harkortturm in Wetter (Ruhr)
+
+Verbindliche Grafikregeln: [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md). Brief: [`docs/graphics/levels/07-harkortturm.md`](graphics/levels/07-harkortturm.md). Die Level-ID bleibt 9. Ältere Texte nannten Harkort Kapitel IX; in der aktuellen Reise `DenkmalLevels.route` ist Harkort Kapitel VII, Blankenstein Kapitel VIII.
 
 Die Kamera blickt von der trockenen Wiese zum Turm. Die Vorlagen zeigen einen quadratischen Steinsockel, einen hellen Schaft, die offene Krone mit vier Dächern und hinter dem Weg einen Baumgürtel vor dem Harkortsee. Die Lage ist angenähert. Für das Hochformat sind See und Baumgürtel in der Tiefe angepasst. Der südliche Angriffspfad über die offene Wiese und die Bauplätze sind spielerische Ergänzungen.
 
@@ -8,7 +10,7 @@ Die beiden Waldwege erreichen die Terrasse von Westen und Osten. Der Wiesenweg m
 
 Nach Heven startet Welle 33. Ab Welle 34 kommen Fluggegner aus dem Norden. In Welle 35 pausiert der südliche Zugang. Welle 36 hat einen Boss, die Fortsetzung beginnt mit 37. Spielstände, Freischaltung und Wellenzählung bleiben erhalten.
 
-Das kompakte HUD zeigt die lokalen Wellen 1 bis 4. In der Bauphase nennt es die aktiven Bodenwege, den Zugang des Bosses und die Luftangriffe. Die Siegtafel verwendet das Kapitelbild aus der Reise und zählt die verteidigten Denkmäler anhand des Spielstands. Nach Harkort geht es zu Burg Blankenstein (Kapitel VIII); das separate Endlosangebot setzt Harkort bei Welle 37 fort.
+Das kompakte HUD zeigt die lokalen Wellen 1 bis 4. In der Bauphase nennt es die aktiven Bodenwege, den Zugang des Bosses und die Luftangriffe. Die Siegtafel verwendet das Kapitelbild aus der Reise und zählt die verteidigten Denkmäler anhand des Spielstands. Nach Harkort geht es zu Burg Blankenstein (Kapitel VIII der aktuellen Reise); das separate Endlosangebot setzt Harkort bei Welle 37 fort.
 
 ## Ladeverhalten
 

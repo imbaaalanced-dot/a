@@ -62,4 +62,4 @@ Für die illustrative Karte: Rasenfläche / beschattete Gehölzränder (00:00), 
 
 Die zur Sichtung verwendeten Timestamps: `0,10,20,30,40,50,60,70,80` Sekunden. Eine lokale 3×3-Kontaktbogenansicht wurde erstellt, sie ist **nicht** Bestandteil des öffentlichen Repositories. Originalvideodatei und Kontaktbogen können aus der jeweiligen Chat-Konversation verfügbar sein, sind aber kein verlässlicher öffentlicher Asset-Pfad.
 
-**Referenzen:** `docs/graphics/LEVELDESIGN_REFERENCES_V5.md`, `docs/graphics/westhofen-user-photo-references-20261112.md`, `docs/WESTHOFEN_LEVEL.md`, `dist/levels.js`, `dist/westhofen-art.js`, `ART-DIRECTION.md`.
+**Referenzen:** [`docs/GRAFIK-REGELWERK.md`](../GRAFIK-REGELWERK.md), [`docs/graphics/levels/01-westhofen.md`](levels/01-westhofen.md), `docs/graphics/westhofen-user-photo-references-20261112.md`, `docs/WESTHOFEN_LEVEL.md`, `dist/levels.js`, `dist/westhofen-art.js`. Die frühere Sammelreferenz liegt unter `docs/archive/graphics/graphics/LEVELDESIGN_REFERENCES_V5.md`.

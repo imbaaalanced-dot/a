@@ -2,7 +2,7 @@
 
 14.12.2026 · Für `81fd1bc` hat der Projektinhaber die Denkmäler positiv bewertet und die physische Android-Abnahme bestätigt. Dieser Folgepatch betrifft die Umgebung. Die Denkmäler, Bauplätze und Spiellogik bleiben erhalten.
 
-Die Gestaltung orientiert sich am [Ortsvergleich](../v096-orte/README.md), den [Materialreferenzen](../../graphics/LEVELDESIGN_REFERENCES_V5.md) und den [Projektfotos aus Heven](../../WITTEN_HEVEN_PHOTO_REFERENCE_20261126.md). Kies, Platten, Vegetation und Schatten sind gestalterische Annäherungen. Für die Spielbarkeit bleiben die vorhandenen Wegverläufe und Abstände maßgeblich. Einleitung und Labyrinth behalten ihre bisherigen Böden.
+Die Gestaltung orientiert sich am [Ortsvergleich](../v096-orte/README.md), dem [Grafik-Regelwerk](../../GRAFIK-REGELWERK.md), den [Level-Briefs](../../graphics/levels/README.md) und den [Projektfotos aus Heven](../../WITTEN_HEVEN_PHOTO_REFERENCE_20261126.md). Die früheren [Materialreferenzen](../../graphics/LEVELDESIGN_REFERENCES_V5.md) sind archiviert. Kies, Platten, Vegetation und Schatten sind gestalterische Annäherungen. Für die Spielbarkeit bleiben die vorhandenen Wegverläufe und Abstände maßgeblich. Einleitung und Labyrinth behalten ihre bisherigen Böden.
 
 ## Bildvergleich
 

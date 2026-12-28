@@ -1,4 +1,6 @@
-# Herdecke Goethestraße — Level 6
+# Herdecke Goethestraße — Level 6, Kapitel V der Reise
+
+Verbindliche Grafikregeln: [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md). Brief: [`docs/graphics/levels/05-goethestrasse.md`](graphics/levels/05-goethestrasse.md). Die Level-ID bleibt 6.
 
 Playable reference-based park map, derived from the user's photographs 81505–81516 and annotated street/map views 86198 and 86200. Layout is illustrative, not surveyed. The commemorative architecture is based on photo 81513; generated cutout provenance is in `dist/assets/elemental/goethestrasse-manifest.json`.
 

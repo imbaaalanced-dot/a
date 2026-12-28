@@ -8,8 +8,10 @@ zwischen Handbuch und AGENTS.md gilt die AGENTS.md. Stand: 09.12.2026.
 - `dist/` – lauffähiges Spiel und veröffentlichter Build. Der Loader erwartet Assets hier und in `dist/assets/`.
 - `dist/ansturm/`, `dist/td2-ansturm-tutorial/` – historische Ansturm-Export- und Verweisbereiche; die alte eigenständige Laufzeit ist nicht Teil des aktuellen TD2-Checkout.
 - `tests/` – Node-Tests (`game.test.cjs`), Mobile-Suite (`TEST_MOBILE=1`), Python-Asset-Tests (`assets.test.py`).
-- `docs/` – Level-Dokumentation, Style-2-Pässe, QA- und Abnahmeprotokolle, Performance-Benchmarks. **Historische Dokumente können überholt sein.**
-- `docs/STYLE2_*.md` – verbindliche Style-2-Referenzen und Abnahmestände.
+- `docs/` – Level-Briefs, QA- und Abnahmeprotokolle, Performance-Benchmarks. **Historische Dokumente können überholt sein.**
+- [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md) – einzige verbindliche Grafikquelle für alle Kategorien.
+- [`docs/graphics/levels/`](graphics/levels/README.md) – Level-Briefs in der aktuellen Reise-Reihenfolge.
+- `docs/STYLE2_*.md` und `ART-DIRECTION.md` – Wegweiser; die abgelösten Texte liegen unter [`docs/archive/graphics/`](archive/graphics/README.md).
 - `docs/releases/` – Release-Archiv: `docs/releases/archive/` hält ältere Release Notes (v3.x–v4.0.0-Alpha) und V3-Dokumente; aktuelle Release Notes liegen unter `docs/RELEASE_v0.9x.md`. **Nur Dateien direkt in `docs/releases/*.md` lösen `td2-release.yml` aus, das Archiv-Unterordner bewusst nicht.**
 - `tools/` – Werkzeuge inkl. `td2-videoanalyse.sh` (ehemals `Td2.sh` im Root, Android-Videoanalyse per ffmpeg); `source-art/`, `originals/` – Original-Referenzen (Originale niemals überschreiben).
 - Aktuelle Konsolidierungs- und Freigabeentscheidungen: `BRANCH-AUDIT.md` und `RELEASE-STATUS.md`; Änderungen werden in `CHANGELOG.md` festgehalten.
@@ -44,14 +46,16 @@ python3 tests/assets.test.py
 - Bei Änderungen an Spielständen, Kernarchitektur oder großen Gameplay-Systemen eigenständig passende zusätzliche Regressionen und Datenintegritätsprüfungen ausführen; nicht verfügbare Tests und ihre Auswirkungen konkret benennen.
 - Unvollständige Arbeit als Draft-PR; vollständige Arbeit direkt als PR öffnen und selbstständig weiterverfolgen.
 
-## Grafik und Assets (Style 2)
+## Grafik und Assets
 
-- Verbindliche Referenzen für Marcel und Kim verwenden; Originale unter `originals/` bleiben unangetastet.
+- Verbindliche Quelle: [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md). Level-Fakten: [`docs/graphics/levels/`](graphics/levels/README.md).
+- Verbindliche Referenzen für Marcel und Kim verwenden; Originale unter `originals/` bleiben unangetastet. Marcel trägt den Zauberstab, nicht Schwert, Schild oder Laterne.
 - Vor jeder Neugenerierung prüfen, ob bereits eine brauchbare Animation/Asset existiert.
 - Konsistenz sichern über: Perspektive, Alpha, Auflösung, Pivot, Insets, Framefolge, Atlas, Ladepfade, Speicherbedarf.
 - Nur loader-unterstützte, optimierte Runtime-Assets integrieren; doppelte oder unbenutzte Dateien nicht blind löschen.
 - Asset-Statuskette: **Generiert → Technisch geprüft → Integriert → Im Spiel geprüft.** Ladepfade, technische Eigenschaften und Darstellung eigenständig prüfen, soweit die Umgebung es zulässt. Keine menschliche Grafikabnahme voraussetzen; nicht ausgeführte Prüfungen im Bericht benennen und nicht als bestanden darstellen.
-- Ansturm-Regeln: Denkmal zentral, Gegner von Kartenrändern; keine Spawnportale, keine spielbaren Helden im Ansturm.
+- Der Projektinhaber hat das letzte Wort zur Kunstrichtung. Neue Budget- und Formatvorschläge im Regelwerk gelten erst nach seiner Bestätigung.
+- Ansturm-Regeln gelten nur für Ansturm: Denkmal zentral, Gegner von Kartenrändern; keine Spawnportale, keine spielbaren Helden im Ansturm.
 
 ## Performance
 

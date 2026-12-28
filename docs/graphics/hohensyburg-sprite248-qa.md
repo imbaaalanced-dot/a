@@ -11,7 +11,7 @@ Issue: #248 · 13 November 2026 · Development-only preview
   placement within the niche and stone proportions remain **reference-QA risks**.
   V2 moves the horse forward and to viewer-left of the pylon (improved silhouette),
   but it is still **not** proven photo-accurate. No new inscription has been added.
-- Sources/approved internal art lock: `docs/graphics/LEVELDESIGN_REFERENCES_V5.md`,
+- Sources/approved internal art lock: [`docs/GRAFIK-REGELWERK.md`](../GRAFIK-REGELWERK.md), [`docs/graphics/levels/04-hohensyburg.md`](levels/04-hohensyburg.md), historical notes in `docs/archive/graphics/graphics/LEVELDESIGN_REFERENCES_V5.md`,
   `dist/hohensyburg-art.js` and the existing Issue #248 mobile screenshot.
 
 ## Binaries added without replacing originals

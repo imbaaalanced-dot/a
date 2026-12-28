@@ -43,7 +43,7 @@ Sieben vom Nutzer in der laufenden TD2-Konversation bereitgestellte JPG-Aufnahme
 2. Steinrahmen/Pergola mit drei erkennbaren Pfeilerachsen, offenen Durchblicken, seitlichen Tafeln und getrenntem Efeu-Overlay als RGBA-Objekt; kein Himmel, keine Personen, keine Bänke in das Architektur-Sprite einbacken.
 3. Aus WFH-REF-06 einen **illustrativen** Überblick ableiten: unterer Vorplatz → Treppe → oberer Denkmalplatz, vorhandenes `dist/levels.js`-Wegenetz und Slots unverändert lassen.
 4. Materialfamilien: raue Fugen-Steinplatten, Naturstein-Stufen/Stützmauer, Kies-/Sandweg, Waldrasen, Efeu-Laub. Keine Verwendung eines Fotos als unkontrollierte All-in-one-Leveltextur.
-5. Licht: weiches Oberlicht und gefilterte Blatt-Schatten als **künstlerische** Dark-Fantasy-Variante. Warmes Licht von links oben gemäß `ART-DIRECTION.md`; ohne übertriebene Leuchtpfeiler.
+5. Licht: weiches Oberlicht und gefilterte Blatt-Schatten als **künstlerische** Dark-Fantasy-Variante. Warmes Licht von links oben gemäß [`docs/GRAFIK-REGELWERK.md`](../GRAFIK-REGELWERK.md); ohne übertriebene Leuchtpfeiler.
 6. QA auf 64/128 px mit transparenten Insets, Fußpunkten, 2.5D-Perspektive, Alpha-Kanten, Canvas-Cache und mobilem Hochformat; bestehende Straße/Busstop-/Grünzug-Gameplaygeometrie darf nicht überschrieben werden.
 
 ## Quellen- und Rechtehinweis

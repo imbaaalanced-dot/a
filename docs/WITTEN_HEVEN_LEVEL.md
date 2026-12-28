@@ -1,4 +1,6 @@
-# Kriegerdenkmal Heven (Witten) — Level 8 „Witten-Heven“: Leveldesign-Entwurf
+# Kriegerdenkmal Heven (Witten) — Level 8, Kapitel VI der Reise
+
+Verbindliche Grafikregeln: [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md). Brief: [`docs/graphics/levels/06-heven.md`](graphics/levels/06-heven.md). Die Level-ID bleibt 8. Der folgende Text enthält den historischen Entwurfsstand.
 
 Entwurfsstand: 26.11.2026, aktualisiert am 11.12.2026. Dieses Dokument hält die Originalgrundlage und den derzeitigen Produktionsstand fest; Produktionsintegration und aktualisierter Kampagnenumfang stehen in `docs/HEVEN-INTEGRATION-20261129.md`. Der visuelle Stand für v0.91 ist in `docs/RELEASE_v0.91.md` dokumentiert. Realbasis:
 Foto-Referenz `docs/WITTEN_HEVEN_PHOTO_REFERENCE_20261126.md` (12 Cloudinary-Fotos

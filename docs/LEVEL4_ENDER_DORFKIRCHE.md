@@ -1,4 +1,6 @@
-# TD2 V4 Alpha 6 – Ender Dorfkirche / Löwendenkmal
+# Ender Dorfkirche / Löwendenkmal — Level 4, Kapitel III der Reise
+
+Verbindliche Grafikregeln: [`docs/GRAFIK-REGELWERK.md`](GRAFIK-REGELWERK.md). Brief: [`docs/graphics/levels/03-dorfkirche-loewe.md`](graphics/levels/03-dorfkirche-loewe.md). Die Level-ID bleibt 4. Der folgende Text enthält den historischen Alpha-6-Stand.
 
 Stand: 16. Oktober 2026 · separater Entwicklungsbranch `feature/v4-level4-church-lion`, basiert auf dem kombinierten Kirchende-Bumerang-Branch.
 
