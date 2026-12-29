@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.channel == 'html5-release' && 'itchio-production' || 'itchio-demo' }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: itchio-html5
           path: dist
