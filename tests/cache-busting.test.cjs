@@ -7,7 +7,7 @@ const dist = path.resolve(__dirname, '../dist');
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 
 assert.ok(!html.includes('class="release-badge"'), 'main menu must not show a patch badge');
-assert.ok(html.includes('<meta name="application-version" content="v1.08"'), 'v1.08 version remains available as metadata');
+assert.ok(html.includes('<meta name="application-version" content="v1.09"'), 'v1.09 version remains available as metadata');
 assert.match(html, /id="td2-version-label"/, 'menu version labels use the canonical metadata');
 
 // Asset versions are intentionally per-file, not one global version.
@@ -45,11 +45,11 @@ const expectedVersions = new Map([
   ['menu-v095-art.css', 'menu-startup-20261211'],
   ['menu-v095-art.js', 'menu-startup-20261211'],
   ['preloader.css', 'alpha101b'],
-  ['portrait-patch.css', 'alpha101b'],
+  ['portrait-patch.css', 'v109-1'],
   ['asset-manager.js', 'westhofen-overhaul-1'],
   ['preloader.js', 'alpha101b'],
   ['persisted-state.js', 'save1'],
-  ['campaign-20-wave-plan.js', 'reise-balance-1'],
+  ['campaign-20-wave-plan.js', 'v109-1'],
   ['levels.js', 'reise-balance-1'],
   ['visuals.js', 'defer-scene-20261212'],
   ['equipment-catalog.js', 'witten-heven-20261127'],
@@ -90,7 +90,7 @@ const expectedVersions = new Map([
   ['tower-art-v5.js','alpha101b'],
   ['frame-report.js','android-20261215'],
   ['element-towers.js', 'element-standard-1'],
-  ['game.js', 'kirchende-overhaul-1'],
+  ['game.js', 'v109-1'],
   ['v105-ui.css', 'v105-ui-2'],
   ['ui-overhaul.css', 'ui-overhaul-2'],
   ['boss-fx-v5.js', 'alpha101b'],
