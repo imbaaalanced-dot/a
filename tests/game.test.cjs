@@ -535,7 +535,7 @@ check('Placement guards reject unsafe authored slots without spending essence',(
   }finally{level.slots=slots;level.paths=paths;}
 });
 check('Wave preview summarizes the authored enemy composition',()=>{
-  assert.equal(t.wavePreview(1),'9× GEIST');
+  assert.match(t.wavePreview(1),/9 GEGNER · 9 BODEN · 9× GEIST/);
   const w7=t.waveComposition(7);assert.equal(Object.values(w7).reduce((a,b)=>a+b,0),26);assert.equal(Object.keys(w7).length,6);
   t.game.intermission=5;t.update(.01);assert.match(element('wavePreview').textContent,/VORSCHAU/);
 });
