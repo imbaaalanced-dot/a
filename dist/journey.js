@@ -236,7 +236,7 @@
             <div class="card-caption"><div class="eyebrow">${chapterTitle(c)}</div>
               <h2>${c.name}</h2>${facts(c)}${icon('right')}</div>
           </div>
-          <div class="restored">${t('Restaurierung','Restoration')} <b>${c.restored} / 3</b></div>
+          <div class="restored">${c.status==='locked'&&list[c.index-1]?t('Freischaltung: zuerst ','Unlock: first defend ')+list[c.index-1].name:t('Restaurierung','Restoration')+' <b>'+c.restored+' / 3</b>'}</div>
           ${historyText?'<p>'+t(...places[c.id])+'</p>':''}
         </button>`).join('')}</div>`;
     }

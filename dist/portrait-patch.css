@@ -197,3 +197,10 @@
  #compactWave,#compactEssence{color:#ffdc91}
  #compactHud .compact-hud-detail{flex-wrap:wrap;gap:2px 6px}
 }
+
+/* v1.09 portrait: preview/toast wrap inside safe area, arsenal clear of joystick */
+@media (orientation:portrait) and (max-width:700px){
+ .objective #wavePreview{overflow-wrap:anywhere;white-space:normal}
+ .toast{left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;text-align:center;overflow-wrap:anywhere}
+ .loot-footer button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+}

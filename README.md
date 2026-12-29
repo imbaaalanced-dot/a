@@ -24,7 +24,7 @@
 - JavaScript, HTML und CSS – ohne Installation im Browser spielbar
 - Android-/Touch-Optimierung in Arbeit (4-GB-Gerät als wichtiges Prüfziel)
 
-**Aktueller Stand · v1.05 (Alpha-Test)**. In der Kampagne stehen acht Türme zur Wahl. Die [Patchnotizen](RELEASE-STATUS.md#v105--ui-portrait-performance) beschreiben v1.05: Spielmenü pausiert, Toast-Queue ohne Überlappung, Safe Areas im Portrait, Mindest-Renderskala statt Matschbild und größere Touch-Ziele. v1.04 brachte den Auto-Walk-Hybrid und die manuelle Bauphase in Kapitel 1. Die öffentliche Beta ist laut [Roadmap](ROADMAP.md) noch offen.
+**Aktueller Stand · v1.09 (Alpha-Test)**. v1.09 macht die Kampagne schaffbarer und transparenter: Spawn-Telegraphie mit Gegnerzahl, Boden/Luft und Zuläufen, Turmrollen mit Spezialwirkung, Upgrade-Vergleich vorher → nachher, geglätteter Kipppunkt Welle 4–6 in Kapitel I, Freischaltbedingung an gesperrten Kapiteln, Portrait-UI-Reste und persistentes Spieltempo. v1.08 brachte u. a. die Dorfkirche-Grafik, v1.06 die Upgrade-UX in der Pause. Die öffentliche Beta ist laut [Roadmap](ROADMAP.md) noch offen.
 
 ## Schnellstart
 
