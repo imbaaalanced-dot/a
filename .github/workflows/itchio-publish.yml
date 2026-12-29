@@ -21,8 +21,9 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate release authorization
         env:
           CHANNEL: ${{ inputs.channel }}
@@ -41,7 +42,7 @@ jobs:
           TEST_MOBILE=1 node tests/game.test.cjs
           python3 tests/assets.test.py
       - name: Upload verified game artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: itchio-html5
           path: dist/
@@ -49,9 +50,10 @@ jobs:
   publish:
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: ${{ inputs.channel == 'html5-release' && 'itchio-production' || 'itchio-demo' }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: itchio-html5
           path: dist
