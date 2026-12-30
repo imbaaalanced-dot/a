@@ -22,7 +22,7 @@ assert.match(gameSource,/\$\('pauseBuildBtn'\)\.onclick=enterPauseBuild/,'pause 
 // 3. Manual campaign build phase, endless unchanged.
 assert.match(gameSource,/function manualBuildPhase\(\)\{return !!game&&game\.mode==='campaign';\}/,'campaign build phase is manual on every wave');
 // 4. Tower tap during a wave: panel in place, hero walk is explicit only.
-assert.match(gameSource,/if\(tower\)\{if\(pauseBuildMode\|\|game\.intermission<=0\|\|dist\(game\.hero,tower\)<=92\)openTouchTowerContext\(tower\);else startAutoWalk/,'wave tap opens panel, build phase keeps auto-walk');
+assert.match(gameSource,/if\(tower&&!padFirst\)\{if\(pauseBuildMode\|\|game\.intermission<=0\|\|dist\(game\.hero,tower\)<=92\)openTouchTowerContext\(tower\);else startAutoWalk/,'wave tap opens panel, build phase keeps auto-walk');
 assert.match(gameSource,/label:'HELD HERHOLEN'/,'explicit hero recall entry in the panel');
 // 5. Panel heading with tower name + level.
 assert.match(gameSource,/function towerPanelHeading\(tower\)\{return `\$\{towerSpecs\[tower\.kind\]\.name\} · STUFE \$\{towerLevelLabel\(tower\)\}`;\}/,'panel heading names tower and level');
