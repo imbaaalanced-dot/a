@@ -78,7 +78,7 @@ const expectedVersions = new Map([
   ['westhofen.js', 'westhofen2'],
   ['westhofen-art.js','westhofen-overhaul-5'],
   ['witten-heven.js','witten-heven-20261127'],
-  ['witten-heven-art.js','level-overhaul-1'],
+  ['witten-heven-art.js','heven-birch-frame-20261230'],
   ['harkortberg.js','harkort-burg-1'],
   ['harkortberg-art.js','harkort-burg-1'],
   ['gutschede-waves.js','1'],
