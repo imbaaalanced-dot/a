@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const make=require('./helpers/game.cjs');
 const fixture=()=>{const f=make({developerMode:false,campaign20:true});vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/blankenstein.js'),'utf8'),f.box);return f;};
 const {box,t,element}=fixture(),levels=box.DenkmalLevels;
-assert.equal(levels.route.at(-1),11);
+assert.equal(levels.route.at(-1),14);
 assert.equal(element('level11Btn').disabled,true);
 t.startGame(11);assert.equal(t.state,'start','locked castle cannot be entered directly');
 assert.equal(levels.level11Completed,false);

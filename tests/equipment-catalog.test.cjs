@@ -6,7 +6,7 @@ const box={};vm.createContext(box);vm.runInContext(fs.readFileSync(file,'utf8'),
 const json=x=>JSON.parse(JSON.stringify(x));
 const context={mapId:1,wave:5,bossType:'boss'},sequence=values=>()=>values.shift();
 assert.equal(Object.keys(C.templates).length,21);
-assert.deepEqual(Object.keys(C.bossPools).sort(),['1','2','3','4','5','6','7','8']);
+assert.deepEqual(Object.keys(C.bossPools).sort(),['1','13','14','2','3','4','5','6','7','8']);
 for(const id of Object.values(C.bossPools).flat()){assert.ok(C.templates[id],'every pooled template exists: '+id);}
 assert.equal(new Set(Object.values(C.bossPools).flat()).size,Object.keys(C.templates).length,'every template is reachable through a boss pool');
 assert.ok(C.bossPools[7].includes('sight-ring'),'Westhofen finale carries the previously unpooled sight-ring');

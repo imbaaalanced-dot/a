@@ -17,16 +17,18 @@
     {id:7, city:'Schwerte', name:'Westhofen', image:'level-07-westhofen-v2.webp'},
     {id:8, city:'Witten', name:'Heven', image:'level-08-witten-heven.webp'},
     {id:9, city:'Wetter', name:'Harkortturm', image:'level-09-harkortturm-v3.webp'},
-    {id:11, city:'Hattingen', name:'Burg Blankenstein', image:'level-11-blankenstein.webp'}
+    {id:11, city:'Hattingen', name:'Burg Blankenstein', image:'level-11-blankenstein.webp'},
+    {id:13, city:'Hemer', name:'Ehrenmal Deilinghofen', image:'level-13-deilinghofen.webp'},
+    {id:14, city:'Hemer', name:'Ehrenmal Hemer-Westig', image:'level-14-hemer-westig.webp'}
   ];
   // Regional schematic, north up. Kirchende's two nearby landmarks are separated for touch targets.
   // Tutorial and labyrinth are fictional staging slots, not geographic sites.
   const worldMapPositions=Object.freeze({
     1:[23,86],2:[73,86],3:[35,42],4:[60,22],
-    5:[73,63],6:[42,63],7:[85,38],8:[16,16],9:[14,30],11:[14,52]
+    5:[73,63],6:[42,63],7:[85,38],8:[16,16],9:[14,30],11:[14,52],13:[70,82],14:[76,86]
   });
   const worldMapLandmarks=Object.freeze([[1,'memorial'],[2,'keep'],[3,'memorial'],[4,'church'],
-    [5,'keep'],[6,'street'],[7,'bridge'],[8,'memorial'],[9,'keep'],[11,'keep']]);
+    [5,'keep'],[6,'street'],[7,'bridge'],[8,'memorial'],[9,'keep'],[11,'keep'],[13,'memorial'],[14,'memorial']]);
   const svgNS='http://www.w3.org/2000/svg';
   function marker(doc,id,extra=''){
     const svg=doc.createElementNS(svgNS,'svg'),use=doc.createElementNS(svgNS,'use');
@@ -40,7 +42,7 @@
     return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')!=='0';
   }
   function imageUrl(image) {
-    return prefix+image+'?v=kirchende-overhaul-1';
+    return prefix+image+'?v=hemer-1';
   }
   function visibleLevel(id, unlocked) {
     const level = levelMeta.find(entry => entry.id === id);
@@ -65,7 +67,7 @@
     let page=0,swipeStart=null,selected=null,forwarding=false;
     const pages=Math.ceil(buttons.length/4),campaign=doc.getElementById('campaignMenu');
     const portrait=doc.getElementById('startScreen')?.classList.contains('td2-portrait-menu')===true;
-    const portraitPositions={1:[23,82],2:[62,83],3:[77,63],4:[45,60],5:[20,45],6:[47,35],7:[77,27],8:[43,14],9:[24,30],11:[14,64]};
+    const portraitPositions={1:[23,82],2:[62,83],3:[77,63],4:[45,60],5:[20,45],6:[47,35],7:[77,27],8:[43,14],9:[24,30],11:[14,64],13:[70,80],14:[80,86]};
     const positions=portrait?portraitPositions:worldMapPositions;
     const cardOnMap=()=>portrait&&worldMap;
     list.classList.add('level-gallery');

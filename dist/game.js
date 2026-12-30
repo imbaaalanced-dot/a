@@ -184,7 +184,7 @@
     return (campaign.levels[game.level].lastWave??(game.level===1?5:8))-game.firstWave+1;
   }
   // Avoid the old abrupt 8 -> 9 jump while increasing endless pressure.
-  function waveSize(wave){if(game?.mode==='pixelpunk-demo')return [8,10,12,14][Math.max(0,Math.min(3,wave-game.firstWave))];if(inPortal())return portalRun.section===3&&portalRun.waveInSection===2?12:10+portalRun.section*3;const p=campaign20Plan(wave);if(p)return p.count;if(game?.level===12)return globalThis.DenkmalGutSchede.roles(wave).length;if(game?.level===11)return globalThis.DenkmalBlankenstein.waveSize(wave);const opening=game?.level===5?globalThis.DenkmalHohensyburg.campaignWave(wave,game.mode):game?.level===7?globalThis.DenkmalWesthofen.campaignWave(wave,game.mode):game?.level===9?globalThis.DenkmalHarkortberg.campaignWave(wave,game.mode):game?.level===8?globalThis.DenkmalWittenHeven.campaignWave(wave,game.mode):null;return opening?.count??(waveSizes[wave]||Math.min(48,30+(wave-8)*3));}
+  function waveSize(wave){if(game?.mode==='pixelpunk-demo')return [8,10,12,14][Math.max(0,Math.min(3,wave-game.firstWave))];if(inPortal())return portalRun.section===3&&portalRun.waveInSection===2?12:10+portalRun.section*3;const p=campaign20Plan(wave);if(p)return p.count;if(game?.level===12)return globalThis.DenkmalGutSchede.roles(wave).length;if(game?.level===11)return globalThis.DenkmalBlankenstein.waveSize(wave);if(game?.level===13)return globalThis.DenkmalDeilinghofen.waveSize(wave);if(game?.level===14)return globalThis.DenkmalWestig.waveSize(wave);const opening=game?.level===5?globalThis.DenkmalHohensyburg.campaignWave(wave,game.mode):game?.level===7?globalThis.DenkmalWesthofen.campaignWave(wave,game.mode):game?.level===9?globalThis.DenkmalHarkortberg.campaignWave(wave,game.mode):game?.level===8?globalThis.DenkmalWittenHeven.campaignWave(wave,game.mode):null;return opening?.count??(waveSizes[wave]||Math.min(48,30+(wave-8)*3));}
   function enemyTypeForSpawn(wave,index){
     const p=campaign20Plan(wave);if(p)return campaign20.enemyType(game.level,wave,index,'campaign');
     if(game?.mode==='campaign-pilot'){if(wave===8&&index===0)return 'boss';const pool=['wraith','runner',...(wave>=3?['archer']:[]),...(wave>=6?['guardian','sapper']:[])];return pool[index%pool.length];}
@@ -195,7 +195,7 @@
     if(game?.level===8)return globalThis.DenkmalWittenHeven.enemyType(wave,index,game.mode);
     if(game?.level===9)return globalThis.DenkmalHarkortberg.enemyType(wave,index,game.mode);
     if(game?.level===12)return globalThis.DenkmalGutSchede.enemy(wave,index)?.engineType;
-    if(game?.level===11)return globalThis.DenkmalBlankenstein.enemyType(wave,index);
+    if(game?.level===11)return globalThis.DenkmalBlankenstein.enemyType(wave,index);if(game?.level===13)return globalThis.DenkmalDeilinghofen.enemyType(wave,index);if(game?.level===14)return globalThis.DenkmalWestig.enemyType(wave,index);
     if(game?.level===5)return globalThis.DenkmalHohensyburg.enemyType(wave,index,game.mode);
     if(game?.level===4){
       if(wave===16&&index===0)return 'boss';
@@ -239,6 +239,8 @@
     if(game?.level===9)return {name:globalThis.DenkmalHarkortberg.waveName(wave),...(globalThis.DenkmalHarkortberg.waveMods?.(wave,game.mode)||{})};
     if(game?.level===12)return {name:globalThis.DenkmalGutSchede.name(wave)};
     if(game?.level===11){const mods=globalThis.DenkmalBlankenstein.waveMods?.(wave)||{};return {name:mods.name||globalThis.DenkmalBlankenstein.waveName(wave),...mods};}
+    if(game?.level===13){const mods=globalThis.DenkmalDeilinghofen.waveMods?.(wave)||{};return {name:mods.name||globalThis.DenkmalDeilinghofen.waveName(wave),...mods};}
+    if(game?.level===14){const mods=globalThis.DenkmalWestig.waveMods?.(wave)||{};return {name:mods.name||globalThis.DenkmalWestig.waveName(wave),...mods};}
     if(game?.level===5)return {name:globalThis.DenkmalHohensyburg.waveName(wave)};
     if(game?.level===4&&wave<=16)return {name:{13:'SCHATTEN DES KIRCHHOFS',14:'NEBEL AM KIRCHWEG',15:'DIE LETZTE GLOCKE',16:'DER GRABWÄCHTER'}[wave]};
     if(game?.level===3&&wave<=12)return {name:{9:'DIE WURZELN ERWACHEN',10:'STEINWACHT',11:'NEBEL ÜBER KIRCHENDE',12:'DER ENTWURZELTE'}[wave]||'KIRCHENDER WACHT'};
@@ -354,7 +356,7 @@
         globalThis.DenkmalWittenHevenArt?.release?.();
       }
     }
-    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,heroProgress:{level:1,xp:0,offer:[],perks:new Set()},level,mode,firstWave,wave:firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode||!!elements&&!elements.campaign&&mode==='campaign',developerDrops:false,developerLoot:null,kills:0,waveSpawned:0,developerBossesThisWave:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,
+    game={runId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+(++runSerial)+'-'+Math.random().toString(36).slice(2)),spawnSerial:0,heroProgress:{level:1,xp:0,offer:[],perks:new Set()},level,mode,firstWave,wave:firstWave,elapsed:0,essence:definition.startEssence??(level===1?90:level===2?130:70),deathFx:[],selectedTower:'bow',developerRun:developerMode||!!elements&&!elements.campaign&&mode==='campaign',developerDrops:false,developerLoot:null,kills:0,waveSpawned:0,developerBossesThisWave:0,waveKilled:0,waveTotal:0,spawnTimer:1.2,intermission:5,echoCharge:0,echoUsedWave:false,echoBlockUntil:0,monumentHurtWave:false,monumentHurtPhase:false,memorialLights:[false,false,false,false],lightDarkIndex:-1,lightDarkUntil:0,bellUntil:0,mahnPulse:0,
       hero:{character:selectedCharacter,x:WORLD_W*.5+140,y:WORLD_H*.5+80,r:13,hp:100,maxHp:100,speed:205,damage:18,fireRate:.47,fireCd:0,range:340,dodgeCd:0,dodge:0,invuln:0,kind:'wand'},
       monument:{x:WORLD_W*.5,y:WORLD_H*.5,r:48,hp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0))),maxHp:mode==='portal'?500:Math.round(500*(1+.1*(mode==='campaign'||mode==='endless'?readRestoration(level):0)))},
       enemies:[],militia:[],bullets:[],particles:[],damageTexts:[],loot:[],inventory:[],maxInventory:30,rewardedWaves:new Set(),towers:[],maxTowers:definition.maxTowers??(level===1?6:level===2?6:4)};
@@ -434,7 +436,7 @@
     const profile=lootModel.profile;
     const complete=[false,campaign.unlocked,profile.level3,profile.kirchendeCompleted,
       campaign.level4Completed,campaign.level5Completed,campaign.level6Completed,
-      campaign.level7Completed,campaign.level8Completed,campaign.level9Completed,false,campaign.level11Completed];
+      campaign.level7Completed,campaign.level8Completed,campaign.level9Completed,false,campaign.level11Completed,false,campaign.level13Completed,campaign.level14Completed];
     const open=[false,true,campaign.unlocked];
     campaign.route.forEach((id,index)=>{
       open[id]=!!(complete[id]||index===0||complete[campaign.route[index-1]]||
@@ -446,7 +448,7 @@
   }
   function menuStatus(){
     const {complete,open,preview}=campaignState();
-    for(const id of [1,2,3,4,5,6,7,8,9,11]){
+    for(const id of [1,2,3,4,5,6,7,8,9,11,13,14]){
       const key=id===1?'startBtn':`level${id}Btn`;
       setMapStatus(key,open[id]||preview[id],complete[id]);
       const button=$(key);
@@ -559,7 +561,7 @@
     if(level===8)globalThis.DenkmalWittenHevenArt?.release?.();
     if(level===9)globalThis.DenkmalHarkortbergArt?.release?.();
     if(level===12)globalThis.DenkmalGutSchedeArt?.release?.();
-    if(level===11)globalThis.DenkmalBlankensteinArt?.release?.();
+    if(level===11)globalThis.DenkmalBlankensteinArt?.release?.();if(level===13)globalThis.DenkmalDeilinghofenArt?.release?.();if(level===14)globalThis.DenkmalWestigArt?.release?.();
     globalThis.Style2Phase6?.reset?.();
     globalThis.DenkmalMapPolish?.reset?.();globalThis.TD2DirectionalActions?.setLevel?.(0);
   }
@@ -706,8 +708,8 @@
   function startGame(level=1,mode='campaign'){
     if(mode==='portal')return startPortalRun({resume:false});
     if(level===12&&(!developerMode||mode!=='campaign'||pixelpunkDemo))return;
-    level=[1,2,3,4,5,6,7,8,9,11,12].includes(level)?level:1;
-    if(level===11&&mode!=='campaign')return;
+    level=[1,2,3,4,5,6,7,8,9,11,12,13,14].includes(level)?level:1;
+    if((level===11||level===13||level===14)&&mode!=='campaign')return;
     // Developer access never writes real unlock flags.
     if(!developerMode&&!pixelpunkDemo){
       const {complete,open,preview}=campaignState();
@@ -851,10 +853,93 @@
   }
   function isBoss(e){return e.type==='boss'||e.type==='uprooted';}
   function blankensteinBossName(wave){
-    return game.level===12?(wave===10?'DER GEISTERHIRSCH':wave===20?'DER WALDWYRM':null):game.level===11?globalThis.DenkmalBlankenstein.bossName(wave):null;
+    return game.level===12?(wave===10?'DER GEISTERHIRSCH':wave===20?'DER WALDWYRM':null):game.level===11?globalThis.DenkmalBlankenstein.bossName(wave):game.level===13?globalThis.DenkmalDeilinghofen.bossName(wave):game.level===14?globalThis.DenkmalWestig.bossName(wave):null;
   }
+
+  // ===== Hemer-Kapitel IX & X: Gedenklichter und Bogenwand-Echo =====
+  // Die vier Gedenklichter (Deilinghofen) entzuenden sich nur, wenn das
+  // Ehrenmal in der zugehoerigen Fuenfer-Phase keinen Schaden genommen hat.
+  // Das Echo der Bogenwand (Westig) laedt sich pro Welle ohne Denkmalschaden
+  // auf; ein Mahnruf verbraucht die gesamte Ladung einmal pro Welle.
+  function memorialLightActive(n){
+    if(game?.level!==13)return false;
+    if(game.lightDarkIndex===n-1&&game.lightDarkUntil>game.elapsed)return false;
+    return !!(game.memorialLights||[])[n-1];
+  }
+  function memorialLightState(){return {lights:game.memorialLights||[],dark:(game.lightDarkUntil||0)>game.elapsed?game.lightDarkIndex:-1};}
+  function memorialLightLabel(n){return n===1?'MAGIE-VERLANGSAMUNG HÄLT LÄNGER':n===2?'GLOCKENSCHLAG ZU WELLENBEGINN':n===3?'SAPPEURE UND BOSSE LANGSAMER AM EHRENMAL':'GEDENKMOMENT';}
+  function darkenMemorialLight(){
+    if(game?.level!==13)return;
+    const lit=[0,1,2,3].filter(i=>(game.memorialLights||[])[i]&&i!==game.lightDarkIndex);
+    if(!lit.length)return;
+    game.lightDarkIndex=lit[Math.floor(Math.random()*lit.length)];
+    game.lightDarkUntil=game.elapsed+8;
+    showToast('DER NAMENLÖSCHER VERDUNKELT EIN GEDENKLICHT');
+  }
+  function hemerWaveReset(){game.monumentHurtWave=false;if((game.wave-game.firstWave)%5===0)game.monumentHurtPhase=false;}
+  function hemerWaveClear(){
+    if(game.level===13){
+      const light=Math.floor(campaignWaveLabel(game.wave)/5);
+      if(light>=1&&light<=4&&!(game.memorialLights||[])[light-1]&&!game.monumentHurtPhase){
+        game.memorialLights[light-1]=true;
+        showToast(`GEDENKLICHT ${light} ENTZÜNDET · ${memorialLightLabel(light)}`);
+      }
+    }else if(game.level===14){
+      if(!game.monumentHurtWave&&game.echoBlockUntil<=game.elapsed)game.echoCharge=Math.min(3,(game.echoCharge||0)+1);
+      game.echoUsedWave=false;
+    }
+  }
+  function noteMonumentHit(){
+    if(!game)return;
+    game.monumentHurtWave=true;game.monumentHurtPhase=true;
+    if(game.level===14&&(game.echoCharge||0)>0){game.echoCharge=0;showToast('DIE BOGENWAND VERSTUMMT · ECHO-LADUNG VERLOREN');}
+  }
+  function mahnPulse(){return Math.max(0,game?.mahnPulse||0);}
+  function callMahnruf(){
+    if(game?.level!==14||state!=='playing'||game.intermission>0)return;
+    if(game.echoUsedWave){showToast('MAHNRUF SCHON IN DIESER WELLE GENUTZT');return;}
+    const charge=game.echoCharge||0;
+    if(charge<=0){showToast('KEINE ECHO-LADUNG · HALTE DAS EHRENMAL SCHADENFREI');return;}
+    const m=game.monument,duration=charge===1?3:4;
+    for(const e of game.enemies){
+      if(e.dead||e.flying)continue;
+      if(dist(e,m)>330)continue;
+      e.slow=Math.max(e.slow||0,duration);e.slowFactor=Math.min(e.slowFactor||1,.58);
+      if(charge>=2)e.echoMarkUntil=game.elapsed+duration;
+      if(charge===3&&(e.type==='sapper'||e.type==='boss'))e.echoSlowUntil=game.elapsed+5;
+    }
+    game.echoCharge=0;game.echoUsedWave=true;game.mahnPulse=1;
+    shake=Math.max(shake,4);spark(m.x,m.y-40,'#e2c48c',24);
+    showWaveBanner('DER MAHNRUF DER BOGENWAND');fx.sfx?.('bossSpawn');
+  }
+  function hemerSpeedFactor(e){
+    if(game.level===13&&memorialLightActive(3)&&(e.type==='sapper'||e.type==='boss')&&dist(e,game.monument)<260)return .8;
+    if(game.level===14&&(e.echoSlowUntil||0)>game.elapsed&&(e.type==='sapper'||e.type==='boss'))return .8;
+    return 1;
+  }
+  function hemerSlowDuration(b){const d=b.slowDuration||1.4;return memorialLightActive(1)&&b.kind==='mage'?d+.4:d;}
+  function summonAt(x,y,type,count){
+    for(let i=0;i<count;i++){
+      if(countAlive()>=40)break;
+      spawnEnemy(type,{x:x+rand(-42,42),y:y+rand(-42,42)},true);
+      const e=game.enemies.at(-1);
+      if(e){const path=campaign.levels[game.level].paths[e.gateIndex]||campaign.levels[game.level].paths[0];e.waypoint=path.length-1;e.prevX=e.x;e.prevY=e.y;}
+    }
+    spark(x,y-20,'#9affdf',14);
+  }
+  function hemerBossPhase(e){
+    if(e.type!=='boss')return;
+    if(game.level===13){
+      if(game.wave===10)summonAt(e.x,e.y,'wraith',2);
+      if(game.wave===20)darkenMemorialLight();
+    }else if(game.level===14){
+      if(game.wave===10){game.echoCharge=Math.max(0,(game.echoCharge||0)-1);summonAt(e.x,e.y,'wraith',2);}
+      if(game.wave===20){game.echoBlockUntil=game.elapsed+6;showToast('DER VERGESSENSMACHER BLOCKIERT DEN MAHNRUF · 6 S');}
+    }
+  }
+
   function nextChapter(){
-    if(game.level===11||game.level===12)return null;
+    if(game.level===12)return null;
     if(game.level===7&&style2Preview&&!campaign.level7Completed||
        game.level===6&&style2Preview&&!campaign.level6Completed||
        game.level===5&&level5Preview)return null;
@@ -892,9 +977,11 @@
       else if(game.level===8)campaign.completeLevel8();
       else if(game.level===9)campaign.completeLevel9();
       else if(game.level===11)campaign.completeLevel11();
+      else if(game.level===13)campaign.completeLevel13();
+      else if(game.level===14)campaign.completeLevel14();
     }
     saga.stopVoice();state='levelcomplete';globalThis.TD2CrazyGames?.gameplayStop();clearInput();game.enemies=[];game.bullets=[];game.loot=[];
-    $('levelCompleteTitle').textContent=game.level===12?'GUT SCHEDE · TESTLAUF BESTANDEN':game.level===11?'BURG BLANKENSTEIN IST SICHER':game.level===9?'HARKORTTURM IST SICHER':game.level===8?'HEVEN IST SICHER':game.level===7?'WESTHOFEN IST SICHER':game.level===6?'DIE GOETHESTRASSE IST SICHER':game.level===5?'HOHENSYBURG IST SICHER':game.level===1?'DAS LABYRINTH IST OFFEN':game.level===2?'KIRCHENDE IST OFFEN':game.level===3?'DIE DORFKIRCHE IST OFFEN':'DER SCHLAFENDE LÖWE IST SICHER';
+    $('levelCompleteTitle').textContent=game.level===12?'GUT SCHEDE · TESTLAUF BESTANDEN':game.level===11?'BURG BLANKENSTEIN IST SICHER':game.level===13?'DIE NAMEN AM KIRCHHOF SIND GESICHERT':game.level===14?'DER MAHNRUF DER BOGENWAND ERTÖNT':game.level===9?'HARKORTTURM IST SICHER':game.level===8?'HEVEN IST SICHER':game.level===7?'WESTHOFEN IST SICHER':game.level===6?'DIE GOETHESTRASSE IST SICHER':game.level===5?'HOHENSYBURG IST SICHER':game.level===1?'DAS LABYRINTH IST OFFEN':game.level===2?'KIRCHENDE IST OFFEN':game.level===3?'DIE DORFKIRCHE IST OFFEN':'DER SCHLAFENDE LÖWE IST SICHER';
     $('levelSaveNote').textContent=westhofenPilot?.preview&&!game.developerRun&&!lootModel.status&&campaign.storageAvailable
       ?westhofenPilot.text('Fortschritt in dieser Vorschau gespeichert.','Progress saved in this preview.')
       :game.developerRun?'DEVELOPER-TESTLAUF · Kein Kampagnenfortschritt und keine Beute gespeichert.':(style2Preview&&game.level===6||level5Preview&&game.level===5||style2Preview&&game.level===7)?'Testvorschau abgeschlossen · Kampagnenfortschritt wurde nicht verändert.':lootModel.status||(!campaign.storageAvailable?'Speichern nicht möglich · Fortschritt gilt nur für diese Sitzung.':'Fortschritt und Beute wurden gespeichert.');
@@ -902,10 +989,10 @@
     const destination=globalThis.TD2LevelGallery?.levelMeta.find(entry=>entry.id===next)?.name||
       (next?campaign.levels[next].name:'');
     $('levelCompleteInfo').textContent=next?`Nächstes Ziel · ${destination}`:
-      game.level===12?'Der Waldwyrm ist besiegt · 20 Testwellen.':game.level===11?'Der Schatten im Tor ist besiegt · 20 Wellen überstanden.':
+      game.level===12?'Der Waldwyrm ist besiegt · 20 Testwellen.':game.level===11?'Der Schatten im Tor ist besiegt · 20 Wellen überstanden.':game.level===13?'Der Glockenwächter ist besiegt · die Namen am Kirchhof sind sicher.':game.level===14?'Der Vergessensmacher ist besiegt · die Bogenwand mahnt weiter.':
       game.level===9?'Harkortturm verteidigt · Ende der Route.':'Vorschau beendet · Weiter im Endlosmodus.';
     $('nextLevelBtn').textContent=next?`${destination.toUpperCase()} STARTEN`:
-      (game.level===11||game.level===12)?'ERNEUT SPIELEN':game.level===9?'HARKORTTURM ENDLOS':game.level===7?'WESTHOFEN ENDLOS':game.level===6?'GOETHESTRASSE ENDLOS':'HOHENSYBURG ENDLOS';
+      (game.level===11||game.level===12||game.level===14)?'ERNEUT SPIELEN':game.level===9?'HARKORTTURM ENDLOS':game.level===7?'WESTHOFEN ENDLOS':game.level===6?'GOETHESTRASSE ENDLOS':'HOHENSYBURG ENDLOS';
     if(!game.developerRun&&game.mode!=='portal'&&game.mode!=='campaign-pilot'){
       const r=readRestoration(game.level);
       $('levelSaveNote').textContent+=` · Denkmal-Restaurierung: Stufe ${r}/3 · +${r*10}% Denkmal-Gesundheit auf dieser Karte`;
@@ -920,10 +1007,10 @@
       clearTimeout(showWaveBanner.timer);
       $('waveBanner')?.classList.remove('show');
     }
-    $('continueEndlessBtn').classList.toggle('hidden',game.level===1||game.level===11||game.level===12);
+    $('continueEndlessBtn').classList.toggle('hidden',game.level===1||game.level===11||game.level===12||game.level===13||game.level===14);
     $('levelComplete').classList.remove('hidden');focusModal($('levelComplete'));fx.sfx?.('victory');updateUI();globalThis.TD2GameMonetize?.showBanner();globalThis.TD2Playgama?.sendMessage('level_completed');globalThis.TD2Playgama?.showInterstitial('level_completed');
   }
-  function continueEndless(){if(pixelpunkDemo||state!=='levelcomplete'||game.level===11||game.level===12)return;if(game.level===8&&campaign20Plan(game.wave))game.wave=campaign.levels[8].lastWave;game.mode='endless';state='playing';$('levelComplete').classList.add('hidden');endWave();}
+  function continueEndless(){if(pixelpunkDemo||state!=='levelcomplete'||game.level===11||game.level===12||game.level===13||game.level===14)return;if(game.level===8&&campaign20Plan(game.wave))game.wave=campaign.levels[8].lastWave;game.mode='endless';state='playing';$('levelComplete').classList.add('hidden');endWave();}
   // v1.05 toast queue: one visible toast at a time, keyed toasts replace
   // themselves, everything expires (max 4 s) and ends hidden. Toasts never
   // cover a modal (pause, defeat, menus) because they are dropped then.
@@ -957,12 +1044,12 @@
   }
   // Injected bosses count towards wave completion but occupy no slot in the wave plan.
   function nextWaveSpawnIndex(){return game.waveSpawned-game.developerBossesThisWave;}
-  function spawnEnemy(typeOverride){
+  function spawnEnemy(typeOverride,spawnPoint,inject){
     if(countAlive()>=40)return;
     const spawnIndex=nextWaveSpawnIndex();
     const level=campaign.levels[game.level],activeGates=inPortal()?portalGates(portalRun.section):game.mode==='campaign-pilot'?(game.wave<=2?[2]:game.wave<=5?[1,3]:[0,1,2,3]):campaign.getWaveGates(game.level,game.wave,game.mode),gateIndex=activeGates[spawnIndex%activeGates.length];
     const type=enemySpecs[typeOverride]?typeOverride:enemyTypeForSpawn(game.wave,spawnIndex),base=enemySpecs[type],plan=applyWavePlan(type,base,game.wave);
-    const spawn=base.flying&&level.airGate?level.airGate:level.gates[gateIndex],{x,y}=spawn;
+    const spawn=spawnPoint||(base.flying&&level.airGate?level.airGate:level.gates[gateIndex]),{x,y}=spawn;
     // Later chapters use global wave IDs, but enemy scaling must remain relative to the chapter.
     const chapterWave=campaign20Plan(game.wave),combatWave=campaignWaveLabel(game.wave);
     // Apply journey pressure once, here; campaign wave plans only control composition and pacing.
@@ -971,16 +1058,20 @@
     const maxHp=base.hp*(inPortal()?1+.08*(portalRun.section-1):hpScale);
     const enemy={spawnId:String(++game.spawnSerial),x,y,prevX:x,prevY:y,velX:0,velY:0,ghostHp:maxHp,visualVariant:game.waveSpawned,gateIndex,waypoint:1,type,hit:0,hitKick:0,attackAnim:0,slow:0,slowFactor:1,enraged:false,shieldBroken:false,phase:(type==='boss'||type==='uprooted')?1:0,
       flying:!!base.flying,r:base.r,hp:maxHp,maxHp,speed:base.speed*(inPortal()?1:speedScale),damage:base.damage*(inPortal()?1+.05*(portalRun.section-1):damageScale),
-      attackCd:0,attackRange:base.attackRange||0,attackCooldown:(base.attackCooldown||.85)*plan.cooldown,armor:clamp((base.armor||0)+plan.armor,0,.7),focusMonument:!!base.focusMonument,miniBoss:!!wavePlan(game.wave).miniBoss&&(game.level!==11||type==='boss')};
+      attackCd:0,attackRange:base.attackRange||0,attackCooldown:(base.attackCooldown||.85)*plan.cooldown,armor:clamp((base.armor||0)+plan.armor,0,.7),focusMonument:!!base.focusMonument,miniBoss:!!wavePlan(game.wave).miniBoss&&((game.level!==11&&game.level!==13&&game.level!==14)||type==='boss')};
     if(game.level===12)enemy.gutSchedeRole=globalThis.DenkmalGutSchede.enemy(game.wave,spawnIndex)?.role;
+    if(game.level===13){
+      if(game.waveSpawned===0&&memorialLightActive(2))game.bellUntil=game.elapsed+4;
+      if(game.bellUntil>game.elapsed&&!enemy.flying){enemy.slow=4;enemy.slowFactor=.58;}
+    }
     if(game.waveSpawned===0){
-      const limit=isBoss(enemy)||chapterWave||harkortCampaign()||game.level===11||game.level===12?waveLimit():null;
+      const limit=isBoss(enemy)||chapterWave||harkortCampaign()||game.level===11||game.level===12||game.level===13||game.level===14?waveLimit():null;
       const label=isBoss(enemy)?'BOSSWELLE':'WELLE';
       const progress=campaignWaveLabel(game.wave)+(limit?'/'+limit:'');
       const detail=chapterWave?'KAPITEL '+chapterNumber():wavePlan(game.wave).name;
       showWaveBanner(label+' '+progress+' · '+detail);
     }
-    game.enemies.push(enemy);game.waveSpawned++;
+    game.enemies.push(enemy);if(inject)game.waveTotal++;else game.waveSpawned++;
     if(!base.flying&&time-lastGateSurge>1.2&&!lowFX()){lastGateSurge=time;gateSurges.push({x,y,age:0});}
     if(type==='boss'||type==='uprooted'){hideToast();fx.sfx?.('bossSpawn',enemy)}
   }
@@ -1100,6 +1191,7 @@
       if(next>(e.phase||1)){
         if(game.level===7&&!reducedMotion)globalThis.DenkmalBossFX?.transition?.(e,time);
         while((e.phase||1)<next){e.phase=(e.phase||1)+1;if(e.phase===2){e.speed*=1.18;e.damage*=1.08;e.attackCooldown*=.88;e.armor=Math.max(e.armor,.06);}else if(e.phase===3){e.speed*=1.15;e.damage*=1.12;e.attackCooldown*=.82;e.armor=Math.max(e.armor,.12);}}
+        hemerBossPhase(e);
         e.hitKick=1.4;shake=Math.max(shake,10);spark(e.x,e.y,'#ef7158',28);showWaveBanner(`${blankensteinBossName(game.wave)||'BELAGERER'} · PHASE ${bossPhaseLabel(e.phase)}`);fx.enemySfx?.(e,'phase','bossSpawn');
       }
     }
@@ -1122,7 +1214,7 @@
   // B-Pass Frost-Kombo: verlangsamte (gefrostete) Ziele erleiden +25% Schaden.
   // Der Slow-ausloesende Treffer selbst zaehlt nicht (slow wird nach hurtEnemy gesetzt).
   const FROST_COMBO=1.25;
-  function hurtEnemy(e,dmg,impact={}){if(e.dead)return 0;dmg=portalHit(e,dmg,impact);const before=e.hp;const crit=!impact.fixedDamage&&Math.random()<(.09+(impact.heroShot?(game.hero.gear?.crit||0):0));dmg*=crit?2:1;if(impact.heroShot&&game.hero.gear?.powers.wardlight&&e.shield>0)dmg*=1.25;if(!impact.bypassShield&&kirchende&&e.shield>0)dmg=kirchende.applyShieldDamage(e,dmg).hpDamage;dmg*=impact.fixedDamage?1:1-Math.max(0,(e.armor||0)-(impact.heroShot&&game.hero.gear?.powers.splinter?.1:0));if(e.slow>0)dmg*=FROST_COMBO;e.hp-=dmg;if(e.hp<=0)e.dead=true;if(inWesthofenPilot()&&!reducedMotion&&(crit||(!lowFX()&&e.dead)))westhofenPilot.markImpact(e,time,crit);if(e.type==='uprooted')kirchende?.registerBossHit(e,dmg);fx.damage?.(game,e.x,e.y-e.r-10,dmg,{crit,reduced:lowFX()});e.hit=.1;e.hitKick=Math.max(e.hitKick||0,crit?1:.55);spark(e.x,e.y,crit?'#fff1a6':'#e6c57b',crit?12:5);const bossHit=isBoss(e);const impactShake=bossHit?3:(impact.shake||0);if(impactShake>0)shake=Math.max(shake,impactShake);if(!reducedMotion&&(bossHit||impact.hitStop>0))hitStop=Math.max(hitStop,bossHit ? .045 : (impact.hitStop||0));if(e.hp>0){fx.enemySfx?.(e,'hit');updateEnemyPressure(e);}if(impact.heroShot&&game.hero.gear?.powers.grove){game.hero.groveHits=(game.hero.groveHits||0)+1;if(game.hero.groveHits%5===0)for(const other of game.enemies){if(other!==e&&!other.dead&&dist(e,other)<=60)hurtEnemy(other,saga.stats(game.hero).damage*.2);}}if(e.hp<=0){fx.sfx?.('enemyDie',e);game.kills++;game.waveKilled++;if(!inPortal())game.essence+=enemySpecs[e.type]?.bounty||2;spawnDeathFx(e);e.dead=true;saga.onKill(e);
+  function hurtEnemy(e,dmg,impact={}){if(e.dead)return 0;dmg=portalHit(e,dmg,impact);const before=e.hp;const crit=!impact.fixedDamage&&Math.random()<(.09+(impact.heroShot?(game.hero.gear?.crit||0):0));dmg*=crit?2:1;if(impact.heroShot&&game.hero.gear?.powers.wardlight&&e.shield>0)dmg*=1.25;if(!impact.bypassShield&&kirchende&&e.shield>0)dmg=kirchende.applyShieldDamage(e,dmg).hpDamage;dmg*=impact.fixedDamage?1:1-Math.max(0,(e.armor||0)-(impact.heroShot&&game.hero.gear?.powers.splinter?.1:0));if(e.slow>0||e.echoMarkUntil>game.elapsed)dmg*=FROST_COMBO;e.hp-=dmg;if(e.hp<=0)e.dead=true;if(inWesthofenPilot()&&!reducedMotion&&(crit||(!lowFX()&&e.dead)))westhofenPilot.markImpact(e,time,crit);if(e.type==='uprooted')kirchende?.registerBossHit(e,dmg);fx.damage?.(game,e.x,e.y-e.r-10,dmg,{crit,reduced:lowFX()});e.hit=.1;e.hitKick=Math.max(e.hitKick||0,crit?1:.55);spark(e.x,e.y,crit?'#fff1a6':'#e6c57b',crit?12:5);const bossHit=isBoss(e);const impactShake=bossHit?3:(impact.shake||0);if(impactShake>0)shake=Math.max(shake,impactShake);if(!reducedMotion&&(bossHit||impact.hitStop>0))hitStop=Math.max(hitStop,bossHit ? .045 : (impact.hitStop||0));if(e.hp>0){fx.enemySfx?.(e,'hit');updateEnemyPressure(e);}if(impact.heroShot&&game.hero.gear?.powers.grove){game.hero.groveHits=(game.hero.groveHits||0)+1;if(game.hero.groveHits%5===0)for(const other of game.enemies){if(other!==e&&!other.dead&&dist(e,other)<=60)hurtEnemy(other,saga.stats(game.hero).damage*.2);}}if(e.hp<=0){fx.sfx?.('enemyDie',e);game.kills++;game.waveKilled++;if(!inPortal())game.essence+=enemySpecs[e.type]?.bounty||2;spawnDeathFx(e);e.dead=true;saga.onKill(e);
       if(!inPortal()){
         const h=game.hero;
         game.heroProgress.xp+=isBoss(e)?5:1;
@@ -1290,10 +1382,12 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
   }
   function endWave(){if(state!=='playing')return;if(pixelpunkDemo&&game.mode==='pixelpunk-demo'&&game.wave===game.firstWave+3){completeLevel();return;}if(game.mode==='campaign-pilot'&&game.wave===8){collectWaveLoot();state='gameover';$('gameoverTitle').textContent='KAMPAGNENPILOT GESCHAFFT';ui.gameoverStats.textContent='8 Wellen · Keine Kampagnenfreischaltungen verändert';ui.gameover.classList.remove('hidden');return;}if(inPortal()){endPortalWave();return;}
     if((game.level===11||game.level===12)&&game.wave===campaign.levels[game.level].lastWave){completeLevel();return;}
+    if((game.level===13||game.level===14)&&game.wave===campaign.levels[game.level].lastWave){hemerWaveClear();completeLevel();return;}
     if(!['endless','campaign-pilot'].includes(game.mode)&&(campaign20Plan(game.wave)?game.wave===campaign20Plan(game.wave).lastWave:(game.level===1&&game.wave===5||game.level===2&&game.wave===8||game.level===3&&game.wave===12||game.level===4&&game.wave===16||game.level===5&&game.wave===20||game.level===6&&game.wave===24||game.level===7&&game.wave===28||game.level===8&&game.wave===32||game.level===9&&game.wave===36))){completeLevel();return;}
     saga.stopVoice();
     collectWaveLoot();
     rewardWave();
+    hemerWaveClear();
     game.enemies.length=0;
     game.bullets.length=0;
     fx.sfx?.('waveCleared');
@@ -1370,6 +1464,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     game.waveSpawned=0;
     game.developerBossesThisWave=0;
     game.waveKilled=0;
+    hemerWaveReset();
     game.waveTotal=waveSize(game.wave);
     game.spawnTimer=1.2;
     game.intermission=6;
@@ -1381,7 +1476,7 @@ const request={mapId:inPortal()?1:game.level,wave:game.wave,bossType:e.type,runI
     state='playing';
     ui.perk.classList.add('hidden');
     focusGame();
-    if(!pixelpunkDemo&&game.level!==11&&game.level!==12)saga.chapter(game.wave);
+    if(!pixelpunkDemo&&game.level!==11&&game.level!==12&&game.level!==13&&game.level!==14)saga.chapter(game.wave);
     updateUI();
   }
   function gameOver(){if(state==='gameover')return;autoWalk=null;hideToast();closeHudMenu();globalThis.TD2CrazyGames?.gameplayStop();if(inPortal())portalTransition({type:'FAIL'});collectWaveLoot();saga.stopVoice();state='gameover';$('gameoverTitle').textContent=game.monument.hp<=0?'DAS DENKMAL IST GEFALLEN':'DEIN HELD IST GEFALLEN';const survivedWaves=Math.max(0,campaignWaveLabel(game.wave)-1);ui.gameoverStats.textContent=`${survivedWaves} ${survivedWaves===1?'Welle':'Wellen'} überstanden · ${game.kills} Feinde besiegt · Spielzeit ${Math.floor(game.elapsed/60)}:${String(Math.floor(game.elapsed%60)).padStart(2,'0')} Min.`;if(game.mode==='endless'&&!game.developerRun){const reached=(campaign20Plan(game.wave)?campaignWaveLabel(game.wave)-1:game.wave-1),prev=readEndlessRecord(game.level);if(reached>prev){try{storage.setItem('td2.endless.level'+game.level+'.record',String(reached))}catch{}}if(reached>prev&&reached>0)saga.speak('record');ui.gameoverStats.textContent+=(reached>prev&&reached>0?` · ENDLOS-REKORD: WELLE ${reached} (NEU)`:prev>0?` · ENDLOS-REKORD: WELLE ${prev}`:'');}
@@ -1442,6 +1537,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     else saga.prepareShot?.(target);
     if(game.intermission>0&&!inPortal()&&!manualBuildPhase())game.intermission=Math.max(0,game.intermission-dt);
     else if((!manualBuildPhase()||game.intermission<=0)&&(!inPortal()||portalRun.phase==='combat')&&game.waveSpawned<game.waveTotal&&countAlive()<40){game.spawnTimer-=dt;if(game.spawnTimer<=0){spawnEnemy();game.spawnTimer=campaign20Plan(game.wave)?.interval??(game.level===5?globalThis.DenkmalHohensyburg.campaignWave(game.wave,game.mode)?.interval:game.level===7?globalThis.DenkmalWesthofen.campaignWave(game.wave,game.mode)?.interval:game.level===8?globalThis.DenkmalWittenHeven.campaignWave(game.wave,game.mode)?.interval:harkortCampaign()?globalThis.DenkmalHarkortberg.campaignWave(game.wave)?.interval:null)??Math.max(.30,1.02-game.wave*.045)}}
+    if(game.mahnPulse>0)game.mahnPulse=Math.max(0,game.mahnPulse-dt*.9);
     if(game.level===3)kirchende?.tickSupport(game.enemies,dt);
     globalThis.DenkmalBarracks?.update(game,dt,{paths:campaign.levels[game.level].paths,sound:barracksSound,hurtEnemy:(e,damage)=>hurtEnemy(e,damage,{towerShot:true})});
     let heroPursuers=0;
@@ -1449,9 +1545,9 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
       if(e.dead)continue;e.hit-=dt;e.hitKick=Math.max(0,(e.hitKick||0)-dt*5);e.attackAnim=Math.max(0,(e.attackAnim||0)-dt);e.attackCd-=dt;e.slow=Math.max(0,(e.slow||0)-dt);if(e.slow===0)e.slowFactor=1;
       if(elements?.tick(e,dt,hurtEnemy))continue;
       e.targetX=m.x;e.targetY=m.y;
-      const speedMul=e.slow>0?(e.slowFactor||.58):1;
+      const speedMul=(e.slow>0?(e.slowFactor||.58):1)*hemerSpeedFactor(e);
       if(e.flying){
-        if(globalThis.FlightEnemies.advance(e,m,dt)&&e.attackCd<=0){fx.enemySfx?.(e,'attack');m.hp-=e.damage;e.attackCd=e.attackCooldown||.85;e.attackAnim=.22;spark(m.x,m.y,'#8cbfc9',8);}
+        if(globalThis.FlightEnemies.advance(e,m,dt)&&e.attackCd<=0){fx.enemySfx?.(e,'attack');m.hp-=e.damage;noteMonumentHit();e.attackCd=e.attackCooldown||.85;e.attackAnim=.22;spark(m.x,m.y,'#8cbfc9',8);}
         continue;
       }
       const route=campaign.levels[game.level].paths[e.gateIndex]||campaign.levels[game.level].paths[0];
@@ -1484,14 +1580,14 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
       if(d<=attackRange+.5&&e.type==='uprooted'){
         const charging=e.charge>0,result=kirchende.tickBoss(e,dt);
         if(!charging&&e.charge>0)fx.enemySfx?.(e,'warning','bossSpawn');
-        if(result.attackDamage){m.hp-=result.attackDamage;e.attackAnim=.22;shake=Math.max(shake,3);spark(m.x,m.y,'#b58d60',20);fx.enemySfx?.(e,'attack','monumentHit');}
+        if(result.attackDamage){m.hp-=result.attackDamage;noteMonumentHit();e.attackAnim=.22;shake=Math.max(shake,3);spark(m.x,m.y,'#b58d60',20);fx.enemySfx?.(e,'attack','monumentHit');}
         if(result.phaseChanged){showWaveBanner(`DER ENTWURZELTE · PHASE ${bossPhaseLabel(e.phase)}`);fx.enemySfx?.(e,'phase','bossSpawn');}
         if(e.interrupted){showToast('LADEANGRIFF UNTERBROCHEN');e.interrupted=false;}
       }
       else if(d<=attackRange+.5&&e.attackCd<=0){
         bossWarnings.delete(e);fx.enemySfx?.(e,'attack');
-        if(targetObj===m&&e.type==='sapper'){m.hp-=e.damage*1.65;retireEnemy(e);spark(m.x,m.y,'#e66f52',22);fx.sfx?.('monumentHit');continue;}
-        if(targetObj===h&&h.invuln<=0)saga.damage(e.damage*.72*(inPortal()&&game.towers.some(t=>{const cx=t.x-h.x,cy=t.y-h.y,cr=t.range*perkStats().towerRange;return cx*cx+cy*cy<=cr*cr})?1-perkStats().cover:1));else if(targetObj===m)m.hp-=e.damage;e.attackCd=e.attackCooldown||.85;e.attackAnim=.22;if(e.type==='boss'){shake=Math.max(shake,3);if(!reducedMotion)hitStop=Math.max(hitStop,.045);}spark(targetObj.x,targetObj.y,e.type==='archer'?'#d7c28a':'#b7533d',8);if(targetObj===m||h.invuln<=0)fx.sfx?.(targetObj===h?'heroHurt':'monumentHit',targetObj===h?h.character:undefined);
+        if(targetObj===m&&e.type==='sapper'){m.hp-=e.damage*1.65;noteMonumentHit();retireEnemy(e);spark(m.x,m.y,'#e66f52',22);fx.sfx?.('monumentHit');continue;}
+        if(targetObj===h&&h.invuln<=0)saga.damage(e.damage*.72*(inPortal()&&game.towers.some(t=>{const cx=t.x-h.x,cy=t.y-h.y,cr=t.range*perkStats().towerRange;return cx*cx+cy*cy<=cr*cr})?1-perkStats().cover:1));else if(targetObj===m){m.hp-=e.damage;noteMonumentHit();}e.attackCd=e.attackCooldown||.85;e.attackAnim=.22;if(e.type==='boss'){shake=Math.max(shake,3);if(!reducedMotion)hitStop=Math.max(hitStop,.045);}spark(targetObj.x,targetObj.y,e.type==='archer'?'#d7c28a':'#b7533d',8);if(targetObj===m||h.invuln<=0)fx.sfx?.(targetObj===h?'heroHurt':'monumentHit',targetObj===h?h.character:undefined);
       }
     }
     compactKeep(game.enemies,e=>!e.dead);
@@ -1539,8 +1635,8 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
         if(elements?.specs[b.kind])elements.hit(b,e,game.enemies,hurtEnemy,isBoss,
           (from,to)=>fx.bolt?.(game,from,to,b.color,lowFX(),b.kind));
         if(b.heroShot&&h.hp>0)h.hp=Math.min(h.maxHp,h.hp+dealt*(h.gear?.leech||0));
-        if(b.slow&&!e.dead){e.slow=Math.max(e.slow||0,b.slowDuration||1.4);e.slowFactor=Math.min(e.slowFactor||1,b.slow);}
-        if(b.slow&&b.slowSplash>0){const slowRadius2=b.slowSplash*b.slowSplash;for(const other of game.enemies){if(other!==e&&!other.dead&&(!other.flying||globalThis.FlightEnemies?.canHit(b,other))){const dx=other.x-e.x,dy=other.y-e.y;if(dx*dx+dy*dy<slowRadius2){other.slow=Math.max(other.slow||0,b.slowDuration||1.4);other.slowFactor=Math.min(other.slowFactor||1,b.slow);}}}}
+        if(b.slow&&!e.dead){e.slow=Math.max(e.slow||0,hemerSlowDuration(b));e.slowFactor=Math.min(e.slowFactor||1,b.slow);}
+        if(b.slow&&b.slowSplash>0){const slowRadius2=b.slowSplash*b.slowSplash;for(const other of game.enemies){if(other!==e&&!other.dead&&(!other.flying||globalThis.FlightEnemies?.canHit(b,other))){const dx=other.x-e.x,dy=other.y-e.y;if(dx*dx+dy*dy<slowRadius2){other.slow=Math.max(other.slow||0,hemerSlowDuration(b));other.slowFactor=Math.min(other.slowFactor||1,b.slow);}}}}
         fx.burst(game,{...b,x:e.x,y:e.y,heroCharacter:b.heroShot?game.hero.character:null},true,audioOn,lowFX());
         if(synergy.splash){const splash2=synergy.splash*synergy.splash;let splashed=0;for(const other of game.enemies){if(other!==e&&!other.dead&&(!other.flying||globalThis.FlightEnemies?.canHit(b,other))){const ox=e.x-other.x,oy=e.y-other.y;if(ox*ox+oy*oy<splash2){hurtEnemy(other,b.damage*synergy.splashFactor);if(b.kind==='cannon'&&b.level>=4&&++splashed>=b.level+1)break;}}}spark(e.x,e.y,b.color,18);}
         if(synergy.chain){let chained=0;for(const other of game.enemies){if(other!==e&&!other.dead&&(!other.flying||globalThis.FlightEnemies?.canHit(b,other))){const ox=e.x-other.x,oy=e.y-other.y;if(ox*ox+oy*oy<synergy.chainRange*synergy.chainRange&&chained++<synergy.chain){hurtEnemy(other,b.damage*.62*(b.level>=4?Math.pow(.85,chained-1):1));fx.bolt?.(game,e,other,b.color,lowFX(),b.kind);}}}}
@@ -1598,7 +1694,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
       const air=globalThis.DenkmalHarkortberg.hasAirAttack(game.wave,game.mode);
       compactObjective=ground+(air?' · Luft aus Norden':'');
     }
-    setHidden($('compactHud'),!playing);setText($('compactHp'),`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);setText($('compactMonument'),`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText($('compactEssence'),game.essence);setText($('compactWave'),waveLimit()?`${localWave}/${waveLimit()}`:localWave);setText($('compactSoul'),`${Math.ceil(h.soul)}%`);const remainingEnemies=Math.max(0,game.waveTotal-game.waveKilled);const enemyLabel=remainingEnemies===1?'FEIND':'FEINDE';const wavePrefix=game.intermission>0?'NÄCHSTE WELLE · ':'';setText($('compactEnemies'),`${wavePrefix}${remainingEnemies} ${enemyLabel}`);setText($('compactTowers'),`${game.towers.length} / ${game.maxTowers} TÜRME`);setText($('compactDodge'),h.dodgeCd>0?`${h.dodgeCd.toFixed(1)}s`:'BEREIT');setWidth($('compactHpBar'),`${clamp(h.hp/h.maxHp*100,0,100)}%`);setWidth($('compactMonumentBar'),`${clamp(m.hp/m.maxHp*100,0,100)}%`);setHidden($('mobileNextWaveBtn'),!pauseBuildMode&&(!playing||game.intermission<=0||(inPortal()&&portalRun.phase!=='build')));setHidden($('compactObjective'),!playing||!compactObjective);setText($('compactObjective'),compactObjective);const speedBtn=$('speedBtn'),speedAvailable=game.developerRun||game.level>=2||game.mode==='endless';setHidden(speedBtn,!speedAvailable);setDisabled(speedBtn,!playing||pauseBuildMode||!speedAvailable);setText(speedBtn,`TEMPO: ${speedMultiplier}×`);speedBtn.setAttribute('aria-pressed',String(speedMultiplier!==1));const preview=$('wavePreview');if(preview){setText(preview,game.intermission>0?`VORSCHAU · ${wavePlan(game.wave).name} · ${wavePreviewText()}${campaign20Plan(game.wave)?bossAhead(game.wave):game.level===8?' · '+globalThis.DenkmalWittenHeven.warning(game.wave,game.mode):game.level===7?' · '+globalThis.DenkmalWesthofen.warning(game.wave,game.mode):game.level===6?' · '+globalThis.DenkmalGoethe.warning(game.wave):game.level===5?' · '+globalThis.DenkmalHohensyburg.warning(game.wave,game.mode):''}`:`NÄCHSTE WELLE · ${wavePlan(game.wave+1).name} · ${wavePreviewText(game.wave+1)}${campaign20Plan(game.wave+1)?bossAhead(game.wave+1):''}`);setHidden(preview,!playing||inPortal()&&portalRun.phase!=='build');if(playing&&game.intermission>0&&!inPortal()&&bossVoiceSeen!==game.wave&&campaign20Plan(game.wave)&&!campaign20Plan(game.wave).boss&&campaign20Plan(game.wave+1)?.boss){bossVoiceSeen=game.wave;saga.speak('bossnear');}}setText(ui.wave,campaignWaveLabel(game.wave));setText($('levelLabel'),game.developerRun?`DEV · LEVEL ${game.level}`:game.level===1?'EINLEITUNG':`LEVEL ${chapterNumber()}`);const hpPct=clamp(h.hp/h.maxHp*100,0,100);setWidth(ui.playerHp,hpPct+'%');ui.playerHp.classList.toggle('low',hpPct<50&&hpPct>=25);ui.playerHp.classList.toggle('critical',hpPct<25);setText(ui.playerHpText,`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);const mPct=clamp(m.hp/m.maxHp*100,0,100);setWidth(ui.monumentHp,mPct+'%');ui.monumentHp.classList.toggle('low',mPct<50&&mPct>=25);ui.monumentHp.classList.toggle('critical',mPct<25);setText(ui.monumentHpText,`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText(ui.essence,game.essence);setText($('inventoryCount'),`${lootModel.count} / 30`);setDisabled($('inventoryBtn'),!playing);setText(ui.towerCount,game.towers.length);setText(ui.towerMax,game.maxTowers);setWidth(ui.waveProgress,`${game.waveKilled/game.waveTotal*100}%`);setText(ui.enemyCount,`${Math.max(0,game.waveTotal-game.waveKilled)} FEINDE VERBLEIBEN`);const objPanel=$('objective');objPanel.classList.toggle('urgent',playing&&game.intermission>0&&game.intermission<=5&&!manualBuildPhase()&&!inPortal());setText(ui.objectiveText,state==='perk'?'WELLE ABGESCHLOSSEN':(state==='paused'||hudMenuPaused)?'WACHT PAUSIERT':game.intermission>0?(manualBuildPhase()?`BAUPHASE · WELLE ${campaignWaveLabel(game.wave)}/${waveLimit()||20} BEREIT`:`BAUPAUSE · ${Math.ceil(game.intermission)} s`):(game.level===12?[10,20].includes(game.wave):game.level===11?globalThis.DenkmalBlankenstein.isBossWave(game.wave):campaign20Plan(game.wave)?.boss||game.wave===5||game.level===4&&game.wave===16||game.level===8&&game.wave===32||game.level===9&&game.wave===36)?'BOSSWELLE':`WELLE ${campaignWaveLabel(game.wave)}`);const nextWave=$('nextWaveBtn');setHidden(nextWave,!playing||pauseBuildMode||game.intermission<=0);setText(nextWave,waveStart);setText($('mobileNextWaveBtn'),pauseBuildMode?'WEITER':waveStart);const towerTip=$('towerTooltip');if(towerTip)setHidden(towerTip,mobileRender||!playing||!towerTipUntil||performance.now()>towerTipUntil);setText(ui.storyText,game.level===12?'GUT SCHEDE · TESTLAUF · WEST / SÜD / OBERER WALDWEG':game.level===11?'BURG BLANKENSTEIN · WESTWEG/FREIHEIT/OSTWEG · LUFT AUS DEM NORDEN':game.level===9?`HARKORTTURM · WELLE ${campaignWaveLabel(game.wave)}${harkortCampaign()?' / '+waveLimit():''}`:game.level===8?'WITTEN-HEVEN · WALDRAND WEST/OST · ZUGANG SÜD · LUFT AUS DEM NORDEN':game.level===7?'WESTHOFEN · ZWEI STRASSEN · GRÜNZUG · LUFTANGRIFFE':game.level===6?'GOETHESTRASSE · DREI WEGE · LUFTANGRIFFE':game.level===4?'ENDER DORFKIRCHE · SCHLAFENDER LÖWE':game.level===3?'KIRCHENDE · VIER ZULÄUFE':game.level===2?'LABYRINTH · MARKIERTE BAUPLÄTZE':`VIER TORE · MARKIERTE BAUPLÄTZE · WELLE ${campaignWaveLabel(game.wave)} / ${campaign20Plan(game.wave)?20:5}`);setDisabled($('pauseBtn'),!playing);setText($('pauseBtn'),pauseBuildMode?'WEITER':'PAUSE');setDisabled($('menuPauseBtn'),!playing);setText($('menuPauseBtn'),pauseBuildMode?'WEITER VERTEIDIGEN':'PAUSE');setDisabled($('dodgeBtn'),!playing||pauseBuildMode||h.dodgeCd>0);setText($('dodgeText'),h.dodgeCd>0?`BEREIT IN ${h.dodgeCd.toFixed(1)} s`:'AUSWEICHEN');setDisabled($('buildBtn'),!playing||game.essence<towerSpecs[game.selectedTower].cost||game.towers.length>=game.maxTowers);setText($('buildText'),game.towers.length>=game.maxTowers?'TURMLIMIT':`${towerSpecs[game.selectedTower].name.replace('TURM','')} · ${towerSpecs[game.selectedTower].cost}`);const boss=game.enemies.find(e=>isBoss(e)&&!e.dead);setHidden(ui.bossHud,!boss);setText($('bossName'),boss?`${boss.type==='uprooted'?'DER ENTWURZELTE':game.level===8?'DER PFEILERWÄCHTER':game.level===4?'DER GRABWÄCHTER':blankensteinBossName(game.wave)||'DER BELAGERER'} · ${boss.charge>0?'LÄDT '+boss.charge.toFixed(1)+' s':bossPhaseLabel(boss.phase)}`:'DER BELAGERER');ui.bossHud.classList.toggle('phase-2',!!boss&&boss.phase===2);ui.bossHud.classList.toggle('phase-3',!!boss&&boss.phase===3);if(boss)setWidth(ui.bossHp,`${clamp(boss.hp/boss.maxHp*100,0,100)}%`);const buildContext=buildContextActive();$('buildBtn').classList.toggle('build-ready',playing&&buildContext);setHidden($('arsenal'),!playing);setHidden($('buildBtn'),!playing);setDisabled($('buildBtn'),!playing||!buildContext);const nearby=nearbyTower();setHidden($('upgradeBtn'),!nearby);setHidden($('specializeBtn'),!nearby||mobileRender);setHidden($('sellBtn'),!nearby);setHidden($('targetBtn'),!nearby);setDisabled($('upgradeBtn'),!playing||!nearby||nearby.level>=TOWER_MAX_LEVEL||game.essence<tierCost(nearby));setText($('upgradeText'),nearby?(nearby.level>=TOWER_MAX_LEVEL?'STUFE V':`AUFWERTEN · ${tierCost(nearby)}`):'AUFWERTEN');setDisabled($('sellBtn'),!playing||!nearby);setText($('sellText'),nearby?`VERKAUFEN · +${(inPortal()?nearby.spent*(portalRun.phase==='build'?1:.75):Math.floor(nearby.spent*.8))}`:'VERKAUFEN');setDisabled($('targetBtn'),!playing||!nearby);setText($('targetText'),nearby?`ZIEL · ${targetLabels[nearby.targetMode||'first']}`:'ZIEL');if(game.mode==='campaign-pilot'){setText($('levelLabel'),'KAMPAGNENPILOT');setText(ui.storyText,'DREI KAMPFPHASEN · WELLE '+game.wave+' / 8');}if(game.mode==='endless'){const endlessRecord=readEndlessRecord(game.level);if(endlessRecord>0)setText($('levelLabel'),'ENDLOS · REKORD WELLE '+endlessRecord);}if(inPortal()){setText($('wavePreview'),portalRun.phase==='build'?'VORSCHAU · '+wavePreviewText()+' · ZULÄUFE '+portalGates(portalRun.section).map(g=>g+1).join(', '):'');setText($('levelLabel'),'PORTALREISE '+portalRun.section+' / 3'+(readPortalRecord()>0?' · REKORD '+readPortalRecord():''));setText(ui.storyText,portalRun.phase==='exit'?'↑ PORTAL OBEN · GEHE HINDURCH':'VERTEIDIGE DEN SCHUTZPUNKT');setText(ui.objectiveText,portalRun.phase==='exit'?'ABSCHNITT GESICHERT':portalRun.phase==='build'?'BAUPHASE · BEREIT?':'WELLE '+portalRun.waveInSection+' / 2');setText(ui.essence,Number(game.essence.toFixed(2)));setHidden($('nextWaveBtn'),portalRun.phase!=='build');setHidden($('arsenal'),!playing||portalRun.phase==='exit');setHidden($('buildBtn'),!playing||portalRun.phase==='exit');setDisabled($('buildBtn'),!playing||!buildContext||portalRun.phase==='exit');}}
+    setHidden($('compactHud'),!playing);setText($('compactHp'),`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);setText($('compactMonument'),`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText($('compactEssence'),game.essence);setText($('compactWave'),waveLimit()?`${localWave}/${waveLimit()}`:localWave);setText($('compactSoul'),`${Math.ceil(h.soul)}%`);const remainingEnemies=Math.max(0,game.waveTotal-game.waveKilled);const enemyLabel=remainingEnemies===1?'FEIND':'FEINDE';const wavePrefix=game.intermission>0?'NÄCHSTE WELLE · ':'';setText($('compactEnemies'),`${wavePrefix}${remainingEnemies} ${enemyLabel}`);setText($('compactTowers'),`${game.towers.length} / ${game.maxTowers} TÜRME`);setText($('compactDodge'),h.dodgeCd>0?`${h.dodgeCd.toFixed(1)}s`:'BEREIT');setWidth($('compactHpBar'),`${clamp(h.hp/h.maxHp*100,0,100)}%`);setWidth($('compactMonumentBar'),`${clamp(m.hp/m.maxHp*100,0,100)}%`);setHidden($('mobileNextWaveBtn'),!pauseBuildMode&&(!playing||game.intermission<=0||(inPortal()&&portalRun.phase!=='build')));setHidden($('compactObjective'),!playing||!compactObjective);setText($('compactObjective'),compactObjective);const speedBtn=$('speedBtn'),speedAvailable=game.developerRun||game.level>=2||game.mode==='endless';setHidden(speedBtn,!speedAvailable);setDisabled(speedBtn,!playing||pauseBuildMode||!speedAvailable);setText(speedBtn,`TEMPO: ${speedMultiplier}×`);speedBtn.setAttribute('aria-pressed',String(speedMultiplier!==1));const preview=$('wavePreview');if(preview){setText(preview,game.intermission>0?`VORSCHAU · ${wavePlan(game.wave).name} · ${wavePreviewText()}${campaign20Plan(game.wave)?bossAhead(game.wave):game.level===8?' · '+globalThis.DenkmalWittenHeven.warning(game.wave,game.mode):game.level===7?' · '+globalThis.DenkmalWesthofen.warning(game.wave,game.mode):game.level===6?' · '+globalThis.DenkmalGoethe.warning(game.wave):game.level===5?' · '+globalThis.DenkmalHohensyburg.warning(game.wave,game.mode):game.level===13?' · GEDENKLICHTER '+(game.memorialLights||[]).filter(Boolean).length+' / 4':game.level===14?' · ECHO-LADUNG '+(game.echoCharge||0)+' / 3':''}`:`NÄCHSTE WELLE · ${wavePlan(game.wave+1).name} · ${wavePreviewText(game.wave+1)}${campaign20Plan(game.wave+1)?bossAhead(game.wave+1):''}`);setHidden(preview,!playing||inPortal()&&portalRun.phase!=='build');if(playing&&game.intermission>0&&!inPortal()&&bossVoiceSeen!==game.wave&&campaign20Plan(game.wave)&&!campaign20Plan(game.wave).boss&&campaign20Plan(game.wave+1)?.boss){bossVoiceSeen=game.wave;saga.speak('bossnear');}}setText(ui.wave,campaignWaveLabel(game.wave));setText($('levelLabel'),game.developerRun?`DEV · LEVEL ${game.level}`:game.level===1?'EINLEITUNG':`LEVEL ${chapterNumber()}`);const hpPct=clamp(h.hp/h.maxHp*100,0,100);setWidth(ui.playerHp,hpPct+'%');ui.playerHp.classList.toggle('low',hpPct<50&&hpPct>=25);ui.playerHp.classList.toggle('critical',hpPct<25);setText(ui.playerHpText,`${Math.ceil(Math.max(0,h.hp))} / ${h.maxHp}`);const mPct=clamp(m.hp/m.maxHp*100,0,100);setWidth(ui.monumentHp,mPct+'%');ui.monumentHp.classList.toggle('low',mPct<50&&mPct>=25);ui.monumentHp.classList.toggle('critical',mPct<25);setText(ui.monumentHpText,`${Math.ceil(Math.max(0,m.hp))} / ${m.maxHp}`);setText(ui.essence,game.essence);setText($('inventoryCount'),`${lootModel.count} / 30`);setDisabled($('inventoryBtn'),!playing);setText(ui.towerCount,game.towers.length);setText(ui.towerMax,game.maxTowers);setWidth(ui.waveProgress,`${game.waveKilled/game.waveTotal*100}%`);setText(ui.enemyCount,`${Math.max(0,game.waveTotal-game.waveKilled)} FEINDE VERBLEIBEN`);const objPanel=$('objective');objPanel.classList.toggle('urgent',playing&&game.intermission>0&&game.intermission<=5&&!manualBuildPhase()&&!inPortal());setText(ui.objectiveText,state==='perk'?'WELLE ABGESCHLOSSEN':(state==='paused'||hudMenuPaused)?'WACHT PAUSIERT':game.intermission>0?(manualBuildPhase()?`BAUPHASE · WELLE ${campaignWaveLabel(game.wave)}/${waveLimit()||20} BEREIT`:`BAUPAUSE · ${Math.ceil(game.intermission)} s`):(game.level===12?[10,20].includes(game.wave):game.level===11?globalThis.DenkmalBlankenstein.isBossWave(game.wave):game.level===13?globalThis.DenkmalDeilinghofen.isBossWave(game.wave):game.level===14?globalThis.DenkmalWestig.isBossWave(game.wave):campaign20Plan(game.wave)?.boss||game.wave===5||game.level===4&&game.wave===16||game.level===8&&game.wave===32||game.level===9&&game.wave===36)?'BOSSWELLE':`WELLE ${campaignWaveLabel(game.wave)}`);const nextWave=$('nextWaveBtn');setHidden(nextWave,!playing||pauseBuildMode||game.intermission<=0);setText(nextWave,waveStart);setText($('mobileNextWaveBtn'),pauseBuildMode?'WEITER':waveStart);const towerTip=$('towerTooltip');if(towerTip)setHidden(towerTip,mobileRender||!playing||!towerTipUntil||performance.now()>towerTipUntil);setText(ui.storyText,game.level===12?'GUT SCHEDE · TESTLAUF · WEST / SÜD / OBERER WALDWEG':game.level===11?'BURG BLANKENSTEIN · WESTWEG/FREIHEIT/OSTWEG · LUFT AUS DEM NORDEN':game.level===13?'EHRENMAL DEILINGHOFEN · HÖNNETALSTRASSE/BROCKHAUSER WEG/ALTER KIRCHHOF · LUFT ÜBER DEM KIRCHDACH':game.level===14?'EHRENMAL HEMER-WESTIG · DREI PARKWEGE · MAHNRUF DER BOGENWAND · LUFT ÜBER DEN BAUMKRONEN':game.level===9?`HARKORTTURM · WELLE ${campaignWaveLabel(game.wave)}${harkortCampaign()?' / '+waveLimit():''}`:game.level===8?'WITTEN-HEVEN · WALDRAND WEST/OST · ZUGANG SÜD · LUFT AUS DEM NORDEN':game.level===7?'WESTHOFEN · ZWEI STRASSEN · GRÜNZUG · LUFTANGRIFFE':game.level===6?'GOETHESTRASSE · DREI WEGE · LUFTANGRIFFE':game.level===4?'ENDER DORFKIRCHE · SCHLAFENDER LÖWE':game.level===3?'KIRCHENDE · VIER ZULÄUFE':game.level===2?'LABYRINTH · MARKIERTE BAUPLÄTZE':`VIER TORE · MARKIERTE BAUPLÄTZE · WELLE ${campaignWaveLabel(game.wave)} / ${campaign20Plan(game.wave)?20:5}`);setDisabled($('pauseBtn'),!playing);setText($('pauseBtn'),pauseBuildMode?'WEITER':'PAUSE');setDisabled($('menuPauseBtn'),!playing);setText($('menuPauseBtn'),pauseBuildMode?'WEITER VERTEIDIGEN':'PAUSE');setDisabled($('dodgeBtn'),!playing||pauseBuildMode||h.dodgeCd>0);setText($('dodgeText'),h.dodgeCd>0?`BEREIT IN ${h.dodgeCd.toFixed(1)} s`:'AUSWEICHEN');const mahnBtn=$('mahnBtn');if(mahnBtn){const mahnActive=game.level===14&&playing;setHidden(mahnBtn,!mahnActive);if(mahnActive){setDisabled(mahnBtn,pauseBuildMode||game.intermission>0||game.echoUsedWave||!(game.echoCharge>0));setText($('compactMahn'),game.echoUsedWave?'GENUTZT':'LADUNG '+(game.echoCharge||0)+'/3');}}setDisabled($('buildBtn'),!playing||game.essence<towerSpecs[game.selectedTower].cost||game.towers.length>=game.maxTowers);setText($('buildText'),game.towers.length>=game.maxTowers?'TURMLIMIT':`${towerSpecs[game.selectedTower].name.replace('TURM','')} · ${towerSpecs[game.selectedTower].cost}`);const boss=game.enemies.find(e=>isBoss(e)&&!e.dead);setHidden(ui.bossHud,!boss);setText($('bossName'),boss?`${boss.type==='uprooted'?'DER ENTWURZELTE':game.level===8?'DER PFEILERWÄCHTER':game.level===4?'DER GRABWÄCHTER':blankensteinBossName(game.wave)||'DER BELAGERER'} · ${boss.charge>0?'LÄDT '+boss.charge.toFixed(1)+' s':bossPhaseLabel(boss.phase)}`:'DER BELAGERER');ui.bossHud.classList.toggle('phase-2',!!boss&&boss.phase===2);ui.bossHud.classList.toggle('phase-3',!!boss&&boss.phase===3);if(boss)setWidth(ui.bossHp,`${clamp(boss.hp/boss.maxHp*100,0,100)}%`);const buildContext=buildContextActive();$('buildBtn').classList.toggle('build-ready',playing&&buildContext);setHidden($('arsenal'),!playing);setHidden($('buildBtn'),!playing);setDisabled($('buildBtn'),!playing||!buildContext);const nearby=nearbyTower();setHidden($('upgradeBtn'),!nearby);setHidden($('specializeBtn'),!nearby||mobileRender);setHidden($('sellBtn'),!nearby);setHidden($('targetBtn'),!nearby);setDisabled($('upgradeBtn'),!playing||!nearby||nearby.level>=TOWER_MAX_LEVEL||game.essence<tierCost(nearby));setText($('upgradeText'),nearby?(nearby.level>=TOWER_MAX_LEVEL?'STUFE V':`AUFWERTEN · ${tierCost(nearby)}`):'AUFWERTEN');setDisabled($('sellBtn'),!playing||!nearby);setText($('sellText'),nearby?`VERKAUFEN · +${(inPortal()?nearby.spent*(portalRun.phase==='build'?1:.75):Math.floor(nearby.spent*.8))}`:'VERKAUFEN');setDisabled($('targetBtn'),!playing||!nearby);setText($('targetText'),nearby?`ZIEL · ${targetLabels[nearby.targetMode||'first']}`:'ZIEL');if(game.mode==='campaign-pilot'){setText($('levelLabel'),'KAMPAGNENPILOT');setText(ui.storyText,'DREI KAMPFPHASEN · WELLE '+game.wave+' / 8');}if(game.mode==='endless'){const endlessRecord=readEndlessRecord(game.level);if(endlessRecord>0)setText($('levelLabel'),'ENDLOS · REKORD WELLE '+endlessRecord);}if(inPortal()){setText($('wavePreview'),portalRun.phase==='build'?'VORSCHAU · '+wavePreviewText()+' · ZULÄUFE '+portalGates(portalRun.section).map(g=>g+1).join(', '):'');setText($('levelLabel'),'PORTALREISE '+portalRun.section+' / 3'+(readPortalRecord()>0?' · REKORD '+readPortalRecord():''));setText(ui.storyText,portalRun.phase==='exit'?'↑ PORTAL OBEN · GEHE HINDURCH':'VERTEIDIGE DEN SCHUTZPUNKT');setText(ui.objectiveText,portalRun.phase==='exit'?'ABSCHNITT GESICHERT':portalRun.phase==='build'?'BAUPHASE · BEREIT?':'WELLE '+portalRun.waveInSection+' / 2');setText(ui.essence,Number(game.essence.toFixed(2)));setHidden($('nextWaveBtn'),portalRun.phase!=='build');setHidden($('arsenal'),!playing||portalRun.phase==='exit');setHidden($('buildBtn'),!playing||portalRun.phase==='exit');setDisabled($('buildBtn'),!playing||!buildContext||portalRun.phase==='exit');}}
 
   function diamond(x,y,w,h,fill,stroke){ctx.beginPath();ctx.moveTo(x,y-h);ctx.lineTo(x+w,y);ctx.lineTo(x,y+h);ctx.lineTo(x-w,y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
   let groundCache=null;
@@ -1626,6 +1722,8 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
       globalThis.DenkmalBlankensteinArt?.drawGround(ctx,campaign.levels[11],camera,W/zoom,H/(zoom*viewDepth));
       return;
     }
+    if(game.level===13){globalThis.DenkmalDeilinghofenArt?.drawGround(ctx,campaign.levels[13],camera,W/zoom,H/(zoom*viewDepth));return;}
+    if(game.level===14){globalThis.DenkmalWestigArt?.drawGround(ctx,campaign.levels[14],camera,W/zoom,H/(zoom*viewDepth));return;}
     if(game.level===4){globalThis.DenkmalChurch?.drawGround(ctx,camera,W/zoom,H/(zoom*viewDepth));return;}
     if(game.level===3){const x=Math.max(0,camera.x-64),y=Math.max(0,camera.y-64),w=Math.min(WORLD_W-x,W/zoom+128),h=Math.min(WORLD_H-y,H/(zoom*viewDepth)+128);if(globalThis.DenkmalTerrain?.drawGround)globalThis.DenkmalTerrain.drawGround(ctx,x,y,w,h);else{ctx.fillStyle='#394b34';ctx.fillRect(x,y,w,h);}return;}
     if(!groundCache){
@@ -1681,9 +1779,13 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(game.level===9)globalThis.DenkmalHarkortbergArt?.drawAirLane(ctx,level,game.intermission>0&&globalThis.DenkmalHarkortberg.hasAirAttack(game.wave,game.mode));
     if(game.level===11&&game.intermission>0&&globalThis.DenkmalBlankenstein.hasAirAttack(game.wave))
       globalThis.DenkmalBlankensteinArt?.drawAirLane(ctx,level);
+    if(game.level===13&&game.intermission>0&&globalThis.DenkmalDeilinghofen.hasAirAttack(game.wave))
+      globalThis.DenkmalDeilinghofenArt?.drawAirLane(ctx,level);
+    if(game.level===14&&game.intermission>0&&globalThis.DenkmalWestig.hasAirAttack(game.wave))
+      globalThis.DenkmalWestigArt?.drawAirLane(ctx,level);
     for(const p of level.slots){if(!visible(p,35))continue;if(game.towers.some(t=>dist(t,p)<20))continue;if(globalThis.Style2Markers?.drawPad(ctx,p))continue;ctx.strokeStyle='#d6c38c';ctx.fillStyle='#14201fdd';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,25,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#e1cc8d';ctx.font='22px sans-serif';ctx.textAlign='center';ctx.fillText('+',p.x,p.y+8);}
     const spawnIndex=nextWaveSpawnIndex();
-    level.gates.forEach((p,i)=>{if(!visible(p))return;const gates=campaign.getWaveGates(game.level,game.wave,game.mode),active=game.intermission<=0&&game.waveSpawned<game.waveTotal&&i===gates[spawnIndex%gates.length]&&!(level.airGate&&enemySpecs[enemyTypeForSpawn(game.wave,spawnIndex)]?.flying);if(game.level===3||game.level===4||game.level===5||game.level===6||game.level===7||game.level===8||game.level===9||game.level===11||game.level===12){ctx.fillStyle=active?'#efce8a':'#bfb897';ctx.font='700 15px sans-serif';ctx.textAlign='center';ctx.fillText((level.gateLabels?level.gateLabels:['FUSSWEG','DORFWEG LINKS','DORFWEG RECHTS','KIRCHWEG'])[i],p.x,p.y-30);if(!globalThis.Style2Markers?.drawGate(ctx,p,level.paths[i]?.[1]||campaign.center,active)){ctx.strokeStyle=active?'#efce8a':'#bfb89755';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,35,0,7);ctx.stroke();}return;}ctx.strokeStyle=active?'#f0b873cc':'#bda66c55';ctx.lineWidth=active?4:2;ctx.beginPath();ctx.arc(p.x,p.y,54+(active?Math.sin(time*4)*5:0),0,Math.PI*2);ctx.stroke();ctx.fillStyle=active?'#f0c982':'#b9aa7a';ctx.font='700 13px sans-serif';ctx.textAlign='center';ctx.fillText(game.level===1?`TOR ${i+1}`:'EINGANG',p.x,p.y+72);if(active){ctx.strokeStyle='#d6886388';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,48+Math.sin(time*4)*4,0,Math.PI*2);ctx.stroke();}if(globalThis.DenkmalArt?.draw(ctx,'gate',p.x,p.y,116)){ctx.fillStyle='#d7c8a1';ctx.textAlign='center';ctx.font='600 16px sans-serif';ctx.fillText(game.level===1?['NORDTOR','OSTTOR','SÜDTOR','WESTTOR'][i]:'MAZE-EINGANG',p.x,p.y-115);return;}ctx.fillStyle='#171719';ctx.strokeStyle='#cf8d52';ctx.lineWidth=5;ctx.fillRect(p.x-38,p.y-38,76,76);ctx.strokeRect(p.x-38,p.y-38,76,76);ctx.fillStyle='#a64b2b';ctx.fillRect(p.x-23,p.y-29,46,58);ctx.fillStyle='#ffe0a1';ctx.textAlign='center';ctx.font='bold 15px sans-serif';ctx.fillText(game.level===1?['NORDTOR','OSTTOR','SÜDTOR','WESTTOR'][i]:'MAZE-EINGANG',p.x,p.y-52);});
+    level.gates.forEach((p,i)=>{if(!visible(p))return;const gates=campaign.getWaveGates(game.level,game.wave,game.mode),active=game.intermission<=0&&game.waveSpawned<game.waveTotal&&i===gates[spawnIndex%gates.length]&&!(level.airGate&&enemySpecs[enemyTypeForSpawn(game.wave,spawnIndex)]?.flying);if(game.level===3||game.level===4||game.level===5||game.level===6||game.level===7||game.level===8||game.level===9||game.level===11||game.level===12||game.level===13||game.level===14){ctx.fillStyle=active?'#efce8a':'#bfb897';ctx.font='700 15px sans-serif';ctx.textAlign='center';ctx.fillText((level.gateLabels?level.gateLabels:['FUSSWEG','DORFWEG LINKS','DORFWEG RECHTS','KIRCHWEG'])[i],p.x,p.y-30);if(!globalThis.Style2Markers?.drawGate(ctx,p,level.paths[i]?.[1]||campaign.center,active)){ctx.strokeStyle=active?'#efce8a':'#bfb89755';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,35,0,7);ctx.stroke();}return;}ctx.strokeStyle=active?'#f0b873cc':'#bda66c55';ctx.lineWidth=active?4:2;ctx.beginPath();ctx.arc(p.x,p.y,54+(active?Math.sin(time*4)*5:0),0,Math.PI*2);ctx.stroke();ctx.fillStyle=active?'#f0c982':'#b9aa7a';ctx.font='700 13px sans-serif';ctx.textAlign='center';ctx.fillText(game.level===1?`TOR ${i+1}`:'EINGANG',p.x,p.y+72);if(active){ctx.strokeStyle='#d6886388';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,48+Math.sin(time*4)*4,0,Math.PI*2);ctx.stroke();}if(globalThis.DenkmalArt?.draw(ctx,'gate',p.x,p.y,116)){ctx.fillStyle='#d7c8a1';ctx.textAlign='center';ctx.font='600 16px sans-serif';ctx.fillText(game.level===1?['NORDTOR','OSTTOR','SÜDTOR','WESTTOR'][i]:'MAZE-EINGANG',p.x,p.y-115);return;}ctx.fillStyle='#171719';ctx.strokeStyle='#cf8d52';ctx.lineWidth=5;ctx.fillRect(p.x-38,p.y-38,76,76);ctx.strokeRect(p.x-38,p.y-38,76,76);ctx.fillStyle='#a64b2b';ctx.fillRect(p.x-23,p.y-29,46,58);ctx.fillStyle='#ffe0a1';ctx.textAlign='center';ctx.font='bold 15px sans-serif';ctx.fillText(game.level===1?['NORDTOR','OSTTOR','SÜDTOR','WESTTOR'][i]:'MAZE-EINGANG',p.x,p.y-52);});
     ctx.restore();
   }
   // Hot path (once per actor per frame): no save()/restore() state-stack churn —
@@ -1730,6 +1832,8 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(game.level===8&&globalThis.DenkmalWittenHevenArt){globalThis.DenkmalWittenHevenArt.drawMonument(ctx,m);return;}
     if(game.level===12&&globalThis.DenkmalGutSchedeArt?.drawMonument(ctx,m))return;
     if(game.level===11&&globalThis.DenkmalBlankensteinArt?.drawMonument(ctx,m))return;
+    if(game.level===13&&globalThis.DenkmalDeilinghofenArt?.drawMonument(ctx,m,memorialLightState()))return;
+    if(game.level===14&&globalThis.DenkmalWestigArt?.drawMonument(ctx,m,{echo:game.echoCharge||0,pulse:mahnPulse()}))return;
     if(game.level===9){globalThis.DenkmalHarkortbergArt.drawMonument(ctx,m);return;}if(game.level===4&&globalThis.DenkmalChurch?.drawLion){globalThis.DenkmalChurch.drawLion(ctx,m);return;}if(game.level===3){const memorialHeight=globalThis.KirchendeArt?.monumentHeight||192;ctx.save();ctx.fillStyle='#1b211f45';ctx.beginPath();ctx.ellipse(m.x,m.y+7,memorialHeight>200?58:48,memorialHeight>200?15:13,0,0,Math.PI*2);ctx.fill();ctx.restore();if(!globalThis.KirchendeArt?.draw(ctx,'monument',m.x,m.y,memorialHeight)){ctx.save();ctx.fillStyle='#68675b';ctx.fillRect(m.x-40,m.y-150,80,160);ctx.fillRect(m.x-58,m.y,116,20);ctx.fillStyle='#9a9077';ctx.fillRect(m.x-27,m.y-125,54,96);ctx.fillStyle='#777669';ctx.beginPath();ctx.arc(m.x,m.y-160,24,Math.PI,0);ctx.fill();ctx.restore();}globalThis.KirchendeArt?.drawCracks(ctx,m);return;}shadow(m.x,m.y,60);if(game.level!==1&&globalThis.DenkmalArt?.draw(ctx,'monument',m.x,m.y,178))return;if(game.level===1&&monumentImage?.complete&&monumentImage.naturalWidth>0){ctx.save();ctx.translate(m.x,m.y+10);ctx.shadowBlur=blurFor(25);ctx.shadowColor='#d0ad5a55';ctx.drawImage(monumentImage,-96,-112,192,218);ctx.restore();return;}if(art.monument){ctx.save();ctx.translate(m.x,m.y+10);ctx.shadowBlur=blurFor(25);ctx.shadowColor='#d0ad5a55';ctx.drawImage(art.monument,-96,-112,192,218);ctx.restore();return}ctx.save();ctx.translate(m.x,m.y);for(let i=0;i<3;i++)diamond(0,20-i*7,58-i*8,24-i*5,i===0?'#343a37':i===1?'#4b4f49':'#61625a','#8d816866');ctx.fillStyle='#74736a';ctx.fillRect(-14,-68,28,82);ctx.restore()}
   function drawHero(h){saga.draw(ctx,h);if(h.hp>0&&h.hp<h.maxHp){const r=clamp(h.hp/h.maxHp,0,1);ctx.fillStyle='#111a1d';ctx.fillRect(h.x-18,h.y+16,36,4);ctx.fillStyle=r<.25?'#d88559':r<.5?'#e49b61':'#8fd0a8';ctx.fillRect(h.x-18,h.y+16,36*r,4);}}
   function drawEnemy(e,deathProgress=null){
@@ -2135,6 +2239,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(e.repeat)return;
     if(e.code==='Space'&&state==='playing')dodge();
     if(e.code==='KeyF'&&state==='playing')saga.unleash();
+    if(e.code==='KeyG'&&state==='playing')callMahnruf();
     if(e.code==='KeyE'&&buildActionsAllowed())buildTower();
     if(e.code==='KeyQ'&&buildActionsAllowed()){if(e.shiftKey)openTouchTowerContext(nearbyTower());else upgradeTower();}
     if(e.code==='KeyX'&&buildActionsAllowed())sellTower();
@@ -2196,7 +2301,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     const next=nextChapter();
     if(next)startGame(next);else continueEndless();
   };
-  $('continueEndlessBtn').onclick=continueEndless;$('level3Btn').onclick=()=>startGame(3);$('level4Btn').onclick=()=>startGame(4);$('level5Btn').onclick=()=>startGame(5);$('level6Btn').onclick=()=>startGame(6);$('level7Btn').onclick=()=>startGame(7);$('level8Btn').onclick=()=>startGame(8);$('level9Btn').onclick=()=>startGame(9);$('level11Btn').onclick=()=>startGame(11);$('endless6Btn').onclick=()=>startGame(6,'endless');$('endless7Btn').onclick=()=>startGame(7,'endless');$('endless8Btn').onclick=()=>startGame(8,'endless');$('endless9Btn').onclick=()=>startGame(9,'endless');$('endless1Btn').onclick=()=>startGame(1,'endless');$('endlessBtn').onclick=()=>startGame(2,'endless');$('endless3Btn').onclick=()=>startGame(3,'endless');$('endless4Btn').onclick=()=>startGame(4,'endless');$('endless5Btn').onclick=()=>startGame(5,'endless');$('completeMenuBtn').onclick=mainMenu;$('pauseMenuBtn').onclick=mainMenu;$('gameoverMenuBtn').onclick=mainMenu;$('restartBtn').onclick=()=>startGame(game.level,game.mode);$('pauseBtn').onclick=()=>state==='paused'?resumeGame():pauseGame();$('speedBtn').onclick=toggleSpeed;$('resumeBtn').onclick=resumeGame;$('pauseBuildBtn').onclick=enterPauseBuild;$('dodgeBtn').onclick=()=>{dodge();canvas.focus();};$('buildBtn').onclick=()=>{buildTower();canvas.focus();};
+  $('continueEndlessBtn').onclick=continueEndless;$('level3Btn').onclick=()=>startGame(3);$('level4Btn').onclick=()=>startGame(4);$('level5Btn').onclick=()=>startGame(5);$('level6Btn').onclick=()=>startGame(6);$('level7Btn').onclick=()=>startGame(7);$('level8Btn').onclick=()=>startGame(8);$('level9Btn').onclick=()=>startGame(9);$('level11Btn').onclick=()=>startGame(11);$('endless6Btn').onclick=()=>startGame(6,'endless');$('endless7Btn').onclick=()=>startGame(7,'endless');$('endless8Btn').onclick=()=>startGame(8,'endless');$('endless9Btn').onclick=()=>startGame(9,'endless');$('endless1Btn').onclick=()=>startGame(1,'endless');$('endlessBtn').onclick=()=>startGame(2,'endless');$('endless3Btn').onclick=()=>startGame(3,'endless');$('endless4Btn').onclick=()=>startGame(4,'endless');$('endless5Btn').onclick=()=>startGame(5,'endless');$('completeMenuBtn').onclick=mainMenu;$('pauseMenuBtn').onclick=mainMenu;$('gameoverMenuBtn').onclick=mainMenu;$('restartBtn').onclick=()=>startGame(game.level,game.mode);$('pauseBtn').onclick=()=>state==='paused'?resumeGame():pauseGame();$('speedBtn').onclick=toggleSpeed;$('resumeBtn').onclick=resumeGame;$('pauseBuildBtn').onclick=enterPauseBuild;$('dodgeBtn').onclick=()=>{dodge();canvas.focus();};$('mahnBtn').onclick=()=>{callMahnruf();canvas.focus();};$('buildBtn').onclick=()=>{buildTower();canvas.focus();};
   elements?.kinds.forEach((kind,index)=>{
     const button=document.createElement('button'),spec=towerSpecs[kind];
     button.dataset.tower=kind;
@@ -2427,7 +2532,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(!button)return;
     button.textContent=`DEVELOPER-MODUS: ${developerMode?'AN':'AUS'}`;
     button.setAttribute('aria-pressed',String(developerMode));
-    $('menuDeveloperInfo').textContent=developerMode?'Alle elf Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Testwerkzeuge im Pausenmenü · Optionale Itemdrops nur als flüchtige Testbeute · Keine regulären Fortschritte oder Endlosrekorde.':'Aus · Normale Freischaltungen und reguläres 1× / 2×-Tempo.';
+    $('menuDeveloperInfo').textContent=developerMode?'Alle dreizehn Levels und Endloskarten testweise frei · Tempo 1× / 2× / 3× · Testwerkzeuge im Pausenmenü · Optionale Itemdrops nur als flüchtige Testbeute · Keine regulären Fortschritte oder Endlosrekorde.':'Aus · Normale Freischaltungen und reguläres 1× / 2×-Tempo.';
   }
   function toggleDeveloperMode(){
     if(state!=='start')return false;
