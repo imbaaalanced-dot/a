@@ -11,12 +11,12 @@ assert.match(game,/function buildTower\(\)\{buildTowerAt\(towerPosition\(\)\);\}
 assert.match(game,/startAutoWalk\(\{x:slot\.x,y:slot\.y,slot\}\)/,'v1.04: mouse/touch pad click starts auto-walk instead of a dead end');
 assert.match(game,/startAutoWalk\(\{x:tower\.x,y:tower\.y,tower\}\)/,'v1.04: tower click walks the hero there');
 assert.match(game,/Math\.hypot\(e\.clientX-tapDown\.x,e\.clientY-tapDown\.y\)>14/,'drag gestures must not open build controls');
-assert.match(game,/nearestSlot\(screenToWorld\(e\.clientX,e\.clientY\),game\.level,120\)/,'taps snap with a thumb-friendly radius');
+assert.match(game,/nearestSlot\(world,game\.level,120\)/,'taps snap with a thumb-friendly radius');
 assert.match(game,/tapDown=null;\n    if\(document\.querySelector\('\.modal:not\(\.hidden\)'\)\)return;/,'an open modal must swallow taps after the drag check');
 assert.match(game,/const menu=\$\('hudMenu'\);if\(menu\?\.open\)return;/,'an open HUD menu must swallow taps');
 assert.match(game,/function openTouchBuildContext\(slot\)/,'free pads must open the tower selector');
 assert.match(game,/function openTouchTowerContext\(tower\)/,'existing towers must open targeted actions');
-assert.match(game,/if\(tower\)\{if\(pauseBuildMode\|\|game\.intermission<=0\|\|dist\(game\.hero,tower\)<=92\)openTouchTowerContext\(tower\);else startAutoWalk/,'v1.06: tower tap in a running wave opens the panel, build phase keeps auto-walk');
+assert.match(game,/if\(tower&&!padFirst\)\{if\(pauseBuildMode\|\|game\.intermission<=0\|\|dist\(game\.hero,tower\)<=92\)openTouchTowerContext\(tower\);else startAutoWalk/,'v1.06: tower tap in a running wave opens the panel, build phase keeps auto-walk');
 assert.match(game,/else if\(slot\)\{if\(pauseBuildMode\|\|dist\(game\.hero,slot\)<=92\)openTouchBuildContext\(slot\);/,'nearby pad opens the selector instead of buying');
 assert.doesNotMatch(game,/if\(slot\)buildTowerAt\(slot\)/,'one touch must never immediately spend essence');
 
