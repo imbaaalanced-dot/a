@@ -2230,11 +2230,14 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(touchContextUI?.isOpen?.()){touchContextUI.close();return;}
     const world=screenToWorld(e.clientX,e.clientY);
     const tower=game.towers.filter(t=>Math.hypot(t.x-world.x,t.y-world.y)<=82).sort((a,b)=>Math.hypot(a.x-world.x,a.y-world.y)-Math.hypot(b.x-world.x,b.y-world.y))[0];
-    const slot=campaign.nearestSlot(screenToWorld(e.clientX,e.clientY),game.level,120);
+    const slot=campaign.nearestSlot(world,game.level,120);
+    // builtbytim: a pad under/near the hero must stay tappable - if the tap is
+    // closer to a free pad than to any tower, the pad wins over the tower.
+    const padFirst=slot&&(!tower||Math.hypot(slot.x-world.x,slot.y-world.y)<Math.hypot(tower.x-world.x,tower.y-world.y));
     // v1.06: tapping a tower while a wave runs (or in pause-build) opens
     // its panel in place; the hero only walks on the explicit panel entry.
     // In the build phase the v1.04 auto-walk hybrid stays as it was.
-    if(tower){if(pauseBuildMode||game.intermission<=0||dist(game.hero,tower)<=92)openTouchTowerContext(tower);else startAutoWalk({x:tower.x,y:tower.y,tower});}
+    if(tower&&!padFirst){if(pauseBuildMode||game.intermission<=0||dist(game.hero,tower)<=92)openTouchTowerContext(tower);else startAutoWalk({x:tower.x,y:tower.y,tower});}
     else if(slot){if(pauseBuildMode||dist(game.hero,slot)<=92)openTouchBuildContext(slot);else startAutoWalk({x:slot.x,y:slot.y,slot});}
     else {autoWalk=null;dismissToast('auto-walk');}
   });
