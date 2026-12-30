@@ -18,8 +18,8 @@
     {id:8, city:'Witten', name:'Heven', image:'level-08-witten-heven.webp'},
     {id:9, city:'Wetter', name:'Harkortturm', image:'level-09-harkortturm-v3.webp'},
     {id:11, city:'Hattingen', name:'Burg Blankenstein', image:'level-11-blankenstein.webp'},
-    {id:13, city:'Hemer', name:'Ehrenmal Deilinghofen', image:'level-13-deilinghofen.webp'},
-    {id:14, city:'Hemer', name:'Ehrenmal Hemer-Westig', image:'level-14-hemer-westig.webp'}
+    {id:13, city:'Hemer', name:'Ehrenmal Deilinghofen', image:'level-13-deilinghofen.svg'},
+    {id:14, city:'Hemer', name:'Ehrenmal Hemer-Westig', image:'level-14-hemer-westig.svg'}
   ];
   // Regional schematic, north up. Kirchende's two nearby landmarks are separated for touch targets.
   // Tutorial and labyrinth are fictional staging slots, not geographic sites.
@@ -42,7 +42,7 @@
     return typeof URLSearchParams==='function'&&new URLSearchParams(search).get('td2WorldMap')!=='0';
   }
   function imageUrl(image) {
-    return prefix+image+'?v=hemer-1';
+    return prefix+image+'?v=hemer-2';
   }
   function visibleLevel(id, unlocked) {
     const level = levelMeta.find(entry => entry.id === id);

@@ -37,7 +37,7 @@ const expectedVersions = new Map([
   ['combat-hud-layout-v3.css','td2hud-layout-20261113a'],
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
-  ['level-gallery.js', 'hemer-1'],
+  ['level-gallery.js', 'hemer-2'],
   ['deilinghofen.js', 'hemer-1'],
   ['deilinghofen-art.js', 'hemer-1'],
   ['westig.js', 'hemer-1'],

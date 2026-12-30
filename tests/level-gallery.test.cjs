@@ -100,9 +100,9 @@ test('level preview starts only on confirmation and preserves locked chapters',(
 
 test('Heven artwork is uniformly versioned and reuses the gallery frame',()=>{
   const {imageUrl,levelMeta}=require(path.join(root,'level-gallery.js'));
-  assert.equal(imageUrl(levelMeta[7].image),'assets/menu/level-gallery/level-08-witten-heven.webp?v=hemer-1');
-  assert.equal(imageUrl(levelMeta[8].image),'assets/menu/level-gallery/level-09-harkortturm-v3.webp?v=hemer-1');
-  assert.equal(imageUrl(levelMeta[6].image),'assets/menu/level-gallery/level-07-westhofen-v2.webp?v=hemer-1');
+  assert.equal(imageUrl(levelMeta[7].image),'assets/menu/level-gallery/level-08-witten-heven.webp?v=hemer-2');
+  assert.equal(imageUrl(levelMeta[8].image),'assets/menu/level-gallery/level-09-harkortturm-v3.webp?v=hemer-2');
+  assert.equal(imageUrl(levelMeta[6].image),'assets/menu/level-gallery/level-07-westhofen-v2.webp?v=hemer-2');
   assert.equal(levelMeta[2].image,'level-03-kirchende-v2.webp');
   const art=fs.readFileSync(path.join(root,'assets/menu/level-gallery/level-08-witten-heven.webp'));
   assert.equal(art.toString('ascii',0,4),'RIFF');assert.equal(art.toString('ascii',8,12),'WEBP');
