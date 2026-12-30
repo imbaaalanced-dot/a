@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta name="application-version" content="v1.09" />
-  <meta name="application-build" content="9f1f1c2c48119ea848525d3233909be5031f94ee" />
+  <meta name="application-build" content="c336271d127ff82d2b759cac7afddbbc73266c62" />
   <meta name="application-channel" content="alpha-test" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -79,7 +79,7 @@
       </button>
     </div>
   </dialog>
-  <script src="i18n.js?v=harkort-burg-1"></script>
+  <script src="i18n.js?v=hemer-1"></script>
   <script src="canonical-hero-art-v5.js?v=alpha101b"></script>
   <script src="cdn-asset-map.js?v=heven-cdn-20261129"></script>
   <script src="asset-manager.js?v=westhofen-overhaul-1"></script>
@@ -150,6 +150,7 @@
     <section class="controls" id="controls" aria-label="Spielaktionen">
       <div class="move-hint"><kbd>WASD / ↑↓←→</kbd><span>BEWEGEN</span></div>
       <button id="soulBtn" class="action-btn soul-action" aria-label="Seelenruf"><kbd>F</kbd><span id="soulText">SEELENRUF</span><small class="compact-soul-charge" id="compactSoul">100%</small></button>
+      <button id="mahnBtn" class="action-btn mahn-action" type="button" aria-label="Mahnruf der Bogenwand" hidden><kbd>G</kbd><span id="mahnText">MAHNRUF</span><small class="compact-mahn-charge" id="compactMahn">LADUNG 0/3</small></button>
       <button id="dodgeBtn" class="action-btn" aria-label="Ausweichen"><kbd>LEER</kbd><span id="dodgeText">AUSWEICHEN</span><small class="compact-dodge-charge" id="compactDodge">BEREIT</small></button>
       <button id="buildBtn" class="action-btn"><kbd>E</kbd><span id="buildText">BOGENTURM · 25</span></button>
       <button id="upgradeBtn" class="action-btn"><kbd>Q</kbd><span id="upgradeText">AUFWERTEN</span></button>
@@ -186,7 +187,7 @@
           <button id="menuBackBtn" class="menu-back" type="button" hidden>‹ Zurück zum Hauptmenü</button>
           <div class="menu-actions" aria-label="Spielmodi">
             <section class="menu-section campaign-menu" id="campaignMenu" data-city-campaign="true" hidden aria-labelledby="campaignTitle">
-              <div class="menu-section-heading"><div><p class="menu-kicker">DEIN WEG DURCH DIE KAMPAGNE</p><h2 id="campaignTitle">KAMPAGNE</h2></div><span class="menu-section-mark" aria-hidden="true">I–VIII</span></div>
+              <div class="menu-section-heading"><div><p class="menu-kicker">DEIN WEG DURCH DIE KAMPAGNE</p><h2 id="campaignTitle">KAMPAGNE</h2></div><span class="menu-section-mark" aria-hidden="true">I–X</span></div>
               <button id="menuArcadeBtn" class="campaign-endless-link" type="button" aria-controls="endlessMenu">Freigeschaltete Karten endlos spielen <span aria-hidden="true">∞ ›</span></button>
               <div class="map-card-list">
                 <button id="level7Btn" class="map-card map-card-kirchende" type="button">
@@ -212,6 +213,12 @@
                 </button>
                 <button id="level11Btn" class="map-card map-card-kirchende" type="button" disabled>
                   <span class="map-number">08</span><span class="map-copy"><small>KAPITEL VIII</small><strong>BURG BLANKENSTEIN</strong><span>Der Schatten im Tor · Drei Wege plus Luft · 20 Wellen</span><span>Wird nach Harkortturm freigeschaltet</span></span><span class="map-status" data-map-status>GESPERRT</span>
+                </button>
+                <button id="level13Btn" class="map-card map-card-kirchende" type="button" disabled>
+                  <span class="map-number">09</span><span class="map-copy"><small>KAPITEL IX</small><strong>EHRENMAL DEILINGHOFEN</strong><span>Namen am Kirchhof · Schleife um die Stephanus-Kirche · 20 Wellen</span><span>Wird nach Burg Blankenstein freigeschaltet</span></span><span class="map-status" data-map-status>GESPERRT</span>
+                </button>
+                <button id="level14Btn" class="map-card map-card-kirchende" type="button" disabled>
+                  <span class="map-number">10</span><span class="map-copy"><small>KAPITEL X</small><strong>EHRENMAL HEMER-WESTIG</strong><span>Der Mahnruf der Bogenwand · Drei Parkwege und Luft über den Baumkronen · 20 Wellen</span><span>Wird nach Deilinghofen freigeschaltet</span></span><span class="map-status" data-map-status>GESPERRT</span>
                 </button>
                 <button id="startBtn" class="map-card map-card-primary" type="button" hidden>
                   <span class="map-number">01</span><span class="map-copy"><small>KAPITEL I · LEVEL 1</small><strong>EINLEITUNG</strong><span>Die Grundlagen · Vier Tore · 20 Wellen</span></span><span class="map-status" data-map-status>FREIGESCHALTET</span>
@@ -433,10 +440,10 @@
   </main>
   <script src="persisted-state.js?v=save1"></script>
   <script src="campaign-20-wave-plan.js?v=v109-1"></script>
-  <script src="levels.js?v=reise-balance-1"></script>
+  <script src="levels.js?v=hemer-1"></script>
   <script src="visuals.js?v=defer-scene-20261212"></script>
-  <script src="equipment-catalog.js?v=witten-heven-20261127"></script>
-  <script src="loot.js?v=setboni-20261126"></script>
+  <script src="equipment-catalog.js?v=hemer-1"></script>
+  <script src="loot.js?v=hemer-1"></script>
   <script src="v2-expansion-data.js?v=expansion2"></script>
   <script src="directional-assets-v410.js?v=v410a2"></script>
   <script src="directional-hero-assets-v5.js?v=v5-alpha-repair-20261116"></script>
@@ -475,7 +482,7 @@
   <script src="westhofen.js?v=westhofen2"></script>
   <script src="westhofen-art.js?v=westhofen-overhaul-5"></script>
   <script src="witten-heven.js?v=witten-heven-20261127"></script>
-  <script src="witten-heven-art.js?v=level-overhaul-1"></script>
+  <script src="witten-heven-art.js?v=heven-birch-frame-20261230"></script>
   <script src="harkortberg.js?v=harkort-burg-1"></script>
   <script src="harkortberg-art.js?v=harkort-burg-1"></script>
   <script src="gutschede-waves.js?v=1"></script>
@@ -483,6 +490,10 @@
   <script src="gutschede-art.js?v=2"></script>
   <script src="blankenstein.js?v=blankenstein-3"></script>
   <script src="blankenstein-art.js?v=level-overhaul-1"></script>
+  <script src="deilinghofen.js?v=hemer-1"></script>
+  <script src="deilinghofen-art.js?v=hemer-1"></script>
+  <script src="westig.js?v=hemer-1"></script>
+  <script src="westig-art.js?v=hemer-1"></script>
   <script src="hohensyburg.js?v=syburg-balance2"></script>
   <script src="hohensyburg-art.js?v=level-overhaul-1"></script>
   <script src="campaign-balance.js?v=portal1"></script>
@@ -496,13 +507,13 @@
   <script src="boss-fx-v5.js?v=alpha101b"></script>
   <script src="frame-report.js?v=android-20261215"></script>
   <script src="element-towers.js?v=element-standard-1"></script>
-  <script src="journey.js?v=gutschede-preview-3"></script>
-  <script src="game.js?v=v109-1"></script>
+  <script src="journey.js?v=hemer-1"></script>
+  <script src="game.js?v=hemer-1"></script>
   <script src="portrait-avatars-v5.js?v=portrait-v7-wand-20261122"></script>
   <script src="menu-v095-art.js?v=menu-startup-20261211"></script>
-  <script src="menu-portrait.js?v=burg-campaign-1"></script>
-  <script src="level-gallery.js?v=kirchende-overhaul-1"></script>
-  <script src="city-campaign.js?v=burg-campaign-2"></script>
+  <script src="menu-portrait.js?v=hemer-1"></script>
+  <script src="level-gallery.js?v=hemer-2"></script>
+  <script src="city-campaign.js?v=hemer-1"></script>
 <script id="td2-v095-navigation">
 document.querySelector('.v095-bottom-nav').addEventListener('click',function(event){
   const button=event.target.closest('button[data-menu-target]');

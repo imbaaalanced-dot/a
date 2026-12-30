@@ -34,9 +34,9 @@ function drawPreview(ctx,p,paintGhost){
   ctx.globalAlpha=ok?.48:.25;
   const painted=paintGhost?.()===true;
   if(!painted){ctx.globalAlpha=.9;ctx.fillStyle=color;ctx.font='700 18px sans-serif';ctx.textAlign='center';ctx.fillText(p.icon,0,6);}
-  ctx.globalAlpha=.95;ctx.fillStyle='#101e20e8';ctx.fillRect(-78,63,156,20);
-  ctx.fillStyle=ok?'#efdbad':'#efb2a4';ctx.textAlign='center';ctx.font='700 10px sans-serif';
-  ctx.fillText((ok?p.role:'NICHT BAUBAR')+' · '+p.cost+' E',0,77);
+  ctx.globalAlpha=.95;ctx.fillStyle='#101e20e8';ctx.fillRect(-88,60,176,26);
+  ctx.fillStyle=ok?'#efdbad':'#efb2a4';ctx.textAlign='center';ctx.font='700 13px sans-serif';
+  ctx.fillText((ok?p.role:'NICHT BAUBAR')+' · '+p.cost+' E',0,78);
  }finally{ctx.restore();}return true;
 }
 globalThis.Style2Markers={drawPad,drawGate,drawPreview};

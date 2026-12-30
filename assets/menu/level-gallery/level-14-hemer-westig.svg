@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <!-- Ehrenmal Hemer-Westig · Kapitel X · Platzhalter-Vignette bis zur Level-Vorschau -->
+  <defs>
+    <linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101720"/>
+      <stop offset=".6" stop-color="#182430"/>
+      <stop offset="1" stop-color="#1d2b21"/>
+    </linearGradient>
+    <radialGradient id="wmoon" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#e6ecd9" stop-opacity=".8"/>
+      <stop offset=".45" stop-color="#cfd9c9" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#cfd9c9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="echo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#e2c48c" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#e2c48c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#67635a"/>
+      <stop offset="1" stop-color="#4a4741"/>
+    </linearGradient>
+    <linearGradient id="pflaster" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#454339"/>
+      <stop offset="1" stop-color="#33312a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#wsky)"/>
+  <g fill="#e8eee4" opacity=".5">
+    <circle cx="150" cy="90" r="1.5"/><circle cx="380" cy="70" r="1.2"/><circle cx="620" cy="130" r="1.4"/>
+    <circle cx="860" cy="60" r="1.2"/><circle cx="1090" cy="120" r="1.5"/><circle cx="940" cy="210" r="1"/>
+  </g>
+  <circle cx="220" cy="140" r="110" fill="url(#wmoon)"/>
+  <circle cx="220" cy="140" r="30" fill="#e6ecdc" opacity=".9"/>
+  <!-- Bogenwand: halbrund, nach Osten geöffnet, mit hoher Mitteltafel -->
+  <g>
+    <path d="M 420 620 A 330 330 0 0 1 1080 620" fill="none" stroke="url(#wall)" stroke-width="74" stroke-linecap="round"/>
+    <path d="M 434 620 A 316 316 0 0 1 1066 620" fill="none" stroke="#54524b" stroke-width="52" stroke-linecap="round"/>
+    <path d="M 690 640 L 690 392 Q 750 340 810 392 L 810 640 Z" fill="#7a766b" stroke="#3d3a35" stroke-width="4"/>
+    <!-- Inschrift als erhabene Bronzebalken -->
+    <g fill="#a5854d">
+      <rect x="736" y="416" width="28" height="8" rx="2"/>
+      <rect x="736" y="436" width="28" height="8" rx="2"/>
+      <rect x="734" y="456" width="32" height="8" rx="2"/>
+      <rect x="736" y="484" width="28" height="8" rx="2"/>
+      <rect x="736" y="504" width="30" height="8" rx="2"/>
+    </g>
+    <!-- Reliefsoldaten in den Rundbogennischen -->
+    <g>
+      <path d="M 560 560 A 44 44 0 0 1 604 516 L 604 560 Z" fill="#565349"/>
+      <rect x="580" y="522" width="22" height="38" fill="#6e6b5f"/>
+      <circle cx="588" cy="516" r="8" fill="#6e6b5f"/>
+      <path d="M 896 560 A 44 44 0 0 1 940 516 L 940 560 Z" fill="#565349"/>
+      <rect x="918" y="522" width="22" height="38" fill="#6e6b5f"/>
+      <circle cx="926" cy="516" r="8" fill="#6e6b5f"/>
+    </g>
+  </g>
+  <!-- Echo-Schimmer entlang der Wand -->
+  <circle cx="750" cy="540" r="330" fill="url(#echo)"/>
+  <!-- Vorplatz: dunkles Bogenpflaster -->
+  <ellipse cx="750" cy="660" rx="330" ry="72" fill="url(#pflaster)"/>
+  <g fill="none" stroke="#55524a" stroke-width="3" opacity=".7">
+    <ellipse cx="750" cy="660" rx="120" ry="26"/>
+    <ellipse cx="750" cy="660" rx="200" ry="44"/>
+    <ellipse cx="750" cy="660" rx="280" ry="62"/>
+  </g>
+  <!-- Schotterwege -->
+  <path d="M 640 720 Q 760 690 860 690 L 1280 706 L 1280 720 Z" fill="#5a5648" opacity=".9"/>
+  <path d="M 240 720 L 340 666 Q 540 620 700 616 L 700 720 Z" fill="#4f4b3e" opacity=".85"/>
+  <path d="M 1280 720 L 1280 560 Q 1060 560 900 610 L 820 720 Z" fill="#4f4b3e" opacity=".7"/>
+  <!-- Rasen -->
+  <rect x="0" y="640" width="1280" height="80" fill="#22331f"/>
+  <path d="M0 700 Q 200 664 340 700 L 340 720 L 0 720 Z" fill="#2a3d26"/>
+  <!-- Alte Laubbäume hinter und neben der Wand -->
+  <g fill="#16221a">
+    <circle cx="120" cy="380" r="110"/>
+    <circle cx="70" cy="450" r="80"/>
+    <circle cx="240" cy="300" r="60" opacity=".8"/>
+    <circle cx="1180" cy="360" r="100"/>
+    <circle cx="1230" cy="450" r="75"/>
+    <rect x="112" y="440" width="16" height="120" fill="#101a14"/>
+    <rect x="1174" y="420" width="14" height="140" fill="#101a14"/>
+  </g>
+  <!-- Bruchsteinmauer am Nordrand -->
+  <rect x="0" y="248" width="1280" height="34" fill="#3f3c36"/>
+  <g fill="none" stroke="#2b2926" stroke-width="2">
+    <rect x="0" y="248" width="60" height="34"/><rect x="60" y="248" width="60" height="34"/>
+    <rect x="120" y="248" width="60" height="34"/><rect x="180" y="248" width="60" height="34"/>
+    <rect x="240" y="248" width="60" height="34"/><rect x="300" y="248" width="60" height="34"/>
+  </g>
+  <!-- Vordergrund -->
+  <g fill="#0e1712">
+    <path d="M0 720 L0 620 Q 80 586 160 622 Q 90 660 60 720 Z"/>
+    <path d="M1280 720 L1280 640 Q 1210 606 1150 640 Q 1210 676 1230 720 Z"/>
+  </g>
+  <rect x="0" y="560" width="1280" height="90" fill="#66746c" opacity=".07"/>
+</svg>

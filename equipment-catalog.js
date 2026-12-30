@@ -42,8 +42,16 @@
   /* Level 2 (Labyrinth) and Level 7 (Westhofen) were playable without boss loot;
      pools keep every campaign map covered. Labyrinth leans defensive for early runs,
      Westhofen as the finale carries the only previously unpooled template. */
-  const bossPools={1:['ember-staff','oath-coat','memory-amulet','watch-hood'],2:['watch-hood','light-coat','sustain-ring','guard-boots'],3:['bark-coat','root-boots','splinter-staff','grove-gloves'],4:['bell-amulet','ward-amulet','guard-boots','soul-hood'],5:['bastion-ring','architect-hood','light-coat','rift-gloves'],6:['echo-staff','sustain-ring','ash-boots','rune-gloves'],7:['sight-ring','bastion-ring','ward-amulet','ash-boots'],8:['bell-amulet','memory-amulet','oath-coat','soul-hood']};
+  const bossPools={1:['ember-staff','oath-coat','memory-amulet','watch-hood'],2:['watch-hood','light-coat','sustain-ring','guard-boots'],3:['bark-coat','root-boots','splinter-staff','grove-gloves'],4:['bell-amulet','ward-amulet','guard-boots','soul-hood'],5:['bastion-ring','architect-hood','light-coat','rift-gloves'],6:['echo-staff','sustain-ring','ash-boots','rune-gloves'],7:['sight-ring','bastion-ring','ward-amulet','ash-boots'],8:['bell-amulet','memory-amulet','oath-coat','soul-hood'],13:['bell-amulet','memory-amulet','oath-coat','guard-boots'],14:['echo-staff','memory-amulet','bastion-ring','guard-boots']};
   Object.values(bossPools).forEach(Object.freeze);
+  /* Hemer chapters carry named finds on existing templates: values, rarity
+     and powers stay identical, only the display name changes. */
+  const bossFindNames={
+    13:{'bell-amulet':'Glocke von Deilinghofen','memory-amulet':'Erinnerungslicht am Kirchhof','oath-coat':'Eichenlaub-Mantel','guard-boots':'Kirchhofwächter-Stiefel'},
+    14:{'echo-staff':'Nachhall der Bogenwand','memory-amulet':'Erinnerungslicht von Westig','bastion-ring':'Bollwerk der Bruchsteinmauer','guard-boots':'Parkwächter-Stiefel'}
+  };
+  Object.values(bossFindNames).forEach(Object.freeze);
+  function bossItemName(mapId,templateId){return bossFindNames[mapId]?.[templateId]||null;}
   const round=(key,value)=>Math.round(Math.min(caps[key],value)*(key==='damage'||key==='health'?1:1000))/(key==='damage'||key==='health'?1:1000);
   function choosePool(pool,owned){
     const counts=new Map();for(const item of owned)if(item.templateId)counts.set(item.templateId,(counts.get(item.templateId)||0)+1);
@@ -52,7 +60,7 @@
     const min=Math.min(...pool.map(id=>counts.get(id)||0));return pool.filter(id=>(counts.get(id)||0)===min);
   }
   const enemyTypes=Object.freeze(['wraith','runner','brute','archer','guardian','sapper','rootrunner','stoneguard','mistcaller','shadowwing','gargoyle','stormwing']);
-  function validEnemy(c){return !!c&&Number.isInteger(c.mapId)&&c.mapId>=1&&c.mapId<=8&&Number.isFinite(c.wave)&&c.wave>=1&&enemyTypes.includes(c.enemyType);}
+  function validEnemy(c){return !!c&&Number.isInteger(c.mapId)&&c.mapId>=1&&(c.mapId<=8||c.mapId===13||c.mapId===14)&&Number.isFinite(c.wave)&&c.wave>=1&&enemyTypes.includes(c.enemyType);}
   function rollEnemy(context,rng=Math.random,owned=[]){
     if(!validEnemy(context))return null;
     let values;try{values=Array.from({length:4},()=>rng());}catch{return null;}
@@ -69,7 +77,7 @@
     const [poolRoll,typeRoll,rarityRoll,q1,q2]=values,originalPool=poolRoll<.6?bossPools[context.mapId]:Object.keys(templates),pool=owned?choosePool(originalPool,owned):originalPool,templateId=pool[Math.floor(typeRoll*pool.length)],t=templates[templateId];
     const level=Math.min(30,Math.floor(context.wave)),rarity=rarityRoll<.8?'epic':'legendary',rank=rarity==='epic'?3:4,stats={};
     t.keys.forEach((k,n)=>stats[k]=round(k,caps[k]*(.18+.018*level)*(1+.12*rank)*(.7+.3*[q1,q2][n])));
-    return {templateId,slot:t.slot,name:t.name,rarity,level,power:t.power,stats,baseStats:{...stats},upgradeRank:0,source:{mapId:context.mapId,wave:context.wave,bossType:context.bossType},favorite:false};
+    return {templateId,slot:t.slot,name:bossItemName(context.mapId,templateId)||t.name,rarity,level,power:t.power,stats,baseStats:{...stats},upgradeRank:0,source:{mapId:context.mapId,wave:context.wave,bossType:context.bossType},favorite:false};
   }
   function previewUpgrade(item){
     const rank=item?.upgradeRank,stats={...item?.stats},nextRank=rank+1;
@@ -78,5 +86,5 @@
     const allowed=Object.keys(stats).some(k=>stats[k]>item.stats[k]);
     return {allowed,reason:allowed?'':'Keine weitere Werteverbesserung',cost:allowed?[50,100,150][rank]:0,nextRank,stats};
   }
-  globalThis.DenkmalEquipmentCatalog=Object.freeze({templates:Object.freeze(templates),bossPools:Object.freeze(bossPools),caps:Object.freeze(caps),families:Object.freeze(families),familyOf:id=>familyIndex[id]||null,rollBoss,rollEnemy,validEnemy,previewUpgrade});
+  globalThis.DenkmalEquipmentCatalog=Object.freeze({templates:Object.freeze(templates),bossPools:Object.freeze(bossPools),caps:Object.freeze(caps),families:Object.freeze(families),familyOf:id=>familyIndex[id]||null,rollBoss,rollEnemy,validEnemy,previewUpgrade,bossItemName});
 })();

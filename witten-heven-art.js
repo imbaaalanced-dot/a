@@ -39,6 +39,7 @@
  // Environment cutouts placed with the Kirchende clearance rules
  // (>=150 px from paths, >=140 px from build slots, >=320 px from the monument).
  const AUTUMN_TREE='assets/witten-heven/baum1-herbst.webp?v=witten-heven-env1';
+ const BIRCH_TREE='assets/witten-heven/baum5-birke.webp?v=witten-heven-env1';
  const BUSHES=['assets/witten-heven/busch-efeu.webp?v=witten-heven-env1','assets/witten-heven/busch-farn.webp?v=witten-heven-env1','assets/witten-heven/busch-gras.webp?v=witten-heven-env1','assets/witten-heven/busch-kugel.webp?v=witten-heven-env1','assets/witten-heven/rest-efeu.webp?v=witten-heven-env1','assets/witten-heven/rest-laub.webp?v=witten-heven-env1','assets/witten-heven/rest-busch-gruen.webp?v=witten-heven-env1'];
  const PLATES=['assets/witten-heven/platte1.webp?v=witten-heven-env1','assets/witten-heven/platte2.webp?v=witten-heven-env1','assets/witten-heven/platte3.webp?v=witten-heven-env1','assets/witten-heven/platte4.webp?v=witten-heven-env1','assets/witten-heven/platte5.webp?v=witten-heven-env1','assets/witten-heven/platte6.webp?v=witten-heven-env1','assets/witten-heven/platte7.webp?v=witten-heven-env1','assets/witten-heven/platte8.webp?v=witten-heven-env1'];
  const FELSEN=['assets/witten-heven/mauer-felsen.webp?v=witten-heven-env1','assets/witten-heven/rest-felsen-gross.webp?v=witten-heven-env1','assets/witten-heven/rest-felsen-klein.webp?v=witten-heven-env1'];
@@ -72,6 +73,11 @@
     spots.push({u:felsen,x,y,h:110+rand()*90});break;
    }
   }
+  // Right-hand birch frame (PR #551 follow-up): reference shows mostly bare
+  // branches; no bare-branch asset exists, birch is the closest local asset.
+  spots.push({u:BIRCH_TREE,x:510,y:-45,h:340});
+  spots.push({u:BIRCH_TREE,x:430,y:-330,h:240});
+  spots.push({u:BUSHES[3],x:345,y:-180,h:95});
   return spots;
  }
  function loadSprite(url){

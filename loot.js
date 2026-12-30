@@ -97,9 +97,10 @@
     for(const k of keys)if(i.stats[k]!==expected[k])fail();
     if(i.legacy!==true){
       const t=C.templates[i.templateId];
-      if(!t||i.name!==t.name||i.slot!==t.slot||keys.join()!==[...t.keys].sort().join())fail();
+      if(!t||i.slot!==t.slot||keys.join()!==[...t.keys].sort().join())fail();
       const source=i.source;
       if(!object(source)||!Number.isFinite(source.wave)||source.wave<1||i.level!==Math.min(30,Math.floor(source.wave)))fail();
+      if(i.name!==t.name&&i.name!==C.bossItemName?.(source.mapId,i.templateId))fail();
       if(source.kind==='enemy'){
         if(!C.validEnemy(source)||!['magic','rare'].includes(i.rarity)||i.power!==(i.rarity==='rare'?t.power:null))fail();
       }else if(source.kind!==undefined&&source.kind!=='boss'||!Object.hasOwn(C.bossPools,source.mapId)||!Number.isInteger(source.mapId)||source.bossType!==(source.mapId===3?'uprooted':'boss')||!['epic','legendary'].includes(i.rarity)||i.power!==t.power)fail();
