@@ -65,5 +65,5 @@ context.game.wave = 1;
 spawnIndex = 0;
 context.drawLevel(true);
 assert.ok(labels.includes('MAZE-EINGANG'), 'the separate maze level retains its own gate label');
-assert.equal(context.wavePreview(1), '8× GEIST · 1× BOSS', 'other levels keep their existing preview');
+assert.equal(context.wavePreview(1), '9 GEGNER · 9 BODEN · 8× GEIST · 1× BOSS · ZULÄUFE 1', 'other levels show v1.09 spawn telegraphy');
 console.log('Gut Schede gate labels, activation, wave names and legacy level UI verified');
