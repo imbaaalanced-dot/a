@@ -59,7 +59,7 @@
     const journeyTitle = () => t('Kapitelreise','Chapters');
     const endlessTitle = () => t('Endlosmodus','Endless mode');
     const watchTitle = () => t('Wacht beginnen','Begin the Watch');
-    const roman = ['I','II','III','IV','V','VI','VII','VIII'];
+    const roman = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
     const chapterTitle = c => t('Kapitel ','Chapter ')+roman[c.index];
     const waveText = c => c.waves+t(' Wellen',' waves');
     const backLabel = () => t('Zurück','Back');
@@ -112,7 +112,8 @@
       Schwerte: [51.4411,7.5675,-7,-49],
       Herdecke: [51.3998,7.4346,64,-13],
       Wetter: [51.3871,7.3927,-55,13],
-      Hattingen: [51.40,7.24,29,25]
+      Hattingen: [51.40,7.24,29,25],
+      Hemer: [51.3881,7.7715,10,18]
     };
     const planned = ['Hagen','Bochum','Essen','Mülheim','Oberhausen'];
     const places = {
@@ -131,7 +132,11 @@
       9:['Auf dem Harkortberg in Wetter steht der Aussichtsturm über dem Harkortsee. Über dem hellen Schaft öffnet sich die Turmkrone mit ihren vier kleinen Dächern.',
         'This lookout tower on the Harkortberg in Wetter overlooks Lake Harkort. Four small roofs crown the open gallery above its pale shaft.'],
       11:['Die Burg Blankenstein erhebt sich über dem Ruhrtal bei Hattingen. Der steinerne Turm, die angrenzenden Gebäude und der Burghof prägen das Level.',
-        'Blankenstein Castle rises above the Ruhr valley near Hattingen. The stone tower, adjoining buildings and courtyard shape this level.']
+        'Blankenstein Castle rises above the Ruhr valley near Hattingen. The stone tower, adjoining buildings and courtyard shape this level.'],
+      13:['Auf dem Kirchhof der Stephanus-Kirche erinnert seit 1930 eine dunkle Stele mit Namenstafeln an die Toten beider Weltkriege. Ein barhäuptiger Soldat hält den Stahlhelm vor dem Körper.',
+        'In the churchyard of the Stephanus church, a dark stele with name plates has commemorated the dead of both world wars since 1930. A bareheaded soldier holds his steel helmet in front of him.'],
+      14:['Zwischen Iserlohner Straße und Lohstraße öffnet sich die geschwungene Bogenwand von 1922 nach Osten. Die erhabene Inschrift mahnt: Die Opfer mahnen, haltet Frieden.',
+        'Between Iserlohner Straße and Lohstraße, the curved arc wall of 1922 opens toward the east. Its raised inscription warns: the victims admonish, keep the peace.']
     };
     function point([lat,lon]) {
       return [(lon-7.28)*1080,(51.56-lat)*1735];
@@ -146,7 +151,7 @@
       const pins = Object.entries(centres).map(([name,[lat,lon,dx,dy]])=>{
         const local=chapters.filter(c=>c.city===name);
         if (!local.length) return '';
-        const [x,y]=name==='Hattingen'?[35,269]:point([lat,lon]); // western atlas edge, schematic Blankenstein marker
+        const [x,y]=name==='Hattingen'?[35,269]:name==='Hemer'?[302,296]:point([lat,lon]); // schematic atlas edge markers for Blankenstein and Hemer
         const current=target.city===name, done=local.every(c=>c.complete);
         const status=current?'current':done?'complete':local.some(c=>c.open)?'open':'locked';
         const label=current?t('Nächstes Ziel','Next destination'):stateText(status);

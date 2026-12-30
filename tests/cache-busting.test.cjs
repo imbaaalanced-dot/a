@@ -16,7 +16,7 @@ assert.match(html, /id="td2-version-label"/, 'menu version labels use the canoni
 const expectedVersions = new Map([
   ['westhofen-pilot.js','westhofen-kampagne-1'],
   ['westhofen-pilot.css','westhofen-pilot-1'],
-  ['journey.js','gutschede-preview-3'],
+  ['journey.js','hemer-1'],
   ['journey.css','ui-overhaul-1'],
   ['canonical-hero-art-v5.js', 'alpha101b'],
   ['cdn-asset-map.js', 'heven-cdn-20261129'],
@@ -44,7 +44,7 @@ const expectedVersions = new Map([
   ['westig-art.js', 'hemer-1']
   ,['city-campaign.js', 'hemer-1']
   ,['city-campaign.css', 'alpha101b'],
-  ['menu-portrait.js', 'burg-campaign-1'],
+  ['menu-portrait.js', 'hemer-1'],
   ['menu-portrait.css', 'v095-genart-20261209'],
   ['menu-v095-art.css', 'menu-startup-20261211'],
   ['menu-v095-art.js', 'menu-startup-20261211'],
