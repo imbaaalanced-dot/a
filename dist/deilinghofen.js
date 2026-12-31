@@ -52,6 +52,7 @@
  }
  function isBossWave(wave){return bossName(wave)!==null;}
  function hasAirAttack(wave){return waves[wave-1]?.some(type=>airTypes.includes(type))??false;}
+ function spawnInterval(wave){return Number.isInteger(wave)&&wave>=1&&wave<=20?Math.max(.38,.92-(wave-1)*.018-.084):null;}
  function waveMods(wave){
   if(wave===10)return {miniBoss:true,hpAll:1.28,armorAll:.12,speedAll:.94,name:'MINI-BOSS · DER GLOCKENWÄCHTER'};
   if(wave===20)return {name:'BOSS · DER NAMENLÖSCHER'};
@@ -60,5 +61,5 @@
  // Gedenklichter: four small lights in front of the name plates. A light
  // only ignites when the memorial survived its phase without damage.
  const lightWaves=[5,10,15,20];
- globalThis.DenkmalDeilinghofen={enemyType,waveName,waveSize,waveMods,isBossWave,bossName,hasAirAttack,lightWaves};
+ globalThis.DenkmalDeilinghofen={enemyType,waveName,waveSize,waveMods,isBossWave,bossName,hasAirAttack,spawnInterval,lightWaves};
 })();

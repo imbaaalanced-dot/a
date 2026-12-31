@@ -63,16 +63,17 @@ function drawMonument(ctx,m,state){
   ctx.fillStyle='#10181555';ctx.beginPath();ctx.ellipse(10,34,150,34,0,0,Math.PI*2);ctx.fill();
   // Wall arc, bulging west, opening east.
   ctx.strokeStyle='#5d5a52';ctx.lineWidth=54;ctx.lineCap='round';
-  ctx.beginPath();ctx.arc(-18,10,238,-Math.PI*.72,-Math.PI*.28);ctx.stroke();
+  ctx.beginPath();ctx.arc(10,18,238,Math.PI*.5,Math.PI*1.5);ctx.stroke();
   ctx.strokeStyle='#4a4741';ctx.lineWidth=38;
-  ctx.beginPath();ctx.arc(-18,10,238,-Math.PI*.72,-Math.PI*.28);ctx.stroke();
+  ctx.beginPath();ctx.arc(10,18,238,Math.PI*.5,Math.PI*1.5);ctx.stroke();
   // Block joints.
   ctx.strokeStyle='rgba(50,48,44,.7)';ctx.lineWidth=2;
-  for(let a=-.70;a<=-.30;a+=.045){
-    const x1=-18+Math.cos(Math.PI*a)*220,y1=10+Math.sin(Math.PI*a)*220;
+  for(let a=.52;a<=1.48;a+=.045){
+    const x1=10+Math.cos(Math.PI*a)*220,y1=18+Math.sin(Math.PI*a)*220;
     ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1+Math.cos(Math.PI*a)*38,y1+Math.sin(Math.PI*a)*38);ctx.stroke();
   }
   // Central tablet with curved top.
+  ctx.save();ctx.translate(-220,0);
   ctx.fillStyle='#67635a';
   ctx.beginPath();ctx.moveTo(-92,18);ctx.lineTo(-92,-120);ctx.quadraticCurveTo(0,-186,92,-120);ctx.lineTo(92,18);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#3d3a35';ctx.lineWidth=3;ctx.stroke();
@@ -80,25 +81,26 @@ function drawMonument(ctx,m,state){
   ctx.fillStyle='#8a6f3f';ctx.font='700 13px sans-serif';ctx.textAlign='center';
   ctx.fillText('DIE',-44,-132);ctx.fillText('OPFER',-44,-114);ctx.fillText('MAHNEN',-44,-96);
   ctx.fillStyle='#a5854d';ctx.fillText('HALTET',-44,-72);ctx.fillText('FRIEDEN!',-44,-54);
+  ctx.restore();
   // Relief soldiers in the round-arched niches, heads bowed toward the tablet.
   for(const side of [-1,1]){
-    ctx.save();ctx.translate(side*168,-30);
+    ctx.save();ctx.translate(-27,18+side*235);
     ctx.fillStyle='#565349';ctx.beginPath();ctx.arc(0,0,42,Math.PI,0);ctx.lineTo(42,60);ctx.lineTo(-42,60);ctx.closePath();ctx.fill();
     ctx.fillStyle='#6e6b5f';ctx.fillRect(-14,-6,28,58);
-    ctx.beginPath();ctx.arc(side*-8,-14,11,0,7);ctx.fill();
-    ctx.strokeStyle='#8a856f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(side*-8,-14,11,0,7);ctx.stroke();
+    ctx.beginPath();ctx.arc(-8,-14,11,0,7);ctx.fill();
+    ctx.strokeStyle='#8a856f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-8,-14,11,0,7);ctx.stroke();
     ctx.restore();
   }
   // Echo shimmer: when the call is charged or just triggered, the wall glows.
   const echo=state?.echo||0,pulse=state?.pulse||0;
   if(pulse>0){
-    const g=ctx.createRadialGradient(-18,10,20,-18,10,320);
+    const g=ctx.createRadialGradient(10,18,20,10,18,320);
     g.addColorStop(0,`rgba(226,196,140,${.5*pulse})`);g.addColorStop(1,'rgba(226,196,140,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(-18,10,320,0,7);ctx.fill();
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(10,18,320,0,7);ctx.fill();
   }else if(echo>0){
     const k=.55+.3*Math.sin(Date.now()/300);
     ctx.strokeStyle=`rgba(226,196,140,${.18*echo*k})`;ctx.lineWidth=6;
-    ctx.beginPath();ctx.arc(-18,10,258,-Math.PI*.75,-Math.PI*.25);ctx.stroke();
+    ctx.beginPath();ctx.arc(10,18,258,Math.PI*.5,Math.PI*1.5);ctx.stroke();
   }
   ctx.restore();
   return true;
