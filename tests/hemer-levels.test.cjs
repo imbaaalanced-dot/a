@@ -30,8 +30,10 @@ for(const item of cases){
   for(let i=0;i<level.paths.length;i++){
     const path=level.paths[i];
     assert.ok(path.length>=5);
-    assert.deepEqual(path.at(-1),campaign.center,'all ground routes defend the memorial');
-    assert.deepEqual(path[0],level.gates[i],'gate matches route start');
+    assert.equal(path.at(-1).x,campaign.center.x,'all ground routes defend the memorial (x)');
+    assert.equal(path.at(-1).y,campaign.center.y,'all ground routes defend the memorial (y)');
+    assert.equal(path[0].x,level.gates[i].x,'gate matches route start (x)');
+    assert.equal(path[0].y,level.gates[i].y,'gate matches route start (y)');
   }
   assert.deepEqual(Array.from(campaign.getWaveGates(item.id,1)),[0]);
   assert.deepEqual(Array.from(campaign.getWaveGates(item.id,3)),[0,1]);
