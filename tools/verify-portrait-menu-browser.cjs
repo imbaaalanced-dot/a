@@ -186,5 +186,5 @@ async function ready(page, returning=false) {
     assert.equal(await desktop.locator('#portraitChronicle').isVisible(),false);
     console.log('PASS desktop keeps its existing landing');
   } finally {await browser.close();}
-})().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>server.close());
+})().catch(error=>{console.error(error);console.log('::error::'+String(error&&error.stack||error).replace(/\n/g,'%0A'));process.exitCode=1;}).finally(()=>server.close());
 
