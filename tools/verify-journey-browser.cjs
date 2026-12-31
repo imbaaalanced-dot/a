@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
   fs.readFile(file,(err,data)=>{res.writeHead(err?404:200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(err?'missing':data);});
 });
-const route=[7,3,4,5,6,8,9,11];
+const route=[7,3,4,5,6,8,9,11,13,14];
 const storage = page => page.evaluate(()=>({...localStorage}));
 async function snap(page, name) {
   await page.evaluate(async()=>{
@@ -76,7 +76,7 @@ async function check(browser,width,height,url) {
   await shot('after');
   await go('chapters');
   assert.deepEqual(await page.locator('.chapter').evaluateAll(nodes=>nodes.map(el=>Number(el.dataset.chapter))),route);
-  assert.equal(await page.locator('.chapter.locked').count(),7);
+  assert.equal(await page.locator('.chapter.locked').count(),9);
   for (const id of route) {
     const waves=await page.evaluate(id=>{
       const c=DenkmalCampaign20.chapter(id)||DenkmalLevels.levels[id];
@@ -94,7 +94,7 @@ async function check(browser,width,height,url) {
   await page.keyboard.press('Escape');
   await see('.home');
   await go('atlas');
-  assert.equal(await page.locator('.pin').count(),6);
+  assert.equal(await page.locator('.pin').count(),7);
   for(const name of ['Hagen','Bochum','Essen','Mülheim','Oberhausen']) assert.ok((await text('.atlas-foot')).includes(name));
   await shot('atlas');
   await click('[data-city="Herdecke"]');
@@ -144,7 +144,7 @@ async function check(browser,width,height,url) {
   }
   await action('developer');await action('toggleDev');
   await see('[data-action=test-11]');
-  assert.equal(await page.locator('[data-action^="test-"]').count(),11);
+  assert.equal(await page.locator('[data-action^="test-"]').count(),13);
   await shot('developer');
   const beforeCastle=await storage(page);
   assert.equal(await page.evaluate(()=>DenkmalAssets.status(DenkmalAssets.levelAssets[11][0])),'unrequested');
@@ -311,10 +311,10 @@ async function check(browser,width,height,url) {
         else DenkmalLevels['completeLevel'+id]();
       },id);
       await page.reload();await ready();
-      assert.equal(await text('.progress b'),(index+1)+' / 8');
+      assert.equal(await text('.progress b'),(index+1)+' / 10');
     }
     await go('chapters');
-    assert.equal(await page.locator('.chapter.complete').count(),8);
+    assert.equal(await page.locator('.chapter.complete').count(),10);
     await shot('completed');
   }
   assert.deepEqual(errors,[]);

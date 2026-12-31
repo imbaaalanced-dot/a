@@ -41,7 +41,7 @@ async function ready(page, returning=false) {
       await page.goto(local,{waitUntil:'domcontentloaded'});await ready(page);
       const shell=page.locator('#startScreen.td2-portrait-menu'), map=page.locator('#campaignMenu .city-map');
       await shell.waitFor({state:'visible'});await map.waitFor({state:'visible'});
-      assert.equal(await map.locator('.city-pin').count(),6);
+      assert.equal(await map.locator('.city-pin').count(),7);
       assert.equal(await page.locator('#menuHomeActions').isVisible(),false);
       assert.equal(await page.locator('.portrait-ansturm').getAttribute('href'),'ansturm/');
       const icons=await page.locator('.v095-bottom-nav span').evaluateAll(elements=>elements.map(e=>getComputedStyle(e).backgroundImage));
@@ -68,14 +68,14 @@ async function ready(page, returning=false) {
       assert.ok(start.y+start.height<=Math.min(height,nav.y),'first mission is fully visible');
       assert.equal(await page.locator('.city-focus').textContent(),'Westhofen');
       const photos=map.locator('.city-mini');
-      assert.equal(await photos.count(),6);
+      assert.equal(await photos.count(),7);
       await photos.evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
-      assert.equal(await map.locator('.city-mini:visible').count(),6);
+      assert.equal(await map.locator('.city-mini:visible').count(),7);
       if(output)await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
       if(output)await page.screenshot({path:path.join(output,`portrait-${width}.png`),animations:'disabled'});
       await page.locator('.city-overview').tap();
       assert.deepEqual(await page.locator('#campaignMenu .map-card:visible').evaluateAll(nodes=>nodes.map(node=>node.id)),
-        [7,3,4,5,6,8,9,11].map(n=>'level'+n+'Btn'));
+        [7,3,4,5,6,8,9,11,13,14].map(n=>'level'+n+'Btn'));
       assert.equal(await page.locator('#campaignMenu .map-card:visible:enabled').count(),1);
       await page.keyboard.press('Escape');
       await page.locator('.city-pin-herdecke').tap();
@@ -94,8 +94,8 @@ async function ready(page, returning=false) {
       await chronicle.waitFor({state:'visible'});
       assert.equal(await journalToggle.getAttribute('aria-current'),'page');
       assert.equal(await page.locator('#characterScreen').isVisible(),false);
-      assert.equal(await chronicle.locator('.chronicle-entry').count(),8);
-      assert.equal(await chronicle.locator('.chronicle-entry[data-state="locked"]').count(),7);
+      assert.equal(await chronicle.locator('.chronicle-entry').count(),10);
+      assert.equal(await chronicle.locator('.chronicle-entry[data-state="locked"]').count(),9);
       assert.equal(await chronicle.locator('.chronicle-featured h3').innerText(),'Westhofen');
       assert.equal(await chronicle.locator('progress').getAttribute('value'),'0');
       if(output)await page.screenshot({path:path.join(output,`chronicle-${width}.png`),animations:'disabled'});
@@ -172,7 +172,7 @@ async function ready(page, returning=false) {
     const savedBook=saved.locator('#portraitChronicle');
     assert.equal(await savedBook.locator('.chronicle-entry[data-state="complete"]').count(),1);
     assert.deepEqual(await savedBook.locator('.chronicle-entry[data-state="open"] h3').allTextContents(),['Kirchende','Heven']);
-    assert.equal(await savedBook.locator('.chronicle-entry[data-state="locked"]').count(),5);
+    assert.equal(await savedBook.locator('.chronicle-entry[data-state="locked"]').count(),7);
     assert.ok((await savedBook.locator('.chronicle-entry[data-state="locked"] h3').allTextContents()).includes('Burg Blankenstein'),'developer access must not unlock castle in a saved legacy profile');
     assert.equal(await savedBook.locator('progress').getAttribute('value'),'1');
     await saved.close();
@@ -186,5 +186,5 @@ async function ready(page, returning=false) {
     assert.equal(await desktop.locator('#portraitChronicle').isVisible(),false);
     console.log('PASS desktop keeps its existing landing');
   } finally {await browser.close();}
-})().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>server.close());
+})().catch(error=>{console.error(error);console.log('::error::'+String(error&&error.stack||error).replace(/\n/g,'%0A'));process.exitCode=1;}).finally(()=>server.close());
 
