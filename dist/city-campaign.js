@@ -16,7 +16,7 @@
     ['dortmund','Dortmund',78,22], ['witten','Witten',31,22],
     ['wetter','Wetter',23,77], ['hattingen','Hattingen',17,50], ['hagen','Hagen',66,89],
     ['bochum','Bochum',52,10], ['essen','Essen',38,28],
-    ['muelheim','Mülheim',12,28], ['oberhausen','Oberhausen',17,10], ['hemer','Hemer',70,78]
+    ['muelheim','Mülheim',12,28], ['oberhausen','Oberhausen',17,10], ['hemer','Hemer',80,82]
   ];
   const create = (tag, cls, content) => {
     const node = document.createElement(tag);
