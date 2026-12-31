@@ -42,7 +42,7 @@ const expectedVersions = new Map([
   ['deilinghofen-art.js', 'hemer-1'],
   ['westig.js', 'hemer-1'],
   ['westig-art.js', 'hemer-1']
-  ,['city-campaign.js', 'hemer-1']
+  ,['city-campaign.js', 'hemer-2']
   ,['city-campaign.css', 'alpha101b'],
   ['menu-portrait.js', 'hemer-1'],
   ['menu-portrait.css', 'v095-genart-20261209'],
