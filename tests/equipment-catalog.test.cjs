@@ -10,6 +10,20 @@ assert.deepEqual(Object.keys(C.bossPools).sort(),['1','13','14','2','3','4','5',
 for(const id of Object.values(C.bossPools).flat()){assert.ok(C.templates[id],'every pooled template exists: '+id);}
 assert.equal(new Set(Object.values(C.bossPools).flat()).size,Object.keys(C.templates).length,'every template is reachable through a boss pool');
 assert.ok(C.bossPools[7].includes('sight-ring'),'Westhofen finale carries the previously unpooled sight-ring');
+assert.equal(C.bossItemName(13,'bell-amulet'),'Glocke von Deilinghofen');
+assert.equal(C.bossItemName(13,'memory-amulet'),'Erinnerungslicht am Kirchhof');
+assert.equal(C.bossItemName(14,'echo-staff'),'Nachhall der Bogenwand');
+assert.equal(C.bossItemName(14,'memory-amulet'),'Erinnerungslicht von Westig');
+const deilinghofenBoss=C.rollBoss({mapId:13,wave:10,bossType:'boss'},sequence([0,0,0,0,0]));
+assert.equal(deilinghofenBoss.templateId,'bell-amulet');
+assert.equal(deilinghofenBoss.name,'Glocke von Deilinghofen');
+const westigBoss=C.rollBoss({mapId:14,wave:20,bossType:'boss'},sequence([0,.25,0,0,0]));
+assert.equal(westigBoss.templateId,'memory-amulet');
+assert.equal(westigBoss.name,'Erinnerungslicht von Westig');
+for(const mapId of [13,14]){
+  assert.equal(C.validEnemy({mapId,wave:1,enemyType:'wraith'}),true,'Hemer maps support normal enemy drops');
+  assert.equal(C.validEnemy({mapId,wave:1,enemyType:'boss'}),false,'bosses use the boss loot path');
+}
 assert.equal(new Set(Object.values(C.templates).map(t=>t.power).filter(Boolean)).size,14);
 const first=C.rollBoss(context,sequence([0,0,0,0,0]));
 assert.deepEqual(json(first),{templateId:'ember-staff',slot:'weapon',name:'Abendrot',rarity:'epic',level:5,power:'ember',stats:{damage:10,health:26},baseStats:{damage:10,health:26},upgradeRank:0,source:{mapId:1,wave:5,bossType:'boss'},favorite:false});

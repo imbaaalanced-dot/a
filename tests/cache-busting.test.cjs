@@ -38,10 +38,10 @@ const expectedVersions = new Map([
   ['level4-options-menu-compact.css','level4menu-20261114a'],
   ['portrait-avatars-v5.js', 'portrait-v7-wand-20261122'],
   ['level-gallery.js', 'hemer-2'],
-  ['deilinghofen.js', 'hemer-1'],
+  ['deilinghofen.js', 'hemer-4'],
   ['deilinghofen-art.js', 'hemer-1'],
-  ['westig.js', 'hemer-1'],
-  ['westig-art.js', 'hemer-1']
+  ['westig.js', 'hemer-4'],
+  ['westig-art.js', 'hemer-4']
   ,['city-campaign.js', 'hemer-3']
   ,['city-campaign.css', 'hemer-2'],
   ['menu-portrait.js', 'hemer-1'],
@@ -94,7 +94,7 @@ const expectedVersions = new Map([
   ['tower-art-v5.js','alpha101b'],
   ['frame-report.js','android-20261215'],
   ['element-towers.js', 'element-standard-1'],
-  ['game.js', 'hemer-1'],
+  ['game.js', 'hemer-4'],
   ['v105-ui.css', 'v105-ui-2'],
   ['ui-overhaul.css', 'ui-overhaul-2'],
   ['boss-fx-v5.js', 'alpha101b'],
@@ -122,7 +122,7 @@ const expectedVersions = new Map([
   ['forest-crowns.js', 'style2-forest6b'],
   ['church-art.js','dorfkirche-overhaul-2'],
   ['style2-level4-reference.js', 'kirchende-cache-1'],
-  ['i18n.js', 'hemer-1'],
+  ['i18n.js', 'hemer-4'],
   ['language.css', 'journey-1'],
   ['crazygames-sdk.js', 'westhofen-kampagne-1'],
   ['gamemonetize-sdk.js', 'westhofen-kampagne-1'],

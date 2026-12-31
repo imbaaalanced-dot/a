@@ -8,7 +8,7 @@ const journey=fs.readFileSync(path.join(root,'dist/journey.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'dist/portrait-patch.css'),'utf8');
 const readme=fs.readFileSync(path.join(root,'README.md'),'utf8');
 assert.ok(html.includes('content="v1.09"'),'v1.09 metadata');
-assert.match(html,/game\.js\?v=hemer-1/,'cache key');
+assert.match(html,/game\.js\?v=hemer-4/,'cache key');
 // Spawn telegraphy: total, ground/air, gates
 assert.match(game,/GEGNER · \$\{total-air\} BODEN/,'telegraphy ground/air');
 assert.match(game,/ZULÄUFE/,'telegraphy gates');

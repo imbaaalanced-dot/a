@@ -867,10 +867,10 @@
     return !!(game.memorialLights||[])[n-1];
   }
   function memorialLightState(){return {lights:game.memorialLights||[],dark:(game.lightDarkUntil||0)>game.elapsed?game.lightDarkIndex:-1};}
-  function memorialLightLabel(n){return n===1?'MAGIE-VERLANGSAMUNG HÄLT LÄNGER':n===2?'GLOCKENSCHLAG ZU WELLENBEGINN':n===3?'SAPPEURE UND BOSSE LANGSAMER AM EHRENMAL':'GEDENKMOMENT';}
+  function memorialLightLabel(n){return n===1?'FROST- UND MAGIE-VERLANGSAMUNG HÄLT LÄNGER':n===2?'GLOCKENSCHLAG ZU WELLENBEGINN':n===3?'SAPPEURE UND BOSSE LANGSAMER AM EHRENMAL':'GEDENKMOMENT';}
   function darkenMemorialLight(){
     if(game?.level!==13)return;
-    const lit=[0,1,2,3].filter(i=>(game.memorialLights||[])[i]&&i!==game.lightDarkIndex);
+    const lit=[0,1,2,3].filter(i=>(game.memorialLights||[])[i]&&(i!==game.lightDarkIndex||game.lightDarkUntil<=game.elapsed));
     if(!lit.length)return;
     game.lightDarkIndex=lit[Math.floor(Math.random()*lit.length)];
     game.lightDarkUntil=game.elapsed+8;
@@ -934,7 +934,7 @@
       if(game.wave===20)darkenMemorialLight();
     }else if(game.level===14){
       if(game.wave===10){game.echoCharge=Math.max(0,(game.echoCharge||0)-1);summonAt(e.x,e.y,'wraith',2);}
-      if(game.wave===20){game.echoBlockUntil=game.elapsed+6;showToast('DER VERGESSENSMACHER BLOCKIERT DEN MAHNRUF · 6 S');}
+      if(game.wave===20){game.echoBlockUntil=game.elapsed+6;showToast('DER VERGESSENSMACHER BLOCKIERT NEUE ECHO-LADUNG · 6 S');}
     }
   }
 
@@ -1062,7 +1062,7 @@
     if(game.level===12)enemy.gutSchedeRole=globalThis.DenkmalGutSchede.enemy(game.wave,spawnIndex)?.role;
     if(game.level===13){
       if(game.waveSpawned===0&&memorialLightActive(2))game.bellUntil=game.elapsed+4;
-      if(game.bellUntil>game.elapsed&&!enemy.flying){enemy.slow=4;enemy.slowFactor=.58;}
+      if(game.bellUntil>game.elapsed){enemy.slow=Math.max(enemy.slow,game.bellUntil-game.elapsed);enemy.slowFactor=Math.min(enemy.slowFactor,.58);}
     }
     if(game.waveSpawned===0){
       const limit=isBoss(enemy)||chapterWave||harkortCampaign()||game.level===11||game.level===12||game.level===13||game.level===14?waveLimit():null;
@@ -1190,8 +1190,7 @@
       const next=ratio<=.33?3:ratio<=.66?2:1;
       if(next>(e.phase||1)){
         if(game.level===7&&!reducedMotion)globalThis.DenkmalBossFX?.transition?.(e,time);
-        while((e.phase||1)<next){e.phase=(e.phase||1)+1;if(e.phase===2){e.speed*=1.18;e.damage*=1.08;e.attackCooldown*=.88;e.armor=Math.max(e.armor,.06);}else if(e.phase===3){e.speed*=1.15;e.damage*=1.12;e.attackCooldown*=.82;e.armor=Math.max(e.armor,.12);}}
-        hemerBossPhase(e);
+        while((e.phase||1)<next){e.phase=(e.phase||1)+1;if(e.phase===2){e.speed*=1.18;e.damage*=1.08;e.attackCooldown*=.88;e.armor=Math.max(e.armor,.06);}else if(e.phase===3){e.speed*=1.15;e.damage*=1.12;e.attackCooldown*=.82;e.armor=Math.max(e.armor,.12);}hemerBossPhase(e);}
         e.hitKick=1.4;shake=Math.max(shake,10);spark(e.x,e.y,'#ef7158',28);showWaveBanner(`${blankensteinBossName(game.wave)||'BELAGERER'} · PHASE ${bossPhaseLabel(e.phase)}`);fx.enemySfx?.(e,'phase','bossSpawn');
       }
     }
@@ -1536,7 +1535,7 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
     if(target&&h.fireCd<=0){shoot(h,target,heroStats.damage*(inPortal()?1+.08*(portalRun.perkRanks.power||0):1),560,h.equipment.weapon==='echo'?'#9affdf':'#83cfff');saga.onAttack(target);h.fireCd=heroStats.rate}
     else saga.prepareShot?.(target);
     if(game.intermission>0&&!inPortal()&&!manualBuildPhase())game.intermission=Math.max(0,game.intermission-dt);
-    else if((!manualBuildPhase()||game.intermission<=0)&&(!inPortal()||portalRun.phase==='combat')&&game.waveSpawned<game.waveTotal&&countAlive()<40){game.spawnTimer-=dt;if(game.spawnTimer<=0){spawnEnemy();game.spawnTimer=campaign20Plan(game.wave)?.interval??(game.level===5?globalThis.DenkmalHohensyburg.campaignWave(game.wave,game.mode)?.interval:game.level===7?globalThis.DenkmalWesthofen.campaignWave(game.wave,game.mode)?.interval:game.level===8?globalThis.DenkmalWittenHeven.campaignWave(game.wave,game.mode)?.interval:harkortCampaign()?globalThis.DenkmalHarkortberg.campaignWave(game.wave)?.interval:null)??Math.max(.30,1.02-game.wave*.045)}}
+    else if((!manualBuildPhase()||game.intermission<=0)&&(!inPortal()||portalRun.phase==='combat')&&game.waveSpawned<game.waveTotal&&countAlive()<40){game.spawnTimer-=dt;if(game.spawnTimer<=0){spawnEnemy();game.spawnTimer=campaign20Plan(game.wave)?.interval??(game.level===5?globalThis.DenkmalHohensyburg.campaignWave(game.wave,game.mode)?.interval:game.level===7?globalThis.DenkmalWesthofen.campaignWave(game.wave,game.mode)?.interval:game.level===8?globalThis.DenkmalWittenHeven.campaignWave(game.wave,game.mode)?.interval:harkortCampaign()?globalThis.DenkmalHarkortberg.campaignWave(game.wave)?.interval:game.level===13?globalThis.DenkmalDeilinghofen.spawnInterval(game.wave):game.level===14?globalThis.DenkmalWestig.spawnInterval(game.wave):null)??Math.max(.30,1.02-game.wave*.045)}}
     if(game.mahnPulse>0)game.mahnPulse=Math.max(0,game.mahnPulse-dt*.9);
     if(game.level===3)kirchende?.tickSupport(game.enemies,dt);
     globalThis.DenkmalBarracks?.update(game,dt,{paths:campaign.levels[game.level].paths,sound:barracksSound,hurtEnemy:(e,damage)=>hurtEnemy(e,damage,{towerShot:true})});
@@ -1632,8 +1631,11 @@ if(hitStop>0){hitStop=Math.max(0,hitStop-dt);dt*=.35;}if(lowFX()&&game.particles
         const synergy=projectileSynergy(b,e);
         const shotDamage=b.damage*(b.kind==='bow'&&b.level>=4?Math.pow(.76,b.hitTargets?.size||0):1);
         const dealt=hurtEnemy(e,shotDamage*synergy.impact,{shake:b.impactShake||0,hitStop:b.hitStop||0,heroShot:b.heroShot,towerShot:!b.heroShot,fixedDamage:!!b.boomerang});
-        if(elements?.specs[b.kind])elements.hit(b,e,game.enemies,hurtEnemy,isBoss,
-          (from,to)=>fx.bolt?.(game,from,to,b.color,lowFX(),b.kind));
+        if(elements?.specs[b.kind]){
+          const frostApplied=b.kind==='frost'&&!e.dead&&!(e.frostLock>0);
+          elements.hit(b,e,game.enemies,hurtEnemy,isBoss,(from,to)=>fx.bolt?.(game,from,to,b.color,lowFX(),b.kind));
+          if(frostApplied&&memorialLightActive(1))e.frozen=(e.frozen||0)+.4;
+        }
         if(b.heroShot&&h.hp>0)h.hp=Math.min(h.maxHp,h.hp+dealt*(h.gear?.leech||0));
         if(b.slow&&!e.dead){e.slow=Math.max(e.slow||0,hemerSlowDuration(b));e.slowFactor=Math.min(e.slowFactor||1,b.slow);}
         if(b.slow&&b.slowSplash>0){const slowRadius2=b.slowSplash*b.slowSplash;for(const other of game.enemies){if(other!==e&&!other.dead&&(!other.flying||globalThis.FlightEnemies?.canHit(b,other))){const dx=other.x-e.x,dy=other.y-e.y;if(dx*dx+dy*dy<slowRadius2){other.slow=Math.max(other.slow||0,hemerSlowDuration(b));other.slowFactor=Math.min(other.slowFactor||1,b.slow);}}}}

@@ -2,6 +2,10 @@
 
 Alle wesentlichen Änderungen an Denkmal TD2 werden hier dokumentiert. Die Versionsreihenfolge und Freigabekriterien stehen in [ROADMAP.md](ROADMAP.md); der tatsächliche Prüfstand steht in [RELEASE-STATUS.md](RELEASE-STATUS.md).
 
+## Hemer-Kapitel IX und X · 31.12.2026
+- Deilinghofen und Hemer-Westig verwenden das Spawn-Intervall aus ihren Levelkonzepten. Das erste Gedenklicht verlängert Frost und Magie, der Glockenschlag erfasst auch Fluggegner und lässt späten Spawns nur die verbleibende Wirkzeit. Boss-Spezialaktionen laufen bei jedem Phasenwechsel; abgelaufene Verdunkelungen verhindern keine neue Verdunkelung mehr.
+- Die Westiger Bogenwand wird als westlicher Halbkreis mit Öffnung nach Osten gezeichnet; Mitteltafel und Reliefsoldaten sitzen an der Wand. Spielstände und Freischaltungen bleiben unverändert. Cache-Schlüssel der geänderten Runtime-Dateien: `hemer-4`.
+
 ## Dorfkirche-Grafik · 28.12.2026
 - Kapitel III zeigt den schlafenden Löwen südgerichtet auf dem hohen Sockel, dunkleren Kirchhofrasen und unregelmäßigeres Kopfsteinpflaster. Kirche, Wege, Bauplätze, Kamera und Saves bleiben unverändert. `?dorfkirche=classic` behält den bisherigen Seitenlöwen und die bisherigen Böden. `?td2Level4Seamfix=1` bleibt die bisherige Pflastervorschau.
 

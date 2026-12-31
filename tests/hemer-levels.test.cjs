@@ -50,6 +50,10 @@ for(const item of cases){
   }
   assert.equal(api.waveSize(0),0);
   assert.equal(api.waveSize(21),0);
+  assert.ok(Math.abs(api.spawnInterval(1)-.836)<1e-8,'wave one uses the concept spawn interval');
+  assert.ok(Math.abs(api.spawnInterval(20)-.494)<1e-8,'wave twenty uses the concept spawn interval');
+  assert.equal(api.spawnInterval(0),null);
+  assert.equal(api.spawnInterval(21),null);
   assert.equal(api.isBossWave(10),true);
   assert.equal(api.isBossWave(20),true);
   assert.equal(api.bossName(20),item.lastBoss);
@@ -72,6 +76,28 @@ for(const [file,globalName] of [
   assert.equal(typeof art.drawAirLane,'function');
   assert.equal(typeof art.release,'function');
 }
+
+const arcs=[],translations=[];
+const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{
+  get(target,key){
+    if(key in target)return target[key];
+    return (...args)=>{
+      if(key==='arc')arcs.push(args);
+      else if(key==='translate')translations.push(args);
+    };
+  }
+});
+box.DenkmalWestigArt.drawMonument(ctx,{x:0,y:0},{echo:0,pulse:0});
+const wallArcs=arcs.filter(args=>args[2]===238);
+assert.equal(wallArcs.length,2,'the wall has two semicircular drawing passes');
+for(const args of wallArcs){
+  assert.deepEqual(args.slice(0,3),[10,18,238]);
+  assert.equal(args[3],Math.PI*.5,'western wall starts at the southern endpoint');
+  assert.equal(args[4],Math.PI*1.5,'western wall ends at the northern endpoint and opens east');
+}
+assert.ok(translations.some(([x,y])=>x===-220&&y===0),'central tablet sits on the western arc');
+assert.ok(translations.some(([x,y])=>x===-27&&y===253),'southern relief soldier stays on the wall');
+assert.ok(translations.some(([x,y])=>x===-27&&y===-217),'northern relief soldier stays on the wall');
 
 // Both map and wave modules are loaded before game.js in the shipping page.
 const html=fs.readFileSync('dist/index.html','utf8');
