@@ -79,6 +79,8 @@ jobs:
           node tests/blankenstein-campaign.test.cjs
           node tests/gutschede-preview.test.cjs
           node tests/gutschede-ui.test.cjs
+      - name: Hemer memorial level contracts
+        run: node tests/hemer-levels.test.cjs
       - name: Heven balance baseline
         run: node tests/heven-active-balance.test.cjs
       - name: Tower progression contract
